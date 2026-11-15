@@ -21,7 +21,7 @@ export function renderDailyRevenueChartSvg(
   options: DailyChartOptions
 ): string {
   if (!Array.isArray(bars) || bars.length === 0) {
-    return `<p class="text-xs font-mono text-neutral-500 dark:text-muted-gray py-8 text-center">${escapeHtml(
+    return `<p class="text-xs font-medium text-neutral-500 dark:text-muted-gray py-8 text-center">${escapeHtml(
       options.emptyText || 'Belum ada data transaksi dalam 14 hari terakhir.'
     )}</p>`;
   }
@@ -81,7 +81,7 @@ export function renderDailyRevenueChartSvg(
 
       const showLabel = bars.length <= 10 || idx % 2 === 0 || idx === bars.length - 1;
       const labelEl = showLabel
-        ? `<text x="${centerX.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-family="ui-monospace, monospace" fill="currentColor" class="text-neutral-500 dark:text-muted-gray">${escapeHtml(b.label)}</text>`
+        ? `<text x="${centerX.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="text-neutral-500 dark:text-muted-gray">${escapeHtml(b.label)}</text>`
         : '';
 
       return `<g>${primaryRect}${secondaryRect}${labelEl}</g>`;
@@ -89,7 +89,7 @@ export function renderDailyRevenueChartSvg(
     .join('');
 
   const legend = `
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px] font-mono text-neutral-600 dark:text-muted-gray">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-medium text-neutral-600 dark:text-muted-gray">
       <div class="flex flex-wrap items-center gap-4">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-sm bg-electric-magenta inline-block"></span>

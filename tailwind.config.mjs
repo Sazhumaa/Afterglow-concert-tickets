@@ -14,7 +14,8 @@ export default {
       },
       fontFamily: {
         display: ['"Bebas Neue"', 'Anton', 'Impact', 'sans-serif'],
-        sans: ['Inter', 'Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         'magenta-glow': '0 0 25px rgba(209, 77, 145, 0.45)',
