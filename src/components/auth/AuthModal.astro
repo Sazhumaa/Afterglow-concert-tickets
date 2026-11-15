@@ -32,6 +32,7 @@
     <button 
       id="auth-modal-close" 
       type="button" 
+      data-i18n-aria="auth.closeLabel"
       aria-label="Tutup Dialog Masuk" 
       class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-500 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-neutral-300 dark:hover:border-white/30 hover:bg-neutral-200/70 dark:hover:bg-white/10 transition-all duration-200"
     >
@@ -84,6 +85,7 @@
       <button 
         id="auth-dev-autofill-btn" 
         type="button" 
+        data-i18n="auth.devAutofill"
         class="px-2.5 py-1 rounded-md bg-electric-magenta text-white font-bold text-[10px] uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all"
       >
         Isi Otomatis
@@ -96,13 +98,14 @@
     <form id="auth-step1-form" class="space-y-4">
       <div>
         <label for="auth-email-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-1.5 font-mono">
-          Alamat Email Resmi <span class="text-electric-magenta">*</span>
+          <span data-i18n="auth.emailLabel">Alamat Email Resmi</span> <span class="text-electric-magenta">*</span>
         </label>
         <div class="relative">
           <input 
             type="email" 
             id="auth-email-input" 
             required 
+            data-i18n-placeholder="auth.emailPlaceholder"
             placeholder="nama@email.com" 
             autocomplete="email" 
             class="w-full px-4 py-3 pl-11 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all"
@@ -111,17 +114,18 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" />
           </svg>
         </div>
-        <p class="text-[11px] text-neutral-500 dark:text-muted-gray mt-1">Kami akan mengirimkan 6-digit kode tiket ke email ini.</p>
+        <p data-i18n="auth.emailHint" class="text-[11px] text-neutral-500 dark:text-muted-gray mt-1">Kami akan mengirimkan 6-digit kode tiket ke email ini.</p>
       </div>
 
       <div>
         <label for="auth-username-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-1.5 font-mono">
-          Nama Lengkap Penonton <span class="text-neutral-400 dark:text-muted-gray/60 text-[10px]">(Opsional / Akun Baru)</span>
+          <span data-i18n="auth.nameLabel">Nama Lengkap Penonton</span> <span data-i18n="auth.nameOptModal" class="text-neutral-400 dark:text-muted-gray/60 text-[10px]">(Opsional / Akun Baru)</span>
         </label>
         <div class="relative">
           <input 
             type="text" 
             id="auth-username-input" 
+            data-i18n-placeholder="auth.namePlaceholder"
             placeholder="Contoh: Budi Santoso" 
             autocomplete="name" 
             class="w-full px-4 py-3 pl-11 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all"
@@ -138,7 +142,7 @@
         id="auth-submit-step1-btn" 
         class="w-full mt-2 py-3.5 px-6 rounded-xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
       >
-        <span class="btn-text">DAPATKAN KODE AKSES PANGGUNG</span>
+        <span class="btn-text" data-i18n="auth.requestOtpBtn">DAPATKAN KODE AKSES PANGGUNG</span>
         <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -147,7 +151,7 @@
 
       <!-- Quick Test Accounts Helper -->
       <div class="pt-4 border-t border-neutral-200 dark:border-white/10 text-center">
-        <span class="text-[11px] text-neutral-500 dark:text-muted-gray block mb-2 font-mono">Akun Uji Demo Cepat:</span>
+        <span data-i18n="auth.quickDemoModal" class="text-[11px] text-neutral-500 dark:text-muted-gray block mb-2 font-mono">Akun Uji Demo Cepat:</span>
         <div class="flex flex-wrap items-center justify-center gap-1.5">
           <button type="button" data-fill-account="buyer@soundtix.id" class="px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-[10px] font-mono text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-electric-magenta/60 transition-colors">
             buyer@soundtix.id
@@ -171,12 +175,13 @@
     <form id="auth-step2-form" class="space-y-5 hidden">
       <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex items-center justify-between text-xs">
         <div class="truncate">
-          <span class="text-[10px] text-neutral-500 dark:text-muted-gray block font-mono">KODE TERKIRIM KE:</span>
+          <span data-i18n="auth.codeSentTo" class="text-[10px] text-neutral-500 dark:text-muted-gray block font-mono">KODE TERKIRIM KE:</span>
           <span id="auth-sent-target-email" class="font-semibold text-neutral-950 dark:text-soft-white truncate block"></span>
         </div>
         <button 
           id="auth-change-email-btn" 
           type="button" 
+          data-i18n="auth.changeEmail"
           class="text-electric-magenta hover:underline text-[11px] font-semibold shrink-0 ml-2"
         >
           Ganti Email
@@ -184,7 +189,7 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2 font-mono text-center">
+        <label data-i18n="auth.enterOtpLabel" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2 font-mono text-center">
           Masukkan 6-Digit Kode Verifikasi
         </label>
         
@@ -202,11 +207,12 @@
       <!-- Resend Timer -->
       <div class="text-center text-xs">
         <span id="auth-resend-countdown" class="text-neutral-500 dark:text-muted-gray font-mono">
-          Kirim ulang kode dalam <strong id="auth-timer-sec" class="text-electric-magenta font-bold">60</strong>s
+          <span data-i18n="auth.resendWaitPrefix">Kirim ulang kode dalam </span><strong id="auth-timer-sec" class="text-electric-magenta font-bold">60</strong>s
         </span>
         <button 
           id="auth-resend-btn" 
           type="button" 
+          data-i18n="auth.resendNow"
           class="hidden text-electric-magenta hover:underline font-bold uppercase tracking-wider text-[11px]"
         >
           Kirim Ulang Kode Sekarang
@@ -219,7 +225,7 @@
         id="auth-submit-step2-btn" 
         class="w-full py-3.5 px-6 rounded-xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
       >
-        <span class="btn-text">VERIFIKASI & MASUK ARENA</span>
+        <span class="btn-text" data-i18n="auth.verifyEnterBtn">VERIFIKASI & MASUK ARENA</span>
         <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -244,6 +250,7 @@
 
 <script>
   import { requestOtp, verifyOtp } from '../../lib/auth';
+  import { translate } from '../../scripts/i18n';
 
   let currentEmail = '';
   let currentUsername = '';
@@ -407,7 +414,7 @@
         startResendTimer();
         otpBoxes[0]?.focus();
       } catch (err: any) {
-        showAlert(err.message || 'Gagal meminta kode OTP. Coba beberapa saat lagi.', true);
+        showAlert(err.message || translate('auth.errOtpSend'), true);
       } finally {
         setBtnLoading(step1Btn, false);
       }
@@ -420,14 +427,14 @@
 
       const otp = Array.from(otpBoxes).map((b) => b.value).join('');
       if (otp.length !== 6) {
-        showAlert('Silakan masukkan 6 digit kode OTP secara lengkap.', true);
+        showAlert(translate('auth.errOtpLength'), true);
         return;
       }
 
       setBtnLoading(step2Btn, true);
       try {
         const verifyRes = await verifyOtp(currentEmail, otp, currentUsername);
-        showAlert(`Selamat datang di arena, ${verifyRes.user.username || 'Sobat Musik'}!`, false);
+        showAlert(translate('auth.loginSuccessModal', { name: verifyRes.user.username || translate('auth.fallbackName') }), false);
 
         setTimeout(() => {
           window.closeAuthModal();
@@ -439,7 +446,7 @@
           }
         }, 1200);
       } catch (err: any) {
-        showAlert(err.message || 'Kode OTP tidak valid atau sudah kedaluwarsa.', true);
+        showAlert(err.message || translate('auth.errOtpInvalid'), true);
         otpBoxes.forEach((b) => b.value = '');
         otpBoxes[0]?.focus();
       } finally {
@@ -478,9 +485,9 @@
 
     resendBtn?.addEventListener('click', async () => {
       try {
-        showAlert('Mengirim ulang kode OTP...');
+        showAlert(translate('auth.resending'));
         const res = await requestOtp(currentEmail, currentUsername);
-        showAlert('Kode OTP baru telah dikirim!', false);
+        showAlert(translate('auth.otpResent'), false);
 
         if (res.otp && devOtpCode) {
           currentDevOtp = res.otp;
@@ -494,7 +501,7 @@
         otpBoxes.forEach((b) => b.value = '');
         otpBoxes[0]?.focus();
       } catch (err: any) {
-        showAlert(err.message || 'Gagal mengirim ulang OTP.', true);
+        showAlert(err.message || translate('auth.errOtpResend'), true);
       }
     });
 

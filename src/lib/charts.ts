@@ -1,4 +1,5 @@
 import { escapeHtml, formatRupiah } from './formatters';
+import { translate } from '../scripts/i18n';
 
 export interface DailyChartBar {
   label: string;
@@ -22,7 +23,7 @@ export function renderDailyRevenueChartSvg(
 ): string {
   if (!Array.isArray(bars) || bars.length === 0) {
     return `<p class="text-xs font-medium text-neutral-500 dark:text-muted-gray py-8 text-center">${escapeHtml(
-      options.emptyText || 'Belum ada data transaksi dalam 14 hari terakhir.'
+      options.emptyText || translate('common.chartEmpty')
     )}</p>`;
   }
 
@@ -65,7 +66,7 @@ export function renderDailyRevenueChartSvg(
 
       const tooltip = `${b.label} • ${options.primaryLabel}: ${formatRupiah(primaryVal)}${
         hasSecondary ? ` • ${options.secondaryLabel}: ${formatRupiah(secondaryVal)}` : ''
-      } • ${count} order`;
+      } • ${count} ${translate('common.chartOrdersUnit')}`;
 
       const primaryOpacity = primaryVal > 0 ? '1' : '0.22';
       const primaryRect = `<rect x="${pX.toFixed(1)}" y="${pY.toFixed(1)}" width="${primaryBarW.toFixed(1)}" height="${pHeight.toFixed(1)}" rx="4" fill="#D14D91" fill-opacity="${primaryOpacity}"><title>${escapeHtml(tooltip)}</title></rect>`;
@@ -101,7 +102,7 @@ export function renderDailyRevenueChartSvg(
             : ''
         }
       </div>
-      <span>Skala puncak harian: ${escapeHtml(allZero ? 'Rp 0' : formatRupiah(maxVal))}</span>
+      <span>${escapeHtml(translate('common.chartPeak', { value: allZero ? 'Rp 0' : formatRupiah(maxVal) }))}</span>
     </div>
   `;
 

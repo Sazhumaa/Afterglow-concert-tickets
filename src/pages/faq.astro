@@ -4,6 +4,7 @@ import Footer from '../components/landing/Footer.astro';
 
 const faqItems = [
   {
+    tagKey: 'faq.tag1',
     tag: 'WAR TIKET & ANTI-BOT',
     qKey: 'faq.q1',
     aKey: 'faq.a1',
@@ -11,6 +12,7 @@ const faqItems = [
     a: 'Saat kamu menekan tombol checkout, sistem secara atomik menahan kuota tiket pilihanmu di database PostgreSQL selama 15 menit penuh. Tidak ada pemotongan ganda maupun serobotan saat kamu sedang memproses pembayaran.',
   },
   {
+    tagKey: 'faq.tag2',
     tag: 'BIAYA & PEMBAYARAN',
     qKey: 'faq.q2',
     aKey: 'faq.a2',
@@ -18,6 +20,7 @@ const faqItems = [
     a: 'Total pembayaran terdiri dari harga tiket bersih (setelah potongan kode voucher bila ada) ditambah biaya layanan platform 5% untuk pemeliharaan infrastruktur server war tiket, payment gateway, dan sistem keamanan QR gate.',
   },
   {
+    tagKey: 'faq.tag3',
     tag: 'E-TIKET & QR GATE',
     qKey: 'faq.q3',
     aKey: 'faq.a3',
@@ -25,6 +28,7 @@ const faqItems = [
     a: 'Setiap e-tiket memiliki token kriptografi unik sekali pakai. Saat kru gerbang venue memindai QR melalui Gate Scanner, status tiket otomatis terkunci menjadi "USED". Screenshot yang sudah dipindai tidak bisa digunakan ulang.',
   },
   {
+    tagKey: 'faq.tag4',
     tag: 'PEMBATALAN & REFUND',
     qKey: 'faq.q4',
     aKey: 'faq.a4',
@@ -32,6 +36,7 @@ const faqItems = [
     a: 'Jika promotor resmi membatalkan konser, seluruh order berstatus lunas (paid) secara otomatis ditandai refund penuh melalui sistem escrow platform dan dana dikembalikan tanpa potongan oleh promotor.',
   },
   {
+    tagKey: 'faq.tag5',
     tag: 'PROMOTOR & SCANNER',
     qKey: 'faq.q5',
     aKey: 'faq.a5',
@@ -58,7 +63,7 @@ const faqItems = [
     <div class="space-y-4">
       {faqItems.map((item) => (
         <article class="rounded-2xl bg-white dark:bg-[#140E16] border border-neutral-200 dark:border-white/10 p-6 shadow-sm">
-          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
+          <span data-i18n={item.tagKey} class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
             [ {item.tag} ]
           </span>
           <h2 data-i18n={item.qKey} class="text-lg font-bold text-neutral-950 dark:text-soft-white mt-2">
@@ -81,10 +86,10 @@ const faqItems = [
         </p>
       </div>
       <div class="flex items-center gap-3 shrink-0">
-        <a href="/tickets" class="px-5 py-2.5 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider shadow-magenta-glow">
+        <a href="/tickets" data-i18n="faq.walletBtn" class="px-5 py-2.5 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider shadow-magenta-glow">
           Dompet E-Tiket
         </a>
-        <a href="/account?tab=orders" class="px-5 py-2.5 rounded-full border border-neutral-300 dark:border-white/20 text-neutral-900 dark:text-soft-white font-semibold text-xs uppercase tracking-wider">
+        <a href="/account?tab=orders" data-i18n="faq.ordersBtn" class="px-5 py-2.5 rounded-full border border-neutral-300 dark:border-white/20 text-neutral-900 dark:text-soft-white font-semibold text-xs uppercase tracking-wider">
           Riwayat Order
         </a>
       </div>

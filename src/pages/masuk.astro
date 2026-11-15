@@ -56,6 +56,7 @@ import Footer from '../components/landing/Footer.astro';
         <button 
           id="page-dev-autofill-btn" 
           type="button" 
+          data-i18n="auth.devAutofill"
           class="px-3 py-1 rounded-md bg-electric-magenta text-white font-bold text-[10px] uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all"
         >
           Isi Otomatis
@@ -66,13 +67,14 @@ import Footer from '../components/landing/Footer.astro';
       <form id="page-step1-form" class="space-y-5">
         <div>
           <label for="page-email-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2 font-mono">
-            Alamat Email Terdaftar / Baru <span class="text-electric-magenta">*</span>
+            <span data-i18n="auth.emailRegLabel">Alamat Email Terdaftar / Baru</span> <span class="text-electric-magenta">*</span>
           </label>
           <div class="relative">
             <input 
               type="email" 
               id="page-email-input" 
               required 
+              data-i18n-placeholder="auth.emailPlaceholder"
               placeholder="nama@email.com" 
               autocomplete="email" 
               class="w-full px-4 py-3.5 pl-11 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all"
@@ -81,17 +83,18 @@ import Footer from '../components/landing/Footer.astro';
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" />
             </svg>
           </div>
-          <p class="text-[11px] text-neutral-500 dark:text-muted-gray mt-1.5">Kode akses 6-digit akan dikirimkan langsung ke email Anda tanpa password.</p>
+          <p data-i18n="auth.emailPageHint" class="text-[11px] text-neutral-500 dark:text-muted-gray mt-1.5">Kode akses 6-digit akan dikirimkan langsung ke email Anda tanpa password.</p>
         </div>
 
         <div>
           <label for="page-username-input" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2 font-mono">
-            Nama Lengkap Penonton <span class="text-neutral-400 dark:text-muted-gray/60 text-[10px]">(Opsional jika baru)</span>
+            <span data-i18n="auth.nameLabel">Nama Lengkap Penonton</span> <span data-i18n="auth.nameOptPage" class="text-neutral-400 dark:text-muted-gray/60 text-[10px]">(Opsional jika baru)</span>
           </label>
           <div class="relative">
             <input 
               type="text" 
               id="page-username-input" 
+              data-i18n-placeholder="auth.namePlaceholder"
               placeholder="Contoh: Budi Santoso" 
               autocomplete="name" 
               class="w-full px-4 py-3.5 pl-11 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all"
@@ -107,7 +110,7 @@ import Footer from '../components/landing/Footer.astro';
           id="page-submit-step1-btn" 
           class="w-full py-4 px-6 rounded-xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
         >
-          <span class="btn-text">DAPATKAN KODE AKSES PANGGUNG</span>
+          <span class="btn-text" data-i18n="auth.requestOtpBtn">DAPATKAN KODE AKSES PANGGUNG</span>
           <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -116,7 +119,7 @@ import Footer from '../components/landing/Footer.astro';
 
         <!-- Quick Fill Buttons -->
         <div class="pt-5 border-t border-neutral-200 dark:border-white/10 text-center">
-          <span class="text-[11px] text-neutral-500 dark:text-muted-gray block mb-2 font-mono">Pilih Akun Demo Uji Cepat:</span>
+          <span data-i18n="auth.quickDemoPage" class="text-[11px] text-neutral-500 dark:text-muted-gray block mb-2 font-mono">Pilih Akun Demo Uji Cepat:</span>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <button type="button" data-fill="buyer@soundtix.id" class="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-[11px] font-mono text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-electric-magenta/60 transition-colors">
               buyer@soundtix.id
@@ -138,12 +141,13 @@ import Footer from '../components/landing/Footer.astro';
       <form id="page-step2-form" class="space-y-6 hidden">
         <div class="p-4 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex items-center justify-between text-xs">
           <div class="truncate">
-            <span class="text-[10px] text-neutral-500 dark:text-muted-gray block font-mono">KODE TERKIRIM KE:</span>
+            <span data-i18n="auth.codeSentTo" class="text-[10px] text-neutral-500 dark:text-muted-gray block font-mono">KODE TERKIRIM KE:</span>
             <span id="page-sent-email" class="font-semibold text-neutral-950 dark:text-soft-white truncate block"></span>
           </div>
           <button 
             id="page-change-email-btn" 
             type="button" 
+            data-i18n="auth.changeEmail"
             class="text-electric-magenta hover:underline text-[11px] font-semibold shrink-0 ml-2"
           >
             Ganti Email
@@ -151,7 +155,7 @@ import Footer from '../components/landing/Footer.astro';
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-3 font-mono text-center">
+          <label data-i18n="auth.enterOtpLabel" class="block text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-3 font-mono text-center">
             Masukkan 6-Digit Kode Verifikasi
           </label>
           
@@ -167,11 +171,12 @@ import Footer from '../components/landing/Footer.astro';
 
         <div class="text-center text-xs">
           <span id="page-resend-countdown" class="text-neutral-500 dark:text-muted-gray font-mono">
-            Kirim ulang kode dalam <strong id="page-timer-sec" class="text-electric-magenta font-bold">60</strong>s
+            <span data-i18n="auth.resendWaitPrefix">Kirim ulang kode dalam </span><strong id="page-timer-sec" class="text-electric-magenta font-bold">60</strong>s
           </span>
           <button 
             id="page-resend-btn" 
             type="button" 
+            data-i18n="auth.resendNow"
             class="hidden text-electric-magenta hover:underline font-bold uppercase tracking-wider text-[11px]"
           >
             Kirim Ulang Kode Sekarang
@@ -183,7 +188,7 @@ import Footer from '../components/landing/Footer.astro';
           id="page-submit-step2-btn" 
           class="w-full py-4 px-6 rounded-xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
         >
-          <span class="btn-text">VERIFIKASI & MASUK ARENA</span>
+          <span class="btn-text" data-i18n="auth.verifyEnterBtn">VERIFIKASI & MASUK ARENA</span>
           <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -205,6 +210,7 @@ import Footer from '../components/landing/Footer.astro';
 
 <script>
   import { requestOtp, verifyOtp } from '../lib/auth';
+  import { translate } from '../scripts/i18n';
 
   function getSafeNextUrl(raw: string | null): string | null {
     if (!raw) return null;
@@ -317,7 +323,7 @@ import Footer from '../components/landing/Footer.astro';
         startTimer();
         otpBoxes[0]?.focus();
       } catch (err: any) {
-        showAlert(err.message || 'Gagal mengirim kode OTP.', true);
+        showAlert(err.message || translate('auth.errOtpSend'), true);
       } finally {
         setBtnLoading(step1Btn, false);
       }
@@ -330,14 +336,14 @@ import Footer from '../components/landing/Footer.astro';
 
       const otp = Array.from(otpBoxes).map((b) => b.value).join('');
       if (otp.length !== 6) {
-        showAlert('Silakan masukkan 6 digit kode OTP secara lengkap.', true);
+        showAlert(translate('auth.errOtpLength'), true);
         return;
       }
 
       setBtnLoading(step2Btn, true);
       try {
         const verifyRes = await verifyOtp(email, otp, username);
-        showAlert(`Autentikasi berhasil! Mengarahkan ke arena konser, ${verifyRes.user.username || 'Sobat Musik'}...`, false);
+        showAlert(translate('auth.loginSuccessPage', { name: verifyRes.user.username || translate('auth.fallbackName') }), false);
 
         setTimeout(() => {
           const params = new URLSearchParams(window.location.search);
@@ -345,7 +351,7 @@ import Footer from '../components/landing/Footer.astro';
           window.location.href = safeNext || '/';
         }, 1000);
       } catch (err: any) {
-        showAlert(err.message || 'Kode OTP tidak valid.', true);
+        showAlert(err.message || translate('auth.errOtpInvalid'), true);
         otpBoxes.forEach((b) => (b.value = ''));
         otpBoxes[0]?.focus();
       } finally {
@@ -381,9 +387,9 @@ import Footer from '../components/landing/Footer.astro';
 
     resendBtn?.addEventListener('click', async () => {
       try {
-        showAlert('Mengirim kode baru...');
+        showAlert(translate('auth.resending'));
         const res = await requestOtp(email, username);
-        showAlert('Kode OTP baru telah dikirim!', false);
+        showAlert(translate('auth.otpResent'), false);
         if (res.otp && devOtpCode) {
           currentDevOtp = res.otp;
           devOtpCode.textContent = res.otp;
@@ -395,7 +401,7 @@ import Footer from '../components/landing/Footer.astro';
         otpBoxes.forEach((b) => (b.value = ''));
         otpBoxes[0]?.focus();
       } catch (err: any) {
-        showAlert(err.message || 'Gagal mengirim ulang OTP.', true);
+        showAlert(err.message || translate('auth.errOtpResend'), true);
       }
     });
 

@@ -3,6 +3,8 @@
  * Built-in JWT interceptor, auto-refresh token, standardized error envelope.
  */
 
+import { localizeApiError, translate } from '../scripts/i18n';
+
 export const API_BASE_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 const INTERNAL_API_URL = (
   import.meta.env.INTERNAL_API_URL ||
@@ -140,7 +142,7 @@ export async function request<T = any>(endpoint: string, options: RequestOptions
     throw new ApiError(
       0,
       'NETWORK_ERROR',
-      'Tidak dapat terhubung ke server. Periksa koneksi internet Anda atau pastikan server aktif.',
+      translate('common.networkError'),
       err.message
     );
   }
@@ -167,11 +169,11 @@ async function parseResponse<T>(response: Response): Promise<T> {
   const json: ApiResponse<T> = await response.json().catch(() => ({
     success: false,
     error_code: 'INVALID_JSON_RESPONSE',
-    message: `Respon server tidak valid (${response.status} ${response.statusText})`,
+    message: `${translate('common.invalidResponse')} (${response.status} ${response.statusText})`,
   } as any));
 
   if (!response.ok || json.success === false) {
-    const message = json.message || 'Terjadi kesalahan sistem saat memproses permintaan';
+    const message = localizeApiError(json.message, 'common.errorGeneric');
     const errorCode = json.error_code || `HTTP_${response.status}`;
     throw new ApiError(response.status, errorCode, message, json.details, json.request_id);
   }
@@ -254,7 +256,7 @@ export const api = {
 
     if (!res.ok) {
       const errJson = await res.json().catch(() => ({}));
-      throw new ApiError(res.status, errJson.error_code || `HTTP_${res.status}`, errJson.message || 'Gagal mengunduh file.');
+      throw new ApiError(res.status, errJson.error_code || `HTTP_${res.status}`, localizeApiError(errJson.message, 'common.downloadFailed'));
     }
 
     const blob = await res.blob();

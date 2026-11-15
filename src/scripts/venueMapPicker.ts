@@ -7,6 +7,7 @@ import {
   type StyleSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { translate } from './i18n';
 
 export interface VenuePreset {
   id: string;
@@ -89,7 +90,7 @@ function formatShortAddress(data: any, lat: number, lng: number): string {
   if (typeof data?.display_name === 'string' && data.display_name.trim()) {
     return data.display_name.split(',').slice(0, 3).map((s: string) => s.trim()).join(', ');
   }
-  return `Lokasi Pin (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+  return translate('map.pinLabel', { lat: lat.toFixed(4), lng: lng.toFixed(4) });
 }
 
 function createPinElement(): HTMLElement {
@@ -177,7 +178,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
     if (!alamatInput) return;
     geocodeAbort?.abort();
     geocodeAbort = new AbortController();
-    setStatus('Mengambil nama alamat dari titik peta...');
+    setStatus(translate('map.reverseGeocoding'));
     try {
       const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
       const res = await fetch(url, { signal: geocodeAbort.signal });
@@ -188,9 +189,9 @@ export function mountVenueMapPicker(): VenueMapPickerController {
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       if (!alamatInput.value.trim()) {
-        alamatInput.value = `Lokasi Peta (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        alamatInput.value = translate('map.pinFallback', { lat: lat.toFixed(4), lng: lng.toFixed(4) });
       }
-      setStatus('Koordinat diperbarui. Anda dapat menyempurnakan detail nama venue di kolom alamat.');
+      setStatus(translate('map.coordUpdated'));
     }
   };
 
@@ -284,7 +285,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
       }, 180);
     } catch (err: any) {
       showLoadingError(
-        `Peta interaktif tidak dapat dimuat (${err?.message || 'WebGL tidak tersedia'}). Gunakan "Edit Manual" atau refresh halaman.`
+        translate('map.mapLoadFailed', { msg: err?.message || 'WebGL unavailable' })
       );
     }
   };
@@ -313,15 +314,15 @@ export function mountVenueMapPicker(): VenueMapPickerController {
   const runSearch = async () => {
     const query = searchInput?.value.trim() || '';
     if (query.length < 2) {
-      setStatus('Masukkan minimal 2 karakter nama venue, jalan, atau kota.', true);
+      setStatus(translate('map.searchEmpty'), true);
       return;
     }
 
     if (searchBtn) {
       searchBtn.disabled = true;
-      searchBtn.textContent = 'Mencari...';
+      searchBtn.textContent = translate('map.searchingBtn');
     }
-    setStatus('Mencari lokasi di peta OpenStreetMap...');
+    setStatus(translate('map.searching'));
 
     try {
       const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&accept-language=id&q=${encodeURIComponent(query)}`;
@@ -332,7 +333,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
       if (!resultsBox) return;
       if (!Array.isArray(items) || items.length === 0) {
         hideSearchResults();
-        setStatus('Lokasi tidak ditemukan. Coba kata kunci kota atau klik langsung di peta.', true);
+        setStatus(translate('map.notFound'), true);
         return;
       }
 
@@ -371,11 +372,11 @@ export function mountVenueMapPicker(): VenueMapPickerController {
         });
       });
     } catch {
-      setStatus('Layanan pencarian peta sedang sibuk. Anda tetap dapat mengklik titik di peta secara langsung.', true);
+      setStatus(translate('map.searchFailed'), true);
     } finally {
       if (searchBtn) {
         searchBtn.disabled = false;
-        searchBtn.textContent = 'Cari Peta';
+        searchBtn.textContent = translate('map.searchBtn');
       }
     }
   };
@@ -401,11 +402,11 @@ export function mountVenueMapPicker(): VenueMapPickerController {
 
   const onGpsClick = () => {
     if (!navigator.geolocation) {
-      setStatus('Browser tidak mendukung geolokasi perangkat.', true);
+      setStatus(translate('map.gpsUnsupported'), true);
       return;
     }
     if (gpsBtn) gpsBtn.disabled = true;
-    setStatus('Mengambil koordinat GPS perangkat...');
+    setStatus(translate('map.gpsFetching'));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         if (gpsBtn) gpsBtn.disabled = false;
@@ -416,7 +417,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
       },
       () => {
         if (gpsBtn) gpsBtn.disabled = false;
-        setStatus('Izin lokasi ditolak atau GPS tidak tersedia. Silakan klik titik venue di peta.', true);
+        setStatus(translate('map.gpsDenied'), true);
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -431,7 +432,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
       if (manualUnlocked) lokasiInput.focus();
     }
     if (manualToggleBtn) {
-      manualToggleBtn.textContent = manualUnlocked ? 'Kunci Input' : 'Edit Manual';
+      manualToggleBtn.textContent = manualUnlocked ? translate('map.lockPin') : translate('map.editManual');
     }
   };
 

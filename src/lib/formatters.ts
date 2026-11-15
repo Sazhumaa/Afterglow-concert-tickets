@@ -3,6 +3,9 @@
  * Zero external dependencies.
  */
 
+import { getStoredLanguage, translate } from '../scripts/i18n';
+import type { Language } from '../i18n/translations';
+
 export function escapeHtml(input: unknown): string {
   const str = String(input ?? '');
   return str
@@ -31,14 +34,19 @@ export function formatRupiah(amount: number | string): string {
  * Format ISO Date string to authentic Indonesian concert date
  * e.g. "2026-11-14T19:00:00Z" -> "Sabtu, 14 Nov 2026 • 19:00 WIB"
  */
-export function formatDateIndo(dateStr: string | Date, options?: { showTime?: boolean }): string {
+export function formatDateIndo(
+  dateStr: string | Date,
+  options?: { showTime?: boolean; lang?: Language }
+): string {
   if (!dateStr) return '-';
   const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
   if (isNaN(date.getTime())) return '-';
 
   const showTime = options?.showTime ?? true;
+  const lang = options?.lang ?? getStoredLanguage();
+  const locale = lang === 'en' ? 'en-US' : 'id-ID';
 
-  const dateFormatted = new Intl.DateTimeFormat('id-ID', {
+  const dateFormatted = new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -48,7 +56,7 @@ export function formatDateIndo(dateStr: string | Date, options?: { showTime?: bo
 
   if (!showTime) return dateFormatted;
 
-  const timeFormatted = new Intl.DateTimeFormat('id-ID', {
+  const timeFormatted = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -108,14 +116,14 @@ export function getGoogleCalendarUrl(
   const startIso = startDate.toISOString().replace(/-|:|\.\d\d\d/g, '');
   const endIso = endDate.toISOString().replace(/-|:|\.\d\d\d/g, '');
 
-  const title = encodeURIComponent(`[KONSER] ${event.nama_event}`);
+  const title = encodeURIComponent(`${translate('common.calPrefix')} ${event.nama_event}`);
   const loc = encodeURIComponent(event.alamat);
   const details = encodeURIComponent(
-    `E-Tiket Konser Resmi AFTERGLOW: ${event.nama_event}\n` +
-    `Penyelenggara: ${event.organization_name || 'Promotor Resmi'}\n` +
-    (ticket?.nama_kategori ? `Kategori: ${ticket.nama_kategori}\n` : '') +
-    (ticket?.kode_tiket ? `Kode Tiket: ${ticket.kode_tiket}\n` : '') +
-    `\nHarap hadir 2 jam sebelum gate dibuka untuk penukaran gelang dan verifikasi barcode.`
+    `${translate('common.calHeader', { name: event.nama_event })}\n` +
+    `${translate('common.calOrganizer', { org: event.organization_name || translate('common.calOrganizerFallback') })}\n` +
+    (ticket?.nama_kategori ? `${translate('common.calCategory', { cat: ticket.nama_kategori })}\n` : '') +
+    (ticket?.kode_tiket ? `${translate('common.calCode', { code: ticket.kode_tiket })}\n` : '') +
+    `\n${translate('common.calReminder')}`
   );
 
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startIso}/${endIso}&details=${details}&location=${loc}`;

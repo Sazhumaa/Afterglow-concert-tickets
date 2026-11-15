@@ -315,15 +315,16 @@ const pathname = Astro.url.pathname;
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-          <a href="/account" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Akun & Order</a>
-          <a href="/tickets" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Tiket QR</a>
-          <a href="/organizer" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Promotor</a>
-          <a href="/scanner" id="mobile-scanner-link" class="hidden px-3 py-2 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-electric-magenta text-center">Gate Scanner</a>
-          <a href="/admin" id="mobile-admin-link" class="hidden col-span-2 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-500 dark:text-amber-300 text-center">Admin Command Center</a>
+          <a href="/account" data-i18n="nav.mobAccountOrders" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Akun &amp; Order</a>
+          <a href="/tickets" data-i18n="nav.mobQrPasses" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Tiket QR</a>
+          <a href="/organizer" data-i18n="nav.mobPromoter" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Promotor</a>
+          <a href="/scanner" id="mobile-scanner-link" data-i18n="nav.gateCrew" class="hidden px-3 py-2 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-electric-magenta text-center">Gate Scanner</a>
+          <a href="/admin" id="mobile-admin-link" data-i18n="nav.adminConsole" class="hidden col-span-2 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-500 dark:text-amber-300 text-center">Admin Command Center</a>
         </div>
         <button 
           id="mobile-logout-btn" 
           type="button" 
+          data-i18n="nav.logout"
           class="w-full py-2.5 rounded-lg border border-red-500/30 text-red-500 text-xs font-bold uppercase tracking-wider hover:bg-red-500/10 transition-colors"
         >
           Keluar Sesi
@@ -348,6 +349,7 @@ const pathname = Astro.url.pathname;
 
 <script>
   import { fetchCurrentUser, getStoredUser, isAuthenticated, logout, USER_ROLES } from '../../lib/auth';
+  import { translate } from '../../scripts/i18n';
 
   let navbarDocListenerBound = false;
 
@@ -398,13 +400,13 @@ const pathname = Astro.url.pathname;
 
       if (popoverRole) {
         if (user.role_id === USER_ROLES.ADMIN) {
-          popoverRole.textContent = 'ADMIN PLATFORM';
+          popoverRole.textContent = translate('nav.roleAdmin');
           popoverRole.className = 'mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30';
         } else if (user.role_id === USER_ROLES.ORGANIZER) {
-          popoverRole.textContent = 'PROMOTOR EVENT';
+          popoverRole.textContent = translate('nav.roleOrganizer');
           popoverRole.className = 'mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30';
         } else {
-          popoverRole.textContent = 'PENONTON RESMI';
+          popoverRole.textContent = translate('nav.roleBuyer');
           popoverRole.className = 'mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-electric-magenta/15 text-electric-magenta border border-electric-magenta/30';
         }
       }
@@ -513,6 +515,7 @@ const pathname = Astro.url.pathname;
         }
       });
       window.addEventListener('afterglow-auth-changed', () => syncNavbarAuthState(document));
+      window.addEventListener('afterglow:langchange', () => syncNavbarAuthState(document));
       document.addEventListener('astro:before-swap', (ev: any) => {
         if (ev?.newDocument) syncNavbarAuthState(ev.newDocument);
         document.body.style.overflow = '';

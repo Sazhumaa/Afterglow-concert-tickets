@@ -5,6 +5,7 @@
 
 import { api, resolveAssetUrl } from './api';
 import { MOCK_EVENTS } from '../data/mockEvents';
+import { getStoredLanguage } from '../scripts/i18n';
 
 export interface BackendEvent {
   id: number;
@@ -212,10 +213,13 @@ export async function validateVoucher(
  * Helper to map existing mock events to uniform BackendEvent format
  */
 function mapMockEventsToBackend(): BackendEvent[] {
+  const isEn = getStoredLanguage() === 'en';
   return MOCK_EVENTS.map((m, idx) => ({
     id: idx + 1,
     nama_event: m.title,
-    deskripsi: 'Rasakan dentuman panggung dan euforia konser musik live spektakuler.',
+    deskripsi: isEn
+      ? 'Feel the stage bass and spectacular live concert euphoria firsthand.'
+      : 'Rasakan dentuman panggung dan euforia konser musik live spektakuler.',
     artis: m.artist,
     alamat: `${m.venue}, ${m.city}`,
     lat: -6.2186,
@@ -237,35 +241,41 @@ function mapMockEventsToBackend(): BackendEvent[] {
       {
         id: (idx + 1) * 10 + 1,
         event_id: idx + 1,
-        nama_kategori: 'VIP PANGGUNG',
+        nama_kategori: isEn ? 'MAIN STAGE VIP' : 'VIP PANGGUNG',
         harga: m.startingPrice * 1.5,
         kuota_total: 500,
         kuota_tersedia: m.status === 'SOLD_OUT' ? 0 : 50,
         kuota_terjual: 450,
         max_per_order: 4,
-        deskripsi: 'Akses terdekat panggung utama, free official lanyard, dan jalur masuk VIP khusus.',
+        deskripsi: isEn
+          ? 'Closest access to the main stage, free official lanyard, and dedicated VIP entry lane.'
+          : 'Akses terdekat panggung utama, free official lanyard, dan jalur masuk VIP khusus.',
       },
       {
         id: (idx + 1) * 10 + 2,
         event_id: idx + 1,
-        nama_kategori: 'FESTIVAL REGULER',
+        nama_kategori: isEn ? 'REGULAR FESTIVAL' : 'FESTIVAL REGULER',
         harga: m.startingPrice,
         kuota_total: 2000,
         kuota_tersedia: m.status === 'SOLD_OUT' ? 0 : 350,
         kuota_terjual: 1650,
         max_per_order: 6,
-        deskripsi: 'Lantai dansa konser utama, akses stan kuliner & official merchandise booth.',
+        deskripsi: isEn
+          ? 'Main concert dance floor with direct access to culinary booths & official merch stands.'
+          : 'Lantai dansa konser utama, akses stan kuliner & official merchandise booth.',
       },
       {
         id: (idx + 1) * 10 + 3,
         event_id: idx + 1,
-        nama_kategori: 'TRIBUN DUDUK (CAT 1)',
+        nama_kategori: isEn ? 'SEATED TRIBUNE (CAT 1)' : 'TRIBUN DUDUK (CAT 1)',
         harga: m.startingPrice * 0.8,
         kuota_total: 1000,
         kuota_tersedia: m.status === 'SOLD_OUT' ? 0 : 200,
         kuota_terjual: 800,
         max_per_order: 6,
-        deskripsi: 'Tempat duduk bernomor di tribun atas dengan pandangan panggung menyeluruh.',
+        deskripsi: isEn
+          ? 'Numbered upper-tribune seating with a sweeping full-arena stage view.'
+          : 'Tempat duduk bernomor di tribun atas dengan pandangan panggung menyeluruh.',
       },
     ],
     lineup: [
@@ -274,16 +284,37 @@ function mapMockEventsToBackend(): BackendEvent[] {
       { name: 'Opening Stage Band', role: 'Opening', time: '18:00 WIB' },
     ],
     rundown: [
-      { time: '16:00 WIB', title: 'Open Gate & Wristband Exchange', description: 'Pintu gerbang dibuka, penukaran gelang digital.' },
-      { time: '18:00 WIB', title: 'Opening Act Performance', description: 'Penampilan pembuka menghangatkan arena.' },
-      { time: '20:30 WIB', title: 'Main Headline Concert Show', description: 'Dentuman panggung utama dimulai.' },
+      {
+        time: '16:00 WIB',
+        title: 'Open Gate & Wristband Exchange',
+        description: isEn ? 'Venue gates open and digital wristband check-in begins.' : 'Pintu gerbang dibuka, penukaran gelang digital.',
+      },
+      {
+        time: '18:00 WIB',
+        title: 'Opening Act Performance',
+        description: isEn ? 'Opening act warms up the arena crowd.' : 'Penampilan pembuka menghangatkan arena.',
+      },
+      {
+        time: '20:30 WIB',
+        title: 'Main Headline Concert Show',
+        description: isEn ? 'Main headline concert show kicks off.' : 'Dentuman panggung utama dimulai.',
+      },
     ],
-    facilities: ['Musholla Luas', 'Tim Medis 24 Jam', 'Area Parkir Mobil & Motor', 'Food & Beverage Zone', 'Jalur Khusus Kursi Roda'],
-    rules: [
-      'Dilarang membawa senjata tajam, kembang api, atau zat terlarang.',
-      'Dilarang membawa kamera profesional (DSLR/Mirrorless) tanpa ID pers resmi.',
-      'Wajib membawa identitas diri asli (KTP/SIM/Paspor) yang cocok dengan nama akun.',
-      'Tiket yang sudah dibeli sah dan tidak dapat ditukar atau diuangkan kembali kecuali konser dibatalkan.',
-    ],
+    facilities: isEn
+      ? ['Spacious Prayer Room', '24/7 Medical Team', 'Car & Motorcycle Parking', 'Food & Beverage Zone', 'Wheelchair Accessible Lane']
+      : ['Musholla Luas', 'Tim Medis 24 Jam', 'Area Parkir Mobil & Motor', 'Food & Beverage Zone', 'Jalur Khusus Kursi Roda'],
+    rules: isEn
+      ? [
+          'Sharp weapons, fireworks, and prohibited substances are strictly forbidden.',
+          'Professional cameras (DSLR/Mirrorless) are not allowed without official press credentials.',
+          'Attendees must present a valid government ID (KTP/SIM/Passport) matching their account name.',
+          'Purchased tickets are valid and non-refundable or non-exchangeable unless the concert is cancelled.',
+        ]
+      : [
+          'Dilarang membawa senjata tajam, kembang api, atau zat terlarang.',
+          'Dilarang membawa kamera profesional (DSLR/Mirrorless) tanpa ID pers resmi.',
+          'Wajib membawa identitas diri asli (KTP/SIM/Paspor) yang cocok dengan nama akun.',
+          'Tiket yang sudah dibeli sah dan tidak dapat ditukar atau diuangkan kembali kecuali konser dibatalkan.',
+        ],
   }));
 }
