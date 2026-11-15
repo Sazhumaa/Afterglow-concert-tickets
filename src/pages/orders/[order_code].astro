@@ -33,7 +33,7 @@ import Footer from '../../components/landing/Footer.astro';
             SELESAIKAN PEMBAYARAN TIKET
           </h1>
           <p class="text-xs text-neutral-600 dark:text-muted-gray">
-            Kode Transaksi: <strong id="order-code-display" class="font-mono text-neutral-950 dark:text-soft-white tracking-wider">ORD-XXXX</strong>
+            <span data-i18n="orderCheckout.txCodeLabel">Kode Transaksi:</span> <strong id="order-code-display" class="font-mono text-neutral-950 dark:text-soft-white tracking-wider">ORD-XXXX</strong>
           </p>
         </div>
 
@@ -43,7 +43,7 @@ import Footer from '../../components/landing/Footer.astro';
           <span id="order-countdown-timer" class="font-display text-4xl text-electric-magenta tracking-widest animate-pulse">
             15:00
           </span>
-          <span class="text-[9px] text-neutral-500 dark:text-muted-gray mt-1 font-mono">Sebelum Kuota Dilepas</span>
+          <span data-i18n="orderCheckout.timerSub" class="text-[9px] text-neutral-500 dark:text-muted-gray mt-1 font-mono">Sebelum Kuota Dilepas</span>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ import Footer from '../../components/landing/Footer.astro';
           <div>
             <h3 id="order-event-title" class="font-bold text-lg text-neutral-950 dark:text-soft-white">Nama Konser Musik</h3>
             <p id="order-event-venue" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Gelora Bung Karno Stadium, Jakarta</p>
-            <p id="order-event-date" class="text-xs text-electric-magenta font-mono font-semibold mt-1">Sabtu, 14 Nov 2026 • 19:00 WIB</p>
+            <p id="order-event-date" class="text-xs text-electric-magenta font-mono font-semibold mt-1">-</p>
           </div>
         </div>
 
@@ -78,28 +78,28 @@ import Footer from '../../components/landing/Footer.astro';
         <!-- Applied Promo Badge (Shown when voucher was attached at checkout) -->
         <div id="order-voucher-badge" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">Kode Promo Diterapkan</span>
+            <span data-i18n="orderCheckout.voucherTag" class="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">Kode Promo Diterapkan</span>
             <strong id="order-voucher-code" class="font-mono text-sm text-neutral-950 dark:text-soft-white"></strong>
           </div>
-          <span class="px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">ACTIVE</span>
+          <span data-i18n="orderCheckout.voucherActive" class="px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">ACTIVE</span>
         </div>
 
         <!-- Transparent Price Breakdown (5% Platform Fee) -->
         <div class="space-y-2 py-4 border-t border-b border-neutral-200 dark:border-white/10 text-xs font-mono">
           <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-            <span>Subtotal Tiket:</span>
+            <span data-i18n="orderCheckout.subtotalLabel">Subtotal Tiket:</span>
             <span id="order-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
           </div>
           <div id="order-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
-            <span>Potongan Diskon Voucher:</span>
+            <span data-i18n="orderCheckout.discountLabel">Potongan Diskon Voucher:</span>
             <span id="order-discount-amount">- Rp 0</span>
           </div>
           <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-            <span>Platform & Escrow Fee (5%):</span>
+            <span data-i18n="orderCheckout.feeLabel">Platform & Escrow Fee (5%):</span>
             <span id="order-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
           </div>
           <div class="flex justify-between text-base font-bold pt-3 border-t border-neutral-200 dark:border-white/10">
-            <span class="text-neutral-950 dark:text-soft-white font-sans">Total Pembayaran Lunas:</span>
+            <span data-i18n="orderCheckout.totalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Pembayaran Lunas:</span>
             <span id="order-final-amount" class="font-display text-3xl text-electric-magenta">Rp 0</span>
           </div>
         </div>
@@ -118,7 +118,7 @@ import Footer from '../../components/landing/Footer.astro';
               rel="noopener noreferrer"
               class="w-full py-4 px-6 rounded-2xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01]"
             >
-              <span>LANJUTKAN BAYAR VIA XENDIT INVOICE (QRIS / VA / E-WALLET)</span>
+              <span data-i18n="orderCheckout.xenditPayBtn">LANJUTKAN BAYAR VIA XENDIT INVOICE (QRIS / VA / E-WALLET)</span>
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
@@ -126,6 +126,7 @@ import Footer from '../../components/landing/Footer.astro';
             <button
               id="check-status-btn"
               type="button"
+              data-i18n="orderCheckout.checkStatusBtn"
               class="w-full py-3 px-6 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-xs font-bold tracking-wider uppercase transition-all"
             >
               Saya Sudah Bayar — Cek Status Transaksi Sekarang
@@ -138,7 +139,7 @@ import Footer from '../../components/landing/Footer.astro';
             type="button" 
             class="hidden w-full py-4 px-6 rounded-2xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
           >
-            <span class="btn-text">⚡ SIMULASIKAN PEMBAYARAN INSTAN (MOCK PAY)</span>
+            <span class="btn-text" data-i18n="orderCheckout.mockPayBtn">⚡ SIMULASIKAN PEMBAYARAN INSTAN (MOCK PAY)</span>
             <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -149,6 +150,7 @@ import Footer from '../../components/landing/Footer.astro';
           <button 
             id="cancel-order-btn" 
             type="button" 
+            data-i18n="orderCheckout.cancelOrderBtn"
             class="w-full py-3 px-6 rounded-2xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-500/40 text-xs font-semibold tracking-wider uppercase transition-colors"
           >
             Batalkan Pesanan Ini (Kembalikan Kuota)
@@ -164,30 +166,30 @@ import Footer from '../../components/landing/Footer.astro';
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
-      <h2 id="order-closed-title" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">SESI RESERVASI TELAH BERAKHIR</h2>
-      <p id="order-closed-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <h2 id="order-closed-title" data-i18n="orderCheckout.closedExpiredTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">SESI RESERVASI TELAH BERAKHIR</h2>
+      <p id="order-closed-desc" data-i18n="orderCheckout.closedExpiredDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
         Batas waktu pembayaran 15 menit telah habis dan kuota tiket telah dikembalikan ke katalog publik secara otomatis.
       </p>
 
       <div id="order-late-payment-box" class="hidden mb-6 p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/40 text-left space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <span data-i18n="orderCheckout.lateBoxTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
             Perlindungan Dana Pembeli (Path B)
           </span>
           <span id="order-late-refund-status" class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 text-[10px] font-mono font-bold uppercase">
             PENDING
           </span>
         </div>
-        <p id="order-late-refund-reason" class="text-xs text-amber-900 dark:text-amber-100/90 leading-relaxed">
+        <p id="order-late-refund-reason" data-i18n="orderCheckout.lateBoxDesc" class="text-xs text-amber-900 dark:text-amber-100/90 leading-relaxed">
           Pembayaran masuk setelah batas reservasi berakhir. Dana otomatis dimasukkan ke antrean pengembalian dana platform.
         </p>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <a id="order-refund-track-link" href="/account?tab=refunds" class="hidden px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 border border-neutral-200 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+        <a id="order-refund-track-link" href="/account?tab=refunds" data-i18n="orderCheckout.trackRefund" class="hidden px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 border border-neutral-200 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
           Pantau Status Refund →
         </a>
-        <a href="/events" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <a href="/events" data-i18n="orderCheckout.findOtherTickets" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
           CARI TIKET LAIN
         </a>
       </div>
@@ -201,7 +203,7 @@ import Footer from '../../components/landing/Footer.astro';
         </svg>
       </div>
       <h2 data-i18n="ordersPage.paidTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">PEMBAYARAN LUNAS</h2>
-      <p class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <p data-i18n="orderCheckout.paidDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
         Tiket konser Anda telah terbit. Buka kuitansi resmi atau kirim ulang E-Ticket ke email akun Anda.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
@@ -222,13 +224,13 @@ import Footer from '../../components/landing/Footer.astro';
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
         </svg>
       </div>
-      <h2 id="order-error-title" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">ORDER TIDAK DAPAT DIMUAT</h2>
+      <h2 id="order-error-title" data-i18n="orderCheckout.errDefaultTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">ORDER TIDAK DAPAT DIMUAT</h2>
       <p id="order-error-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6"></p>
       <div class="flex flex-wrap justify-center gap-3">
-        <button id="order-login-btn" type="button" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <button id="order-login-btn" type="button" data-i18n="orderCheckout.loginBtn" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
           Masuk Ke Akun
         </button>
-        <a href="/events" class="px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-900 dark:text-soft-white border border-neutral-200 dark:border-transparent font-bold text-xs uppercase tracking-wider transition-all">
+        <a href="/events" data-i18n="orderCheckout.backCatalog" class="px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-900 dark:text-soft-white border border-neutral-200 dark:border-transparent font-bold text-xs uppercase tracking-wider transition-all">
           Kembali ke Katalog
         </a>
       </div>
@@ -244,6 +246,7 @@ import Footer from '../../components/landing/Footer.astro';
   import { isAuthenticated } from '../../lib/auth';
   import { calculatePlatformFee } from '../../lib/events';
   import { escapeHtml, formatCountdown, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initOrderCheckout() {
     const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -298,6 +301,9 @@ import Footer from '../../components/landing/Footer.astro';
     let pollCount = 0;
     const MAX_POLLS = 40; // 40 x 3s = 2 minutes
     let isDisposed = false;
+    let currentOrderSnapshot: any = null;
+    let currentClosedSnapshot: { status: string; order?: any } | null = null;
+    let currentErrorRender: (() => void) | null = null;
 
     if (!orderCode) return () => {};
 
@@ -329,6 +335,7 @@ import Footer from '../../components/landing/Footer.astro';
     }
 
     async function loadOrderDetail() {
+      currentErrorRender = null;
       if (orderCode === 'demo') {
         renderOrder({
           order_code: 'ORD-UKK-DEMO-2026',
@@ -350,11 +357,13 @@ import Footer from '../../components/landing/Footer.astro';
       }
 
       if (!isAuthenticated()) {
-        showErrorState(
-          'AUTENTIKASI DIPERLUKAN',
-          'Masuk ke akun yang melakukan checkout untuk melihat detail pembayaran dan QR e-tiket order ini.',
-          true
-        );
+        currentErrorRender = () =>
+          showErrorState(
+            translate('orderCheckout.errAuthTitle'),
+            translate('orderCheckout.errAuthDesc'),
+            true
+          );
+        currentErrorRender();
         return;
       }
 
@@ -369,21 +378,33 @@ import Footer from '../../components/landing/Footer.astro';
 
         if (order.status === 'pending' && urlPaymentStatus === 'success' && !hasTriggeredInitialSync) {
           hasTriggeredInitialSync = true;
-          showFeedback('Memverifikasi status pembayaran langsung ke gateway Xendit...');
+          showFeedback(translate('orderCheckout.verifyingXendit'));
           await checkOrderStatusOnce(false, true);
         }
       } catch (err: any) {
         if (isDisposed) return;
         const status = err instanceof ApiError ? err.status : 0;
         if (status === 401 || status === 403) {
-          showErrorState('AKSES ORDER DITOLAK', err.message || 'Silakan login dengan akun pemilik order ini.', true);
+          currentErrorRender = () =>
+            showErrorState(
+              translate('orderCheckout.errAccessTitle'),
+              localizeApiError(err?.message, 'orderCheckout.errAccessDesc'),
+              true
+            );
+          currentErrorRender();
         } else {
-          showErrorState('ORDER TIDAK DITEMUKAN', err?.message || `Kode order ${orderCode} tidak tersedia.`);
+          currentErrorRender = () =>
+            showErrorState(
+              translate('orderCheckout.errNotFoundTitle'),
+              err?.message ? localizeApiError(err.message) : translate('orderCheckout.errNotFoundDesc', { code: orderCode })
+            );
+          currentErrorRender();
         }
       }
     }
 
     function renderClosedState(status: string, order?: any) {
+      currentClosedSnapshot = { status, order };
       content?.classList.add('hidden');
       expiredState?.classList.remove('hidden');
 
@@ -396,9 +417,7 @@ import Footer from '../../components/landing/Footer.astro';
           lateRefundStatus.textContent = String(order?.refund_status || 'pending').toUpperCase();
         }
         if (lateRefundReason) {
-          lateRefundReason.textContent =
-            order?.refund_reason ||
-            'Pembayaran masuk setelah batas reservasi 15 menit berakhir. Dana Anda otomatis masuk antrean pengembalian dana platform.';
+          lateRefundReason.textContent = order?.refund_reason || translate('orderCheckout.lateBoxDesc');
         }
       } else {
         latePaymentBox?.classList.add('hidden');
@@ -406,34 +425,34 @@ import Footer from '../../components/landing/Footer.astro';
       }
 
       if (status === 'cancelled') {
-        if (closedTitle) closedTitle.textContent = 'PESANAN TELAH DIBATALKAN';
-        if (closedDesc) closedDesc.textContent = 'Pesanan ini telah dibatalkan dan kuota tiketnya sudah dilepas kembali ke publik.';
+        if (closedTitle) closedTitle.textContent = translate('orderCheckout.closedCancelledTitle');
+        if (closedDesc) closedDesc.textContent = translate('orderCheckout.closedCancelledDesc');
       } else if (status === 'refunded') {
-        if (closedTitle) closedTitle.textContent = 'TRANSAKSI TELAH DI-REFUND';
-        if (closedDesc) closedDesc.textContent = 'Dana pembelian tiket telah masuk dalam proses pengembalian dana.';
+        if (closedTitle) closedTitle.textContent = translate('orderCheckout.closedRefundedTitle');
+        if (closedDesc) closedDesc.textContent = translate('orderCheckout.closedRefundedDesc');
       } else if (hasLatePayment) {
-        if (closedTitle) closedTitle.textContent = 'PEMBAYARAN TERLAMBAT // ANTREAN REFUND';
-        if (closedDesc) closedDesc.textContent = 'Waktu reservasi sudah habis saat pembayaran tiba di Xendit. Kuota dilepas dan dana otomatis dijadwalkan untuk refund.';
+        if (closedTitle) closedTitle.textContent = translate('orderCheckout.closedLateTitle');
+        if (closedDesc) closedDesc.textContent = translate('orderCheckout.closedLateDesc');
       } else {
-        if (closedTitle) closedTitle.textContent = 'SESI RESERVASI TELAH BERAKHIR';
-        if (closedDesc) closedDesc.textContent = 'Batas waktu pembayaran 15 menit telah habis dan kuota tiket telah dikembalikan secara otomatis.';
+        if (closedTitle) closedTitle.textContent = translate('orderCheckout.closedExpiredTitle');
+        if (closedDesc) closedDesc.textContent = translate('orderCheckout.closedExpiredDesc');
       }
     }
 
     orderResendBtn?.addEventListener('click', async () => {
       if (!orderCode || resendCooldown > 0) return;
       orderResendBtn.disabled = true;
-      orderResendBtn.textContent = 'Mengirim...';
+      orderResendBtn.textContent = translate('orderCheckout.resending');
       try {
         await api.post(`/orders/${orderCode}/resend`, {});
         if (orderResendFeedback) {
-          orderResendFeedback.textContent = 'E-Ticket berhasil dijadwalkan untuk dikirim ulang ke email Anda.';
+          orderResendFeedback.textContent = translate('orderCheckout.resendSuccess');
           orderResendFeedback.className = 'mt-4 px-4 py-2.5 rounded-xl border text-xs font-mono bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-700 dark:text-emerald-300';
           orderResendFeedback.classList.remove('hidden');
         }
         resendCooldown = 60;
         clearInterval(resendTimer);
-        orderResendBtn.textContent = `Kirim Ulang (${resendCooldown}d)`;
+        orderResendBtn.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldown });
         resendTimer = setInterval(() => {
           if (isDisposed) {
             clearInterval(resendTimer);
@@ -443,23 +462,24 @@ import Footer from '../../components/landing/Footer.astro';
           if (resendCooldown <= 0) {
             clearInterval(resendTimer);
             orderResendBtn.disabled = false;
-            orderResendBtn.textContent = 'Kirim Ulang E-Ticket';
+            orderResendBtn.textContent = translate('ordersPage.resendBtn');
           } else {
-            orderResendBtn.textContent = `Kirim Ulang (${resendCooldown}d)`;
+            orderResendBtn.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldown });
           }
         }, 1000);
       } catch (err: any) {
         if (orderResendFeedback) {
-          orderResendFeedback.textContent = err?.message || 'Gagal mengirim ulang E-Ticket.';
+          orderResendFeedback.textContent = localizeApiError(err?.message, 'orderCheckout.resendFail');
           orderResendFeedback.className = 'mt-4 px-4 py-2.5 rounded-xl border text-xs font-mono bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300';
           orderResendFeedback.classList.remove('hidden');
         }
         orderResendBtn.disabled = false;
-        orderResendBtn.textContent = 'Kirim Ulang E-Ticket';
+        orderResendBtn.textContent = translate('ordersPage.resendBtn');
       }
     });
 
     function renderOrder(order: any) {
+      currentOrderSnapshot = order;
       skeleton?.classList.add('hidden');
       errorState?.classList.add('hidden');
 
@@ -483,7 +503,7 @@ import Footer from '../../components/landing/Footer.astro';
 
       const urlPaymentStatus = new URLSearchParams(window.location.search).get('status');
       if (urlPaymentStatus === 'failed') {
-        showFeedback('Pembayaran di Xendit dibatalkan atau gagal. Silakan coba lagi sebelum waktu reservasi berakhir.', true);
+        showFeedback(translate('orderCheckout.xenditFailed'), true);
       }
 
       content?.classList.remove('hidden');
@@ -500,12 +520,16 @@ import Footer from '../../components/landing/Footer.astro';
             const unitPrice = Number(item.harga_per_tiket ?? item.price ?? item.harga ?? 0);
             const qty = Number(item.qty || 1);
             const sub = Number(item.subtotal ?? unitPrice * qty);
-            const catName = item.nama_kategori || item.category_name || 'Tiket Konser';
+            const catName = item.nama_kategori || item.category_name || 'Concert Ticket';
+            const metaText = translate('orderCheckout.ticketRowMeta', {
+              qty,
+              price: formatRupiah(unitPrice),
+            });
             return `
               <div class="flex items-center justify-between p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/5 text-xs">
                 <div>
                   <span class="font-bold text-neutral-950 dark:text-soft-white block">${escapeHtml(catName)}</span>
-                  <span class="text-neutral-600 dark:text-muted-gray">${qty} tiket × ${escapeHtml(formatRupiah(unitPrice))}</span>
+                  <span class="text-neutral-600 dark:text-muted-gray">${escapeHtml(metaText)}</span>
                 </div>
                 <span class="font-mono font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(sub))}</span>
               </div>
@@ -545,7 +569,7 @@ import Footer from '../../components/landing/Footer.astro';
             xenditLink.classList.remove('hidden');
           } else {
             xenditLink.classList.add('hidden');
-            showFeedback('Link invoice Xendit tidak tersedia untuk order ini. Klik Cek Status untuk memuat ulang.');
+            showFeedback(translate('orderCheckout.noXenditLink'));
           }
         }
       } else {
@@ -557,7 +581,7 @@ import Footer from '../../components/landing/Footer.astro';
         startCountdown(order.payment_expires_at, order);
       }
 
-      if (orderCode !== 'demo') {
+      if (orderCode !== 'demo' && !pollingInterval) {
         startPolling();
       }
     }
@@ -624,14 +648,14 @@ import Footer from '../../components/landing/Footer.astro';
         }
         if (manual || forceSync) {
           const gwInfo = invoiceStatus ? ` (Gateway: ${invoiceStatus})` : '';
-          showFeedback(`Status order masih PENDING${gwInfo} menunggu konfirmasi pembayaran. Selesaikan invoice lalu cek lagi.`);
+          showFeedback(translate('orderCheckout.stillPending', { gw: gwInfo }));
         }
       } catch (err: any) {
         if (closeOnPendingExpired) {
           renderClosedState('expired');
           return;
         }
-        if (manual || forceSync) showFeedback(err?.message || 'Gagal menyinkronkan status pembayaran.', true);
+        if (manual || forceSync) showFeedback(localizeApiError(err?.message, 'orderCheckout.syncErr'), true);
       }
     }
 
@@ -643,7 +667,7 @@ import Footer from '../../components/landing/Footer.astro';
         pollCount++;
         if (pollCount > MAX_POLLS) {
           clearInterval(pollingInterval);
-          showFeedback('Pengecekan otomatis dijeda sementara (2 menit). Klik "Saya Sudah Bayar" setelah transfer selesai.');
+          showFeedback(translate('orderCheckout.pollPaused'));
           return;
         }
         await checkOrderStatusOnce(false);
@@ -655,10 +679,10 @@ import Footer from '../../components/landing/Footer.astro';
       if (!checkStatusBtn || checkStatusCooldown) return;
       checkStatusCooldown = true;
       checkStatusBtn.disabled = true;
-      checkStatusBtn.textContent = 'Menyinkronkan ke Gateway...';
+      checkStatusBtn.textContent = translate('orderCheckout.syncingGateway');
       await checkOrderStatusOnce(true, true);
       if (isDisposed) return;
-      checkStatusBtn.textContent = 'Saya Sudah Bayar — Cek Status Transaksi Sekarang';
+      checkStatusBtn.textContent = translate('orderCheckout.checkStatusBtn');
       setTimeout(() => {
         checkStatusCooldown = false;
         if (checkStatusBtn && !isDisposed) checkStatusBtn.disabled = false;
@@ -681,7 +705,7 @@ import Footer from '../../components/landing/Footer.astro';
         window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
         window.location.href = `/orders/${orderCode}/receipt`;
       } catch (err: any) {
-        showFeedback(err?.message || 'Gagal memproses mock payment.', true);
+        showFeedback(localizeApiError(err?.message, 'orderCheckout.mockPayErr'), true);
         mockPayBtn.disabled = false;
         text?.classList.remove('opacity-50');
         spinner?.classList.add('hidden');
@@ -689,7 +713,7 @@ import Footer from '../../components/landing/Footer.astro';
     });
 
     cancelBtn?.addEventListener('click', async () => {
-      const confirmCancel = confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Kuota tiket akan langsung dilepas.');
+      const confirmCancel = confirm(translate('orderCheckout.cancelConfirm'));
       if (!confirmCancel) return;
 
       if (orderCode === 'demo') {
@@ -705,7 +729,7 @@ import Footer from '../../components/landing/Footer.astro';
         window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
         renderClosedState('cancelled');
       } catch (err: any) {
-        showFeedback(err?.message || 'Gagal membatalkan pesanan.', true);
+        showFeedback(localizeApiError(err?.message, 'orderCheckout.cancelErr'), true);
         cancelBtn.disabled = false;
       }
     });
@@ -713,7 +737,16 @@ import Footer from '../../components/landing/Footer.astro';
     const onAuthChanged = () => {
       loadOrderDetail();
     };
+    const onLangChanged = () => {
+      if (currentErrorRender) currentErrorRender();
+      else if (currentClosedSnapshot) renderClosedState(currentClosedSnapshot.status, currentClosedSnapshot.order);
+      else if (currentOrderSnapshot) renderOrder(currentOrderSnapshot);
+      if (orderResendBtn && resendCooldown > 0) {
+        orderResendBtn.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldown });
+      }
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
 
     loadOrderDetail();
 
@@ -723,6 +756,7 @@ import Footer from '../../components/landing/Footer.astro';
       clearInterval(pollingInterval);
       clearInterval(resendTimer);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 

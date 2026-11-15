@@ -24,16 +24,16 @@ import Footer from '../../../components/landing/Footer.astro';
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       </div>
-      <h2 id="receipt-error-title" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">KUITANSI TIDAK TERSEDIA</h2>
+      <h2 id="receipt-error-title" data-i18n="orderReceipt.errTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">KUITANSI TIDAK TERSEDIA</h2>
       <p id="receipt-error-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6"></p>
       <div class="flex flex-wrap justify-center gap-3">
-        <a id="receipt-pay-link" href="#" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <a id="receipt-pay-link" href="#" data-i18n="orderReceipt.finishPay" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
           Selesaikan Pembayaran
         </a>
-        <button id="receipt-login-btn" type="button" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <button id="receipt-login-btn" type="button" data-i18n="orderReceipt.loginBtn" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
           Masuk Ke Akun
         </button>
-        <a href="/account?tab=orders" class="px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-900 dark:text-soft-white border border-neutral-200 dark:border-transparent font-bold text-xs uppercase tracking-wider transition-all">
+        <a href="/account?tab=orders" data-i18n="orderReceipt.viewOrders" class="px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-900 dark:text-soft-white border border-neutral-200 dark:border-transparent font-bold text-xs uppercase tracking-wider transition-all">
           Lihat Riwayat Order
         </a>
       </div>
@@ -63,7 +63,7 @@ import Footer from '../../../components/landing/Footer.astro';
           </svg>
           <div class="leading-tight">
             <span data-i18n="receiptPage.statusLabel" class="text-[10px] font-mono tracking-widest uppercase block">STATUS TRANSAKSI</span>
-            <span id="receipt-status-text" class="font-display text-2xl tracking-wider">LUNAS // PAID</span>
+            <span id="receipt-status-text" data-i18n="orderReceipt.statusPaid" class="font-display text-2xl tracking-wider">LUNAS // PAID</span>
           </div>
         </div>
       </div>
@@ -71,19 +71,19 @@ import Footer from '../../../components/landing/Footer.astro';
       <!-- Transaction Meta Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 py-8 border-b border-neutral-200 dark:border-white/10 print:border-black/20 text-xs font-mono">
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">KODE ORDER:</span>
+          <span data-i18n="orderReceipt.metaOrderCode" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">KODE ORDER:</span>
           <strong id="receipt-order-code" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">ORD-XXXX</strong>
         </div>
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">TANGGAL LUNAS:</span>
+          <span data-i18n="orderReceipt.metaPaidDate" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">TANGGAL LUNAS:</span>
           <strong id="receipt-paid-at" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">-</strong>
         </div>
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">METODE BAYAR:</span>
+          <span data-i18n="orderReceipt.metaMethod" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">METODE BAYAR:</span>
           <strong id="receipt-channel" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">MOCK PAY</strong>
         </div>
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">PEMBELI:</span>
+          <span data-i18n="orderReceipt.metaBuyer" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">PEMBELI:</span>
           <strong id="receipt-buyer-email" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5 truncate">-</strong>
         </div>
       </div>
@@ -105,10 +105,10 @@ import Footer from '../../../components/landing/Footer.astro';
         <table class="w-full text-xs">
           <thead>
             <tr class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 font-mono border-b border-neutral-200 dark:border-white/10 print:border-black/20 pb-2">
-              <th class="text-left font-semibold pb-2">KATEGORI TIKET</th>
-              <th class="text-center font-semibold pb-2">QTY</th>
-              <th class="text-right font-semibold pb-2">HARGA SATUAN</th>
-              <th class="text-right font-semibold pb-2">SUBTOTAL</th>
+              <th data-i18n="orderReceipt.colCategory" class="text-left font-semibold pb-2">KATEGORI TIKET</th>
+              <th data-i18n="orderReceipt.colQty" class="text-center font-semibold pb-2">QTY</th>
+              <th data-i18n="orderReceipt.colUnitPrice" class="text-right font-semibold pb-2">HARGA SATUAN</th>
+              <th data-i18n="orderReceipt.colSubtotal" class="text-right font-semibold pb-2">SUBTOTAL</th>
             </tr>
           </thead>
           <tbody id="receipt-items-tbody" class="divide-y divide-neutral-200 dark:divide-white/5 print:divide-black/10">
@@ -120,26 +120,26 @@ import Footer from '../../../components/landing/Footer.astro';
       <!-- Financial Totals -->
       <div class="py-6 border-b border-neutral-200 dark:border-white/10 print:border-black/20 space-y-2 text-xs font-mono">
         <div class="flex justify-between text-neutral-600 dark:text-muted-gray print:text-neutral-600">
-          <span>Subtotal Tiket:</span>
+          <span data-i18n="orderReceipt.subtotalLabel">Subtotal Tiket:</span>
           <span id="receipt-subtotal" class="text-neutral-950 dark:text-soft-white print:text-black font-semibold">Rp 0</span>
         </div>
         <div id="receipt-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400 print:text-emerald-700">
-          <span>Diskon Voucher (<span id="receipt-voucher-code"></span>):</span>
+          <span><span data-i18n="orderReceipt.discountLabel">Diskon Voucher</span> (<span id="receipt-voucher-code"></span>):</span>
           <span id="receipt-discount" class="font-semibold">-Rp 0</span>
         </div>
         <div class="flex justify-between text-neutral-600 dark:text-muted-gray print:text-neutral-600">
-          <span>Platform & Escrow Convenience Fee (5%):</span>
+          <span data-i18n="orderReceipt.feeLabel">Platform & Escrow Convenience Fee (5%):</span>
           <span id="receipt-platform-fee" class="text-neutral-950 dark:text-soft-white print:text-black font-semibold">Rp 0</span>
         </div>
         <div class="flex justify-between text-sm font-bold pt-3 border-t border-neutral-200 dark:border-white/10 print:border-black/20">
-          <span class="text-neutral-950 dark:text-soft-white print:text-black font-sans">TOTAL TELAH DIBAYAR:</span>
+          <span data-i18n="orderReceipt.totalPaidLabel" class="text-neutral-950 dark:text-soft-white print:text-black font-sans">TOTAL TELAH DIBAYAR:</span>
           <span id="receipt-total-paid" class="font-display text-3xl text-electric-magenta print:text-pink-700">Rp 0</span>
         </div>
       </div>
 
       <!-- Issued Ticket Codes Summary -->
       <div id="receipt-tickets-box" class="hidden py-5 border-b border-neutral-200 dark:border-white/10 print:border-black/20">
-        <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block mb-2">
+        <span data-i18n="orderReceipt.issuedTicketsLabel" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block mb-2">
           E-TIKET DITERBITKAN:
         </span>
         <div id="receipt-ticket-codes" class="flex flex-wrap gap-2"></div>
@@ -147,10 +147,10 @@ import Footer from '../../../components/landing/Footer.astro';
 
       <!-- Escrow Guarantee & Legal Disclaimer -->
       <div class="pt-6 text-[11px] text-neutral-500 dark:text-muted-gray print:text-neutral-500 space-y-2">
-        <p>
-          🛡️ <strong>Garansi Perlindungan Escrow AFTERGLOW</strong>: Dana pembayaran Anda disimpan aman dalam rekening bersama penampungan platform dan baru akan dicairkan ke promotor setelah konser berhasil digelar.
+        <p data-i18n="orderReceipt.escrowGuarantee">
+          Garansi Perlindungan Escrow AFTERGLOW: Dana pembayaran Anda disimpan aman dalam rekening bersama penampungan platform dan baru akan dicairkan ke promotor setelah konser berhasil digelar.
         </p>
-        <p>
+        <p data-i18n="orderReceipt.legalDisclaimer">
           Dokumen kuitansi ini diterbitkan secara elektronik oleh sistem komputerisasi AFTERGLOW dan merupakan bukti transaksi yang sah menurut ketentuan undang-undang perpajakan dan perdagangan elektronik Republik Indonesia.
         </p>
       </div>
@@ -166,7 +166,7 @@ import Footer from '../../../components/landing/Footer.astro';
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
-            <span>Cetak Kuitansi</span>
+            <span data-i18n="orderReceipt.printBtn">Cetak Kuitansi</span>
           </button>
 
           <button
@@ -174,7 +174,7 @@ import Footer from '../../../components/landing/Footer.astro';
             type="button"
             class="hidden flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
           >
-            <span>Kirim Ulang E-Ticket</span>
+            <span data-i18n="orderReceipt.resendBtn">Kirim Ulang E-Ticket</span>
           </button>
 
           <a 
@@ -187,12 +187,13 @@ import Footer from '../../../components/landing/Footer.astro';
             <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <span>Simpan Kalender</span>
+            <span data-i18n="orderReceipt.saveCalBtn">Simpan Kalender</span>
           </a>
         </div>
 
         <a 
           href="/tickets" 
+          data-i18n="orderReceipt.openTicketsBtn"
           class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider text-center hover:shadow-magenta-glow transition-all hover:scale-105 active:scale-95"
         >
           BUKA E-TIKET SAYA (QR SCAN) →
@@ -212,6 +213,7 @@ import Footer from '../../../components/landing/Footer.astro';
   import { isAuthenticated } from '../../../lib/auth';
   import { calculatePlatformFee } from '../../../lib/events';
   import { escapeHtml, formatRupiah, formatDateIndo, getGoogleCalendarUrl } from '../../../lib/formatters';
+  import { localizeApiError, translate } from '../../../scripts/i18n';
 
   function initReceipt() {
     const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -251,6 +253,8 @@ import Footer from '../../../components/landing/Footer.astro';
     let isDisposed = false;
     let resendCooldownTimer: any = null;
     let resendCooldownLeft = 0;
+    let currentReceiptSnapshot: any = null;
+    let currentErrorRender: (() => void) | null = null;
 
     function setResendFeedback(msg: string, isError = false) {
       if (!resendFeedback) return;
@@ -269,7 +273,7 @@ import Footer from '../../../components/landing/Footer.astro';
       if (!resendBtn) return;
       resendBtn.disabled = true;
       const label = resendBtn.querySelector('span');
-      if (label) label.textContent = `Kirim Ulang (${resendCooldownLeft}d)`;
+      if (label) label.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldownLeft });
       resendCooldownTimer = setInterval(() => {
         if (isDisposed) {
           clearInterval(resendCooldownTimer);
@@ -279,9 +283,9 @@ import Footer from '../../../components/landing/Footer.astro';
         if (resendCooldownLeft <= 0) {
           clearInterval(resendCooldownTimer);
           resendBtn.disabled = false;
-          if (label) label.textContent = 'Kirim Ulang E-Ticket';
+          if (label) label.textContent = translate('orderReceipt.resendBtn');
         } else if (label) {
-          label.textContent = `Kirim Ulang (${resendCooldownLeft}d)`;
+          label.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldownLeft });
         }
       }, 1000);
     }
@@ -290,14 +294,14 @@ import Footer from '../../../components/landing/Footer.astro';
       if (!orderCode || orderCode === 'demo' || resendCooldownLeft > 0) return;
       resendBtn.disabled = true;
       const label = resendBtn.querySelector('span');
-      if (label) label.textContent = 'Mengirim...';
+      if (label) label.textContent = translate('orderCheckout.resending');
       try {
         await api.post(`/orders/${orderCode}/resend`, {});
-        setResendFeedback('E-Ticket & kuitansi resmi telah masuk antrean kirim ulang ke email Anda.');
+        setResendFeedback(translate('orderReceipt.resendSuccess'));
         startResendCooldown(60);
       } catch (err: any) {
-        setResendFeedback(err?.message || 'Gagal mengirim ulang E-Ticket. Coba lagi sebentar.', true);
-        if (label) label.textContent = 'Kirim Ulang E-Ticket';
+        setResendFeedback(localizeApiError(err?.message, 'orderReceipt.resendErr'), true);
+        if (label) label.textContent = translate('orderReceipt.resendBtn');
         resendBtn.disabled = false;
       }
     });
@@ -327,6 +331,7 @@ import Footer from '../../../components/landing/Footer.astro';
     if (!orderCode) return () => {};
 
     async function loadReceiptData() {
+      currentErrorRender = null;
       if (orderCode === 'demo') {
         const fee = calculatePlatformFee(1500000);
         renderReceipt({
@@ -349,7 +354,9 @@ import Footer from '../../../components/landing/Footer.astro';
       }
 
       if (!isAuthenticated()) {
-        showError('AUTENTIKASI DIPERLUKAN', 'Masuk ke akun pemilik pesanan untuk membuka kuitansi resmi.', true);
+        currentErrorRender = () =>
+          showError(translate('orderReceipt.errAuthTitle'), translate('orderReceipt.errAuthDesc'), true);
+        currentErrorRender();
         return;
       }
 
@@ -360,28 +367,54 @@ import Footer from '../../../components/landing/Footer.astro';
         if (isDisposed) return;
         const status = err instanceof ApiError ? err.status : 0;
         if (status === 401 || status === 403) {
-          showError('AKSES KUITANSI DITOLAK', err.message || 'Akun ini bukan pemilik order.', true, false);
+          currentErrorRender = () =>
+            showError(
+              translate('orderReceipt.errAccessTitle'),
+              localizeApiError(err?.message, 'orderReceipt.errAccessDesc'),
+              true,
+              false
+            );
+          currentErrorRender();
         } else if (status === 400 || status === 409) {
-          showError(
-            'PEMBAYARAN BELUM LUNAS',
-            err?.message || `Order ${orderCode} belum dibayar lunas sehingga kuitansi resmi belum dapat diterbitkan.`,
-            false,
-            true
-          );
+          currentErrorRender = () =>
+            showError(
+              translate('orderReceipt.errUnpaidTitle'),
+              err?.message
+                ? localizeApiError(err.message)
+                : translate('orderReceipt.errUnpaidDesc', { code: orderCode }),
+              false,
+              true
+            );
+          currentErrorRender();
         } else {
-          showError('KUITANSI TIDAK DITEMUKAN', err?.message || `Kuitansi untuk order ${orderCode} belum tersedia atau belum lunas.`, false, false);
+          currentErrorRender = () =>
+            showError(
+              translate('orderReceipt.errNotFoundTitle'),
+              err?.message
+                ? localizeApiError(err.message)
+                : translate('orderReceipt.errNotFoundDesc', { code: orderCode }),
+              false,
+              false
+            );
+          currentErrorRender();
         }
       }
     }
 
     function renderReceipt(data: any) {
+      currentReceiptSnapshot = data;
       if (data.status !== 'paid' && data.status !== 'refunded') {
-        showError(
-          'PEMBAYARAN BELUM LUNAS',
-          `Order ${data.order_code || orderCode} berstatus ${String(data.status || 'pending').toUpperCase()}. Selesaikan pembayaran terlebih dahulu untuk mencetak kuitansi resmi.`,
-          false,
-          data.status === 'pending'
-        );
+        currentErrorRender = () =>
+          showError(
+            translate('orderReceipt.errUnpaidTitle'),
+            translate('orderReceipt.errUnpaidStatusDesc', {
+              code: data.order_code || orderCode,
+              status: String(data.status || 'pending').toUpperCase(),
+            }),
+            false,
+            data.status === 'pending'
+          );
+        currentErrorRender();
         return;
       }
 
@@ -399,10 +432,10 @@ import Footer from '../../../components/landing/Footer.astro';
       if (statusBadge && statusText) {
         if (data.status === 'refunded') {
           statusBadge.className = 'flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 print:text-amber-700 print:border-amber-600 shadow-sm dark:shadow-lg';
-          statusText.textContent = 'REFUNDED';
+          statusText.textContent = translate('orderReceipt.statusRefunded');
         } else {
           statusBadge.className = 'flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400 print:text-emerald-700 print:border-emerald-600 shadow-sm dark:shadow-lg';
-          statusText.textContent = 'LUNAS // PAID';
+          statusText.textContent = translate('orderReceipt.statusPaid');
         }
       }
 
@@ -492,13 +525,23 @@ import Footer from '../../../components/landing/Footer.astro';
     }
 
     const onAuthChanged = () => loadReceiptData();
+    const onLangChanged = () => {
+      if (currentErrorRender) currentErrorRender();
+      else if (currentReceiptSnapshot) renderReceipt(currentReceiptSnapshot);
+      const label = resendBtn?.querySelector('span');
+      if (label && resendCooldownLeft > 0) {
+        label.textContent = translate('orderCheckout.resendCooldown', { sec: resendCooldownLeft });
+      }
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
     loadReceiptData();
 
     return () => {
       isDisposed = true;
       clearInterval(resendCooldownTimer);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 

@@ -84,6 +84,7 @@ function getEventStatus(event: BackendEvent) {
       <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar" id="category-filter-group">
         <button 
           data-category="all" 
+          data-i18n="eventsCatalog.allGenreBtn"
           class={`cat-filter-btn px-5 py-2 rounded-full text-xs shrink-0 transition-all ${
             initialCategory === 'all'
               ? 'font-semibold bg-electric-magenta text-white shadow-magenta-glow'
@@ -112,12 +113,12 @@ function getEventStatus(event: BackendEvent) {
       <!-- Genre, City & Sort Selection -->
       <div class="flex flex-wrap items-center gap-3 shrink-0">
         <div class="flex items-center gap-2">
-          <span class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Genre:</span>
+          <span data-i18n="eventsCatalog.genreLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Genre:</span>
           <select
             id="events-genre-select"
             class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
           >
-            <option value="" selected={!initialGenre}>Semua Genre</option>
+            <option value="" data-i18n="eventsCatalog.allGenreOpt" selected={!initialGenre}>Semua Genre</option>
             {hasCustomGenre && <option value={initialGenre} selected>{initialGenre}</option>}
             {GENRE_PRESETS.map((g) => (
               <option value={g} selected={initialGenre.toLowerCase() === g.toLowerCase()}>{g}</option>
@@ -126,12 +127,12 @@ function getEventStatus(event: BackendEvent) {
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Kota:</span>
+          <span data-i18n="eventsCatalog.cityLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Kota:</span>
           <select 
             id="events-city-select" 
             class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
           >
-            <option value="" selected={!initialKota}>Semua Kota</option>
+            <option value="" data-i18n="eventsCatalog.allCityOpt" selected={!initialKota}>Semua Kota</option>
             {hasCustomCity && <option value={initialKota} selected>{initialKota}</option>}
             {CITY_PRESETS.map((city) => (
               <option value={city} selected={initialKota.toLowerCase() === city.toLowerCase()}>{city}</option>
@@ -140,14 +141,14 @@ function getEventStatus(event: BackendEvent) {
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Urutkan:</span>
+          <span data-i18n="eventsCatalog.sortLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Urutkan:</span>
           <select 
             id="events-sort-select" 
             class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
           >
-            <option value="terdekat" selected={initialSort === 'terdekat'}>Terdekat</option>
-            <option value="terbaru" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
-            <option value="termurah" selected={initialSort === 'termurah'}>Harga Termurah</option>
+            <option value="terdekat" data-i18n="eventsCatalog.sortNearest" selected={initialSort === 'terdekat'}>Terdekat</option>
+            <option value="terbaru" data-i18n="eventsCatalog.sortNewest" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
+            <option value="termurah" data-i18n="eventsCatalog.sortCheapest" selected={initialSort === 'termurah'}>Harga Termurah</option>
           </select>
         </div>
       </div>
@@ -177,19 +178,19 @@ function getEventStatus(event: BackendEvent) {
               <!-- Top Right Availability Badge -->
               <div class="absolute top-4 right-4">
                 {isSoldOut ? (
-                  <span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/80 text-white/80 border border-white/15 font-mono">
+                  <span data-i18n="eventsCatalog.badgeSoldOut" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/80 text-white/80 border border-white/15 font-mono">
                     HABIS TERJUAL
                   </span>
                 ) : isPaused ? (
-                  <span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/90 text-void-black border border-amber-300 font-mono">
+                  <span data-i18n="eventsCatalog.badgePaused" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/90 text-void-black border border-amber-300 font-mono">
                     DIJEDA
                   </span>
                 ) : isAlmostSold ? (
-                  <span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow font-mono">
+                  <span data-i18n="eventsCatalog.badgeAlmostSold" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow font-mono">
                     HAMPIR HABIS
                   </span>
                 ) : (
-                  <span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/55 backdrop-blur-md text-white border border-white/25 font-mono">
+                  <span data-i18n="eventsCatalog.badgeAvailable" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/55 backdrop-blur-md text-white border border-white/25 font-mono">
                     TERSEDIA
                   </span>
                 )}
@@ -211,7 +212,7 @@ function getEventStatus(event: BackendEvent) {
             <div class="p-6 flex flex-col flex-1 justify-between gap-5">
               <div>
                 <div class="flex items-center gap-2 text-xs text-electric-magenta font-semibold tracking-wider uppercase mb-2">
-                  <span>{formatDateIndo(event.tanggal_mulai, { showTime: false })}</span>
+                  <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai, { showTime: false })}</span>
                   <span>•</span>
                   <span class="truncate">{displayCity}</span>
                 </div>
@@ -237,7 +238,7 @@ function getEventStatus(event: BackendEvent) {
 
               <div class="pt-4 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between">
                 <div>
-                  <span class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">Mulai Dari</span>
+                  <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">Mulai Dari</span>
                   <span class="font-display text-2xl text-neutral-950 dark:text-soft-white">
                     {formatRupiah(event.min_price)}
                   </span>
@@ -249,6 +250,7 @@ function getEventStatus(event: BackendEvent) {
                     type="button" 
                     data-bookmark-id={event.id}
                     class="bookmark-btn w-9 h-9 rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 flex items-center justify-center text-neutral-500 dark:text-muted-gray hover:text-electric-magenta hover:border-electric-magenta/60 hover:bg-neutral-200/70 dark:hover:bg-white/10 transition-all"
+                    data-i18n-aria="eventsCatalog.wishlistAria"
                     aria-label="Simpan ke Wishlist"
                   >
                     <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -257,15 +259,16 @@ function getEventStatus(event: BackendEvent) {
                   </button>
 
                   {isSoldOut ? (
-                    <button disabled class="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray text-xs font-semibold uppercase tracking-wider cursor-not-allowed">
+                    <button disabled data-i18n="eventsCatalog.ctaSold" class="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray text-xs font-semibold uppercase tracking-wider cursor-not-allowed">
                       HABIS
                     </button>
                   ) : (
                     <a 
                       href={`/events/${event.id}`} 
+                      data-i18n={isPaused ? 'eventsCatalog.ctaView' : 'eventsCatalog.ctaWar'}
                       class="px-5 py-2.5 rounded-full bg-electric-magenta hover:shadow-magenta-glow text-white text-xs font-bold uppercase tracking-wider hover:scale-105 active:scale-95 transition-all"
                     >
-                      WAR TIKET
+                      {isPaused ? 'LIHAT' : 'WAR TIKET'}
                     </a>
                   )}
                 </div>
@@ -281,6 +284,7 @@ function getEventStatus(event: BackendEvent) {
       <button
         id="events-load-more-btn"
         type="button"
+        data-i18n="eventsCatalog.loadMore"
         class="px-7 py-3 rounded-full bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 hover:border-electric-magenta text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:text-electric-magenta shadow-sm dark:shadow-none transition-all"
       >
         Muat Lebih Banyak Konser ↓
@@ -295,13 +299,14 @@ function getEventStatus(event: BackendEvent) {
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
-      <h3 class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">KONSER TIDAK DITEMUKAN</h3>
-      <p class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto">
+      <h3 data-i18n="eventsCatalog.emptyTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">KONSER TIDAK DITEMUKAN</h3>
+      <p data-i18n="eventsCatalog.emptyDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto">
         Tidak ada jadwal konser yang cocok dengan kata kunci pencarianmu. Coba cari nama musisi lain atau reset filter.
       </p>
       <button
         type="button"
         id="events-reset-filter-btn"
+        data-i18n="eventsCatalog.resetFilter"
         class="mt-6 px-6 py-2.5 rounded-full bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider transition-all"
       >
         Reset Semua Filter
@@ -321,6 +326,7 @@ function getEventStatus(event: BackendEvent) {
   import { isAuthenticated } from '../../lib/auth';
   import { CATEGORY_SEARCH_MAP, fetchEvents, toggleBookmark, type BackendEvent } from '../../lib/events';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { translate } from '../../scripts/i18n';
 
   function renderCatalogCard(event: BackendEvent, isSaved: boolean): string {
     const isSoldOut = Boolean(event.is_sold_out || Number(event.available_quota) <= 0);
@@ -328,12 +334,12 @@ function getEventStatus(event: BackendEvent) {
     const isAlmostSold = !isSoldOut && !isPaused && Number(event.occupancy_percent || 0) >= 80;
 
     const statusBadge = isSoldOut
-      ? `<span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/80 text-white/80 border border-white/15 font-mono">HABIS TERJUAL</span>`
+      ? `<span data-i18n="eventsCatalog.badgeSoldOut" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/80 text-white/80 border border-white/15 font-mono">${escapeHtml(translate('eventsCatalog.badgeSoldOut'))}</span>`
       : isPaused
-      ? `<span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/90 text-void-black border border-amber-300 font-mono">DIJEDA</span>`
+      ? `<span data-i18n="eventsCatalog.badgePaused" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/90 text-void-black border border-amber-300 font-mono">${escapeHtml(translate('eventsCatalog.badgePaused'))}</span>`
       : isAlmostSold
-      ? `<span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow font-mono">HAMPIR HABIS</span>`
-      : `<span class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/55 backdrop-blur-md text-white border border-white/25 font-mono">TERSEDIA</span>`;
+      ? `<span data-i18n="eventsCatalog.badgeAlmostSold" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow font-mono">${escapeHtml(translate('eventsCatalog.badgeAlmostSold'))}</span>`
+      : `<span data-i18n="eventsCatalog.badgeAvailable" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/55 backdrop-blur-md text-white border border-white/25 font-mono">${escapeHtml(translate('eventsCatalog.badgeAvailable'))}</span>`;
 
     const cityLabel = event.kota || event.alamat.split(',')[1]?.trim() || event.alamat.split(',')[0] || '-';
     const bookmarkCls = isSaved
@@ -344,9 +350,10 @@ function getEventStatus(event: BackendEvent) {
       ? `<span class="px-2 py-1 rounded-md text-[10px] font-mono font-semibold uppercase bg-electric-magenta/85 text-white border border-white/15">${escapeHtml(event.genre)}</span>`
       : '';
 
+    const ctaKey = isPaused ? 'eventsCatalog.ctaView' : 'eventsCatalog.ctaWar';
     const actionCta = isSoldOut
-      ? `<button disabled class="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray text-xs font-semibold uppercase tracking-wider cursor-not-allowed">HABIS</button>`
-      : `<a href="/events/${event.id}" class="px-5 py-2.5 rounded-full bg-electric-magenta hover:shadow-magenta-glow text-white text-xs font-bold uppercase tracking-wider hover:scale-105 active:scale-95 transition-all">${isPaused ? 'LIHAT' : 'WAR TIKET'}</a>`;
+      ? `<button disabled data-i18n="eventsCatalog.ctaSold" class="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray text-xs font-semibold uppercase tracking-wider cursor-not-allowed">${escapeHtml(translate('eventsCatalog.ctaSold'))}</button>`
+      : `<a href="/events/${event.id}" data-i18n="${ctaKey}" class="px-5 py-2.5 rounded-full bg-electric-magenta hover:shadow-magenta-glow text-white text-xs font-bold uppercase tracking-wider hover:scale-105 active:scale-95 transition-all">${escapeHtml(translate(ctaKey))}</a>`;
 
     return `
       <article
@@ -374,7 +381,7 @@ function getEventStatus(event: BackendEvent) {
         <div class="p-6 flex flex-col flex-1 justify-between gap-5">
           <div>
             <div class="flex items-center gap-2 text-xs text-electric-magenta font-semibold tracking-wider uppercase mb-2">
-              <span>${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</span>
+              <span data-i18n-date="${escapeHtml(event.tanggal_mulai)}">${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</span>
               <span>•</span>
               <span class="truncate">${escapeHtml(cityLabel)}</span>
             </div>
@@ -397,15 +404,16 @@ function getEventStatus(event: BackendEvent) {
 
           <div class="pt-4 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between">
             <div>
-              <span class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">Mulai Dari</span>
+              <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">${escapeHtml(translate('eventsCatalog.startingFrom'))}</span>
               <span class="font-display text-2xl text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(event.min_price))}</span>
             </div>
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 data-bookmark-id="${event.id}"
+                data-i18n-aria="eventsCatalog.wishlistAria"
                 class="bookmark-btn w-9 h-9 rounded-full bg-neutral-100 dark:bg-white/5 border flex items-center justify-center ${bookmarkCls} hover:text-electric-magenta hover:border-electric-magenta/60 hover:bg-neutral-200/70 dark:hover:bg-white/10 transition-all"
-                aria-label="Simpan ke Wishlist"
+                aria-label="${escapeHtml(translate('eventsCatalog.wishlistAria'))}"
               >
                 <svg class="w-4 h-4 pointer-events-none" fill="${bookmarkFill}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -441,9 +449,23 @@ function getEventStatus(event: BackendEvent) {
     let isDisposed = false;
     const bookmarkedIds = new Set<number>();
 
-    if (paginationInfo && currentOffset > 0) {
-      paginationInfo.textContent = `Menampilkan ${currentOffset} konser`;
+    function refreshPaginationLabel() {
+      if (paginationInfo) {
+        paginationInfo.textContent = currentOffset > 0
+          ? translate('eventsCatalog.showingCount', { count: currentOffset })
+          : '';
+      }
     }
+
+    function refreshCardDates() {
+      grid!.querySelectorAll<HTMLElement>('[data-i18n-date]').forEach((el) => {
+        const iso = el.dataset.i18nDate;
+        if (iso) el.textContent = formatDateIndo(iso, { showTime: false });
+      });
+    }
+
+    refreshPaginationLabel();
+    refreshCardDates();
 
     function paintBookmarks() {
       grid!.querySelectorAll<HTMLButtonElement>('.bookmark-btn').forEach((btn) => {
@@ -499,7 +521,7 @@ function getEventStatus(event: BackendEvent) {
       const requestOffset = append ? currentOffset : 0;
       if (append && loadMoreBtn) {
         loadMoreBtn.disabled = true;
-        loadMoreBtn.textContent = 'Memuat Konser...';
+        loadMoreBtn.textContent = translate('eventsCatalog.loadingMore');
       } else {
         grid!.classList.add('opacity-60');
       }
@@ -532,9 +554,7 @@ function getEventStatus(event: BackendEvent) {
         if (loadMoreWrap) {
           loadMoreWrap.classList.toggle('hidden', events.length < PAGE_LIMIT);
         }
-        if (paginationInfo) {
-          paginationInfo.textContent = currentOffset > 0 ? `Menampilkan ${currentOffset} konser` : '';
-        }
+        refreshPaginationLabel();
       } catch {
         if (append) return;
         // Fallback client-side filter over currently rendered cards if backend unreachable
@@ -563,7 +583,7 @@ function getEventStatus(event: BackendEvent) {
           grid!.classList.remove('opacity-60');
           if (loadMoreBtn) {
             loadMoreBtn.disabled = false;
-            loadMoreBtn.textContent = 'Muat Lebih Banyak Konser ↓';
+            loadMoreBtn.textContent = translate('eventsCatalog.loadMore');
           }
         }
       }
@@ -638,13 +658,19 @@ function getEventStatus(event: BackendEvent) {
     });
 
     const onAuthChanged = () => { syncBookmarks(); };
+    const onLangChanged = () => {
+      refreshPaginationLabel();
+      refreshCardDates();
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
     syncBookmarks();
 
     return () => {
       isDisposed = true;
       clearTimeout(debounceTimer);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 

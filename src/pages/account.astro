@@ -16,7 +16,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
     <!-- Auth Guard -->
     <div id="account-auth-guard" class="hidden text-center py-24 rounded-3xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
       <h1 data-i18n="accountPage.guardTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">MASUK KE HUB AKUN</h1>
-      <p class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <p data-i18n="accountHub.guardDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
         Login untuk mengelola profil identitas tiket, memantau status order, wishlist konser, dan pengajuan refund.
       </p>
       <button id="account-login-btn" type="button" data-i18n="accountPage.loginBtn" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
@@ -34,14 +34,14 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span id="account-role-badge" class="px-2.5 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold uppercase">
+              <span id="account-role-badge" data-i18n="accountHub.roleBuyer" class="px-2.5 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold uppercase">
                 PENONTON RESMI
               </span>
-              <span id="account-verified-badge" class="px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold uppercase">
+              <span id="account-verified-badge" data-i18n="accountHub.verifiedBadge" class="px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold uppercase">
                 TERVERIFIKASI
               </span>
             </div>
-            <h1 id="account-hero-name" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white tracking-wide">
+            <h1 id="account-hero-name" data-i18n="accountHub.loadingAccount" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white tracking-wide">
               Memuat Akun...
             </h1>
             <p id="account-hero-email" class="text-xs font-mono text-neutral-600 dark:text-muted-gray mt-0.5">-</p>
@@ -49,13 +49,13 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <a href="/tickets" class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+          <a href="/tickets" data-i18n="accountHub.myTickets" class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
             E-Tiket Saya →
           </a>
-          <a id="account-studio-link" href="/organizer" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
+          <a id="account-studio-link" href="/organizer" data-i18n="accountHub.promoterStudio" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
             Studio Promotor
           </a>
-          <a id="account-admin-link" href="/admin" class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider transition-all">
+          <a id="account-admin-link" href="/admin" data-i18n="accountHub.adminPanel" class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider transition-all">
             Admin Panel
           </a>
         </div>
@@ -81,47 +81,47 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       <section id="panel-profile" class="acc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div class="lg:col-span-2 p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
           <h2 data-i18n="accountPage.profileHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-1">PENGATURAN IDENTITAS AKUN</h2>
-          <p class="text-xs text-neutral-600 dark:text-muted-gray mb-6">Pastikan nama dan nomor ponsel aktif untuk menerima notifikasi jadwal konser.</p>
+          <p data-i18n="accountHub.profileDesc" class="text-xs text-neutral-600 dark:text-muted-gray mb-6">Pastikan nama dan nomor ponsel aktif untuk menerima notifikasi jadwal konser.</p>
 
           <form id="profile-update-form" class="space-y-5">
             <div>
-              <label class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Email Terdaftar (Primary OTP)</label>
+              <label data-i18n="accountHub.emailLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Email Terdaftar (Primary OTP)</label>
               <input id="profile-email-input" type="email" disabled class="w-full px-4 py-3 rounded-xl bg-neutral-100 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-sm text-neutral-500 dark:text-muted-gray cursor-not-allowed" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="profile-username-input" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap / Username</label>
+                <label for="profile-username-input" data-i18n="accountHub.nameLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap / Username</label>
                 <input id="profile-username-input" type="text" minlength="3" maxlength="50" required class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
               </div>
 
               <div>
-                <label for="profile-phone-input" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nomor HP / WhatsApp</label>
+                <label for="profile-phone-input" data-i18n="accountHub.phoneLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nomor HP / WhatsApp</label>
                 <input id="profile-phone-input" type="tel" pattern="[0-9+]{9,16}" placeholder="081234567890" class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
               </div>
             </div>
 
             <div id="profile-feedback" class="hidden p-3.5 rounded-xl border text-xs font-mono"></div>
 
-            <button id="profile-save-btn" type="submit" class="px-6 py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+            <button id="profile-save-btn" type="submit" data-i18n="accountHub.saveProfile" class="px-6 py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
               Simpan Perubahan Profil
             </button>
           </form>
         </div>
 
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <h3 class="font-display text-xl text-neutral-950 dark:text-soft-white">RINGKASAN KEAMANAN</h3>
+          <h3 data-i18n="accountHub.securityTitle" class="font-display text-xl text-neutral-950 dark:text-soft-white">RINGKASAN KEAMANAN</h3>
           <div class="space-y-3 text-xs font-mono">
             <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex justify-between">
-              <span class="text-neutral-500 dark:text-muted-gray">Autentikasi:</span>
-              <span class="text-neutral-950 dark:text-soft-white">Passwordless OTP</span>
+              <span data-i18n="accountHub.authMethodLabel" class="text-neutral-500 dark:text-muted-gray">Autentikasi:</span>
+              <span data-i18n="accountHub.authMethodValue" class="text-neutral-950 dark:text-soft-white">Passwordless OTP</span>
             </div>
             <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex justify-between">
-              <span class="text-neutral-500 dark:text-muted-gray">Bergabung Sejak:</span>
+              <span data-i18n="accountHub.joinedLabel" class="text-neutral-500 dark:text-muted-gray">Bergabung Sejak:</span>
               <span id="profile-joined-at" class="text-neutral-950 dark:text-soft-white">-</span>
             </div>
           </div>
-          <p class="text-[11px] text-neutral-600 dark:text-muted-gray leading-relaxed">
+          <p data-i18n="accountHub.securityNote" class="text-[11px] text-neutral-600 dark:text-muted-gray leading-relaxed">
             Pembelian tiket diawasi sistem anti-calo otomatis per akun dan dilindungi rekening bersama escrow platform.
           </p>
         </div>
@@ -130,14 +130,14 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       <!-- TAB 2: ORDER HISTORY -->
       <section id="panel-orders" class="acc-panel hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">RIWAYAT TRANSAKSI WAR TIKET</h2>
+          <h2 data-i18n="accountHub.ordersTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">RIWAYAT TRANSAKSI WAR TIKET</h2>
           <select id="orders-status-filter" class="px-4 py-2 rounded-xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-xs font-mono text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta shadow-sm dark:shadow-none">
-            <option value="">Semua Status Order</option>
-            <option value="pending">Pending (Menunggu Bayar)</option>
-            <option value="paid">Lunas (Paid)</option>
-            <option value="expired">Kedaluwarsa</option>
-            <option value="cancelled">Dibatalkan</option>
-            <option value="refunded">Di-Refund</option>
+            <option value="" data-i18n="accountHub.filterAll">Semua Status Order</option>
+            <option value="pending" data-i18n="accountHub.filterPending">Pending (Menunggu Bayar)</option>
+            <option value="paid" data-i18n="accountHub.filterPaid">Lunas (Paid)</option>
+            <option value="expired" data-i18n="accountHub.filterExpired">Kedaluwarsa</option>
+            <option value="cancelled" data-i18n="accountHub.filterCancelled">Dibatalkan</option>
+            <option value="refunded" data-i18n="accountHub.filterRefunded">Di-Refund</option>
           </select>
         </div>
         <div id="account-orders-list" class="space-y-4"></div>
@@ -146,8 +146,8 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       <!-- TAB 3: WISHLIST -->
       <section id="panel-wishlist" class="acc-panel hidden space-y-6">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">KONSER TERSIMPAN (WISHLIST)</h2>
-          <a href="/events" class="text-xs font-mono text-electric-magenta hover:underline">Jelajahi Katalog →</a>
+          <h2 data-i18n="accountHub.wishlistTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">KONSER TERSIMPAN (WISHLIST)</h2>
+          <a href="/events" data-i18n="accountHub.exploreCatalog" class="text-xs font-mono text-electric-magenta hover:underline">Jelajahi Katalog →</a>
         </div>
         <div id="account-wishlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
@@ -155,8 +155,8 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       <!-- TAB 4: REFUNDS -->
       <section id="panel-refunds" class="acc-panel hidden space-y-6">
         <div>
-          <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">STATUS PENGEMBALIAN DANA (REFUND)</h2>
-          <p class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Riwayat refund otomatis akibat pembatalan konser massal oleh promotor/admin.</p>
+          <h2 data-i18n="accountHub.refundsTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">STATUS PENGEMBALIAN DANA (REFUND)</h2>
+          <p data-i18n="accountHub.refundsDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Riwayat refund otomatis akibat pembatalan konser massal oleh promotor/admin.</p>
         </div>
         <div id="account-refunds-list" class="space-y-4"></div>
       </section>
@@ -175,6 +175,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
   import { fetchCurrentUser, isAdmin, isAuthenticated, isOrganizer, USER_ROLES } from '../lib/auth';
   import { toggleBookmark } from '../lib/events';
   import { escapeHtml, formatCountdown, formatDateIndo, formatRupiah } from '../lib/formatters';
+  import { localizeApiError, translate } from '../scripts/i18n';
 
   function initAccountHub() {
     const authGuard = document.getElementById('account-auth-guard');
@@ -207,6 +208,10 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
     let currentTab: string = (window as any).__accountInitialTab || 'profile';
     let ordersCountdownInterval: any = null;
     let isDisposed = false;
+    let cachedUser: any = null;
+    let cachedOrders: any[] | null = null;
+    let cachedWishlist: any[] | null = null;
+    let cachedRefunds: any[] | null = null;
 
     loginBtn?.addEventListener('click', () => {
       if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
@@ -243,25 +248,35 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       });
     });
 
+    function paintProfile(user: any) {
+      if (!user) return;
+      if (avatarEl) avatarEl.textContent = String(user.username || user.email || 'U').charAt(0).toUpperCase();
+      if (heroNameEl) heroNameEl.textContent = user.username || translate('accountHub.defaultUser');
+      if (heroEmailEl) heroEmailEl.textContent = user.email || '-';
+      if (emailInput) emailInput.value = user.email || '';
+      if (usernameInput) usernameInput.value = user.username || '';
+      if (phoneInput) phoneInput.value = user.no_hp || '';
+      if (joinedAtEl) joinedAtEl.textContent = user.created_at ? formatDateIndo(user.created_at, { showTime: false }) : '-';
+
+      if (roleBadgeEl) {
+        if (user.role_id === USER_ROLES.ADMIN) roleBadgeEl.textContent = translate('accountHub.roleAdmin');
+        else if (user.role_id === USER_ROLES.ORGANIZER) roleBadgeEl.textContent = translate('accountHub.roleOrganizer');
+        else roleBadgeEl.textContent = translate('accountHub.roleBuyer');
+      }
+      if (studioLink) {
+        studioLink.textContent = isOrganizer()
+          ? translate('accountHub.promoterStudio')
+          : translate('accountHub.becomePromoter');
+      }
+      if (adminLink) adminLink.classList.toggle('hidden', !isAdmin());
+    }
+
     async function loadProfile() {
       try {
         const user = await api.get('/users/me');
         if (isDisposed || !user) return;
-        if (avatarEl) avatarEl.textContent = String(user.username || user.email || 'U').charAt(0).toUpperCase();
-        if (heroNameEl) heroNameEl.textContent = user.username || 'Pengguna AFTERGLOW';
-        if (heroEmailEl) heroEmailEl.textContent = user.email || '-';
-        if (emailInput) emailInput.value = user.email || '';
-        if (usernameInput) usernameInput.value = user.username || '';
-        if (phoneInput) phoneInput.value = user.no_hp || '';
-        if (joinedAtEl) joinedAtEl.textContent = user.created_at ? formatDateIndo(user.created_at, { showTime: false }) : '-';
-
-        if (roleBadgeEl) {
-          if (user.role_id === USER_ROLES.ADMIN) roleBadgeEl.textContent = 'ADMIN PLATFORM';
-          else if (user.role_id === USER_ROLES.ORGANIZER) roleBadgeEl.textContent = 'PROMOTOR TERVERIFIKASI';
-          else roleBadgeEl.textContent = 'PENONTON RESMI';
-        }
-        if (studioLink) studioLink.textContent = isOrganizer() ? 'Dashboard Promotor' : 'Jadi Promotor';
-        if (adminLink) adminLink.classList.toggle('hidden', !isAdmin());
+        cachedUser = user;
+        paintProfile(user);
       } catch {}
     }
 
@@ -269,7 +284,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       e.preventDefault();
       if (!profileSaveBtn) return;
       profileSaveBtn.disabled = true;
-      profileSaveBtn.textContent = 'Menyimpan...';
+      profileSaveBtn.textContent = translate('accountHub.savingProfile');
       profileFeedback?.classList.add('hidden');
 
       try {
@@ -282,18 +297,18 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
         await loadProfile();
         if (profileFeedback) {
           profileFeedback.className = 'p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-mono';
-          profileFeedback.textContent = 'Profil berhasil diperbarui!';
+          profileFeedback.textContent = translate('accountHub.profileSaved');
           profileFeedback.classList.remove('hidden');
         }
       } catch (err: any) {
         if (profileFeedback) {
           profileFeedback.className = 'p-3.5 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 text-xs font-mono';
-          profileFeedback.textContent = err?.message || 'Gagal memperbarui profil.';
+          profileFeedback.textContent = localizeApiError(err?.message, 'accountHub.profileSaveErr');
           profileFeedback.classList.remove('hidden');
         }
       } finally {
         profileSaveBtn.disabled = false;
-        profileSaveBtn.textContent = 'Simpan Perubahan Profil';
+        profileSaveBtn.textContent = translate('accountHub.saveProfile');
       }
     });
 
@@ -321,10 +336,10 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
           if (!expStr) return;
           const remaining = Math.max(0, Math.floor((new Date(expStr).getTime() - now) / 1000));
           if (remaining <= 0) {
-            node.textContent = 'Waktu Bayar Habis';
+            node.textContent = translate('accountHub.payTimeUp');
             node.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30';
           } else {
-            node.textContent = `Sisa ${formatCountdown(remaining).formatted}`;
+            node.textContent = translate('accountHub.remainingTime', { time: formatCountdown(remaining).formatted });
           }
         });
       };
@@ -332,67 +347,76 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       ordersCountdownInterval = setInterval(tick, 1000);
     }
 
+    function renderOrdersList(rows: any[], statusFilter: string) {
+      if (!ordersList) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        const emptyText = statusFilter
+          ? translate('accountHub.ordersEmptyStatus', { status: statusFilter })
+          : translate('accountHub.ordersEmpty');
+        ordersList.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(emptyText)}</div>`;
+        return;
+      }
+      ordersList.innerHTML = rows
+        .map((o) => {
+          const actionLinks =
+            o.status === 'pending'
+              ? `<a href="/orders/${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">${escapeHtml(translate('accountHub.continuePay'))}</a>
+                 <button type="button" data-cancel-order="${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold uppercase">${escapeHtml(translate('accountHub.cancelBtn'))}</button>`
+              : o.status === 'paid'
+              ? `<a href="/orders/${escapeHtml(o.order_code)}/receipt" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">${escapeHtml(translate('accountHub.receiptBtn'))}</a>
+                 <a href="/tickets" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">${escapeHtml(translate('accountHub.openTicketBtn'))}</a>`
+              : o.is_late_payment || o.refund_status
+              ? `<a href="/account?tab=refunds" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase">${escapeHtml(translate('accountHub.checkRefundBtn'))}</a>
+                 <a href="/orders/${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">${escapeHtml(translate('accountHub.detailBtn'))}</a>`
+              : `<a href="/events/${o.event_id}" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">${escapeHtml(translate('accountHub.viewConcertBtn'))}</a>`;
+
+          const pendingTimerBadge =
+            o.status === 'pending' && o.payment_expires_at
+              ? `<span data-order-expires="${escapeHtml(o.payment_expires_at)}" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">${escapeHtml(translate('accountHub.calculating'))}</span>`
+              : '';
+
+          const lateBadge =
+            o.is_late_payment || o.refund_status
+              ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">${escapeHtml(translate('accountHub.lateRefundTag', { status: o.refund_status || 'pending' }))}</span>`
+              : '';
+
+          return `
+            <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <img src="${escapeHtml(resolveAssetUrl(o.poster_url))}" alt="${escapeHtml(o.nama_event)}" class="w-16 h-16 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(o.order_code)}</span>
+                    ${orderStatusBadge(o.status)}
+                    ${pendingTimerBadge}
+                    ${lateBadge}
+                  </div>
+                  <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(o.nama_event || 'AFTERGLOW Concert')}</h3>
+                  <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">${escapeHtml(formatDateIndo(o.tanggal_mulai))} • ${escapeHtml(o.alamat || '-')}</p>
+                  <p class="text-xs font-mono text-electric-magenta font-bold mt-1">Total: ${escapeHtml(formatRupiah(o.final_amount))}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">${actionLinks}</div>
+            </div>
+          `;
+        })
+        .join('');
+      startOrdersCountdownLoop();
+    }
+
     async function loadOrders() {
       if (!ordersList) return;
       clearInterval(ordersCountdownInterval);
-      ordersList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat riwayat order...</div>`;
+      ordersList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.ordersLoading'))}</div>`;
       const status = ordersFilter?.value || '';
       const q = status ? `?status=${encodeURIComponent(status)}` : '';
       try {
         const rows = await api.get<any[]>(`/orders${q}`);
         if (isDisposed) return;
-        if (!Array.isArray(rows) || rows.length === 0) {
-          ordersList.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">Belum ada transaksi order${status ? ` berstatus "${escapeHtml(status)}"` : ''}.</div>`;
-          return;
-        }
-        ordersList.innerHTML = rows
-          .map((o) => {
-            const actionLinks =
-              o.status === 'pending'
-                ? `<a href="/orders/${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">Lanjutkan Bayar</a>
-                   <button type="button" data-cancel-order="${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold uppercase">Batalkan</button>`
-                : o.status === 'paid'
-                ? `<a href="/orders/${escapeHtml(o.order_code)}/receipt" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">Kuitansi</a>
-                   <a href="/tickets" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">Buka Tiket</a>`
-                : o.is_late_payment || o.refund_status
-                ? `<a href="/account?tab=refunds" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase">Cek Refund</a>
-                   <a href="/orders/${escapeHtml(o.order_code)}" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">Detail</a>`
-                : `<a href="/events/${o.event_id}" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">Lihat Konser</a>`;
-
-            const pendingTimerBadge =
-              o.status === 'pending' && o.payment_expires_at
-                ? `<span data-order-expires="${escapeHtml(o.payment_expires_at)}" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">Menghitung...</span>`
-                : '';
-
-            const lateBadge =
-              o.is_late_payment || o.refund_status
-                ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30">Late Payment / Refund: ${escapeHtml(o.refund_status || 'pending')}</span>`
-                : '';
-
-            return `
-              <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-start gap-4">
-                  <img src="${escapeHtml(resolveAssetUrl(o.poster_url))}" alt="${escapeHtml(o.nama_event)}" class="w-16 h-16 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
-                  <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                      <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(o.order_code)}</span>
-                      ${orderStatusBadge(o.status)}
-                      ${pendingTimerBadge}
-                      ${lateBadge}
-                    </div>
-                    <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(o.nama_event || 'Konser AFTERGLOW')}</h3>
-                    <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">${escapeHtml(formatDateIndo(o.tanggal_mulai))} • ${escapeHtml(o.alamat || '-')}</p>
-                    <p class="text-xs font-mono text-electric-magenta font-bold mt-1">Total: ${escapeHtml(formatRupiah(o.final_amount))}</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">${actionLinks}</div>
-              </div>
-            `;
-          })
-          .join('');
-        startOrdersCountdownLoop();
+        cachedOrders = Array.isArray(rows) ? rows : [];
+        renderOrdersList(cachedOrders, status);
       } catch (err: any) {
-        ordersList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat riwayat order.')}</div>`;
+        ordersList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'accountHub.ordersLoadErr'))}</div>`;
       }
     }
 
@@ -401,59 +425,65 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       const btn = (e.target as HTMLElement).closest('[data-cancel-order]') as HTMLButtonElement | null;
       if (!btn) return;
       const code = btn.dataset.cancelOrder;
-      if (!code || !confirm(`Batalkan pesanan ${code}?`)) return;
+      if (!code || !confirm(translate('accountHub.cancelConfirm', { code }))) return;
       btn.disabled = true;
       try {
         await api.post(`/orders/${code}/cancel`);
         window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
         await loadOrders();
       } catch (err: any) {
-        alert(err?.message || 'Gagal membatalkan pesanan.');
+        alert(localizeApiError(err?.message, 'accountHub.cancelErr'));
         btn.disabled = false;
       }
     });
 
+    function renderWishlistGrid(rows: any[]) {
+      if (!wishlistGrid) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        wishlistGrid.innerHTML = `<div class="col-span-full p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.wishlistEmpty'))}</div>`;
+        return;
+      }
+      wishlistGrid.innerHTML = rows
+        .map(
+          (ev) => `
+          <article class="rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none overflow-hidden flex flex-col">
+            <a href="/events/${ev.id}" class="aspect-[16/9] bg-neutral-100 dark:bg-void-black block overflow-hidden">
+              <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-full h-full object-cover" />
+            </a>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-mono text-electric-magenta block">${escapeHtml(formatDateIndo(ev.tanggal_mulai, { showTime: false }))}</span>
+                <h3 class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1 line-clamp-2">${escapeHtml(ev.nama_event)}</h3>
+                <p class="text-xs text-neutral-600 dark:text-muted-gray mt-1">${escapeHtml(ev.artis)} • ${escapeHtml(ev.alamat)}</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-white/10">
+                <span class="font-display text-xl text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ev.min_price || 0))}</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-unsave-id="${ev.id}" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-red-50 text-neutral-600 hover:text-red-600 dark:bg-white/10 dark:hover:bg-red-500/20 dark:text-muted-gray dark:hover:text-red-300 text-xs font-mono">
+                    ${escapeHtml(translate('accountHub.removeWishlist'))}
+                  </button>
+                  <a href="/events/${ev.id}" class="px-4 py-1.5 rounded-lg bg-electric-magenta text-white text-xs font-bold uppercase">
+                    ${escapeHtml(translate('accountHub.buyTicket'))}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
     async function loadWishlist() {
       if (!wishlistGrid) return;
-      wishlistGrid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat konser tersimpan...</div>`;
+      wishlistGrid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.wishlistLoading'))}</div>`;
       try {
         const rows = await api.get<any[]>('/users/bookmarks');
         if (isDisposed) return;
-        if (!Array.isArray(rows) || rows.length === 0) {
-          wishlistGrid.innerHTML = `<div class="col-span-full p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">Belum ada konser yang disimpan ke wishlist.</div>`;
-          return;
-        }
-        wishlistGrid.innerHTML = rows
-          .map(
-            (ev) => `
-            <article class="rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none overflow-hidden flex flex-col">
-              <a href="/events/${ev.id}" class="aspect-[16/9] bg-neutral-100 dark:bg-void-black block overflow-hidden">
-                <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-full h-full object-cover" />
-              </a>
-              <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <span class="text-[11px] font-mono text-electric-magenta block">${escapeHtml(formatDateIndo(ev.tanggal_mulai, { showTime: false }))}</span>
-                  <h3 class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1 line-clamp-2">${escapeHtml(ev.nama_event)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray mt-1">${escapeHtml(ev.artis)} • ${escapeHtml(ev.alamat)}</p>
-                </div>
-                <div class="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-white/10">
-                  <span class="font-display text-xl text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ev.min_price || 0))}</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" data-unsave-id="${ev.id}" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-red-50 text-neutral-600 hover:text-red-600 dark:bg-white/10 dark:hover:bg-red-500/20 dark:text-muted-gray dark:hover:text-red-300 text-xs font-mono">
-                      Hapus
-                    </button>
-                    <a href="/events/${ev.id}" class="px-4 py-1.5 rounded-lg bg-electric-magenta text-white text-xs font-bold uppercase">
-                      Beli
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </article>
-          `
-          )
-          .join('');
+        cachedWishlist = Array.isArray(rows) ? rows : [];
+        renderWishlistGrid(cachedWishlist);
       } catch (err: any) {
-        wishlistGrid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat wishlist.')}</div>`;
+        wishlistGrid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'accountHub.wishlistLoadErr'))}</div>`;
       }
     }
 
@@ -471,43 +501,49 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       }
     });
 
+    function renderRefundsList(rows: any[]) {
+      if (!refundsList) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        refundsList.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.refundsEmpty'))}</div>`;
+        return;
+      }
+      refundsList.innerHTML = rows
+        .map(
+          (r) => `
+          <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(r.order_code || `ORDER #${r.order_id}`)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                  r.status === 'processed' || r.status === 'completed'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40'
+                    : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/40'
+                }">${escapeHtml(r.status)}</span>
+              </div>
+              <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event || translate('accountHub.cancelledEventFallback'))}</h3>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.refundReason', { reason: r.alasan || translate('accountHub.defaultRefundReason') }))}</p>
+              <p class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('accountHub.refundSubmitted', { date: formatDateIndo(r.created_at) }))}${r.processed_at ? ` • ${escapeHtml(translate('accountHub.refundProcessed', { date: formatDateIndo(r.processed_at) }))}` : ''}</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('accountHub.refundAmountLabel'))}</span>
+              <strong class="font-display text-2xl text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(r.amount))}</strong>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
     async function loadRefunds() {
       if (!refundsList) return;
-      refundsList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat data pengembalian dana...</div>`;
+      refundsList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.refundsLoading'))}</div>`;
       try {
         const rows = await api.get<any[]>('/users/refunds');
         if (isDisposed) return;
-        if (!Array.isArray(rows) || rows.length === 0) {
-          refundsList.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">Tidak ada pengajuan atau riwayat refund pada akun Anda.</div>`;
-          return;
-        }
-        refundsList.innerHTML = rows
-          .map(
-            (r) => `
-            <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(r.order_code || `ORDER #${r.order_id}`)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                    r.status === 'processed' || r.status === 'completed'
-                      ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40'
-                      : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/40'
-                  }">${escapeHtml(r.status)}</span>
-                </div>
-                <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event || 'Konser Dibatalkan')}</h3>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">Alasan: ${escapeHtml(r.alasan || 'Pembatalan event')}</p>
-                <p class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray">Diajukan: ${escapeHtml(formatDateIndo(r.created_at))}${r.processed_at ? ` • Diproses: ${escapeHtml(formatDateIndo(r.processed_at))}` : ''}</p>
-              </div>
-              <div class="text-left sm:text-right shrink-0">
-                <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block">Nominal Refund</span>
-                <strong class="font-display text-2xl text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(r.amount))}</strong>
-              </div>
-            </div>
-          `
-          )
-          .join('');
+        cachedRefunds = Array.isArray(rows) ? rows : [];
+        renderRefundsList(cachedRefunds);
       } catch (err: any) {
-        refundsList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat data refund.')}</div>`;
+        refundsList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'accountHub.refundsLoadErr'))}</div>`;
       }
     }
 
@@ -524,13 +560,21 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
     }
 
     const onAuthChanged = () => refreshSessionView();
+    const onLangChanged = () => {
+      if (cachedUser) paintProfile(cachedUser);
+      if (currentTab === 'orders' && cachedOrders) renderOrdersList(cachedOrders, ordersFilter?.value || '');
+      if (currentTab === 'wishlist' && cachedWishlist) renderWishlistGrid(cachedWishlist);
+      if (currentTab === 'refunds' && cachedRefunds) renderRefundsList(cachedRefunds);
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
     refreshSessionView();
 
     return () => {
       isDisposed = true;
       clearInterval(ordersCountdownInterval);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 

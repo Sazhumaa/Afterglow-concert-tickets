@@ -66,10 +66,17 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
   {!event ? (
     <div class="pt-36 pb-28 px-4 sm:px-6 lg:px-12 max-w-3xl mx-auto w-full text-center">
       <div class="p-8 sm:p-12 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-xl space-y-5">
-        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta border border-electric-magenta/30">
+        <span
+          data-i18n={loadErrorStatus === 404 ? 'eventDetail.err404Tag' : undefined}
+          data-err-status={loadErrorStatus !== 404 ? String(loadErrorStatus) : undefined}
+          class="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta border border-electric-magenta/30"
+        >
           {loadErrorStatus === 404 ? 'ERROR 404 // EVENT HILANG' : `STATUS ${loadErrorStatus} // KONEKSI`}
         </span>
-        <h1 class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
+        <h1
+          data-i18n={loadErrorStatus === 404 ? 'eventDetail.err404Title' : 'eventDetail.errFailTitle'}
+          class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide"
+        >
           {loadErrorStatus === 404 ? 'KONSER TIDAK DITEMUKAN' : 'GAGAL MEMUAT KONSER'}
         </h1>
         <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray max-w-xl mx-auto">
@@ -78,6 +85,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         <div class="pt-4 flex flex-wrap justify-center gap-3">
           <a
             href="/events"
+            data-i18n="eventDetail.backCatalog"
             class="px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
           >
             Kembali ke Katalog Konser
@@ -85,6 +93,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           <button
             type="button"
             onclick="window.location.reload()"
+            data-i18n="eventDetail.reloadPage"
             class="px-6 py-3 rounded-full bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:border-electric-magenta transition-all"
           >
             Muat Ulang Halaman
@@ -96,9 +105,9 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto w-full">
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-muted-gray mb-8">
-        <a href="/" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">HOME</a>
+        <a href="/" data-i18n="eventDetail.crumbHome" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">HOME</a>
         <span>/</span>
-        <a href="/events" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">KONSER</a>
+        <a href="/events" data-i18n="eventDetail.crumbConcerts" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">KONSER</a>
         <span>/</span>
         <span class="text-electric-magenta truncate max-w-[200px] sm:max-w-md">{event.nama_event}</span>
       </nav>
@@ -118,15 +127,15 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <!-- Availability Tag -->
             <div class="absolute top-5 right-5">
               {isSoldOut ? (
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
+                <span data-i18n="eventDetail.statusSoldOut" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
                   HABIS TERJUAL
                 </span>
               ) : isPaused ? (
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 shadow-lg">
+                <span data-i18n="eventDetail.statusPaused" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 shadow-lg">
                   PENJUALAN DIJEDA
                 </span>
               ) : (
-                <span class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow">
+                <span data-i18n="eventDetail.statusAvailable" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow">
                   TIKET TERSEDIA
                 </span>
               )}
@@ -138,14 +147,14 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 href={promoterHref}
                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold tracking-wider uppercase bg-void-black/85 backdrop-blur-md text-soft-white border border-white/15 hover:border-electric-magenta hover:text-electric-magenta transition-colors"
               >
-                <span>{event.organization_name || 'Promotor Resmi'}</span>
+                <span data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}>{event.organization_name || 'Promotor Resmi'}</span>
                 <span aria-hidden="true">-&gt;</span>
               </a>
             </div>
 
             <!-- Bottom Poster Text Overlay -->
             <div class="absolute bottom-6 left-6 right-6">
-              <span class="text-xs font-mono text-electric-magenta uppercase tracking-wider block mb-1">HEADLINE ARTIST</span>
+              <span data-i18n="eventDetail.headlineArtist" class="text-xs font-mono text-electric-magenta uppercase tracking-wider block mb-1">HEADLINE ARTIST</span>
               <p class="font-display text-3xl text-soft-white leading-tight drop-shadow-md">
                 {event.artis}
               </p>
@@ -183,7 +192,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           {hasCoords && (
             <div class="rounded-2xl overflow-hidden bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
               <div class="px-4 py-2.5 border-b border-neutral-200 dark:border-white/10 flex items-center justify-between text-[11px] font-mono">
-                <span class="uppercase tracking-wider font-bold text-neutral-700 dark:text-soft-white">PIN LOKASI VENUE</span>
+                <span data-i18n="eventDetail.venuePinLabel" class="uppercase tracking-wider font-bold text-neutral-700 dark:text-soft-white">PIN LOKASI VENUE</span>
                 <span class="text-neutral-500 dark:text-muted-gray">{Number(event.lat).toFixed(4)}, {Number(event.lng).toFixed(4)}</span>
               </div>
               <div
@@ -225,13 +234,14 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 type="button"
                 id="detail-bookmark-btn"
                 data-event-id={event.id}
+                data-i18n-aria="eventDetail.wishlistAria"
                 aria-label="Simpan ke Wishlist"
                 class="shrink-0 mt-1 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-xs font-semibold text-neutral-900 dark:text-soft-white shadow-sm dark:shadow-none hover:border-electric-magenta hover:text-electric-magenta transition-all"
               >
                 <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
-                <span id="detail-bookmark-label">Simpan</span>
+                <span id="detail-bookmark-label" data-i18n="eventDetail.saveBtn">Simpan</span>
               </button>
             </div>
 
@@ -241,7 +251,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span class="text-neutral-900 dark:text-soft-white font-medium">{formatDateIndo(event.tanggal_mulai)}</span>
+                <span data-i18n-date={event.tanggal_mulai} class="text-neutral-900 dark:text-soft-white font-medium">{formatDateIndo(event.tanggal_mulai)}</span>
               </div>
               <span>•</span>
               <div class="flex items-center gap-2">
@@ -253,7 +263,11 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
               {event.organizer_id && (
                 <>
                   <span>•</span>
-                  <a href={promoterHref} class="text-xs font-mono text-electric-magenta hover:underline font-semibold">
+                  <a
+                    href={promoterHref}
+                    data-promoter-name={event.organization_name || `ID #${event.organizer_id}`}
+                    class="text-xs font-mono text-electric-magenta hover:underline font-semibold"
+                  >
                     Promotor: {event.organization_name || `ID #${event.organizer_id}`}
                   </a>
                 </>
@@ -267,8 +281,8 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <!-- Venue Physical Occupancy Gauge -->
             <div class="p-4 rounded-2xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none mb-8">
               <div class="flex items-center justify-between text-xs font-mono mb-2">
-                <span class="text-neutral-500 dark:text-muted-gray uppercase">Okupansi Venue & Kuota Panggung:</span>
-                <span class="text-electric-magenta font-bold">{occupancyPct}% Terisi</span>
+                <span data-i18n="eventDetail.occupancyLabel" class="text-neutral-500 dark:text-muted-gray uppercase">Okupansi Venue & Kuota Panggung:</span>
+                <span data-occupancy-pct={String(occupancyPct)} class="text-electric-magenta font-bold">{occupancyPct}% Terisi</span>
               </div>
               <div class="w-full h-2 rounded-full bg-neutral-200 dark:bg-void-black overflow-hidden">
                 <div
@@ -277,8 +291,8 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 ></div>
               </div>
               <div class="flex items-center justify-between text-[11px] text-neutral-600 dark:text-muted-gray mt-2">
-                <span>Kapasitas Gedung: <strong>{venueCapacity.toLocaleString('id-ID')} Penonton</strong></span>
-                <span>Sisa Kuota: <strong>{event.available_quota} Tiket</strong></span>
+                <span><span data-i18n="eventDetail.venueCapacity">Kapasitas Gedung:</span> <strong data-audience-count={venueCapacity.toLocaleString('id-ID')}>{venueCapacity.toLocaleString('id-ID')} Penonton</strong></span>
+                <span><span data-i18n="eventDetail.remainingQuota">Sisa Kuota:</span> <strong data-ticket-quota={String(event.available_quota)}>{event.available_quota} Tiket</strong></span>
               </div>
             </div>
           </div>
@@ -294,20 +308,20 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           >
             <div class="flex items-center justify-between mb-6 pb-4 border-b border-neutral-200 dark:border-white/10">
               <div>
-                <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">PILIH KATEGORI TIKET</h2>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">Atur jumlah tiket tiap kelas dalam satu checkout sekaligus.</p>
+                <h2 data-i18n="eventDetail.chooseCatTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">PILIH KATEGORI TIKET</h2>
+                <p data-i18n="eventDetail.chooseCatDesc" class="text-xs text-neutral-600 dark:text-muted-gray">Atur jumlah tiket tiap kelas dalam satu checkout sekaligus.</p>
               </div>
-              <span class="px-2.5 py-1 rounded bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold">
+              <span data-i18n="eventDetail.transparentFee" class="px-2.5 py-1 rounded bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold">
                 BIAYA TRANSPARAN 5%
               </span>
             </div>
 
             {isPaused && (
               <div class="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
-                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
+                <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
                   PENJUALAN TIKET DIJEDA SEMENTARA
                 </span>
-                <p class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                <p data-i18n="eventDetail.pausedDesc" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                   Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.
                 </p>
               </div>
@@ -341,17 +355,21 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                           <span class="w-2.5 h-2.5 rounded-full cat-indicator bg-electric-magenta"></span>
                           <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">{cat.nama_kategori}</h3>
                           {cat.isCatSoldOut ? (
-                            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
+                            <span data-i18n="eventDetail.catSoldOut" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
                               HABIS
                             </span>
                           ) : (
-                            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta">
+                            <span data-cat-remaining={String(cat.kuota_tersedia)} class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta">
                               Sisa {cat.kuota_tersedia} Tiket
                             </span>
                           )}
                         </div>
-                        <p class="text-xs text-neutral-600 dark:text-muted-gray">{cat.deskripsi || 'Akses resmi arena konser AFTERGLOW.'}</p>
-                        <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray mt-1 inline-block">
+                        <p data-i18n={!cat.deskripsi ? 'eventDetail.catDefaultDesc' : undefined} class="text-xs text-neutral-600 dark:text-muted-gray">{cat.deskripsi || 'Akses resmi arena konser AFTERGLOW.'}</p>
+                        <span
+                          data-cat-limit-label={String(cat.maxLimit)}
+                          data-cat-price-formatted={formatRupiah(cat.harga)}
+                          class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray mt-1 inline-block"
+                        >
                           Maks {cat.maxLimit} tiket / akun • {formatRupiah(cat.harga)} / tiket
                         </span>
                       </div>
@@ -399,7 +417,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <!-- Selected Cart Items Breakdown -->
             <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 mb-6">
               <div class="flex items-center justify-between text-xs font-mono mb-2">
-                <span class="font-bold text-neutral-950 dark:text-soft-white uppercase">Ringkasan Pilihan Tiket</span>
+                <span data-i18n="eventDetail.summaryTitle" class="font-bold text-neutral-950 dark:text-soft-white uppercase">Ringkasan Pilihan Tiket</span>
                 <span id="summary-total-qty" class="text-electric-magenta font-bold">0 Tiket</span>
               </div>
               <div id="selected-items-breakdown" class="space-y-1.5 text-xs text-neutral-600 dark:text-muted-gray">
@@ -409,19 +427,21 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
             <!-- Voucher Promo Preview Input -->
             <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 mb-6">
-              <label for="detail-voucher-input" class="text-xs font-bold text-neutral-950 dark:text-soft-white block mb-2">
+              <label for="detail-voucher-input" data-i18n="eventDetail.voucherLabel" class="text-xs font-bold text-neutral-950 dark:text-soft-white block mb-2">
                 Punya Kode Voucher Konser?
               </label>
               <div class="flex gap-2">
                 <input
                   type="text"
                   id="detail-voucher-input"
+                  data-i18n-placeholder="eventDetail.voucherPlaceholder"
                   placeholder="MASUKKAN KODE VOUCHER"
                   class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono uppercase text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta"
                 />
                 <button
                   type="button"
                   id="detail-voucher-btn"
+                  data-i18n="eventDetail.voucherApply"
                   disabled={isPaused}
                   class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-white dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40"
                 >
@@ -430,6 +450,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 <button
                   type="button"
                   id="detail-voucher-clear"
+                  data-i18n="eventDetail.voucherClear"
                   class="hidden px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
                 >
                   Hapus
@@ -441,19 +462,19 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <!-- Price Summary (Transparent 5% Fee Breakdown) -->
             <div class="space-y-2 py-4 border-t border-b border-neutral-200 dark:border-white/10 text-xs font-mono mb-6">
               <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                <span>Subtotal Tiket:</span>
+                <span data-i18n="eventDetail.subtotalLabel">Subtotal Tiket:</span>
                 <span id="summary-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
               </div>
               <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span>Diskon Voucher (<span id="summary-discount-code"></span>):</span>
+                <span><span data-i18n="eventDetail.discountLabel">Diskon Voucher</span> (<span id="summary-discount-code"></span>):</span>
                 <span id="summary-discount">-Rp 0</span>
               </div>
               <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                <span>Platform &amp; Convenience Fee (5%):</span>
+                <span data-i18n="eventDetail.feeLabel">Platform &amp; Convenience Fee (5%):</span>
                 <span id="summary-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
               </div>
               <div class="flex justify-between text-sm font-bold pt-2 border-t border-neutral-200 dark:border-white/10">
-                <span class="text-neutral-950 dark:text-soft-white font-sans">Total Tagihan Lunas:</span>
+                <span data-i18n="eventDetail.grandTotalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Tagihan Lunas:</span>
                 <span id="summary-grand-total" class="font-display text-2xl text-electric-magenta">Rp 0</span>
               </div>
             </div>
@@ -464,10 +485,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <div id="pending-order-conflict-box" class="hidden mb-5 p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
               <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
-                  <span class="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300 font-bold block">
+                  <span data-i18n="eventDetail.conflictBadge" class="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300 font-bold block">
                     Order Aktif Masih Berlangsung
                   </span>
-                  <p id="conflict-order-text" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
+                  <p id="conflict-order-text" data-i18n="eventDetail.conflictDefault" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
                     Kamu masih memiliki order pending untuk konser ini. Selesaikan atau batalkan sebelum membuat order baru.
                   </p>
                 </div>
@@ -477,6 +498,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 <a
                   id="conflict-continue-btn"
                   href="/account?tab=orders"
+                  data-i18n="eventDetail.conflictContinue"
                   class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-void-black text-xs font-bold uppercase tracking-wider transition-all"
                 >
                   Lanjutkan Pembayaran
@@ -484,6 +506,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 <button
                   type="button"
                   id="conflict-cancel-btn"
+                  data-i18n="eventDetail.conflictCancel"
                   class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
                 >
                   Batalkan Order Sebelumnya
@@ -498,7 +521,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
               class="w-full py-4 px-8 rounded-2xl bg-electric-magenta text-white font-bold text-base tracking-wider uppercase flex items-center justify-center gap-3 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
               disabled={isSoldOut || isPaused || mappedCategories.length === 0}
             >
-              <span class="btn-text">
+              <span class="btn-text" data-i18n={isPaused ? 'eventDetail.ctaPaused' : 'eventDetail.ctaWar'}>
                 {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'WAR TIKET SEKARANG // LANJUTKAN CHECKOUT'}
               </span>
               <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
@@ -515,10 +538,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         {event.lineup && event.lineup.length > 0 && (
           <section>
             <div class="mb-8">
-              <span class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+              <span data-i18n="eventDetail.lineupEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
                 SUSUNAN PENGISI ACARA
               </span>
-              <h2 class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
+              <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
@@ -532,7 +555,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                       {performer.role || 'Artist'}
                     </span>
                     <h4 class="font-bold text-base text-neutral-950 dark:text-soft-white mt-1">{performer.name}</h4>
-                    <p class="text-xs text-neutral-600 dark:text-muted-gray">{performer.time || 'Waktu TBA'}</p>
+                    <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-xs text-neutral-600 dark:text-muted-gray">{performer.time || 'Waktu TBA'}</p>
                   </div>
                 </div>
               ))}
@@ -543,10 +566,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         {event.rundown && event.rundown.length > 0 && (
           <section>
             <div class="mb-8">
-              <span class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+              <span data-i18n="eventDetail.rundownEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
                 JADWAL &amp; WAKTU ACARA
               </span>
-              <h2 class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
+              <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
             </div>
 
             <div class="space-y-4">
@@ -568,10 +591,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         {event.facilities && event.facilities.length > 0 && (
           <section>
             <div class="mb-6">
-              <span class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+              <span data-i18n="eventDetail.facilitiesEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
                 KENYAMANAN PENONTON
               </span>
-              <h2 class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">FASILITAS VENUE GEDUNG</h2>
+              <h2 data-i18n="eventDetail.facilitiesTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">FASILITAS VENUE GEDUNG</h2>
             </div>
 
             <div class="flex flex-wrap gap-3">
@@ -587,7 +610,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
         {event.rules && event.rules.length > 0 && (
           <section class="p-8 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-            <h3 class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">SYARAT &amp; KETENTUAN MASUK VENUE</h3>
+            <h3 data-i18n="eventDetail.rulesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">SYARAT &amp; KETENTUAN MASUK VENUE</h3>
             <ul class="space-y-2.5 text-xs text-neutral-600 dark:text-muted-gray list-disc pl-5">
               {event.rules.map((rule) => (
                 <li>{rule}</li>
@@ -608,7 +631,8 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
   import { api, ApiError } from '../../lib/api';
   import { isAuthenticated } from '../../lib/auth';
   import { calculatePlatformFee, toggleBookmark, validateVoucher } from '../../lib/events';
-  import { escapeHtml, formatRupiah } from '../../lib/formatters';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
 
   const CARTO_DARK_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
   const CARTO_LIGHT_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
@@ -633,7 +657,39 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     qty: number;
   }
 
+  function syncDetailLocale() {
+    document.querySelectorAll<HTMLElement>('[data-err-status]').forEach((el) => {
+      el.textContent = translate('eventDetail.errConnTag', { status: el.dataset.errStatus || '' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-i18n-date]').forEach((el) => {
+      const iso = el.dataset.i18nDate;
+      if (iso) el.textContent = formatDateIndo(iso);
+    });
+    document.querySelectorAll<HTMLElement>('[data-promoter-name]').forEach((el) => {
+      el.textContent = translate('eventDetail.promoterPrefix', { name: el.dataset.promoterName || '' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-occupancy-pct]').forEach((el) => {
+      el.textContent = translate('eventDetail.occupancyFilled', { pct: el.dataset.occupancyPct || '0' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-audience-count]').forEach((el) => {
+      el.textContent = translate('eventDetail.audienceUnit', { count: el.dataset.audienceCount || '0' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-ticket-quota]').forEach((el) => {
+      el.textContent = translate('eventDetail.ticketQuotaUnit', { count: el.dataset.ticketQuota || '0' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-cat-remaining]').forEach((el) => {
+      el.textContent = translate('eventDetail.catRemaining', { count: el.dataset.catRemaining || '0' });
+    });
+    document.querySelectorAll<HTMLElement>('[data-cat-limit-label]').forEach((el) => {
+      el.textContent = translate('eventDetail.catMaxPerAcc', {
+        max: el.dataset.catLimitLabel || '0',
+        price: el.dataset.catPriceFormatted || 'Rp 0',
+      });
+    });
+  }
+
   function initWarArena() {
+    syncDetailLocale();
     const arenaBox = document.getElementById('war-arena-box');
     const eventId = Number(arenaBox?.dataset.eventId || window.location.pathname.split('/').filter(Boolean).pop() || 0);
     const isPaused = arenaBox?.dataset.eventPaused === '1';
@@ -670,7 +726,9 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     }
 
     if (!arenaBox) {
+      window.addEventListener('afterglow:langchange', syncDetailLocale);
       return () => {
+        window.removeEventListener('afterglow:langchange', syncDetailLocale);
         if (venueMap) venueMap.remove();
       };
     }
@@ -717,6 +775,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     let appliedVoucherCode = '';
     let appliedDiscountAmount = 0;
     let appliedPlatformFee: number | null = null;
+    let isSavedState = false;
 
     let cartSignature = '';
     let idempotencyKey = crypto.randomUUID();
@@ -762,16 +821,17 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     }
 
     function setBookmarkUi(saved: boolean) {
+      isSavedState = saved;
       if (!bookmarkBtn) return;
       const svg = bookmarkBtn.querySelector('svg');
       if (saved) {
         bookmarkBtn.classList.add('border-electric-magenta', 'text-electric-magenta');
         svg?.setAttribute('fill', 'currentColor');
-        if (bookmarkLabel) bookmarkLabel.textContent = 'Tersimpan';
+        if (bookmarkLabel) bookmarkLabel.textContent = translate('eventDetail.savedBtn');
       } else {
         bookmarkBtn.classList.remove('border-electric-magenta', 'text-electric-magenta');
         svg?.setAttribute('fill', 'none');
-        if (bookmarkLabel) bookmarkLabel.textContent = 'Simpan';
+        if (bookmarkLabel) bookmarkLabel.textContent = translate('eventDetail.saveBtn');
       }
     }
 
@@ -815,7 +875,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         appliedDiscountAmount = Number(res.diskon_amount || 0);
         appliedPlatformFee = res.platform_fee !== undefined ? Number(res.platform_fee) : null;
         setVoucherFeedback(
-          `Voucher ${res.kode_voucher} aktif — Hemat ${formatRupiah(appliedDiscountAmount)}`,
+          translate('eventDetail.voucherActive', {
+            code: res.kode_voucher,
+            amount: formatRupiah(appliedDiscountAmount),
+          }),
           'success'
         );
       } catch (err: any) {
@@ -823,7 +886,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         appliedDiscountAmount = 0;
         appliedPlatformFee = null;
         voucherClearBtn?.classList.add('hidden');
-        setVoucherFeedback(err?.message || 'Voucher tidak lagi memenuhi syarat subtotal baru.', 'error');
+        setVoucherFeedback(localizeApiError(err?.message, 'eventDetail.voucherMinSubtotalErr'), 'error');
       }
     }
 
@@ -869,10 +932,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           : calculatePlatformFee(netSubtotal);
       const grandTotal = netSubtotal + platformFee;
 
-      if (summaryTotalQty) summaryTotalQty.textContent = `${totalQty} Tiket`;
+      if (summaryTotalQty) summaryTotalQty.textContent = translate('eventDetail.qtyUnit', { count: totalQty });
       if (breakdownBox) {
         if (activeItems.length === 0) {
-          breakdownBox.innerHTML = '<span>Pilih minimal 1 tiket dari kategori di atas.</span>';
+          breakdownBox.innerHTML = `<span>${escapeHtml(translate('eventDetail.selectMinOne'))}</span>`;
         } else {
           breakdownBox.innerHTML = activeItems
             .map(
@@ -940,12 +1003,12 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       }
       const code = voucherInput?.value.trim().toUpperCase() || '';
       if (!code) {
-        setVoucherFeedback('Masukkan kode voucher terlebih dahulu.', 'error');
+        setVoucherFeedback(translate('eventDetail.voucherEnterFirst'), 'error');
         return;
       }
       const subtotal = getCartSubtotal();
       if (subtotal <= 0) {
-        setVoucherFeedback('Pilih minimal 1 tiket sebelum menerapkan voucher.', 'error');
+        setVoucherFeedback(translate('eventDetail.voucherSelectTicketFirst'), 'error');
         return;
       }
 
@@ -959,7 +1022,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         if (voucherInput) voucherInput.value = appliedVoucherCode;
         voucherClearBtn?.classList.remove('hidden');
         setVoucherFeedback(
-          `Voucher ${appliedVoucherCode} valid — Diskon ${formatRupiah(appliedDiscountAmount)}`,
+          translate('eventDetail.voucherValid', {
+            code: appliedVoucherCode,
+            amount: formatRupiah(appliedDiscountAmount),
+          }),
           'success'
         );
         updateTotals();
@@ -968,11 +1034,11 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         appliedDiscountAmount = 0;
         appliedPlatformFee = null;
         voucherClearBtn?.classList.add('hidden');
-        setVoucherFeedback(err?.message || 'Kode voucher tidak valid atau kuota habis.', 'error');
+        setVoucherFeedback(localizeApiError(err?.message, 'eventDetail.voucherInvalidErr'), 'error');
         updateTotals();
       } finally {
         voucherBtn.disabled = isPaused;
-        voucherBtn.textContent = 'Pakai';
+        voucherBtn.textContent = translate('eventDetail.voucherApply');
       }
     });
 
@@ -989,7 +1055,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     conflictCancelBtn?.addEventListener('click', async () => {
       if (!conflictOrderCode) return;
       conflictCancelBtn.disabled = true;
-      conflictCancelBtn.textContent = 'Membatalkan...';
+      conflictCancelBtn.textContent = translate('eventDetail.cancelling');
       try {
         await api.post(`/orders/${conflictOrderCode}/cancel`, {});
         conflictBox?.classList.add('hidden');
@@ -998,25 +1064,40 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
         if (errorBox) {
           errorBox.className = 'mb-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 font-mono';
-          errorBox.textContent = 'Order sebelumnya berhasil dibatalkan. Klik tombol War Tiket sekarang untuk membuat pesanan baru.';
+          errorBox.textContent = translate('eventDetail.conflictCancelledMsg');
           errorBox.classList.remove('hidden');
         }
       } catch (err: any) {
         if (errorBox) {
           errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-          errorBox.textContent = err?.message || 'Gagal membatalkan order aktif.';
+          errorBox.textContent = localizeApiError(err?.message, 'eventDetail.conflictCancelErr');
           errorBox.classList.remove('hidden');
         }
       } finally {
         conflictCancelBtn.disabled = false;
-        conflictCancelBtn.textContent = 'Batalkan Order Sebelumnya';
+        conflictCancelBtn.textContent = translate('eventDetail.conflictCancel');
       }
     });
 
     updateTotals();
     syncBookmarkStatus();
     const onAuthChanged = () => { syncBookmarkStatus(); };
+    const onLangChanged = () => {
+      syncDetailLocale();
+      setBookmarkUi(isSavedState);
+      updateTotals();
+      if (appliedVoucherCode) {
+        setVoucherFeedback(
+          translate('eventDetail.voucherActive', {
+            code: appliedVoucherCode,
+            amount: formatRupiah(appliedDiscountAmount),
+          }),
+          'success'
+        );
+      }
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
 
     checkoutBtn?.addEventListener('click', async () => {
       if (isPaused) return;
@@ -1036,7 +1117,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       if (items.length === 0) {
         if (errorBox) {
           errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-          errorBox.textContent = 'Silakan pilih minimal 1 tiket dari kategori yang tersedia.';
+          errorBox.textContent = translate('eventDetail.checkoutSelectMinErr');
           errorBox.classList.remove('hidden');
         }
         return;
@@ -1063,7 +1144,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
         window.location.href = `/orders/${res.order_code}`;
       } catch (err: any) {
-        const msg = String(err?.message || 'Gagal memproses pemesanan tiket.');
+        const msg = localizeApiError(err?.message, 'eventDetail.checkoutFailErr');
         const isConflict =
           (err instanceof ApiError && err.status === 409) ||
           (msg.toLowerCase().includes('order') && msg.toLowerCase().includes('pending')) ||
@@ -1101,6 +1182,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
     return () => {
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
       if (venueMap) venueMap.remove();
     };
   }

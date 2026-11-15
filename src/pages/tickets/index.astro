@@ -50,20 +50,20 @@ import Footer from '../../components/landing/Footer.astro';
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h2 class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">MASUK UNTUK MELIHAT E-TIKET</h2>
-      <p class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <h2 data-i18n="ticketsWallet.authTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">MASUK UNTUK MELIHAT E-TIKET</h2>
+      <p data-i18n="ticketsWallet.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
         E-tiket dan QR secret gate bersifat pribadi dan hanya tersedia saat kamu masuk menggunakan akun pembeli.
       </p>
-      <button id="tickets-login-btn" type="button" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <button id="tickets-login-btn" type="button" data-i18n="ticketsWallet.loginBtn" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
         Masuk Ke Akun Saya
       </button>
     </div>
 
     <!-- Error State -->
     <div id="tickets-error-state" class="hidden text-center py-20 rounded-3xl bg-red-50 dark:bg-red-500/5 border border-red-200 dark:border-red-500/20">
-      <h2 class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">GAGAL MEMUAT E-TIKET</h2>
+      <h2 data-i18n="ticketsWallet.errTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">GAGAL MEMUAT E-TIKET</h2>
       <p id="tickets-error-msg" class="text-xs font-mono text-red-700 dark:text-red-300 max-w-md mx-auto mb-6"></p>
-      <button id="tickets-retry-btn" type="button" class="px-6 py-2.5 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
+      <button id="tickets-retry-btn" type="button" data-i18n="ticketsWallet.retryBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
         Coba Muat Ulang
       </button>
     </div>
@@ -75,11 +75,11 @@ import Footer from '../../components/landing/Footer.astro';
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
         </svg>
       </div>
-      <h2 id="empty-state-title" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">BELUM ADA TIKET KONSER</h2>
-      <p id="empty-state-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <h2 id="empty-state-title" data-i18n="ticketsWallet.emptyTitleDefault" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">BELUM ADA TIKET KONSER</h2>
+      <p id="empty-state-desc" data-i18n="ticketsWallet.emptyDescDefault" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
         Kamu belum memiliki tiket pada kategori ini. Jelajahi jadwal konser dan amankan tiket resmimu!
       </p>
-      <a href="/events" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <a href="/events" data-i18n="ticketsWallet.exploreCta" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
         JELAJAHI JADWAL KONSER
       </a>
     </div>
@@ -93,7 +93,7 @@ import Footer from '../../components/landing/Footer.astro';
     <div id="boarding-pass-card" class="relative w-full max-w-lg rounded-3xl bg-white dark:bg-dark-plum border border-electric-magenta/50 shadow-magenta-glow overflow-hidden text-neutral-950 dark:text-soft-white print:max-w-none print:bg-white print:text-black print:border print:border-black/20 print:shadow-none">
       <!-- Top Controls -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-white/10 print:border-black/15">
-        <span class="font-mono text-[11px] font-bold tracking-widest uppercase text-electric-magenta print:text-pink-700">
+        <span data-i18n="ticketsWallet.modalTag" class="font-mono text-[11px] font-bold tracking-widest uppercase text-electric-magenta print:text-pink-700">
           E-BOARDING PASS // CSPRNG GATE QR
         </span>
         <button id="close-pass-modal-btn" type="button" class="print:hidden w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-neutral-700 dark:text-soft-white">
@@ -104,7 +104,7 @@ import Footer from '../../components/landing/Footer.astro';
       </div>
 
       <!-- Loading -->
-      <div id="pass-modal-loading" class="p-10 text-center text-xs font-mono text-neutral-500 dark:text-muted-gray">
+      <div id="pass-modal-loading" data-i18n="ticketsWallet.modalLoading" class="p-10 text-center text-xs font-mono text-neutral-500 dark:text-muted-gray">
         Mengambil QR Secret terenkripsi dari server...
       </div>
 
@@ -126,7 +126,7 @@ import Footer from '../../components/landing/Footer.astro';
           <div id="pass-qr-svg" class="w-48 h-48 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"></div>
           <span id="pass-ticket-code" class="font-mono text-sm font-bold tracking-widest mt-3 text-black"></span>
           <span id="pass-qr-secret-hint" class="font-mono text-[10px] text-neutral-500 mt-1 break-all text-center"></span>
-          <button id="copy-ticket-code-btn" type="button" class="print:hidden mt-3 px-3 py-1 rounded-full bg-neutral-900 text-white text-[10px] font-mono uppercase hover:bg-electric-magenta transition-colors">
+          <button id="copy-ticket-code-btn" type="button" data-i18n="ticketsWallet.copyPayload" class="print:hidden mt-3 px-3 py-1 rounded-full bg-neutral-900 text-white text-[10px] font-mono uppercase hover:bg-electric-magenta transition-colors">
             Salin Payload QR
           </button>
         </div>
@@ -134,7 +134,7 @@ import Footer from '../../components/landing/Footer.astro';
         <!-- Holder Meta -->
         <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 print:bg-neutral-100 border border-neutral-200 dark:border-white/10 print:border-black/15 flex items-center justify-between text-xs font-mono">
           <div>
-            <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-600 block text-[10px] uppercase">Pemegang Tiket Sah</span>
+            <span data-i18n="ticketsWallet.validHolder" class="text-neutral-500 dark:text-muted-gray print:text-neutral-600 block text-[10px] uppercase">Pemegang Tiket Sah</span>
             <strong id="pass-owner-name" class="text-neutral-950 dark:text-soft-white print:text-black text-sm"></strong>
           </div>
           <span id="pass-price-val" class="font-bold text-electric-magenta print:text-pink-700"></span>
@@ -142,7 +142,7 @@ import Footer from '../../components/landing/Footer.astro';
 
         <!-- Scan History -->
         <div id="pass-scans-section" class="space-y-2">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block">
+          <span data-i18n="ticketsWallet.scanLogTitle" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block">
             Log Pemindaian Pintu Gerbang (Gate Scan)
           </span>
           <div id="pass-scans-list" class="space-y-2 text-xs font-mono"></div>
@@ -150,7 +150,7 @@ import Footer from '../../components/landing/Footer.astro';
 
         <!-- Actions -->
         <div class="grid grid-cols-2 gap-3 pt-2 print:hidden">
-          <button id="print-pass-btn" type="button" class="py-3 px-4 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+          <button id="print-pass-btn" type="button" data-i18n="ticketsWallet.printPass" class="py-3 px-4 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
             Cetak / Save PDF
           </button>
           <a id="pass-receipt-link" href="/account?tab=orders" data-i18n="ticketsPage.viewReceipt" class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider text-center transition-all">
@@ -165,14 +165,14 @@ import Footer from '../../components/landing/Footer.astro';
   <div id="rename-owner-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md print:hidden">
     <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 sm:p-7 space-y-5 shadow-2xl">
       <div>
-        <span class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Identitas Gelang Konser</span>
-        <h3 class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1">UBAH NAMA PEMEGANG TIKET</h3>
-        <p class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
+        <span data-i18n="ticketsWallet.renameTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Identitas Gelang Konser</span>
+        <h3 data-i18n="ticketsWallet.renameTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1">UBAH NAMA PEMEGANG TIKET</h3>
+        <p data-i18n="ticketsWallet.renameDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
       </div>
       <form id="rename-owner-form" class="space-y-4">
         <input type="hidden" id="rename-ticket-code" />
         <div>
-          <label for="rename-owner-input" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap Baru</label>
+          <label for="rename-owner-input" data-i18n="ticketsWallet.renameLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap Baru</label>
           <input
             id="rename-owner-input"
             type="text"
@@ -180,15 +180,16 @@ import Footer from '../../components/landing/Footer.astro';
             maxlength="100"
             required
             class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"
+            data-i18n-placeholder="ticketsWallet.renamePlaceholder"
             placeholder="Sesuai KTP/Identitas"
           />
         </div>
         <p id="rename-owner-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
         <div class="flex gap-3">
-          <button type="button" id="cancel-rename-btn" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-bold uppercase text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
+          <button type="button" id="cancel-rename-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-bold uppercase text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
             Batal
           </button>
-          <button type="submit" id="save-rename-btn" class="flex-1 py-2.5 rounded-xl bg-electric-magenta text-xs font-bold uppercase text-white hover:shadow-magenta-glow">
+          <button type="submit" id="save-rename-btn" data-i18n="ticketsWallet.renameSave" class="flex-1 py-2.5 rounded-xl bg-electric-magenta text-xs font-bold uppercase text-white hover:shadow-magenta-glow">
             Simpan Nama
           </button>
         </div>
@@ -204,6 +205,7 @@ import Footer from '../../components/landing/Footer.astro';
   import { isAuthenticated } from '../../lib/auth';
   import { generateQrSvg } from '../../lib/qr';
   import { escapeHtml, formatDateIndo, formatRupiah, getGoogleCalendarUrl, getGoogleMapsUrl } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initTicketsWallet() {
     const loading = document.getElementById('tickets-loading');
@@ -252,6 +254,7 @@ import Footer from '../../components/landing/Footer.astro';
     let allTickets: any[] = [];
     let currentFilter = 'active';
     let currentPayloadToCopy = '';
+    let currentPassDetail: any = null;
     let isDisposed = false;
 
     loginBtn?.addEventListener('click', () => {
@@ -275,6 +278,7 @@ import Footer from '../../components/landing/Footer.astro';
     });
 
     function closePassModal() {
+      currentPassDetail = null;
       passModal?.classList.add('hidden');
       passModal?.classList.remove('flex');
     }
@@ -289,9 +293,9 @@ import Footer from '../../components/landing/Footer.astro';
       if (!currentPayloadToCopy || !copyQrBtn) return;
       try {
         await navigator.clipboard.writeText(currentPayloadToCopy);
-        copyQrBtn.textContent = 'Tersalin!';
+        copyQrBtn.textContent = translate('ticketsWallet.copiedPayload');
         setTimeout(() => {
-          if (copyQrBtn) copyQrBtn.textContent = 'Salin Payload QR';
+          if (copyQrBtn) copyQrBtn.textContent = translate('ticketsWallet.copyPayload');
         }, 1800);
       } catch {}
     });
@@ -309,7 +313,7 @@ import Footer from '../../components/landing/Footer.astro';
 
       if (saveRenameBtn) {
         saveRenameBtn.disabled = true;
-        saveRenameBtn.textContent = 'Menyimpan...';
+        saveRenameBtn.textContent = translate('ticketsWallet.renameSaving');
       }
       renameErr?.classList.add('hidden');
 
@@ -320,89 +324,93 @@ import Footer from '../../components/landing/Footer.astro';
         await loadTickets();
       } catch (err: any) {
         if (renameErr) {
-          renameErr.textContent = err?.message || 'Gagal memperbarui nama pemegang tiket.';
+          renameErr.textContent = localizeApiError(err?.message, 'ticketsWallet.renameErr');
           renameErr.classList.remove('hidden');
         }
       } finally {
         if (saveRenameBtn) {
           saveRenameBtn.disabled = false;
-          saveRenameBtn.textContent = 'Simpan Nama';
+          saveRenameBtn.textContent = translate('ticketsWallet.renameSave');
         }
       }
     });
+
+    function populatePassModal(detail: any) {
+      const payload = detail.qr_payload || `${detail.ticket_code}${detail.qr_secret ? `|${detail.qr_secret}` : ''}`;
+      currentPayloadToCopy = payload;
+
+      if (passStatusPill) {
+        if (detail.status === 'active') {
+          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40 print:text-emerald-700 print:border-emerald-600';
+          passStatusPill.textContent = translate('ticketsWallet.passActive');
+        } else if (detail.status === 'used') {
+          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15 print:text-neutral-700 print:border-neutral-400';
+          passStatusPill.textContent = translate('ticketsWallet.passUsed');
+        } else {
+          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30';
+          passStatusPill.textContent = translate('ticketsWallet.passCancelled');
+        }
+      }
+
+      if (passOrderCode) passOrderCode.textContent = detail.order_code ? `ORDER ${detail.order_code}` : '';
+      if (passEventTitle) passEventTitle.textContent = detail.nama_event || 'AFTERGLOW Concert';
+      if (passCatName) passCatName.textContent = detail.nama_kategori || 'CONCERT TICKET';
+      if (passEventDate) passEventDate.textContent = translate('ticketsWallet.schedulePrefix', { date: formatDateIndo(detail.tanggal_mulai) });
+      if (passEventAddr) passEventAddr.textContent = translate('ticketsWallet.venuePrefix', { venue: detail.alamat || '-' });
+
+      if (passQrSvg) passQrSvg.innerHTML = generateQrSvg(payload, 6, 2);
+      if (passTicketCode) passTicketCode.textContent = detail.ticket_code;
+      if (passSecretHint) {
+        passSecretHint.textContent = detail.qr_secret
+          ? `SECRET: ${detail.qr_secret}`
+          : 'QR GATE VERIFIED PASS';
+      }
+
+      if (passOwnerName) passOwnerName.textContent = detail.owner_name || '-';
+      if (passPriceVal) passPriceVal.textContent = detail.harga ? formatRupiah(detail.harga) : '';
+      if (passReceiptLink && detail.order_code) {
+        passReceiptLink.href = `/orders/${detail.order_code}/receipt`;
+      }
+
+      if (passScansList) {
+        const scans = Array.isArray(detail.scans) ? detail.scans : [];
+        if (scans.length === 0) {
+          passScansList.innerHTML = `<p class="text-neutral-500 dark:text-muted-gray/80 print:text-neutral-500">${escapeHtml(translate('ticketsWallet.noScans'))}</p>`;
+        } else {
+          passScansList.innerHTML = scans
+            .map(
+              (s: any) => `
+              <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/60 print:bg-neutral-100 border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
+                <div>
+                  <strong class="text-neutral-950 dark:text-soft-white print:text-black block">Gate: ${escapeHtml(s.gate || 'Main Gate')}</strong>
+                  <span class="text-[11px] text-neutral-600 dark:text-muted-gray print:text-neutral-600">${escapeHtml(translate('ticketsWallet.scanOfficer', { name: s.scanned_by_name || 'Gate Crew' }))}</span>
+                </div>
+                <span class="text-[11px] text-electric-magenta print:text-pink-700">${escapeHtml(formatDateIndo(s.scanned_at))}</span>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+    }
 
     async function openPassModal(ticketCode: string) {
       passModal?.classList.remove('hidden');
       passModal?.classList.add('flex');
       passLoading?.classList.remove('hidden');
+      if (passLoading) passLoading.textContent = translate('ticketsWallet.modalLoading');
       passBody?.classList.add('hidden');
 
       try {
         const detail = await api.get(`/tickets/${ticketCode}`);
         if (isDisposed) return;
-
-        const payload = detail.qr_payload || `${detail.ticket_code}${detail.qr_secret ? `|${detail.qr_secret}` : ''}`;
-        currentPayloadToCopy = payload;
-
-        if (passStatusPill) {
-          if (detail.status === 'active') {
-            passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40 print:text-emerald-700 print:border-emerald-600';
-            passStatusPill.textContent = 'AKTIF // SIAP GATE';
-          } else if (detail.status === 'used') {
-            passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15 print:text-neutral-700 print:border-neutral-400';
-            passStatusPill.textContent = 'CHECKED IN // TERPAKAI';
-          } else {
-            passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30';
-            passStatusPill.textContent = 'DIBATALKAN';
-          }
-        }
-
-        if (passOrderCode) passOrderCode.textContent = detail.order_code ? `ORDER ${detail.order_code}` : '';
-        if (passEventTitle) passEventTitle.textContent = detail.nama_event || 'AFTERGLOW Concert';
-        if (passCatName) passCatName.textContent = detail.nama_kategori || 'TIKET KONSER';
-        if (passEventDate) passEventDate.textContent = `Jadwal: ${formatDateIndo(detail.tanggal_mulai)}`;
-        if (passEventAddr) passEventAddr.textContent = `Venue: ${detail.alamat || '-'}`;
-
-        if (passQrSvg) passQrSvg.innerHTML = generateQrSvg(payload, 6, 2);
-        if (passTicketCode) passTicketCode.textContent = detail.ticket_code;
-        if (passSecretHint) {
-          passSecretHint.textContent = detail.qr_secret
-            ? `SECRET: ${detail.qr_secret}`
-            : 'QR GATE VERIFIED PASS';
-        }
-
-        if (passOwnerName) passOwnerName.textContent = detail.owner_name || '-';
-        if (passPriceVal) passPriceVal.textContent = detail.harga ? formatRupiah(detail.harga) : '';
-        if (passReceiptLink && detail.order_code) {
-          passReceiptLink.href = `/orders/${detail.order_code}/receipt`;
-        }
-
-        if (passScansList) {
-          const scans = Array.isArray(detail.scans) ? detail.scans : [];
-          if (scans.length === 0) {
-            passScansList.innerHTML = `<p class="text-neutral-500 dark:text-muted-gray/80 print:text-neutral-500">Belum ada riwayat pemindaian di gerbang masuk.</p>`;
-          } else {
-            passScansList.innerHTML = scans
-              .map(
-                (s: any) => `
-                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/60 print:bg-neutral-100 border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
-                  <div>
-                    <strong class="text-neutral-950 dark:text-soft-white print:text-black block">Gate: ${escapeHtml(s.gate || 'Main Gate')}</strong>
-                    <span class="text-[11px] text-neutral-600 dark:text-muted-gray print:text-neutral-600">Petugas: ${escapeHtml(s.scanned_by_name || 'Gate Crew')}</span>
-                  </div>
-                  <span class="text-[11px] text-electric-magenta print:text-pink-700">${escapeHtml(formatDateIndo(s.scanned_at))}</span>
-                </div>
-              `
-              )
-              .join('');
-          }
-        }
-
+        currentPassDetail = detail;
+        populatePassModal(detail);
         passLoading?.classList.add('hidden');
         passBody?.classList.remove('hidden');
       } catch (err: any) {
         if (passLoading) {
-          passLoading.textContent = err?.message || 'Gagal memuat detail QR Boarding Pass.';
+          passLoading.textContent = localizeApiError(err?.message, 'ticketsWallet.passLoadErr');
         }
       }
     }
@@ -437,7 +445,7 @@ import Footer from '../../components/landing/Footer.astro';
         if (isDisposed) return;
         loading?.classList.add('hidden');
         if (hasRenderedTickets) return;
-        if (errorMsg) errorMsg.textContent = err?.message || 'Terjadi gangguan koneksi ke server tiket.';
+        if (errorMsg) errorMsg.textContent = localizeApiError(err?.message, 'ticketsWallet.serverErr');
         errorState?.classList.remove('hidden');
       }
     }
@@ -456,14 +464,14 @@ import Footer from '../../components/landing/Footer.astro';
         emptyState?.classList.remove('hidden');
         if (emptyTitle && emptyDesc) {
           if (currentFilter === 'used') {
-            emptyTitle.textContent = 'BELUM ADA RIWAYAT CHECK-IN';
-            emptyDesc.textContent = 'Tiket yang sudah dipindai di pintu masuk venue akan tampil di sini sebagai arsip konsermu.';
+            emptyTitle.textContent = translate('ticketsWallet.emptyUsedTitle');
+            emptyDesc.textContent = translate('ticketsWallet.emptyUsedDesc');
           } else if (currentFilter === 'cancelled') {
-            emptyTitle.textContent = 'TIDAK ADA TIKET DIBATALKAN';
-            emptyDesc.textContent = 'Tidak ada tiket dengan status pembatalan atau pengembalian dana.';
+            emptyTitle.textContent = translate('ticketsWallet.emptyCancelledTitle');
+            emptyDesc.textContent = translate('ticketsWallet.emptyCancelledDesc');
           } else {
-            emptyTitle.textContent = 'BELUM ADA TIKET KONSER AKTIF';
-            emptyDesc.textContent = 'Kamu belum memiliki tiket konser aktif. Jelajahi katalog konser dan menangkan war tiket musisi favoritmu!';
+            emptyTitle.textContent = translate('ticketsWallet.emptyActiveTitle');
+            emptyDesc.textContent = translate('ticketsWallet.emptyActiveDesc');
           }
         }
         return;
@@ -478,10 +486,10 @@ import Footer from '../../components/landing/Footer.astro';
           const isUsed = ticket.status === 'used';
 
           const statusBadge = isActive
-            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40">TIKET AKTIF // SIAP MASUK</span>`
+            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40">${escapeHtml(translate('ticketsWallet.cardActive'))}</span>`
             : isUsed
-            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15">SUDAH DIGUNAKAN</span>`
-            : `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30">DIBATALKAN</span>`;
+            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15">${escapeHtml(translate('ticketsWallet.cardUsed'))}</span>`
+            : `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30">${escapeHtml(translate('ticketsWallet.cardCancelled'))}</span>`;
 
           const mapsUrl = getGoogleMapsUrl(ticket.alamat || '', ticket.lat, ticket.lng);
           const calUrl = ticket.tanggal_mulai
@@ -521,16 +529,16 @@ import Footer from '../../components/landing/Footer.astro';
                     </h2>
 
                     <p class="text-xs text-electric-magenta font-semibold font-mono">
-                      ${escapeHtml(ticket.nama_kategori || 'Tiket Resmi')} • ${escapeHtml(formatRupiah(ticket.harga || 0))}
+                      ${escapeHtml(ticket.nama_kategori || 'Official Ticket')} • ${escapeHtml(formatRupiah(ticket.harga || 0))}
                     </p>
 
                     <div class="text-xs text-neutral-600 dark:text-muted-gray space-y-1 font-mono">
-                      <p>Jadwal: ${escapeHtml(formatDateIndo(ticket.tanggal_mulai))}</p>
-                      <p>Venue: ${escapeHtml(ticket.alamat || '-')}</p>
+                      <p>${escapeHtml(translate('ticketsWallet.schedulePrefix', { date: formatDateIndo(ticket.tanggal_mulai) }))}</p>
+                      <p>${escapeHtml(translate('ticketsWallet.venuePrefix', { venue: ticket.alamat || '-' }))}</p>
                     </div>
 
                     <div class="pt-1 flex flex-wrap items-center gap-3 text-xs font-mono text-neutral-600 dark:text-muted-gray">
-                      <span>Pemegang: <strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(ticket.owner_name || '-')}</strong></span>
+                      <span>${escapeHtml(translate('ticketsWallet.holderLabel'))} <strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(ticket.owner_name || '-')}</strong></span>
                       ${isActive ? `
                         <button
                           type="button"
@@ -538,7 +546,7 @@ import Footer from '../../components/landing/Footer.astro';
                           data-current-owner="${escapeHtml(ticket.owner_name || '')}"
                           class="text-electric-magenta hover:underline font-bold text-[11px]"
                         >
-                          Ubah Nama
+                          ${escapeHtml(translate('ticketsWallet.editOwner'))}
                         </button>
                       ` : ''}
                     </div>
@@ -548,7 +556,7 @@ import Footer from '../../components/landing/Footer.astro';
                 <!-- Pass Stub & Trigger -->
                 <div class="flex flex-col items-stretch sm:items-center justify-center p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/80 border border-neutral-200 dark:border-white/15 shrink-0 min-w-[210px] gap-3">
                   <div class="text-center">
-                    <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase block">KODE E-TIKET</span>
+                    <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase block">${escapeHtml(translate('ticketsWallet.codeLabel'))}</span>
                     <strong class="font-mono text-sm tracking-widest text-neutral-950 dark:text-soft-white">${escapeHtml(ticket.ticket_code)}</strong>
                   </div>
                   <button
@@ -556,7 +564,7 @@ import Footer from '../../components/landing/Footer.astro';
                     data-open-pass="${escapeHtml(ticket.ticket_code)}"
                     class="w-full py-2.5 px-4 rounded-xl bg-electric-magenta hover:shadow-magenta-glow text-white text-xs font-bold uppercase tracking-wider transition-all"
                   >
-                    Buka QR Pass
+                    ${escapeHtml(translate('ticketsWallet.openQrPass'))}
                   </button>
                 </div>
               </div>
@@ -565,21 +573,21 @@ import Footer from '../../components/landing/Footer.astro';
               <div class="px-6 py-4 bg-neutral-50 dark:bg-void-black/70 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div class="flex flex-wrap items-center gap-4 font-mono text-neutral-600 dark:text-muted-gray">
                   <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-electric-magenta transition-colors">
-                    Rute Venue →
+                    ${escapeHtml(translate('ticketsWallet.venueRoute'))}
                   </a>
                   ${ticket.tanggal_mulai ? `
                     <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-electric-magenta transition-colors">
-                      Simpan Kalender →
+                      ${escapeHtml(translate('ticketsWallet.saveCal'))}
                     </a>
                   ` : ''}
                   ${ticket.order_code ? `
                     <a href="/orders/${escapeHtml(ticket.order_code)}/receipt" class="hover:text-electric-magenta transition-colors">
-                      Kuitansi Resmi →
+                      ${escapeHtml(translate('ticketsWallet.officialReceipt'))}
                     </a>
                   ` : ''}
                 </div>
                 <span class="text-[11px] font-mono text-electric-magenta">
-                  ${isActive ? 'Jangan bagikan QR Secret kepada siapapun' : 'Arsip Tiket Resmi AFTERGLOW'}
+                  ${escapeHtml(isActive ? translate('ticketsWallet.qrWarning') : translate('ticketsWallet.archiveNote'))}
                 </span>
               </div>
             </div>
@@ -610,12 +618,22 @@ import Footer from '../../components/landing/Footer.astro';
     });
 
     const onAuthChanged = () => loadTickets();
+    const onLangChanged = () => {
+      if (allTickets.length > 0 || !emptyState?.classList.contains('hidden')) {
+        renderFilteredTickets();
+      }
+      if (currentPassDetail && !passModal?.classList.contains('hidden')) {
+        populatePassModal(currentPassDetail);
+      }
+    };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
     loadTickets();
 
     return () => {
       isDisposed = true;
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 
