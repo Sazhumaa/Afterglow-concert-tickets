@@ -9,11 +9,13 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  consoleMode?: boolean;
 }
 
 const { 
   title = "AFTERGLOW — Cinematic Live Concert Ticketing Platform",
-  description = "MUSIC FADES. MEMORIES DON'T. Discover headliners, secure authentic digital concert passes, and experience unforgettable live moments with zero latency."
+  description = "MUSIC FADES. MEMORIES DON'T. Discover headliners, secure authentic digital concert passes, and experience unforgettable live moments with zero latency.",
+  consoleMode = false,
 } = Astro.props;
 ---
 
@@ -86,19 +88,19 @@ const {
       class="print:hidden fixed inset-0 pointer-events-none z-0 opacity-20 dark:opacity-60 w-full h-full"
     ></canvas>
 
-    <!-- Global Persistent Navigation -->
-    <Navbar />
+    <!-- Global Persistent Navigation (hidden in dedicated consoleMode) -->
+    {!consoleMode && <Navbar />}
 
     <!-- Main Content Area (no z-index stacking context so page modals can layer cleanly above Navbar) -->
     <main class="relative flex flex-col min-h-screen">
       <slot />
     </main>
 
-    <!-- Floating HUD Elements -->
-    <FloatingHud />
+    <!-- Floating HUD Elements (hidden in dedicated consoleMode) -->
+    {!consoleMode && <FloatingHud />}
 
-    <!-- Active Pending Order Recovery Banner -->
-    <ActiveOrderBanner />
+    <!-- Active Pending Order Recovery Banner (hidden in dedicated consoleMode) -->
+    {!consoleMode && <ActiveOrderBanner />}
 
     <!-- Global Passwordless Auth Modal -->
     <AuthModal />
