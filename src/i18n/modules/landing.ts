@@ -280,7 +280,7 @@ export const landingId = {
     'E-tiket resmi diterbitkan setelah status pembayaran terkonfirmasi lunas. Pemindaian QR di pintu masuk venue bersifat atomik dan satu kali pakai. Pastikan baterai perangkat mencukupi serta simpan kuitansi resmi atau kirim ulang e-tiket via email sebelum mendekati area gate.',
   'terms.s4Title': '4. Escrow Promotor & Pembatalan Acara',
   'terms.s4Body':
-    'Dana hasil penjualan tiket ditampung sementara pada sistem escrow dan baru dapat ditarik ke rekening promotor terverifikasi setelah konser berstatus selesai dan melewati jeda keamanan perubahan rekening 72 jam. Apabila konser dibatalkan, seluruh pesanan lunas otomatis berstatus refund penuh.',
+    'Dana hasil penjualan tiket ditampung sementara pada sistem escrow dan baru dapat ditarik ke rekening promotor terverifikasi setelah konser berstatus selesai dan melewati jeda keamanan perubahan rekening 48 jam. Apabila konser dibatalkan, seluruh pesanan lunas otomatis berstatus refund penuh.',
   'privacy.title': 'KEBIJAKAN PRIVASI & KEAMANAN DATA',
   'privacy.subtitle': 'Perlindungan Identitas Penonton & Integritas Transaksi Konser',
   'privacy.p1Title': '1. Data yang Dikumpulkan',
@@ -603,7 +603,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
     'Official passes unlock immediately once payment settles. Venue gate scans are single-use and irreversible. Keep your official receipt and resend your pass email if needed before arriving at the venue entrance.',
   'terms.s4Title': '4. Promoter Escrow & Event Cancellation',
   'terms.s4Body':
-    'Ticket revenue sits in escrow until the concert finishes and bank details clear a 72-hour modification cooldown. Cancelled concerts trigger automatic full-refund queuing for all paid orders.',
+    'Ticket revenue sits in escrow until the concert finishes and bank details clear a 48-hour modification cooldown. Cancelled concerts trigger automatic full-refund queuing for all paid orders.',
   'privacy.title': 'PRIVACY & DATA SECURITY POLICY',
   'privacy.subtitle': 'Passholder Identity Protection & Transaction Integrity',
   'privacy.p1Title': '1. Information We Process',

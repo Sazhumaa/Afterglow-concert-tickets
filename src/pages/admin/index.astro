@@ -166,13 +166,23 @@ const adminNavGroups = [
         </div>
 
         <!-- Bottom Operator & Quick Switch Panel -->
-        <div class="hidden md:block p-3.5 rounded-2xl bg-neutral-50 dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 space-y-3">
+        <div class="hidden md:block p-3.5 rounded-2xl bg-neutral-50 dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 space-y-2.5">
           <div class="flex items-center justify-between text-[10px]">
-            <span class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span data-i18n="adminPage.systemLive">ESCROW &amp; API LIVE</span>
-            </span>
+            <button
+              id="adm-health-refresh-btn"
+              type="button"
+              data-i18n-title="adminPage.healthCheckTitle"
+              title="Periksa ulang konektivitas Postgres & Redis"
+              class="flex items-center gap-1.5 font-bold text-neutral-500 dark:text-muted-gray hover:text-electric-magenta transition-colors cursor-pointer"
+            >
+              <span id="adm-health-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="adm-health-label" data-i18n="adminPage.healthChecking">CEK INFRA...</span>
+            </button>
             <span class="font-mono text-neutral-400 dark:text-muted-gray">v2.0</span>
+          </div>
+          <div id="adm-health-checks" class="flex items-center gap-1.5 text-[10px] font-mono">
+            <span id="adm-health-db" class="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray">DB: --</span>
+            <span id="adm-health-redis" class="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray">REDIS: --</span>
           </div>
           <div id="adm-sidebar-operator" class="text-xs font-medium text-neutral-700 dark:text-soft-white truncate">
             admin@soundtix.id
@@ -599,7 +609,7 @@ const adminNavGroups = [
 </script>
 
 <script>
-  import { api, resolveAssetUrl } from '../../lib/api';
+  import { API_BASE_URL, api, resolveAssetUrl } from '../../lib/api';
   import { renderDailyRevenueChartSvg } from '../../lib/charts';
   import { getStoredUser, isAdmin, isAuthenticated, logout } from '../../lib/auth';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
@@ -1839,13 +1849,84 @@ const adminNavGroups = [
       const sidebarOp = document.getElementById('adm-sidebar-operator');
       if (sidebarOp && user) sidebarOp.textContent = user.email;
       activateTab(currentTab);
+      checkHealthReady();
     }
+
+    let cachedHealth: { state: 'ready' | 'degraded' | 'offline'; dbOk: boolean; redisOk: boolean } | null = null;
+
+    function paintHealthReady(state: 'checking' | 'ready' | 'degraded' | 'offline', dbOk = false, redisOk = false) {
+      const btn = document.getElementById('adm-health-refresh-btn');
+      const dot = document.getElementById('adm-health-dot');
+      const label = document.getElementById('adm-health-label');
+      const dbBadge = document.getElementById('adm-health-db');
+      const redisBadge = document.getElementById('adm-health-redis');
+      if (!btn || !dot || !label) return;
+
+      if (state === 'checking') {
+        btn.className = 'flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400 hover:text-electric-magenta transition-colors cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = translate('adminPage.healthChecking');
+        return;
+      }
+
+      if (state === 'ready') {
+        btn.className = 'flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 hover:text-electric-magenta transition-colors cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = translate('adminPage.healthReady');
+      } else if (state === 'degraded') {
+        btn.className = 'flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400 hover:text-electric-magenta transition-colors cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        label.textContent = translate('adminPage.healthDegraded');
+      } else {
+        btn.className = 'flex items-center gap-1.5 font-bold text-red-600 dark:text-red-400 hover:text-electric-magenta transition-colors cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+        label.textContent = translate('adminPage.healthOffline');
+      }
+
+      if (dbBadge) {
+        dbBadge.textContent = `DB: ${dbOk ? 'OK' : 'ERR'}`;
+        dbBadge.className = dbOk
+          ? 'px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
+          : 'px-1.5 py-0.5 rounded bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20';
+      }
+      if (redisBadge) {
+        redisBadge.textContent = `REDIS: ${redisOk ? 'OK' : 'WARN'}`;
+        redisBadge.className = redisOk
+          ? 'px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
+          : 'px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20';
+      }
+    }
+
+    async function checkHealthReady() {
+      paintHealthReady('checking');
+      try {
+        const res = await fetch(`${API_BASE_URL}/health/ready`, { cache: 'no-store' });
+        const json = await res.json().catch(() => null);
+        if (isDisposed) return;
+        const dbOk = json?.checks?.database === 'ok';
+        const redisOk = json?.checks?.redis === 'ok';
+        const state: 'ready' | 'degraded' = res.ok && dbOk && redisOk ? 'ready' : 'degraded';
+        cachedHealth = { state, dbOk, redisOk };
+        paintHealthReady(state, dbOk, redisOk);
+      } catch {
+        if (isDisposed) return;
+        cachedHealth = { state: 'offline', dbOk: false, redisOk: false };
+        paintHealthReady('offline', false, false);
+      }
+    }
+
+    const healthRefreshBtn = document.getElementById('adm-health-refresh-btn');
+    healthRefreshBtn?.addEventListener('click', () => checkHealthReady());
+    const healthTimer = window.setInterval(() => {
+      if (!isDisposed && isAdmin()) checkHealthReady();
+    }, 45000);
 
     const onAuthChanged = () => syncAdminAccess();
     const onLangChange = () => {
       document.title = translate('adminPage.pageTitle');
       syncGuardCopy();
       syncBreadcrumb();
+      if (cachedHealth) paintHealthReady(cachedHealth.state, cachedHealth.dbOk, cachedHealth.redisOk);
       const user = getStoredUser();
       if (operatorBadge && user) operatorBadge.textContent = translate('adminPage.operatorPrefix', { email: user.email });
       if (cachedPulseDash) paintPulse(cachedPulseDash);
@@ -1866,6 +1947,7 @@ const adminNavGroups = [
 
     return () => {
       isDisposed = true;
+      window.clearInterval(healthTimer);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChange);
     };
