@@ -18,7 +18,7 @@ import Footer from '../../components/landing/Footer.astro';
         <h1 data-i18n="scannerPage.title" class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
           GATE SCANNER ARENA
         </h1>
-        <p class="text-sm text-neutral-600 dark:text-muted-gray mt-1">
+        <p data-i18n="scannerPage.subtitle" class="text-sm text-neutral-600 dark:text-muted-gray mt-1">
           Validasi QR Boarding Pass di pintu masuk konser. Proteksi anti-double scan & anti cross-event aktif.
         </p>
       </div>
@@ -26,17 +26,17 @@ import Footer from '../../components/landing/Footer.astro';
       <!-- Active Shift Badge -->
       <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none shrink-0 text-xs font-mono">
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray block text-[10px]">EVENT ID:</span>
+          <span data-i18n="scannerPage.eventIdLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">EVENT ID:</span>
           <strong id="shift-event-badge" class="text-electric-magenta">#-</strong>
         </div>
         <div class="h-6 w-px bg-neutral-200 dark:bg-white/10"></div>
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray block text-[10px]">PINTU GATE:</span>
+          <span data-i18n="scannerPage.gateLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">PINTU GATE:</span>
           <strong id="scanner-gate-display" class="text-neutral-950 dark:text-soft-white">Main Gate</strong>
         </div>
         <div class="h-6 w-px bg-neutral-200 dark:bg-white/10"></div>
         <div>
-          <span class="text-neutral-500 dark:text-muted-gray block text-[10px]">PIN SHIFT:</span>
+          <span data-i18n="scannerPage.pinLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">PIN SHIFT:</span>
           <strong id="scanner-pin-display" class="text-neutral-950 dark:text-soft-white">OFF</strong>
         </div>
       </div>
@@ -45,12 +45,12 @@ import Footer from '../../components/landing/Footer.astro';
     <!-- Auth Guard Notice (Gate Crew / Organizer / Admin Login Required) -->
     <div id="scanner-auth-notice" class="hidden p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-electric-magenta/40 shadow-sm dark:shadow-none flex flex-col sm:flex-row items-center justify-between gap-4">
       <div>
-        <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">LOGIN KRU GATE / PROMOTOR DIPERLUKAN</h2>
-        <p class="text-xs text-neutral-600 dark:text-muted-gray mt-1">
+        <h2 data-i18n="scannerPage.authTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">LOGIN KRU GATE / PROMOTOR DIPERLUKAN</h2>
+        <p data-i18n="scannerPage.authDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">
           Masuk dengan akun Promotor, Admin, atau akun Kru Gate (`gatecrew@...`) + PIN shift event untuk mengaktifkan validator.
         </p>
       </div>
-      <button id="scanner-login-btn" type="button" class="px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all shrink-0">
+      <button id="scanner-login-btn" data-i18n="scannerPage.authBtn" type="button" class="px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all shrink-0">
         Masuk Akun Gate
       </button>
     </div>
@@ -59,30 +59,30 @@ import Footer from '../../components/landing/Footer.astro';
     <div class="rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 data-i18n="scannerPage.shiftHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white">KONFIGURASI SHIFT PINTU MASUK</h2>
-        <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase">Tersimpan di Sesi Browser</span>
+        <span data-i18n="scannerPage.shiftSaved" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase">Tersimpan di Sesi Browser</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <div id="organizer-event-picker-wrap" class="hidden md:col-span-5">
-          <label for="scanner-event-select" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Pilih Konser Milikmu</label>
+          <label for="scanner-event-select" data-i18n="scannerPage.selectEventLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Pilih Konser Milikmu</label>
           <select id="scanner-event-select" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="">Memuat daftar konser...</option>
+            <option value="" data-i18n="scannerPage.loadingEvents">Memuat daftar konser...</option>
           </select>
         </div>
 
         <div class="md:col-span-2">
-          <label for="scanner-event-id-input" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Event ID *</label>
+          <label for="scanner-event-id-input" data-i18n="scannerPage.eventIdField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Event ID *</label>
           <input id="scanner-event-id-input" type="number" min="1" placeholder="1" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
         </div>
 
         <div class="md:col-span-3">
-          <label for="scanner-gate-input" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Pintu / Gate</label>
-          <input id="scanner-gate-input" type="text" maxlength="60" placeholder="VIP Gate 1" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+          <label for="scanner-gate-input" data-i18n="scannerPage.gateField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Pintu / Gate</label>
+          <input id="scanner-gate-input" type="text" maxlength="60" placeholder="VIP Gate 1" data-i18n-placeholder="scannerPage.gatePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
         </div>
 
         <div class="md:col-span-2">
-          <label for="scanner-pin-input" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Scanner PIN</label>
-          <input id="scanner-pin-input" type="password" autocomplete="off" placeholder="Opsional bg Owner" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+          <label for="scanner-pin-input" data-i18n="scannerPage.pinField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Scanner PIN</label>
+          <input id="scanner-pin-input" type="password" autocomplete="off" placeholder="Opsional bg Owner" data-i18n-placeholder="scannerPage.pinPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
         </div>
       </div>
     </div>
@@ -96,19 +96,20 @@ import Footer from '../../components/landing/Footer.astro';
         <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-bold text-neutral-950 dark:text-soft-white block">Pemindai Kamera QR Langsung</span>
-              <span id="camera-support-hint" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Memeriksa dukungan BarcodeDetector browser...</span>
+              <span data-i18n="scannerPage.camTitle" class="text-xs font-bold text-neutral-950 dark:text-soft-white block">Pemindai Kamera QR Langsung</span>
+              <span id="camera-support-hint" data-i18n="scannerPage.camChecking" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Memeriksa dukungan BarcodeDetector browser...</span>
             </div>
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 id="camera-toggle-btn"
+                data-i18n="scannerPage.camEnable"
                 class="px-4 py-2 rounded-xl bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/40 dark:border-electric-magenta/50 text-electric-magenta hover:bg-electric-magenta hover:text-white text-xs font-bold uppercase transition-all"
               >
                 Aktifkan Kamera
               </button>
               <label class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-mono cursor-pointer transition-all">
-                Scan Gambar
+                <span data-i18n="scannerPage.scanImageBtn">Scan Gambar</span>
                 <input id="qr-image-input" type="file" accept="image/*" class="hidden" />
               </label>
             </div>
@@ -119,7 +120,7 @@ import Footer from '../../components/landing/Footer.astro';
             <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div class="w-44 h-44 border-2 border-electric-magenta rounded-2xl shadow-[0_0_25px_rgba(209,77,145,0.45)]"></div>
             </div>
-            <span class="absolute bottom-2 left-3 px-2.5 py-1 rounded bg-black/75 text-[10px] font-mono text-emerald-400">
+            <span data-i18n="scannerPage.liveScanning" class="absolute bottom-2 left-3 px-2.5 py-1 rounded bg-black/75 text-[10px] font-mono text-emerald-400">
               LIVE CAMERA SCANNING...
             </span>
           </div>
@@ -129,13 +130,14 @@ import Footer from '../../components/landing/Footer.astro';
         <form id="scanner-form" class="space-y-4">
           <div>
             <label for="scanner-ticket-input" class="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2">
-              Kode Tiket atau Payload QR (<span class="text-neutral-950 dark:text-soft-white">TKT-XXX|SECRET</span>)
+              <span data-i18n="scannerPage.codeLabelPrefix">Kode Tiket atau Payload QR</span> (<span class="text-neutral-950 dark:text-soft-white">TKT-XXX|SECRET</span>)
             </label>
             <div class="relative">
               <input 
                 type="text" 
                 id="scanner-ticket-input" 
                 placeholder="Scan QR / tempel TKT-XXX|SECRET" 
+                data-i18n-placeholder="scannerPage.codePlaceholder"
                 autocomplete="off"
                 required 
                 class="w-full px-5 py-4 pl-12 rounded-2xl bg-neutral-50 dark:bg-void-black/80 border border-neutral-300 dark:border-white/20 text-base font-mono text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/50 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/40 transition-all"
@@ -147,13 +149,14 @@ import Footer from '../../components/landing/Footer.astro';
           </div>
 
           <div>
-            <label for="scanner-secret-input" class="block text-[11px] font-mono text-neutral-600 dark:text-muted-gray mb-1.5">
+            <label for="scanner-secret-input" data-i18n="scannerPage.secretLabel" class="block text-[11px] font-mono text-neutral-600 dark:text-muted-gray mb-1.5">
               QR Secret Terpisah (Opsional — terisi otomatis jika payload berformat KODE|SECRET)
             </label>
             <input 
               type="text" 
               id="scanner-secret-input" 
               placeholder="Opsional untuk validasi ketat"
+              data-i18n-placeholder="scannerPage.secretPlaceholder"
               autocomplete="off"
               class="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/50 focus:outline-none focus:border-electric-magenta"
             />
@@ -162,12 +165,13 @@ import Footer from '../../components/landing/Footer.astro';
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-xs font-mono text-neutral-600 dark:text-muted-gray">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Anti Double-Scan & Suara Beep Aktif</span>
+              <span data-i18n="scannerPage.antiDoubleActive">Anti Double-Scan & Suara Beep Aktif</span>
             </div>
 
             <button 
               type="submit" 
               id="scanner-submit-btn" 
+              data-i18n="scannerPage.submitBtn"
               class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
             >
               VALIDASI TIKET (ENTER)
@@ -190,20 +194,20 @@ import Footer from '../../components/landing/Footer.astro';
 
         <!-- Local 10 Recent Scan Logs -->
         <div class="pt-4 border-t border-neutral-200 dark:border-white/10">
-          <h3 class="font-display text-xl text-neutral-950 dark:text-soft-white mb-3">LOG SCAN SESI INI (TERAKHIR 10)</h3>
+          <h3 data-i18n="scannerPage.historyHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white mb-3">LOG SCAN SESI INI (TERAKHIR 10)</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-xs font-mono">
               <thead>
                 <tr class="text-neutral-500 dark:text-muted-gray border-b border-neutral-200 dark:border-white/10 text-left">
-                  <th class="pb-2">WAKTU</th>
-                  <th class="pb-2">KODE TIKET</th>
-                  <th class="pb-2">STATUS</th>
-                  <th class="pb-2 text-right">CATATAN</th>
+                  <th data-i18n="scannerPage.colTime" class="pb-2">WAKTU</th>
+                  <th data-i18n="scannerPage.colCode" class="pb-2">KODE TIKET</th>
+                  <th data-i18n="scannerPage.colStatus" class="pb-2">STATUS</th>
+                  <th data-i18n="scannerPage.colNote" class="pb-2 text-right">CATATAN</th>
                 </tr>
               </thead>
               <tbody id="scan-history-tbody" class="divide-y divide-neutral-200 dark:divide-white/5">
                 <tr>
-                  <td colspan="4" class="py-4 text-center text-neutral-500 dark:text-muted-gray">Belum ada aktivitas pemindaian di perangkat ini.</td>
+                  <td colspan="4" data-i18n="scannerPage.historyEmpty" class="py-4 text-center text-neutral-500 dark:text-muted-gray">Belum ada aktivitas pemindaian di perangkat ini.</td>
                 </tr>
               </tbody>
             </table>
@@ -215,16 +219,16 @@ import Footer from '../../components/landing/Footer.astro';
       <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none p-6 space-y-5">
         <div class="flex items-center justify-between border-b border-neutral-200 dark:border-white/10 pb-4">
           <div>
-            <span class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">MONITOR PINTU MASUK</span>
-            <h2 class="font-display text-2xl text-neutral-950 dark:text-soft-white">ATTENDANCE REAL-TIME</h2>
+            <span data-i18n="scannerPage.attBadge" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">MONITOR PINTU MASUK</span>
+            <h2 data-i18n="scannerPage.attHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ATTENDANCE REAL-TIME</h2>
           </div>
-          <button id="refresh-attendance-btn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-[11px] font-mono">
+          <button id="refresh-attendance-btn" data-i18n="scannerPage.refreshBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-[11px] font-mono">
             Refresh
           </button>
         </div>
 
         <div id="attendance-panel-content" class="space-y-4">
-          <p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">
+          <p data-i18n="scannerPage.attSelectPrompt" class="text-xs font-mono text-neutral-600 dark:text-muted-gray">
             Pilih Event ID di atas untuk melihat statistik kedatangan penonton (khusus Promotor / Admin).
           </p>
         </div>
@@ -241,6 +245,7 @@ import Footer from '../../components/landing/Footer.astro';
   import { hasOrganizerAccess, isAuthenticated } from '../../lib/auth';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
   import { getJsQrDecoder, isNativeQrDetectorSupported } from '../../lib/qr';
+  import { localizeApiError, translate } from '../../scripts/i18n';
 
   const SHIFT_STORAGE_KEY = 'afterglow_scanner_shift';
 
@@ -316,8 +321,12 @@ import Footer from '../../components/landing/Footer.astro';
     let camLoopId: number | null = null;
     let isScanning = false;
     let useNativeDetector = false;
+    let camHintMode: 'checking' | 'ready' | 'error' = 'checking';
+    let lastCamError = '';
     let lastScannedCode = '';
     let lastScannedAt = 0;
+    let cachedAttendanceData: any = null;
+    let lastAttendanceEventId = 0;
     const historyItems: Array<{ time: string; code: string; status: 'VALID' | 'INVALID'; note: string }> = [];
 
     loginBtn?.addEventListener('click', () => {
@@ -356,7 +365,7 @@ import Footer from '../../components/landing/Footer.astro';
       const pin = pinInput?.value.trim() || '';
       if (shiftEventBadge) shiftEventBadge.textContent = `#${evId}`;
       if (gateDisplay) gateDisplay.textContent = gate;
-      if (pinDisplay) pinDisplay.textContent = pin ? 'TERISI' : 'KOSONG';
+      if (pinDisplay) pinDisplay.textContent = pin ? translate('scannerPage.pinFilled') : translate('scannerPage.pinEmpty');
     }
 
     async function loadOrganizerEvents() {
@@ -370,11 +379,11 @@ import Footer from '../../components/landing/Footer.astro';
         if (isDisposed || !eventSelect) return;
         const list = Array.isArray(events) ? events : [];
         if (list.length === 0) {
-          eventSelect.innerHTML = `<option value="">Belum ada event promotor</option>`;
+          eventSelect.innerHTML = `<option value="">${escapeHtml(translate('scannerPage.noEventsOption'))}</option>`;
           return;
         }
         eventSelect.innerHTML =
-          `<option value="">-- Pilih Konser --</option>` +
+          `<option value="">${escapeHtml(translate('scannerPage.chooseEventOption'))}</option>` +
           list
             .map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)} (${escapeHtml(ev.status)})</option>`)
             .join('');
@@ -402,77 +411,90 @@ import Footer from '../../components/landing/Footer.astro';
       } catch {}
     }
 
+    function paintAttendance(data: any, evId: number) {
+      if (!attendanceContent) return;
+      const s = data.summary || {};
+      const gates = Array.isArray(data.gate_breakdown) ? data.gate_breakdown : [];
+      const checkins = Array.isArray(data.recent_checkins) ? data.recent_checkins : [];
+
+      attendanceContent.innerHTML = `
+        <div>
+          <p class="text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(data.nama_event || `Event #${evId}`)}</p>
+          <div class="grid grid-cols-3 gap-2.5 mt-3">
+            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
+              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attSold'))}</span>
+              <strong class="font-display text-2xl text-neutral-950 dark:text-soft-white">${Number(s.total_tickets || 0)}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
+              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attCheckedIn'))}</span>
+              <strong class="font-display text-2xl text-emerald-600 dark:text-emerald-400">${Number(s.checked_in || 0)}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
+              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attRatio'))}</span>
+              <strong class="font-display text-2xl text-electric-magenta">${Number(s.checkin_percentage || 0)}%</strong>
+            </div>
+          </div>
+        </div>
+
+        ${gates.length > 0 ? `
+          <div>
+            <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-1.5">${escapeHtml(translate('scannerPage.attGateBreakdown'))}</span>
+            <div class="flex flex-wrap gap-2">
+              ${gates.map((g: any) => `<span class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-800 dark:text-soft-white text-[11px] font-mono">${escapeHtml(g.gate || 'Main')}: <strong>${Number(g.count || 0)}</strong></span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div>
+          <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-2">${escapeHtml(translate('scannerPage.attRecentCheckins'))}</span>
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            ${checkins.length === 0
+              ? `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attNoCheckins'))}</p>`
+              : checkins
+                  .slice(0, 12)
+                  .map(
+                    (c: any) => `
+                  <div class="p-2.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/5 text-[11px] font-mono flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <strong class="text-neutral-950 dark:text-soft-white block truncate">${escapeHtml(c.ticket_code)} • ${escapeHtml(c.owner_name)}</strong>
+                      <span class="text-neutral-600 dark:text-muted-gray truncate block">${escapeHtml(c.nama_kategori)} • ${escapeHtml(c.gate || 'Gate')}</span>
+                    </div>
+                    <span class="text-emerald-600 dark:text-emerald-400 shrink-0">${escapeHtml(formatDateIndo(c.scanned_at).split('•')[1] || '')}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+          </div>
+        </div>
+      `;
+    }
+
     async function loadAttendance() {
       if (!attendanceContent) return;
       const evId = Number(eventIdInput?.value || 0);
       if (!evId) {
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">Masukkan atau pilih Event ID terlebih dahulu.</p>`;
+        cachedAttendanceData = null;
+        lastAttendanceEventId = 0;
+        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attEnterEventId'))}</p>`;
         return;
       }
       if (!isAuthenticated() || !hasOrganizerAccess()) {
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">Statistik kehadiran lengkap tersedia untuk akun Promotor & Admin. Kru gate dapat langsung memindai tiket di sebelah kiri.</p>`;
+        cachedAttendanceData = null;
+        lastAttendanceEventId = 0;
+        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attPromoterOnly'))}</p>`;
         return;
       }
 
       try {
         const data = await api.get<any>(`/organizer/events/${evId}/attendance`);
         if (isDisposed) return;
-        const s = data.summary || {};
-        const gates = Array.isArray(data.gate_breakdown) ? data.gate_breakdown : [];
-        const checkins = Array.isArray(data.recent_checkins) ? data.recent_checkins : [];
-
-        attendanceContent.innerHTML = `
-          <div>
-            <p class="text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(data.nama_event || `Event #${evId}`)}</p>
-            <div class="grid grid-cols-3 gap-2.5 mt-3">
-              <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-                <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">TERJUAL</span>
-                <strong class="font-display text-2xl text-neutral-950 dark:text-soft-white">${Number(s.total_tickets || 0)}</strong>
-              </div>
-              <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-                <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">CHECK-IN</span>
-                <strong class="font-display text-2xl text-emerald-600 dark:text-emerald-400">${Number(s.checked_in || 0)}</strong>
-              </div>
-              <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-                <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">RASIO</span>
-                <strong class="font-display text-2xl text-electric-magenta">${Number(s.checkin_percentage || 0)}%</strong>
-              </div>
-            </div>
-          </div>
-
-          ${gates.length > 0 ? `
-            <div>
-              <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-1.5">Breakdown Per Pintu</span>
-              <div class="flex flex-wrap gap-2">
-                ${gates.map((g: any) => `<span class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-800 dark:text-soft-white text-[11px] font-mono">${escapeHtml(g.gate || 'Main')}: <strong>${Number(g.count || 0)}</strong></span>`).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <div>
-            <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-2">Check-In Terbaru Dari Server</span>
-            <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-              ${checkins.length === 0
-                ? `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">Belum ada penonton yang masuk gerbang.</p>`
-                : checkins
-                    .slice(0, 12)
-                    .map(
-                      (c: any) => `
-                    <div class="p-2.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/5 text-[11px] font-mono flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <strong class="text-neutral-950 dark:text-soft-white block truncate">${escapeHtml(c.ticket_code)} • ${escapeHtml(c.owner_name)}</strong>
-                        <span class="text-neutral-600 dark:text-muted-gray truncate block">${escapeHtml(c.nama_kategori)} • ${escapeHtml(c.gate || 'Gate')}</span>
-                      </div>
-                      <span class="text-emerald-600 dark:text-emerald-400 shrink-0">${escapeHtml(formatDateIndo(c.scanned_at).split('•')[1] || '')}</span>
-                    </div>
-                  `
-                    )
-                    .join('')}
-            </div>
-          </div>
-        `;
+        cachedAttendanceData = data;
+        lastAttendanceEventId = evId;
+        paintAttendance(data, evId);
       } catch (err: any) {
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat attendance event.')}</p>`;
+        cachedAttendanceData = null;
+        lastAttendanceEventId = 0;
+        attendanceContent.innerHTML = `<p class="text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'scannerPage.attLoadFail'))}</p>`;
       }
     }
 
@@ -507,8 +529,8 @@ import Footer from '../../components/landing/Footer.astro';
       const evId = Number(eventIdInput?.value || 0);
       if (!evId) {
         showScanResult(false, {
-          title: 'EVENT ID BELUM DIISI',
-          desc: 'Isi Event ID konser yang sedang dijaga pada panel Konfigurasi Shift di atas.',
+          title: translate('scannerPage.errMissingEventTitle'),
+          desc: translate('scannerPage.errMissingEventDesc'),
           code: '-',
         });
         return;
@@ -532,10 +554,11 @@ import Footer from '../../components/landing/Footer.astro';
         });
 
         playBeep(true);
+        const category = res.category_name || translate('scannerPage.defaultCategory');
         showScanResult(true, {
-          title: 'TIKET VALID // SILAKAN MASUK',
-          desc: `Pemegang tiket sah terverifikasi. Berikan gelang kategori ${res.category_name || 'Konser'}.`,
-          owner: res.owner_name || 'Penonton',
+          title: translate('scannerPage.validTitle'),
+          desc: translate('scannerPage.validDesc', { category }),
+          owner: res.owner_name || translate('scannerPage.defaultOwner'),
           category: res.category_name || '-',
           code: ticketCode,
         });
@@ -543,18 +566,22 @@ import Footer from '../../components/landing/Footer.astro';
         loadAttendance();
       } catch (err: any) {
         playBeep(false);
-        const errMsg = err?.message || 'Tiket tidak valid, sudah pernah dipakai, atau salah gate/event.';
+        const errMsg = localizeApiError(err?.message, 'scannerPage.invalidFallback');
         const errDetails = err?.details && typeof err.details === 'object' ? err.details : null;
         const isAlreadyUsed = errDetails?.error_code === 'ALREADY_USED';
         let historyNote = errMsg;
         if (isAlreadyUsed) {
           const prevTime = errDetails.first_scanned_at ? formatDateIndo(errDetails.first_scanned_at) : '-';
-          const prevGate = errDetails.gate || 'Gate Utama';
-          const prevOfficer = errDetails.scanned_by || 'Petugas Gate';
-          historyNote = `Sudah dipakai (${prevTime} di ${prevGate} • ${prevOfficer})`;
+          const prevGate = errDetails.gate || translate('scannerPage.defaultGate');
+          const prevOfficer = errDetails.scanned_by || translate('scannerPage.defaultOfficer');
+          historyNote = translate('scannerPage.alreadyUsedNote', {
+            time: prevTime,
+            gate: prevGate,
+            officer: prevOfficer,
+          });
         }
         showScanResult(false, {
-          title: isAlreadyUsed ? 'TIKET SUDAH TERPAKAI // DOUBLE-SCAN' : 'TIKET TIDAK VALID // DITOLAK',
+          title: isAlreadyUsed ? translate('scannerPage.doubleScanTitle') : translate('scannerPage.invalidTitle'),
           desc: errMsg,
           code: ticketCode,
           forensics: isAlreadyUsed ? errDetails : null,
@@ -581,39 +608,39 @@ import Footer from '../../components/landing/Footer.astro';
         resultBox.className = 'p-6 rounded-2xl border transition-all duration-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/60 shadow-lg';
         resultIconDisc.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg bg-emerald-500 text-white';
         resultIconDisc.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
-        resultStatusTag.textContent = 'STATUS: BERHASIL DIVERIFIKASI (CHECK-IN OK)';
+        resultStatusTag.textContent = translate('scannerPage.statusValidTag');
         resultStatusTag.className = 'text-[11px] font-mono font-bold tracking-widest uppercase block text-emerald-700 dark:text-emerald-400';
         resultTitle.textContent = data.title;
         resultDesc.textContent = data.desc;
         resultMeta.innerHTML = `
-          <span class="text-neutral-900 dark:text-soft-white">Pemilik: <strong>${escapeHtml(data.owner)}</strong></span>
-          <span class="text-neutral-900 dark:text-soft-white">Kategori: <strong>${escapeHtml(data.category)}</strong></span>
-          <span class="text-neutral-600 dark:text-muted-gray">Kode: ${escapeHtml(data.code)}</span>
+          <span class="text-neutral-900 dark:text-soft-white">${escapeHtml(translate('scannerPage.metaOwner'))} <strong>${escapeHtml(data.owner)}</strong></span>
+          <span class="text-neutral-900 dark:text-soft-white">${escapeHtml(translate('scannerPage.metaCategory'))} <strong>${escapeHtml(data.category)}</strong></span>
+          <span class="text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.metaCode'))} ${escapeHtml(data.code)}</span>
         `;
       } else {
         resultBox.className = 'p-6 rounded-2xl border transition-all duration-300 bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-500/60 shadow-lg';
         resultIconDisc.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg bg-red-600 text-white';
         resultIconDisc.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
         resultStatusTag.textContent = data.forensics
-          ? 'PERINGATAN KEAMANAN // TIKET SUDAH PERNAH CHECK-IN'
-          : 'STATUS: AKSES DITOLAK (REJECTED)';
+          ? translate('scannerPage.statusDoubleScanTag')
+          : translate('scannerPage.statusRejectedTag');
         resultStatusTag.className = 'text-[11px] font-mono font-bold tracking-widest uppercase block text-red-700 dark:text-red-400';
         resultTitle.textContent = data.title;
         resultDesc.textContent = data.desc;
         if (data.forensics) {
           const firstScanTime = data.forensics.first_scanned_at
             ? formatDateIndo(data.forensics.first_scanned_at)
-            : 'Waktu tidak tercatat';
-          const firstGate = data.forensics.gate || 'Gate Utama';
-          const firstOfficer = data.forensics.scanned_by || 'Petugas Gate';
+            : translate('scannerPage.unrecordedTime');
+          const firstGate = data.forensics.gate || translate('scannerPage.defaultGate');
+          const firstOfficer = data.forensics.scanned_by || translate('scannerPage.defaultOfficer');
           resultMeta.innerHTML = `
-            <span class="text-red-800 dark:text-red-200 block">Kode: <strong>${escapeHtml(data.code)}</strong> • Pemilik: <strong>${escapeHtml(data.forensics.owner_name || '-')}</strong></span>
-            <span class="text-red-700 dark:text-red-300 block">Scan Pertama: <strong>${escapeHtml(firstScanTime)}</strong> di Gate: <strong>${escapeHtml(firstGate)}</strong></span>
-            <span class="text-red-700 dark:text-red-300 block">Petugas Gate: <strong>${escapeHtml(firstOfficer)}</strong></span>
+            <span class="text-red-800 dark:text-red-200 block">${escapeHtml(translate('scannerPage.metaCode'))} <strong>${escapeHtml(data.code)}</strong> • ${escapeHtml(translate('scannerPage.metaOwner'))} <strong>${escapeHtml(data.forensics.owner_name || '-')}</strong></span>
+            <span class="text-red-700 dark:text-red-300 block">${escapeHtml(translate('scannerPage.metaFirstScan'))} <strong>${escapeHtml(firstScanTime)}</strong> ${escapeHtml(translate('scannerPage.metaAtGate'))} <strong>${escapeHtml(firstGate)}</strong></span>
+            <span class="text-red-700 dark:text-red-300 block">${escapeHtml(translate('scannerPage.metaOfficer'))} <strong>${escapeHtml(firstOfficer)}</strong></span>
           `;
         } else {
           resultMeta.innerHTML = `
-            <span class="text-red-700 dark:text-red-300">Kode Diperiksa: ${escapeHtml(data.code)} • Cek keaslian kartu identitas penonton.</span>
+            <span class="text-red-700 dark:text-red-300">${escapeHtml(translate('scannerPage.metaCheckedCode', { code: data.code }))}</span>
           `;
         }
       }
@@ -644,15 +671,27 @@ import Footer from '../../components/landing/Footer.astro';
         .join('');
     }
 
+    function renderCamHint() {
+      if (!camHint) return;
+      if (camHintMode === 'error') {
+        camHint.textContent = lastCamError || translate('scannerPage.camPermissionErr');
+        return;
+      }
+      if (camHintMode === 'ready') {
+        camHint.textContent = useNativeDetector
+          ? translate('scannerPage.camNativeReady')
+          : translate('scannerPage.camFallbackReady');
+        return;
+      }
+      camHint.textContent = translate('scannerPage.camChecking');
+    }
+
     // Native BarcodeDetector Camera & Image Support + jsQR Canvas Fallback
     isNativeQrDetectorSupported().then((supported) => {
       if (isDisposed || !camHint) return;
       useNativeDetector = supported;
-      if (supported) {
-        camHint.textContent = 'Kamera QR native (BarcodeDetector) siap digunakan di browser ini.';
-      } else {
-        camHint.textContent = 'Kamera QR Canvas (jsQR fallback) aktif — mendukung semua browser & upload gambar QR.';
-      }
+      camHintMode = 'ready';
+      renderCamHint();
     });
 
     function stopCamera() {
@@ -666,7 +705,7 @@ import Footer from '../../components/landing/Footer.astro';
         camStream = null;
       }
       camWrap?.classList.add('hidden');
-      if (camToggleBtn) camToggleBtn.textContent = 'Aktifkan Kamera';
+      if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camEnable');
     }
 
     async function startCamera() {
@@ -684,7 +723,7 @@ import Footer from '../../components/landing/Footer.astro';
         videoEl.srcObject = camStream;
         await videoEl.play();
         camWrap?.classList.remove('hidden');
-        if (camToggleBtn) camToggleBtn.textContent = 'Matikan Kamera';
+        if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camDisable');
         isScanning = true;
 
         const detectFrame = async () => {
@@ -721,7 +760,9 @@ import Footer from '../../components/landing/Footer.astro';
         };
         camLoopId = requestAnimationFrame(detectFrame);
       } catch (err: any) {
-        if (camHint) camHint.textContent = err?.message || 'Izin kamera ditolak browser.';
+        camHintMode = 'error';
+        lastCamError = err?.message || '';
+        renderCamHint();
         stopCamera();
       }
     }
@@ -762,10 +803,10 @@ import Footer from '../../components/landing/Footer.astro';
           codeInput.value = rawVal;
           await processScan(rawVal);
         } else {
-          alert('Tidak ada QR Code yang terdeteksi pada gambar tersebut.');
+          alert(translate('scannerPage.qrImageNotFound'));
         }
       } catch (err: any) {
-        alert(err?.message || 'Gagal memindai QR dari gambar.');
+        alert(localizeApiError(err?.message, 'scannerPage.qrImageFail'));
       } finally {
         qrImageInput.value = '';
       }
@@ -778,8 +819,29 @@ import Footer from '../../components/landing/Footer.astro';
       loadAttendance();
     }
 
+    const onLangChanged = () => {
+      syncShiftDisplay();
+      renderCamHint();
+      if (camToggleBtn) {
+        camToggleBtn.textContent = isScanning
+          ? translate('scannerPage.camDisable')
+          : translate('scannerPage.camEnable');
+      }
+      if (cachedAttendanceData && lastAttendanceEventId) {
+        paintAttendance(cachedAttendanceData, lastAttendanceEventId);
+      } else if (attendanceContent) {
+        const evId = Number(eventIdInput?.value || 0);
+        if (!evId) {
+          attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attEnterEventId'))}</p>`;
+        } else if (!isAuthenticated() || !hasOrganizerAccess()) {
+          attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attPromoterOnly'))}</p>`;
+        }
+      }
+    };
+
     const onAuthChanged = () => syncAuthView();
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChanged);
     loadShiftFromStorage();
     syncAuthView();
 
@@ -787,6 +849,7 @@ import Footer from '../../components/landing/Footer.astro';
       isDisposed = true;
       stopCamera();
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChanged);
     };
   }
 

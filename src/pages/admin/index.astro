@@ -11,25 +11,28 @@ const initialTab = ['pulse', 'organizers', 'events', 'escrow', 'refunds', 'order
 const adminNavGroups = [
   {
     group: 'MONITORING',
+    groupKey: 'adminPage.navGroup.monitoring',
     items: [
-      { id: 'pulse', label: 'Command Pulse', badgeId: '' },
+      { id: 'pulse', label: 'Command Pulse', labelKey: 'adminPage.tab.pulse', badgeId: '' },
     ],
   },
   {
     group: 'KURASI & ANTREAN',
+    groupKey: 'adminPage.navGroup.curation',
     items: [
-      { id: 'organizers', label: 'Promotor Queue', badgeId: 'adm-badge-organizers' },
-      { id: 'events', label: 'Event Curation', badgeId: 'adm-badge-events' },
-      { id: 'refunds', label: 'Refund Queue', badgeId: 'adm-badge-refunds' },
+      { id: 'organizers', label: 'Promotor Queue', labelKey: 'adminPage.tab.organizers', badgeId: 'adm-badge-organizers' },
+      { id: 'events', label: 'Event Curation', labelKey: 'adminPage.tab.events', badgeId: 'adm-badge-events' },
+      { id: 'refunds', label: 'Refund Queue', labelKey: 'adminPage.tab.refunds', badgeId: 'adm-badge-refunds' },
     ],
   },
   {
     group: 'TREASURY & SISTEM',
+    groupKey: 'adminPage.navGroup.treasury',
     items: [
-      { id: 'escrow', label: 'Escrow & Payouts', badgeId: 'adm-badge-escrow' },
-      { id: 'orders', label: 'Orders & Payments', badgeId: '' },
-      { id: 'users', label: 'Users Directory', badgeId: '' },
-      { id: 'audit', label: 'Audit & Cron Jobs', badgeId: '' },
+      { id: 'escrow', label: 'Escrow & Payouts', labelKey: 'adminPage.tab.escrow', badgeId: 'adm-badge-escrow' },
+      { id: 'orders', label: 'Orders & Payments', labelKey: 'adminPage.tab.orders', badgeId: '' },
+      { id: 'users', label: 'Users Directory', labelKey: 'adminPage.tab.users', badgeId: '' },
+      { id: 'audit', label: 'Audit & Cron Jobs', labelKey: 'adminPage.tab.audit', badgeId: '' },
     ],
   },
 ];
@@ -45,20 +48,20 @@ const adminNavGroups = [
     <!-- Access Guard -->
     <div id="admin-access-guard" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
       <div class="w-full max-w-xl text-center py-16 px-6 rounded-3xl bg-white dark:bg-dark-plum/70 border border-red-200 dark:border-red-500/30 shadow-sm dark:shadow-none">
-        <span class="px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300 font-mono text-[10px] font-bold uppercase">
+        <span data-i18n="adminPage.guard.eyebrow" class="px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300 font-mono text-[10px] font-bold uppercase">
           RESTRICTED // ADMIN PLATFORM ONLY
         </span>
-        <h1 id="admin-guard-title" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mt-3 mb-2">
+        <h1 id="admin-guard-title" data-i18n="adminPage.guard.loginTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mt-3 mb-2">
           AKSES KHUSUS ADMINISTRATOR
         </h1>
-        <p id="admin-guard-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+        <p id="admin-guard-desc" data-i18n="adminPage.guard.loginDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
           Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol operasional AFTERGLOW.
         </p>
         <div class="flex flex-wrap justify-center gap-3">
-          <button id="admin-login-btn" type="button" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+          <button id="admin-login-btn" type="button" data-i18n="adminPage.guard.loginBtn" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
             Masuk Akun Admin
           </button>
-          <a href="/" class="px-7 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+          <a href="/" data-i18n="adminPage.guard.homeBtn" class="px-7 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
             Kembali ke Beranda
           </a>
         </div>
@@ -82,17 +85,17 @@ const adminNavGroups = [
                   <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
                   <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-pulse"></span>
                 </div>
-                <span class="text-[10px] text-electric-magenta font-bold uppercase tracking-widest block">Backstage Ops</span>
+                <span data-i18n="adminPage.brandSubtitle" class="text-[10px] text-electric-magenta font-bold uppercase tracking-widest block">Backstage Ops</span>
               </div>
             </a>
-            <span class="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10 text-[10px] font-bold text-neutral-700 dark:text-soft-white">ADMIN</span>
+            <span data-i18n="adminPage.adminTag" class="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10 text-[10px] font-bold text-neutral-700 dark:text-soft-white">ADMIN</span>
           </div>
 
           <!-- Grouped Navigation -->
           <nav id="admin-tabs" aria-label="Admin Console Navigation" class="flex md:flex-col gap-2 md:gap-5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
             {adminNavGroups.map((grp) => (
               <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
-                <span class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
+                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
                   {grp.group}
                 </span>
                 {grp.items.map((item) => (
@@ -100,6 +103,7 @@ const adminNavGroups = [
                     type="button"
                     data-tab={item.id}
                     data-label={item.label}
+                    data-label-key={item.labelKey}
                     class="adm-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-xl border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
                   >
                     <span class="flex items-center gap-2.5 min-w-0">
@@ -143,7 +147,7 @@ const adminNavGroups = [
                           <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       )}
-                      <span class="truncate">{item.label}</span>
+                      <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
                     </span>
 
                     {item.badgeId && (
@@ -166,7 +170,7 @@ const adminNavGroups = [
           <div class="flex items-center justify-between text-[10px]">
             <span class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>ESCROW &amp; API LIVE</span>
+              <span data-i18n="adminPage.systemLive">ESCROW &amp; API LIVE</span>
             </span>
             <span class="font-mono text-neutral-400 dark:text-muted-gray">v2.0</span>
           </div>
@@ -175,6 +179,7 @@ const adminNavGroups = [
           </div>
           <a
             href="/"
+            data-i18n="adminPage.openPublicSite"
             class="w-full py-2 px-3 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-center text-xs font-semibold text-neutral-700 dark:text-soft-white hover:text-electric-magenta transition-colors block"
           >
             ↗ Buka Situs Publik
@@ -190,7 +195,7 @@ const adminNavGroups = [
             <div class="flex items-center gap-3 min-w-0">
               <div>
                 <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-                  <span class="text-electric-magenta">Platform Command Center</span>
+                  <span data-i18n="adminPage.consoleEyebrow" class="text-electric-magenta">Platform Command Center</span>
                   <span class="text-neutral-400 dark:text-white/25">/</span>
                   <span id="adm-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">Command Pulse</span>
                 </div>
@@ -234,7 +239,7 @@ const adminNavGroups = [
                 Refresh Data Aktif
               </button>
 
-              <button id="admin-logout-btn" type="button" title="Keluar Sesi Admin" class="px-3.5 py-2 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold transition-all cursor-pointer">
+              <button id="admin-logout-btn" type="button" data-i18n="adminPage.logoutBtn" data-i18n-title="adminPage.logoutTitle" title="Keluar Sesi Admin" class="px-3.5 py-2 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold transition-all cursor-pointer">
                 Logout
               </button>
             </div>
@@ -254,8 +259,8 @@ const adminNavGroups = [
             <!-- Escrow Liability Telemetry Row (4 equal-height symmetrical cols) -->
             <div class="p-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold">Neraca Penampungan Escrow Platform</span>
-                <h2 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">Liabilitas Dana &amp; Pencairan Promotor</h2>
+                <span data-i18n="adminPage.pulse.escrowEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold">Neraca Penampungan Escrow Platform</span>
+                <h2 data-i18n="adminPage.pulse.escrowTitle" class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">Liabilitas Dana &amp; Pencairan Promotor</h2>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5" id="adm-escrow-summary-grid"></div>
             </div>
@@ -265,8 +270,8 @@ const adminNavGroups = [
               <div class="xl:col-span-8 p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
-                    <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Performa Penjualan 14 Hari Terakhir</span>
-                    <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
+                    <span data-i18n="adminPage.pulse.chartEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Performa Penjualan 14 Hari Terakhir</span>
+                    <h2 data-i18n="adminPage.pulse.chartTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
                   </div>
                   <div id="adm-revenue-summary" class="text-xs font-medium text-neutral-600 dark:text-muted-gray"></div>
                 </div>
@@ -275,8 +280,8 @@ const adminNavGroups = [
 
               <div class="xl:col-span-4 p-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col gap-3.5">
                 <div>
-                  <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Action Center</span>
-                  <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Butuh Tindakan</h2>
+                  <span data-i18n="adminPage.pulse.actionEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Action Center</span>
+                  <h2 data-i18n="adminPage.pulse.actionTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Butuh Tindakan</h2>
                 </div>
                 <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3" id="adm-action-center"></div>
               </div>
@@ -284,17 +289,17 @@ const adminNavGroups = [
 
             <!-- Top Grossing Events -->
             <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-              <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mb-4">Top Konser Berdasarkan GMV</h2>
+              <h2 data-i18n="adminPage.pulse.topEventsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mb-4">Top Konser Berdasarkan GMV</h2>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs">
                   <thead>
                     <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                      <th class="pb-3">Konser &amp; Promotor</th>
-                      <th class="pb-3">Status</th>
-                      <th class="pb-3 text-right">Order Lunas</th>
-                      <th class="pb-3 text-right">Terjual / Kuota</th>
-                      <th class="pb-3 text-right">GMV</th>
-                      <th class="pb-3 text-right">Fee Platform</th>
+                      <th data-i18n="adminPage.pulse.colConcert" class="pb-3">Konser &amp; Promotor</th>
+                      <th data-i18n="adminPage.pulse.colStatus" class="pb-3">Status</th>
+                      <th data-i18n="adminPage.pulse.colPaidOrders" class="pb-3 text-right">Order Lunas</th>
+                      <th data-i18n="adminPage.pulse.colSoldQuota" class="pb-3 text-right">Terjual / Kuota</th>
+                      <th data-i18n="adminPage.pulse.colGmv" class="pb-3 text-right">GMV</th>
+                      <th data-i18n="adminPage.pulse.colFee" class="pb-3 text-right">Fee Platform</th>
                     </tr>
                   </thead>
                   <tbody id="adm-top-events-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
@@ -307,14 +312,14 @@ const adminNavGroups = [
       <section id="adm-panel-organizers" class="adm-panel hidden space-y-5">
         <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">KYB &amp; Rekening Pencairan</span>
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Verifikasi Pendaftaran Promotor</h2>
+            <span data-i18n="adminPage.orgs.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">KYB &amp; Rekening Pencairan</span>
+            <h2 data-i18n="adminPage.orgs.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Verifikasi Pendaftaran Promotor</h2>
           </div>
           <select id="adm-org-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending">Pending Review</option>
-            <option value="">Semua Status</option>
-            <option value="verified">Verified</option>
-            <option value="rejected">Rejected</option>
+            <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
+            <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
+            <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
+            <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
           </select>
         </div>
         <div id="adm-organizers-list" class="grid grid-cols-1 gap-4"></div>
@@ -324,18 +329,18 @@ const adminNavGroups = [
       <section id="adm-panel-events" class="adm-panel hidden space-y-5">
         <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Immutable Pricing &amp; Line-Up Guard</span>
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Kurasi &amp; Moderasi Event Konser</h2>
+            <span data-i18n="adminPage.events.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Immutable Pricing &amp; Line-Up Guard</span>
+            <h2 data-i18n="adminPage.events.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Kurasi &amp; Moderasi Event Konser</h2>
           </div>
           <select id="adm-ev-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending">Menunggu Persetujuan (Pending)</option>
-            <option value="">Semua Status</option>
-            <option value="published">Published</option>
-            <option value="ongoing">Ongoing</option>
-            <option value="selesai">Selesai</option>
-            <option value="rejected">Rejected</option>
-            <option value="dibatalkan">Dibatalkan</option>
-            <option value="draft">Draft</option>
+            <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Persetujuan (Pending)</option>
+            <option value="" data-i18n="adminPage.events.filterAll">Semua Status</option>
+            <option value="published" data-i18n="adminPage.events.filterPublished">Published</option>
+            <option value="ongoing" data-i18n="adminPage.events.filterOngoing">Ongoing</option>
+            <option value="selesai" data-i18n="adminPage.events.filterCompleted">Selesai</option>
+            <option value="rejected" data-i18n="adminPage.events.filterRejected">Rejected</option>
+            <option value="dibatalkan" data-i18n="adminPage.events.filterCancelled">Dibatalkan</option>
+            <option value="draft" data-i18n="adminPage.events.filterDraft">Draft</option>
           </select>
         </div>
         <div id="adm-events-list" class="grid grid-cols-1 gap-4"></div>
@@ -347,13 +352,13 @@ const adminNavGroups = [
         <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Antrean Release H+1 (Unsettled Orders)</span>
-              <h3 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Konser Siap Settle Escrow</h3>
-              <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Konser berstatus selesai yang masih memiliki dana net tertahan pada pending balance promotor.</p>
+              <span data-i18n="adminPage.escrow.releaseEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Antrean Release H+1 (Unsettled Orders)</span>
+              <h3 data-i18n="adminPage.escrow.releaseTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Konser Siap Settle Escrow</h3>
+              <p data-i18n="adminPage.escrow.releaseDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Konser berstatus selesai yang masih memiliki dana net tertahan pada pending balance promotor.</p>
             </div>
             <form id="adm-manual-settle-form" class="flex items-center gap-2 shrink-0">
-              <input id="adm-settle-ev-id" type="number" min="1" required placeholder="Manual ID" class="w-28 px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-semibold transition-colors">
+              <input id="adm-settle-ev-id" type="number" min="1" required data-i18n-placeholder="adminPage.escrow.manualIdPlaceholder" placeholder="Manual ID" class="w-28 px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
+              <button type="submit" data-i18n="adminPage.escrow.settleIdBtn" class="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-semibold transition-colors">
                 Settle ID
               </button>
             </form>
@@ -363,14 +368,14 @@ const adminNavGroups = [
 
         <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Disbursement Approval</span>
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pencairan Dana (Payouts)</h2>
+            <span data-i18n="adminPage.payouts.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Disbursement Approval</span>
+            <h2 data-i18n="adminPage.payouts.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pencairan Dana (Payouts)</h2>
           </div>
           <select id="adm-payout-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending">Pending Approval</option>
-            <option value="">Semua Status</option>
-            <option value="completed">Completed</option>
-            <option value="failed">Failed / Rejected</option>
+            <option value="pending" data-i18n="adminPage.payouts.filterPending">Pending Approval</option>
+            <option value="" data-i18n="adminPage.payouts.filterAll">Semua Status</option>
+            <option value="completed" data-i18n="adminPage.payouts.filterCompleted">Completed</option>
+            <option value="failed" data-i18n="adminPage.payouts.filterFailed">Failed / Rejected</option>
           </select>
         </div>
 
@@ -381,13 +386,13 @@ const adminNavGroups = [
       <section id="adm-panel-refunds" class="adm-panel hidden space-y-5">
         <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Dispute &amp; Event Cancellation</span>
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pengembalian Dana (Refunds)</h2>
+            <span data-i18n="adminPage.refunds.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Dispute &amp; Event Cancellation</span>
+            <h2 data-i18n="adminPage.refunds.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pengembalian Dana (Refunds)</h2>
           </div>
           <select id="adm-refund-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending">Pending Transfer</option>
-            <option value="">Semua Status</option>
-            <option value="completed">Completed</option>
+            <option value="pending" data-i18n="adminPage.refunds.filterPending">Pending Transfer</option>
+            <option value="" data-i18n="adminPage.refunds.filterAll">Semua Status</option>
+            <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Completed</option>
           </select>
         </div>
         <div id="adm-refunds-list" class="grid grid-cols-1 gap-4"></div>
@@ -398,35 +403,35 @@ const adminNavGroups = [
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Monitor Global Gateway &amp; Escrow</span>
-              <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Seluruh Transaksi &amp; Invoice Xendit</h2>
+              <span data-i18n="adminPage.orders.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Monitor Global Gateway &amp; Escrow</span>
+              <h2 data-i18n="adminPage.orders.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Seluruh Transaksi &amp; Invoice Xendit</h2>
             </div>
             <form id="adm-orders-filter-form" class="flex flex-wrap items-center gap-2">
               <select id="adm-orders-status" class="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white">
-                <option value="">Semua Status</option>
-                <option value="paid">Paid</option>
-                <option value="pending">Pending</option>
-                <option value="expired">Expired</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="refunded">Refunded</option>
+                <option value="" data-i18n="adminPage.orders.filterAll">Semua Status</option>
+                <option value="paid" data-i18n="adminPage.orders.filterPaid">Paid</option>
+                <option value="pending" data-i18n="adminPage.orders.filterPending">Pending</option>
+                <option value="expired" data-i18n="adminPage.orders.filterExpired">Expired</option>
+                <option value="cancelled" data-i18n="adminPage.orders.filterCancelled">Cancelled</option>
+                <option value="refunded" data-i18n="adminPage.orders.filterRefunded">Refunded</option>
               </select>
               <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer">
                 <input id="adm-orders-late-only" type="checkbox" class="accent-electric-magenta" />
-                <span>Late Payment Saja</span>
+                <span data-i18n="adminPage.orders.lateOnly">Late Payment Saja</span>
               </label>
-              <input id="adm-orders-search" type="text" placeholder="Cari order / email / invoice..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Filter</button>
+              <input id="adm-orders-search" type="text" data-i18n-placeholder="adminPage.orders.searchPlaceholder" placeholder="Cari order / email / invoice..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
+              <button type="submit" data-i18n="adminPage.orders.filterBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Filter</button>
             </form>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs">
               <thead>
                 <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th class="pb-3">Order &amp; Invoice Xendit</th>
-                  <th class="pb-3">Pembeli</th>
-                  <th class="pb-3">Konser</th>
-                  <th class="pb-3 text-right">Nominal</th>
-                  <th class="pb-3 text-right">Status &amp; Escrow</th>
+                  <th data-i18n="adminPage.orders.colOrder" class="pb-3">Order &amp; Invoice Xendit</th>
+                  <th data-i18n="adminPage.orders.colBuyer" class="pb-3">Pembeli</th>
+                  <th data-i18n="adminPage.orders.colConcert" class="pb-3">Konser</th>
+                  <th data-i18n="adminPage.orders.colAmount" class="pb-3 text-right">Nominal</th>
+                  <th data-i18n="adminPage.orders.colStatus" class="pb-3 text-right">Status &amp; Escrow</th>
                 </tr>
               </thead>
               <tbody id="adm-orders-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
@@ -435,10 +440,10 @@ const adminNavGroups = [
           <div id="adm-orders-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
             <span id="adm-orders-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
             <div class="flex items-center gap-2">
-              <button id="adm-orders-prev-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-orders-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 ← Sebelumnya
               </button>
-              <button id="adm-orders-next-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-orders-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 Berikutnya →
               </button>
             </div>
@@ -451,30 +456,30 @@ const adminNavGroups = [
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Direktori Pengguna Platform</span>
-              <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Akun Penonton, Promotor &amp; Admin</h2>
+              <span data-i18n="adminPage.users.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Direktori Pengguna Platform</span>
+              <h2 data-i18n="adminPage.users.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Akun Penonton, Promotor &amp; Admin</h2>
             </div>
             <form id="adm-users-filter-form" class="flex flex-wrap items-center gap-2">
               <select id="adm-users-role" class="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white">
-                <option value="">Semua Role</option>
-                <option value="1">Penonton (USER)</option>
-                <option value="2">Promotor (ORGANIZER)</option>
-                <option value="3">Admin (ADMIN)</option>
+                <option value="" data-i18n="adminPage.users.filterAll">Semua Role</option>
+                <option value="1" data-i18n="adminPage.users.filterUser">Penonton (USER)</option>
+                <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor (ORGANIZER)</option>
+                <option value="3" data-i18n="adminPage.users.filterAdmin">Admin (ADMIN)</option>
               </select>
-              <input id="adm-users-search" type="text" placeholder="Cari nama / email..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Cari</button>
+              <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
+              <button type="submit" data-i18n="adminPage.users.searchBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Cari</button>
             </form>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs">
               <thead>
                 <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th class="pb-3">User</th>
-                  <th class="pb-3">Role</th>
-                  <th class="pb-3">Verifikasi</th>
-                  <th class="pb-3">Organisasi Promotor</th>
-                  <th class="pb-3 text-right">Order Paid</th>
-                  <th class="pb-3 text-right">Bergabung</th>
+                  <th data-i18n="adminPage.users.colUser" class="pb-3">User</th>
+                  <th data-i18n="adminPage.users.colRole" class="pb-3">Role</th>
+                  <th data-i18n="adminPage.users.colVerification" class="pb-3">Verifikasi</th>
+                  <th data-i18n="adminPage.users.colOrg" class="pb-3">Organisasi Promotor</th>
+                  <th data-i18n="adminPage.users.colPaidOrders" class="pb-3 text-right">Order Paid</th>
+                  <th data-i18n="adminPage.users.colJoined" class="pb-3 text-right">Bergabung</th>
                 </tr>
               </thead>
               <tbody id="adm-users-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
@@ -483,10 +488,10 @@ const adminNavGroups = [
           <div id="adm-users-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
             <span id="adm-users-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
             <div class="flex items-center gap-2">
-              <button id="adm-users-prev-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-users-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 ← Sebelumnya
               </button>
-              <button id="adm-users-next-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-users-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 Berikutnya →
               </button>
             </div>
@@ -494,26 +499,27 @@ const adminNavGroups = [
         </div>
       </section>
 
-      <!-- TAB 6: AUDIT LOGS & CRON JOBS -->
+      <!-- TAB 8: AUDIT LOGS & CRON JOBS -->
       <section id="adm-panel-audit" class="adm-panel hidden space-y-6">
         <!-- Manual Worker Triggers -->
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Automation &amp; UKK Demo Workers</span>
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Trigger Background Cron Jobs Manual</h2>
+            <span data-i18n="adminPage.audit.jobsEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Automation &amp; UKK Demo Workers</span>
+            <h2 data-i18n="adminPage.audit.jobsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Trigger Background Cron Jobs Manual</h2>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="adm-jobs-buttons">
             {[
-              { name: 'expire-orders', label: '1. Expire Orders (>15m)' },
-              { name: 'transition-events', label: '2. Transition Event Lifecycle' },
-              { name: 'settle-escrow', label: '3. Auto-Settle Escrow H+1' },
-              { name: 'dispatch-emails', label: '4. Dispatch Email Outbox' },
-              { name: 'cleanup-auth', label: '5. Cleanup Expired OTP/Tokens' },
+              { name: 'expire-orders', label: '1. Expire Orders (>15m)', key: 'adminPage.audit.jobExpireOrders' },
+              { name: 'transition-events', label: '2. Transition Event Lifecycle', key: 'adminPage.audit.jobTransitionEvents' },
+              { name: 'settle-escrow', label: '3. Auto-Settle Escrow H+1', key: 'adminPage.audit.jobSettleEscrow' },
+              { name: 'dispatch-emails', label: '4. Dispatch Email Outbox', key: 'adminPage.audit.jobDispatchEmails' },
+              { name: 'cleanup-auth', label: '5. Cleanup Expired OTP/Tokens', key: 'adminPage.audit.jobCleanupAuth' },
             ].map((j) => (
               <button
                 type="button"
                 data-trigger-job={j.name}
+                data-i18n={j.key}
                 class="adm-job-btn px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 hover:border-electric-magenta hover:text-electric-magenta text-xs font-semibold text-neutral-950 dark:text-soft-white transition-all text-left"
               >
                 {j.label}
@@ -527,11 +533,11 @@ const adminNavGroups = [
         <!-- Audit Logs Explorer -->
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white">Jejak Audit Finansial &amp; Keamanan</h2>
+            <h2 data-i18n="adminPage.audit.logsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white">Jejak Audit Finansial &amp; Keamanan</h2>
             <form id="adm-audit-filter-form" class="flex flex-wrap items-center gap-2">
-              <input id="audit-action-input" type="text" placeholder="Filter Action (mis. ORDER_PAID)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <input id="audit-target-input" type="text" placeholder="Target (mis. orders)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
+              <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
+              <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Target (mis. orders)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
+              <button type="submit" data-i18n="adminPage.audit.filterBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
                 Filter Logs
               </button>
             </form>
@@ -541,11 +547,11 @@ const adminNavGroups = [
             <table class="w-full text-xs">
               <thead>
                 <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th class="pb-3">Waktu</th>
-                  <th class="pb-3">Aksi</th>
-                  <th class="pb-3">Target</th>
-                  <th class="pb-3">Pelaku</th>
-                  <th class="pb-3">IP &amp; Detail</th>
+                  <th data-i18n="adminPage.audit.colTime" class="pb-3">Waktu</th>
+                  <th data-i18n="adminPage.audit.colAction" class="pb-3">Aksi</th>
+                  <th data-i18n="adminPage.audit.colTarget" class="pb-3">Target</th>
+                  <th data-i18n="adminPage.audit.colActor" class="pb-3">Pelaku</th>
+                  <th data-i18n="adminPage.audit.colDetail" class="pb-3">IP &amp; Detail</th>
                 </tr>
               </thead>
               <tbody id="adm-audit-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
@@ -554,10 +560,10 @@ const adminNavGroups = [
           <div id="adm-audit-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
             <span id="adm-audit-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
             <div class="flex items-center gap-2">
-              <button id="adm-audit-prev-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-audit-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 ← Sebelumnya
               </button>
-              <button id="adm-audit-next-btn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="adm-audit-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
                 Berikutnya →
               </button>
             </div>
@@ -573,15 +579,15 @@ const adminNavGroups = [
   <div id="admin-reason-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md">
     <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 space-y-4 shadow-2xl">
       <div>
-        <span class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Konfirmasi Tindakan Admin</span>
-        <h3 id="adm-reason-title" class="text-xl font-bold text-neutral-950 dark:text-soft-white mt-1">Alasan Penolakan</h3>
+        <span data-i18n="adminPage.reasonModal.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Konfirmasi Tindakan Admin</span>
+        <h3 id="adm-reason-title" data-i18n="adminPage.reasonModal.defaultTitle" class="text-xl font-bold text-neutral-950 dark:text-soft-white mt-1">Alasan Penolakan</h3>
         <p id="adm-reason-desc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1"></p>
       </div>
       <form id="adm-reason-form" class="space-y-4">
-        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="250" required placeholder="Masukkan alasan resmi minimal 5 karakter..." class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
+        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="250" required data-i18n-placeholder="adminPage.reasonModal.placeholder" placeholder="Masukkan alasan resmi minimal 5 karakter..." class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
         <div class="flex gap-3">
-          <button type="button" id="adm-reason-cancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal</button>
-          <button type="submit" id="adm-reason-confirm" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white">Konfirmasi</button>
+          <button type="button" id="adm-reason-cancel" data-i18n="adminPage.reasonModal.cancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal</button>
+          <button type="submit" id="adm-reason-confirm" data-i18n="adminPage.reasonModal.confirm" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white">Konfirmasi</button>
         </div>
       </form>
     </div>
@@ -597,6 +603,15 @@ const adminNavGroups = [
   import { renderDailyRevenueChartSvg } from '../../lib/charts';
   import { getStoredUser, isAdmin, isAuthenticated, logout } from '../../lib/auth';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+  import type { TranslationKey } from '../../i18n/translations';
+
+  function fmtAdminStatus(rawStatus: unknown): string {
+    const norm = String(rawStatus || '').trim().toLowerCase();
+    const key = `adminPage.status.${norm}` as TranslationKey;
+    const translated = translate(key);
+    return translated !== key ? translated : String(rawStatus || '-');
+  }
 
   function initAdminCommandCenter() {
     const accessGuard = document.getElementById('admin-access-guard');
@@ -629,6 +644,18 @@ const adminNavGroups = [
     let currentTab: string = (window as any).__adminInitialTab || 'pulse';
     let pendingReasonHandler: ((reason: string) => Promise<void>) | null = null;
     let isDisposed = false;
+
+    // Cached snapshots for instant re-render on language change
+    let cachedPulseDash: any = null;
+    let cachedOrganizers: any[] | null = null;
+    let cachedEvents: any[] | null = null;
+    let cachedSettleCandidates: any[] | null = null;
+    let cachedPayouts: any[] | null = null;
+    let cachedOrders: any[] | null = null;
+    let cachedRefunds: any[] | null = null;
+    let cachedUsers: any[] | null = null;
+    let cachedAuditLogs: any[] | null = null;
+    const orgBankDetailsCache = new Map<number, any>();
 
     loginBtn?.addEventListener('click', () => {
       if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
@@ -714,13 +741,18 @@ const adminNavGroups = [
         .join('');
     }
 
+    function syncBreadcrumb() {
+      const tabKey = `adminPage.tab.${currentTab}` as TranslationKey;
+      const translated = translate(tabKey);
+      const activeLabel = translated !== tabKey ? translated.toUpperCase() : currentTab.toUpperCase();
+      if (breadcrumbEl) breadcrumbEl.textContent = activeLabel;
+    }
+
     function activateTab(tab: string) {
       currentTab = tab;
       window.history.replaceState(null, '', `${window.location.pathname}?tab=${encodeURIComponent(tab)}`);
-      let activeLabel = tab.toUpperCase();
       tabBtns.forEach((b) => {
         const active = b.dataset.tab === tab;
-        if (active && b.dataset.label) activeLabel = b.dataset.label.toUpperCase();
         b.classList.toggle('bg-electric-magenta/15', active);
         b.classList.toggle('text-electric-magenta', active);
         b.classList.toggle('border-electric-magenta/50', active);
@@ -729,7 +761,7 @@ const adminNavGroups = [
         b.classList.toggle('text-neutral-600', !active);
         b.classList.toggle('dark:text-muted-gray', !active);
       });
-      if (breadcrumbEl) breadcrumbEl.textContent = activeLabel;
+      syncBreadcrumb();
       panels.forEach((p) => p.classList.toggle('hidden', p.id !== `adm-panel-${tab}`));
       loadActiveTab();
     }
@@ -752,7 +784,7 @@ const adminNavGroups = [
     refreshBtn?.addEventListener('click', loadActiveTab);
 
     // TAB 1: PULSE
-    async function loadPulse() {
+    function paintPulse(dash: any) {
       const kpiWrap = document.getElementById('adm-pulse-kpis');
       const escrowWrap = document.getElementById('adm-escrow-summary-grid');
       const chartWrap = document.getElementById('adm-revenue-chart-wrap');
@@ -761,190 +793,266 @@ const adminNavGroups = [
       const topEventsTbody = document.getElementById('adm-top-events-tbody');
       if (!kpiWrap || !acWrap) return;
 
-      try {
-        const dash = await api.get<any>('/admin/dashboard');
-        if (isDisposed) return;
-        const fin = dash.financials || {};
-        const stats = dash.platform_stats || {};
-        const ac = dash.action_center || {};
-        const es = dash.escrow_summary || {};
-        const revSeries = Array.isArray(dash.revenue_series) ? dash.revenue_series : [];
-        const topEvents = Array.isArray(dash.top_events) ? dash.top_events : [];
+      const fin = dash.financials || {};
+      const stats = dash.platform_stats || {};
+      const ac = dash.action_center || {};
+      const es = dash.escrow_summary || {};
+      const revSeries = Array.isArray(dash.revenue_series) ? dash.revenue_series : [];
+      const topEvents = Array.isArray(dash.top_events) ? dash.top_events : [];
 
-        kpiWrap.innerHTML = [
-          { label: 'Total GMV Platform', val: formatRupiah(fin.total_gmv || 0), sub: `Diskon voucher: ${formatRupiah(fin.total_discounts || 0)}` },
-          { label: 'Laba Platform Fee (5%)', val: formatRupiah(fin.total_platform_fee || 0), sub: 'Akumulasi order paid', accent: true },
-          { label: 'Ekosistem Pengguna', val: `${Number(stats.total_users || 0)} Akun`, sub: `${Number(stats.total_verified_organizers || 0)} Promotor • ${Number(stats.total_events || 0)} Konser` },
+      kpiWrap.innerHTML = [
+        {
+          label: translate('adminPage.kpi.gmvLabel'),
+          val: formatRupiah(fin.total_gmv || 0),
+          sub: translate('adminPage.kpi.gmvSub', { amount: formatRupiah(fin.total_discounts || 0) }),
+        },
+        {
+          label: translate('adminPage.kpi.feeLabel'),
+          val: formatRupiah(fin.total_platform_fee || 0),
+          sub: translate('adminPage.kpi.feeSub'),
+          accent: true,
+        },
+        {
+          label: translate('adminPage.kpi.usersLabel'),
+          val: translate('adminPage.kpi.usersVal', { count: Number(stats.total_users || 0) }),
+          sub: translate('adminPage.kpi.usersSub', {
+            organizers: Number(stats.total_verified_organizers || 0),
+            events: Number(stats.total_events || 0),
+          }),
+        },
+      ]
+        .map(
+          (k) => `
+          <div class="px-5 py-4 rounded-2xl bg-white dark:bg-dark-plum/90 border shadow-sm dark:shadow-none flex items-center justify-between gap-4 ${k.accent ? 'border-electric-magenta/50' : 'border-neutral-200 dark:border-white/15'}">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">${escapeHtml(k.label)}</span>
+              <strong class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-soft-white mt-1 block leading-none">${escapeHtml(k.val)}</strong>
+            </div>
+            <span class="text-xs font-medium text-electric-magenta text-right">${escapeHtml(k.sub)}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      setDockBadge('adm-badge-organizers', ac.pending_organizers || 0);
+      setDockBadge('adm-badge-events', ac.pending_events || 0);
+      setDockBadge('adm-badge-escrow', ac.pending_payouts || 0);
+      setDockBadge('adm-badge-refunds', ac.pending_refunds || 0);
+
+      if (escrowWrap) {
+        escrowWrap.innerHTML = [
+          {
+            label: translate('adminPage.escrowBox.pendingLabel'),
+            val: formatRupiah(es.total_pending_balance || 0),
+            sub: translate('adminPage.escrowBox.pendingSub'),
+            tone: 'text-amber-600 dark:text-amber-300',
+          },
+          {
+            label: translate('adminPage.escrowBox.withdrawableLabel'),
+            val: formatRupiah(es.total_withdrawable_balance || 0),
+            sub: translate('adminPage.escrowBox.withdrawableSub', { amount: formatRupiah(es.pending_payouts_amount || 0) }),
+            tone: 'text-emerald-600 dark:text-emerald-400',
+          },
+          {
+            label: translate('adminPage.escrowBox.releasedLabel'),
+            val: formatRupiah(es.completed_payouts_amount || 0),
+            sub: translate('adminPage.escrowBox.releasedSub', { amount: formatRupiah(es.total_withdrawn_amount || 0) }),
+            tone: 'text-neutral-950 dark:text-soft-white',
+          },
+          {
+            label: translate('adminPage.escrowBox.refundsLabel'),
+            val: formatRupiah(es.pending_refunds_amount || 0),
+            sub: translate('adminPage.escrowBox.refundsSub', { amount: formatRupiah(es.completed_refunds_amount || 0) }),
+            tone: 'text-electric-magenta',
+          },
         ]
           .map(
-            (k) => `
-            <div class="px-5 py-4 rounded-2xl bg-white dark:bg-dark-plum/90 border shadow-sm dark:shadow-none flex items-center justify-between gap-4 ${k.accent ? 'border-electric-magenta/50' : 'border-neutral-200 dark:border-white/15'}">
-              <div>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">${escapeHtml(k.label)}</span>
-                <strong class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-soft-white mt-1 block leading-none">${escapeHtml(k.val)}</strong>
-              </div>
-              <span class="text-xs font-medium text-electric-magenta text-right">${escapeHtml(k.sub)}</span>
+            (c) => `
+            <div class="px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-muted-gray block">${escapeHtml(c.label)}</span>
+              <strong class="text-xl font-extrabold tracking-tight ${c.tone} mt-1 block leading-tight">${escapeHtml(c.val)}</strong>
+              <span class="text-[11px] text-neutral-600 dark:text-muted-gray mt-1 block">${escapeHtml(c.sub)}</span>
             </div>
           `
           )
           .join('');
+      }
 
-        setDockBadge('adm-badge-organizers', ac.pending_organizers || 0);
-        setDockBadge('adm-badge-events', ac.pending_events || 0);
-        setDockBadge('adm-badge-escrow', ac.pending_payouts || 0);
-        setDockBadge('adm-badge-refunds', ac.pending_refunds || 0);
-
-        if (escrowWrap) {
-          escrowWrap.innerHTML = [
-            { label: 'Escrow Tertahan (Pending)', val: formatRupiah(es.total_pending_balance || 0), sub: 'Menunggu konser selesai H+1', tone: 'text-amber-600 dark:text-amber-300' },
-            { label: 'Saldo Siap Tarik Promotor', val: formatRupiah(es.total_withdrawable_balance || 0), sub: `Payout pending: ${formatRupiah(es.pending_payouts_amount || 0)}`, tone: 'text-emerald-600 dark:text-emerald-400' },
-            { label: 'Total Payout Sudah Cair', val: formatRupiah(es.completed_payouts_amount || 0), sub: `Total ditarik saldo: ${formatRupiah(es.total_withdrawn_amount || 0)}`, tone: 'text-neutral-950 dark:text-soft-white' },
-            { label: 'Antrean Refund Pembeli', val: formatRupiah(es.pending_refunds_amount || 0), sub: `Sudah direfund: ${formatRupiah(es.completed_refunds_amount || 0)}`, tone: 'text-electric-magenta' },
-          ]
-            .map(
-              (c) => `
-              <div class="px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-muted-gray block">${escapeHtml(c.label)}</span>
-                <strong class="text-xl font-extrabold tracking-tight ${c.tone} mt-1 block leading-tight">${escapeHtml(c.val)}</strong>
-                <span class="text-[11px] text-neutral-600 dark:text-muted-gray mt-1 block">${escapeHtml(c.sub)}</span>
-              </div>
-            `
-            )
-            .join('');
-        }
-
-        if (chartWrap) {
-          const gmv14 = revSeries.reduce((s: number, d: any) => s + Number(d.gmv_total || 0), 0);
-          const fee14 = revSeries.reduce((s: number, d: any) => s + Number(d.platform_fee_total || 0), 0);
-          const ord14 = revSeries.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
-          if (chartSummary) {
-            chartSummary.textContent = `14 Hari: ${ord14} order lunas • GMV ${formatRupiah(gmv14)} • Fee ${formatRupiah(fee14)}`;
-          }
-          chartWrap.innerHTML = renderDailyRevenueChartSvg(
-            revSeries.map((d: any) => ({
-              label: d.label || String(d.date || '').slice(5),
-              primary: Number(d.gmv_total || 0),
-              secondary: Number(d.platform_fee_total || 0),
-              count: Number(d.orders_count || 0),
-            })),
-            { primaryLabel: 'GMV Penjualan', secondaryLabel: 'Platform Fee 5%' }
-          );
-        }
-
-        acWrap.innerHTML = [
-          { tab: 'organizers', count: ac.pending_organizers || 0, title: 'Promotor Pending', desc: 'Verifikasi KYC & rekening bank' },
-          { tab: 'events', count: ac.pending_events || 0, title: 'Event Review', desc: 'Kurasi konser sebelum publikasi' },
-          { tab: 'escrow', count: ac.pending_payouts || 0, title: 'Payout Queue', desc: 'Persetujuan transfer dana' },
-          { tab: 'refunds', count: ac.pending_refunds || 0, title: 'Refund Queue', desc: 'Antrean pengembalian dana user' },
-        ]
-          .map(
-            (item) => `
-            <button
-              type="button"
-              data-jump-tab="${item.tab}"
-              class="h-full flex flex-col justify-between text-left p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border ${Number(item.count) > 0 ? 'border-amber-400 dark:border-amber-500/45 hover:border-electric-magenta' : 'border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/25'} transition-all group cursor-pointer"
-            >
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-600 dark:text-muted-gray">${escapeHtml(item.title)}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${Number(item.count) > 0 ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray'}">
-                  ${Number(item.count)}
-                </span>
-              </div>
-              <p class="text-xs font-medium text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors">${escapeHtml(item.desc)} →</p>
-            </button>
-          `
-          )
-          .join('');
-
-        acWrap.querySelectorAll<HTMLButtonElement>('[data-jump-tab]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const targetTab = b.dataset.jumpTab || 'pulse';
-            if (targetTab === 'organizers' && orgFilter) orgFilter.value = 'pending';
-            if (targetTab === 'events' && evFilter) evFilter.value = 'pending';
-            if (targetTab === 'escrow' && payoutFilter) payoutFilter.value = 'pending';
-            if (targetTab === 'refunds' && refundFilter) refundFilter.value = 'pending';
-            activateTab(targetTab);
+      if (chartWrap) {
+        const gmv14 = revSeries.reduce((s: number, d: any) => s + Number(d.gmv_total || 0), 0);
+        const fee14 = revSeries.reduce((s: number, d: any) => s + Number(d.platform_fee_total || 0), 0);
+        const ord14 = revSeries.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
+        if (chartSummary) {
+          chartSummary.textContent = translate('adminPage.pulse.chartSummary', {
+            orders: ord14,
+            gmv: formatRupiah(gmv14),
+            fee: formatRupiah(fee14),
           });
-        });
-
-        if (topEventsTbody) {
-          topEventsTbody.innerHTML =
-            topEvents.length === 0
-              ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray">Belum ada konser dengan transaksi berbayar.</td></tr>`
-              : topEvents
-                  .map(
-                    (ev: any) => `
-                  <tr>
-                    <td class="py-3">
-                      <a href="/events/${ev.event_id}" target="_blank" class="font-bold text-neutral-950 dark:text-soft-white hover:text-electric-magenta block">${escapeHtml(ev.nama_event)}</a>
-                      <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(ev.organization_name || '-')}</span>
-                    </td>
-                    <td class="py-3 text-[11px] font-semibold uppercase text-electric-magenta">${escapeHtml(ev.status)}</td>
-                    <td class="py-3 text-right font-medium text-neutral-950 dark:text-soft-white">${Number(ev.paid_orders_count || 0)}</td>
-                    <td class="py-3 text-right text-neutral-600 dark:text-muted-gray">${Number(ev.sold_quota || 0)} / ${Number(ev.total_quota || 0)}</td>
-                    <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ev.gmv_total || 0))}</td>
-                    <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ev.platform_fee_total || 0))}</td>
-                  </tr>
-                `
-                  )
-                  .join('');
         }
+        chartWrap.innerHTML = renderDailyRevenueChartSvg(
+          revSeries.map((d: any) => ({
+            label: d.label || String(d.date || '').slice(5),
+            primary: Number(d.gmv_total || 0),
+            secondary: Number(d.platform_fee_total || 0),
+            count: Number(d.orders_count || 0),
+          })),
+          {
+            primaryLabel: translate('adminPage.pulse.chartGmvLabel'),
+            secondaryLabel: translate('adminPage.pulse.chartFeeLabel'),
+          }
+        );
+      }
+
+      acWrap.innerHTML = [
+        { tab: 'organizers', count: ac.pending_organizers || 0, title: translate('adminPage.action.orgTitle'), desc: translate('adminPage.action.orgDesc') },
+        { tab: 'events', count: ac.pending_events || 0, title: translate('adminPage.action.evTitle'), desc: translate('adminPage.action.evDesc') },
+        { tab: 'escrow', count: ac.pending_payouts || 0, title: translate('adminPage.action.payoutTitle'), desc: translate('adminPage.action.payoutDesc') },
+        { tab: 'refunds', count: ac.pending_refunds || 0, title: translate('adminPage.action.refundTitle'), desc: translate('adminPage.action.refundDesc') },
+      ]
+        .map(
+          (item) => `
+          <button
+            type="button"
+            data-jump-tab="${item.tab}"
+            class="h-full flex flex-col justify-between text-left p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border ${Number(item.count) > 0 ? 'border-amber-400 dark:border-amber-500/45 hover:border-electric-magenta' : 'border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/25'} transition-all group cursor-pointer"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-600 dark:text-muted-gray">${escapeHtml(item.title)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${Number(item.count) > 0 ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray'}">
+                ${Number(item.count)}
+              </span>
+            </div>
+            <p class="text-xs font-medium text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors">${escapeHtml(item.desc)} →</p>
+          </button>
+        `
+        )
+        .join('');
+
+      acWrap.querySelectorAll<HTMLButtonElement>('[data-jump-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const targetTab = b.dataset.jumpTab || 'pulse';
+          if (targetTab === 'organizers' && orgFilter) orgFilter.value = 'pending';
+          if (targetTab === 'events' && evFilter) evFilter.value = 'pending';
+          if (targetTab === 'escrow' && payoutFilter) payoutFilter.value = 'pending';
+          if (targetTab === 'refunds' && refundFilter) refundFilter.value = 'pending';
+          activateTab(targetTab);
+        });
+      });
+
+      if (topEventsTbody) {
+        topEventsTbody.innerHTML =
+          topEvents.length === 0
+            ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.pulse.topEventsEmpty'))}</td></tr>`
+            : topEvents
+                .map(
+                  (ev: any) => `
+                <tr>
+                  <td class="py-3">
+                    <a href="/events/${ev.event_id}" target="_blank" class="font-bold text-neutral-950 dark:text-soft-white hover:text-electric-magenta block">${escapeHtml(ev.nama_event)}</a>
+                    <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(ev.organization_name || '-')}</span>
+                  </td>
+                  <td class="py-3 text-[11px] font-semibold uppercase text-electric-magenta">${escapeHtml(fmtAdminStatus(ev.status))}</td>
+                  <td class="py-3 text-right font-medium text-neutral-950 dark:text-soft-white">${Number(ev.paid_orders_count || 0)}</td>
+                  <td class="py-3 text-right text-neutral-600 dark:text-muted-gray">${Number(ev.sold_quota || 0)} / ${Number(ev.total_quota || 0)}</td>
+                  <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ev.gmv_total || 0))}</td>
+                  <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ev.platform_fee_total || 0))}</td>
+                </tr>
+              `
+                )
+                .join('');
+      }
+    }
+
+    async function loadPulse() {
+      const kpiWrap = document.getElementById('adm-pulse-kpis');
+      const acWrap = document.getElementById('adm-action-center');
+      if (!kpiWrap || !acWrap) return;
+
+      try {
+        const dash = await api.get<any>('/admin/dashboard');
+        if (isDisposed) return;
+        cachedPulseDash = dash;
+        paintPulse(dash);
       } catch (err: any) {
-        showToast(err?.message || 'Gagal memuat dashboard Admin.', true);
+        showToast(localizeApiError(err?.message, 'adminPage.pulse.loadError'), true);
       }
     }
 
     // TAB 2: ORGANIZERS
+    function paintOrgDetailBox(id: number, d: any) {
+      const box = document.getElementById(`org-detail-box-${id}`);
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.ownerLabel'))}</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.user_username || '-')} (${escapeHtml(d.user_email || '-')})</strong></div>
+          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.bankLabel'))}</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.bank_account || '-')}</strong></div>
+          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.accountLabel'))}</span><strong class="text-electric-magenta">${escapeHtml(d.account_number || '-')}</strong></div>
+        </div>
+      `;
+    }
+
+    function paintOrganizers(list: any[]) {
+      const listEl = document.getElementById('adm-organizers-list');
+      if (!listEl) return;
+      renderSymmetricalGrid(
+        listEl,
+        list,
+        (o, spanClass) => `
+          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-mono text-xs text-neutral-500 dark:text-muted-gray">ORG #${o.id} (User #${o.user_id})</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    o.verification_status === 'verified' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : o.verification_status === 'rejected' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                  }">${escapeHtml(fmtAdminStatus(o.verification_status))}</span>
+                </div>
+                <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(o.organization_name)}</h3>
+                <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">${escapeHtml(translate('adminPage.orgs.submitted', { date: formatDateIndo(o.created_at) }))}</p>
+                ${o.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300 mt-1">${escapeHtml(translate('adminPage.orgs.rejectionReason', { reason: o.rejection_reason }))}</p>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button type="button" data-org-detail="${o.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">
+                  ${escapeHtml(translate('adminPage.orgs.viewDetail'))}
+                </button>
+                ${o.verification_status !== 'verified' ? `
+                  <button type="button" data-org-approve="${o.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                    ${escapeHtml(translate('adminPage.orgs.approve'))}
+                  </button>
+                ` : ''}
+                ${o.verification_status === 'pending' ? `
+                  <button type="button" data-org-reject="${o.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
+                    ${escapeHtml(translate('adminPage.orgs.reject'))}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div id="org-detail-box-${o.id}" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-muted-gray"></div>
+          </div>
+        `,
+        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orgs.empty'))}</div>`
+      );
+      list.forEach((o) => {
+        const cachedDetail = orgBankDetailsCache.get(Number(o.id));
+        if (cachedDetail) paintOrgDetailBox(Number(o.id), cachedDetail);
+      });
+    }
+
     async function loadOrganizers() {
       const listEl = document.getElementById('adm-organizers-list');
       if (!listEl) return;
       const st = orgFilter?.value || '';
       const q = st ? `?verification_status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat antrean promotor...</div>`;
+      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orgs.loading'))}</div>`;
       try {
         const rows = await api.get<any[]>(`/get/organizer${q}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        renderSymmetricalGrid(
-          listEl,
-          list,
-          (o, spanClass) => `
-            <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <span class="font-mono text-xs text-neutral-500 dark:text-muted-gray">ORG #${o.id} (User #${o.user_id})</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      o.verification_status === 'verified' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : o.verification_status === 'rejected' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                    }">${escapeHtml(o.verification_status)}</span>
-                  </div>
-                  <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(o.organization_name)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Diajukan: ${escapeHtml(formatDateIndo(o.created_at))}</p>
-                  ${o.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300 mt-1">Alasan Tolak: ${escapeHtml(o.rejection_reason)}</p>` : ''}
-                </div>
-                <div class="flex flex-wrap gap-2 shrink-0">
-                  <button type="button" data-org-detail="${o.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">
-                    Lihat Bank & Pemilik
-                  </button>
-                  ${o.verification_status !== 'verified' ? `
-                    <button type="button" data-org-approve="${o.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                      Approve
-                    </button>
-                  ` : ''}
-                  ${o.verification_status === 'pending' ? `
-                    <button type="button" data-org-reject="${o.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
-                      Tolak
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-              <div id="org-detail-box-${o.id}" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-muted-gray"></div>
-            </div>
-          `,
-          `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">Tidak ada pendaftaran promotor pada status ini.</div>`
-        );
+        cachedOrganizers = list;
+        paintOrganizers(list);
       } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat promotor.')}</div>`;
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.orgs.loadError'))}</div>`;
       }
     }
 
@@ -957,18 +1065,13 @@ const adminNavGroups = [
         const box = document.getElementById(`org-detail-box-${id}`);
         if (!box) return;
         box.classList.remove('hidden');
-        box.textContent = 'Mengambil info bank terproteksi...';
+        box.textContent = translate('adminPage.orgs.loadingBank');
         try {
           const d = await api.get<any>(`/get/organizer/${id}`);
-          box.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><span class="block text-[10px]">PEMILIK AKUN:</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.user_username || '-')} (${escapeHtml(d.user_email || '-')})</strong></div>
-              <div><span class="block text-[10px]">BANK PENCAIRAN:</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.bank_account || '-')}</strong></div>
-              <div><span class="block text-[10px]">NO. REKENING:</span><strong class="text-electric-magenta">${escapeHtml(d.account_number || '-')}</strong></div>
-            </div>
-          `;
+          orgBankDetailsCache.set(id, d);
+          paintOrgDetailBox(id, d);
         } catch (err: any) {
-          box.textContent = err?.message || 'Gagal memuat detail promotor.';
+          box.textContent = localizeApiError(err?.message, 'adminPage.orgs.detailError');
         }
         return;
       }
@@ -976,13 +1079,13 @@ const adminNavGroups = [
       const appBtn = target.closest('[data-org-approve]') as HTMLButtonElement | null;
       if (appBtn) {
         const id = Number(appBtn.dataset.orgApprove);
-        if (!confirm(`Verifikasi & promosikan Organizer #${id} menjadi ORGANIZER aktif?`)) return;
+        if (!confirm(translate('adminPage.orgs.confirmApprove', { id }))) return;
         try {
           await api.patch(`/update-organizer-status/${id}`, { verification_status: 'verified' });
-          showToast(`Organizer #${id} berhasil diverifikasi!`);
+          showToast(translate('adminPage.orgs.approvedToast', { id }));
           await loadOrganizers();
         } catch (err: any) {
-          showToast(err?.message || 'Gagal menyetujui organizer.', true);
+          showToast(localizeApiError(err?.message, 'adminPage.orgs.approveError'), true);
         }
         return;
       }
@@ -990,69 +1093,80 @@ const adminNavGroups = [
       const rejBtn = target.closest('[data-org-reject]') as HTMLButtonElement | null;
       if (rejBtn) {
         const id = Number(rejBtn.dataset.orgReject);
-        openReasonPrompt(`TOLAK PROMOTOR #${id}`, 'Alasan akan dikirimkan ke dashboard pendaftar agar dapat diperbaiki.', async (reason) => {
-          try {
-            await api.patch(`/update-organizer-status/${id}`, { verification_status: 'rejected', rejection_reason: reason });
-            showToast(`Organizer #${id} ditolak.`);
-            await loadOrganizers();
-          } catch (err: any) {
-            showToast(err?.message || 'Gagal menolak organizer.', true);
+        openReasonPrompt(
+          translate('adminPage.orgs.rejectPromptTitle', { id }),
+          translate('adminPage.orgs.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.patch(`/update-organizer-status/${id}`, { verification_status: 'rejected', rejection_reason: reason });
+              showToast(translate('adminPage.orgs.rejectedToast', { id }));
+              await loadOrganizers();
+            } catch (err: any) {
+              showToast(localizeApiError(err?.message, 'adminPage.orgs.rejectError'), true);
+            }
           }
-        });
+        );
       }
     });
 
     // TAB 3: EVENT CURATION
+    function paintEvents(list: any[]) {
+      const listEl = document.getElementById('adm-events-list');
+      if (!listEl) return;
+      renderSymmetricalGrid(
+        listEl,
+        list,
+        (ev, spanClass) => {
+          const canApprove = ev.status === 'pending' || ev.status === 'draft';
+          const canSettle = ev.status === 'selesai' && !ev.escrow_settled_at;
+          const canCancel = ev.status === 'published' || ev.status === 'ongoing';
+
+          return `
+            <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-4">
+                <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-20 h-20 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-soft-white">${escapeHtml(fmtAdminStatus(ev.status))}</span>
+                    <span class="text-xs font-medium text-electric-magenta">${escapeHtml(ev.organization_name || `Org #${ev.organizer_id}`)}</span>
+                    <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">#${ev.id}</span>
+                    ${ev.escrow_settled_at ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">${escapeHtml(translate('adminPage.events.escrowSettledBadge'))}</span>` : ''}
+                  </div>
+                  <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(ev.nama_event)}</h3>
+                  <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(ev.artis)} • ${escapeHtml(formatDateIndo(ev.tanggal_mulai))} • ${escapeHtml(ev.alamat)}</p>
+                  <p class="text-xs font-medium text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.salesLine', { sold: Number(ev.sold_quota || 0), quota: Number(ev.total_quota || 0), price: formatRupiah(ev.min_price || 0) }))}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
+                <a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">${escapeHtml(translate('adminPage.events.preview'))}</a>
+                ${canApprove ? `
+                  <button type="button" data-ev-publish="${ev.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.publish'))}</button>
+                  <button type="button" data-ev-reject="${ev.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.reject'))}</button>
+                ` : ''}
+                ${canSettle ? `<button type="button" data-ev-settle="${ev.id}" class="px-3.5 py-2 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.settle'))}</button>` : ''}
+                ${canCancel ? `<button type="button" data-ev-cancel="${ev.id}" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.cancelRefund'))}</button>` : ''}
+              </div>
+            </div>
+          `;
+        },
+        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.empty'))}</div>`
+      );
+    }
+
     async function loadEvents() {
       const listEl = document.getElementById('adm-events-list');
       if (!listEl) return;
       const st = evFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat antrean kurasi event...</div>`;
+      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.loading'))}</div>`;
       try {
         const rows = await api.get<any[]>(`/events${q}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        renderSymmetricalGrid(
-          listEl,
-          list,
-          (ev, spanClass) => {
-            const canApprove = ev.status === 'pending' || ev.status === 'draft';
-            const canSettle = ev.status === 'selesai' && !ev.escrow_settled_at;
-            const canCancel = ev.status === 'published' || ev.status === 'ongoing';
-
-            return `
-              <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-                <div class="flex items-start gap-4">
-                  <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-20 h-20 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
-                  <div class="space-y-1 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-soft-white">${escapeHtml(ev.status)}</span>
-                      <span class="text-xs font-medium text-electric-magenta">${escapeHtml(ev.organization_name || `Org #${ev.organizer_id}`)}</span>
-                      <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">#${ev.id}</span>
-                      ${ev.escrow_settled_at ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Escrow Settled</span>` : ''}
-                    </div>
-                    <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(ev.nama_event)}</h3>
-                    <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(ev.artis)} • ${escapeHtml(formatDateIndo(ev.tanggal_mulai))} • ${escapeHtml(ev.alamat)}</p>
-                    <p class="text-xs font-medium text-neutral-500 dark:text-muted-gray">Terjual ${Number(ev.sold_quota || 0)} / ${Number(ev.total_quota || 0)} • Mulai ${escapeHtml(formatRupiah(ev.min_price || 0))}</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
-                  <a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">Preview</a>
-                  ${canApprove ? `
-                    <button type="button" data-ev-publish="${ev.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Publish</button>
-                    <button type="button" data-ev-reject="${ev.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">Reject</button>
-                  ` : ''}
-                  ${canSettle ? `<button type="button" data-ev-settle="${ev.id}" class="px-3.5 py-2 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-semibold">Settle H+1</button>` : ''}
-                  ${canCancel ? `<button type="button" data-ev-cancel="${ev.id}" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">Cancel & Refund</button>` : ''}
-                </div>
-              </div>
-            `;
-          },
-          `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">Tidak ada event pada filter status ini.</div>`
-        );
+        cachedEvents = list;
+        paintEvents(list);
       } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat daftar event.')}</div>`;
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</div>`;
       }
     }
 
@@ -1062,13 +1176,13 @@ const adminNavGroups = [
       const pubBtn = target.closest('[data-ev-publish]') as HTMLButtonElement | null;
       if (pubBtn) {
         const id = Number(pubBtn.dataset.evPublish);
-        if (!confirm(`Publikasikan Event #${id} ke katalog publik? Harga tiket akan terkunci (Immutable Pricing Guard).`)) return;
+        if (!confirm(translate('adminPage.events.confirmPublish', { id }))) return;
         try {
           await api.patch(`/update/verification-event/${id}`, { status: 'published' });
-          showToast(`Event #${id} berhasil dipublikasikan!`);
+          showToast(translate('adminPage.events.publishedToast', { id }));
           await loadEvents();
         } catch (err: any) {
-          showToast(err?.message || 'Gagal mempublikasikan event.', true);
+          showToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
         }
         return;
       }
@@ -1076,28 +1190,32 @@ const adminNavGroups = [
       const rejBtn = target.closest('[data-ev-reject]') as HTMLButtonElement | null;
       if (rejBtn) {
         const id = Number(rejBtn.dataset.evReject);
-        openReasonPrompt(`TOLAK EVENT #${id}`, 'Jelaskan kekurangan dokumen atau jadwal agar promotor bisa memperbaiki.', async (reason) => {
-          try {
-            await api.patch(`/update/verification-event/${id}`, { status: 'rejected', rejection_reason: reason });
-            showToast(`Event #${id} ditolak.`);
-            await loadEvents();
-          } catch (err: any) {
-            showToast(err?.message || 'Gagal menolak event.', true);
+        openReasonPrompt(
+          translate('adminPage.events.rejectPromptTitle', { id }),
+          translate('adminPage.events.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.patch(`/update/verification-event/${id}`, { status: 'rejected', rejection_reason: reason });
+              showToast(translate('adminPage.events.rejectedToast', { id }));
+              await loadEvents();
+            } catch (err: any) {
+              showToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
+            }
           }
-        });
+        );
         return;
       }
 
       const settleBtn = target.closest('[data-ev-settle]') as HTMLButtonElement | null;
       if (settleBtn) {
         const id = Number(settleBtn.dataset.evSettle);
-        if (!confirm(`Eksekusi settlement escrow H+1 untuk Event #${id}?`)) return;
+        if (!confirm(translate('adminPage.events.confirmSettle', { id }))) return;
         try {
           await api.post(`/admin/events/${id}/settle`, {});
-          showToast(`Escrow H+1 Event #${id} berhasil diselesaikan!`);
+          showToast(translate('adminPage.events.settledToast', { id }));
           await loadEvents();
         } catch (err: any) {
-          showToast(err?.message || 'Event belum memenuhi syarat settlement H+1.', true);
+          showToast(localizeApiError(err?.message, 'adminPage.events.settleError'), true);
         }
         return;
       }
@@ -1105,58 +1223,73 @@ const adminNavGroups = [
       const cancelBtn = target.closest('[data-ev-cancel]') as HTMLButtonElement | null;
       if (cancelBtn) {
         const id = Number(cancelBtn.dataset.evCancel);
-        openReasonPrompt(`BATALKAN KONSER #${id} & MASS REFUND`, 'Seluruh tiket aktif akan hangus dan seluruh order lunas masuk ke antrean refund.', async (reason) => {
-          try {
-            await api.post(`/events/${id}/cancel`, { reason });
-            showToast(`Konser #${id} dibatalkan & antrean refund dibuat.`);
-            await loadEvents();
-          } catch (err: any) {
-            showToast(err?.message || 'Gagal membatalkan konser.', true);
+        openReasonPrompt(
+          translate('adminPage.events.cancelPromptTitle', { id }),
+          translate('adminPage.events.cancelPromptDesc'),
+          async (reason) => {
+            try {
+              await api.post(`/events/${id}/cancel`, { reason });
+              showToast(translate('adminPage.events.cancelledToast', { id }));
+              await loadEvents();
+            } catch (err: any) {
+              showToast(localizeApiError(err?.message, 'adminPage.events.cancelError'), true);
+            }
           }
-        });
+        );
       }
     });
 
     // TAB 4: ESCROW & PAYOUTS
+    function paintSettleCandidates(list: any[]) {
+      const box = document.getElementById('adm-settle-candidates-list');
+      if (!box) return;
+      renderSymmetricalGrid(
+        box,
+        list,
+        (c: any, spanClass: string) => `
+          <div class="${spanClass} h-full p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono font-bold text-neutral-950 dark:text-soft-white">Event #${c.event_id}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(fmtAdminStatus(c.status))}</span>
+                <span class="font-medium text-electric-magenta">${escapeHtml(c.organization_name || '-')}</span>
+              </div>
+              <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white mt-0.5">${escapeHtml(c.nama_event)}</h4>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray">
+                ${escapeHtml(translate('adminPage.escrow.candidateStats', {
+                  count: Number(c.unsettled_orders_count || 0),
+                  gross: formatRupiah(c.total_gross || 0),
+                  fee: formatRupiah(c.total_platform_fee || 0),
+                }))}
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <span class="text-[10px] font-semibold uppercase text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('adminPage.escrow.netReadyLabel'))}</span>
+                <strong class="text-xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(c.organizer_net_ready || 0))}</strong>
+              </div>
+              <button type="button" data-candidate-settle="${c.event_id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/30 text-xs font-semibold">
+                ${escapeHtml(translate('adminPage.escrow.settleNowBtn'))}
+              </button>
+            </div>
+          </div>
+        `,
+        `<div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/50 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.escrow.noCandidates'))}</div>`
+      );
+    }
+
     async function loadSettleCandidates() {
       const box = document.getElementById('adm-settle-candidates-list');
       if (!box) return;
-      box.innerHTML = `<p class="text-xs font-mono text-neutral-500 dark:text-muted-gray">Memuat konser siap settle H+1...</p>`;
+      box.innerHTML = `<p class="text-xs font-mono text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.escrow.loadingCandidates'))}</p>`;
       try {
         const rows = await api.get<any[]>('/admin/escrow/settle-candidates');
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        renderSymmetricalGrid(
-          box,
-          list,
-          (c: any, spanClass: string) => `
-            <div class="${spanClass} h-full p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="font-mono font-bold text-neutral-950 dark:text-soft-white">Event #${c.event_id}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(c.status)}</span>
-                  <span class="font-medium text-electric-magenta">${escapeHtml(c.organization_name || '-')}</span>
-                </div>
-                <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white mt-0.5">${escapeHtml(c.nama_event)}</h4>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">
-                  ${Number(c.unsettled_orders_count || 0)} order unsettled • Gross ${escapeHtml(formatRupiah(c.total_gross || 0))} • Fee 5%: ${escapeHtml(formatRupiah(c.total_platform_fee || 0))}
-                </p>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right">
-                  <span class="text-[10px] font-semibold uppercase text-neutral-500 dark:text-muted-gray block">Net Siap Rilis</span>
-                  <strong class="text-xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(c.organizer_net_ready || 0))}</strong>
-                </div>
-                <button type="button" data-candidate-settle="${c.event_id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/30 text-xs font-semibold">
-                  Settle Sekarang
-                </button>
-              </div>
-            </div>
-          `,
-          `<div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/50 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">Tidak ada konser selesai dengan dana tertahan (semua sudah settle H+1).</div>`
-        );
+        cachedSettleCandidates = list;
+        paintSettleCandidates(list);
       } catch (err: any) {
-        box.innerHTML = `<p class="text-xs font-mono text-red-600 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat antrean settlement.')}</p>`;
+        box.innerHTML = `<p class="text-xs font-mono text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.escrow.candidatesError'))}</p>`;
       }
     }
 
@@ -1164,14 +1297,14 @@ const adminNavGroups = [
       const btn = (e.target as HTMLElement).closest('[data-candidate-settle]') as HTMLButtonElement | null;
       if (!btn) return;
       const id = Number(btn.dataset.candidateSettle);
-      if (!id || !confirm(`Rilis seluruh dana net Event #${id} ke saldo siap tarik promotor sekarang?`)) return;
+      if (!id || !confirm(translate('adminPage.escrow.confirmCandidateSettle', { id }))) return;
       btn.disabled = true;
       try {
         await api.post(`/admin/events/${id}/settle`, {});
-        showToast(`Escrow Event #${id} berhasil dirilis!`);
+        showToast(translate('adminPage.escrow.candidateSettledToast', { id }));
         await loadSettleCandidates();
       } catch (err: any) {
-        showToast(err?.message || 'Gagal melakukan settlement escrow event.', true);
+        showToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
         btn.disabled = false;
       }
     });
@@ -1184,62 +1317,69 @@ const adminNavGroups = [
       try {
         await api.post(`/admin/events/${id}/settle`, {});
         input.value = '';
-        showToast(`Escrow Event #${id} berhasil dirilis ke saldo siap tarik promotor!`);
+        showToast(translate('adminPage.escrow.manualSettledToast', { id }));
         await loadSettleCandidates();
       } catch (err: any) {
-        showToast(err?.message || 'Gagal melakukan settlement escrow event.', true);
+        showToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
       }
     });
+
+    function paintPayouts(list: any[]) {
+      const listEl = document.getElementById('adm-payouts-list');
+      if (!listEl) return;
+      renderSymmetricalGrid(
+        listEl,
+        list,
+        (p, spanClass) => `
+          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">PAYOUT #${p.id}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    p.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : p.status === 'failed' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                  }">${escapeHtml(fmtAdminStatus(p.status))}</span>
+                </div>
+                <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(p.nama_organizer || `Org #${p.organizer_id}`)} — ${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</h3>
+                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.dest', { bank: p.bank_account }))} • <span class="font-mono">${escapeHtml(p.account_number)}</span></p>
+                <p class="text-xs text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.submitted', { date: formatDateIndo(p.created_at) }))}</p>
+                ${p.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300">${escapeHtml(translate('adminPage.payouts.rejectionReason', { reason: p.rejection_reason }))}</p>` : ''}
+              </div>
+
+              <div class="flex flex-col sm:items-end gap-3 shrink-0">
+                <strong class="text-2xl font-extrabold tracking-tight text-electric-magenta">${escapeHtml(formatRupiah(p.amount))}</strong>
+                ${p.status === 'pending' ? `
+                  <div class="flex gap-2">
+                    <button type="button" data-payout-approve="${p.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                      ${escapeHtml(translate('adminPage.payouts.approveBtn'))}
+                    </button>
+                    <button type="button" data-payout-reject="${p.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
+                      ${escapeHtml(translate('adminPage.payouts.rejectBtn'))}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `,
+        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.empty'))}</div>`
+      );
+    }
 
     async function loadPayouts() {
       const listEl = document.getElementById('adm-payouts-list');
       if (!listEl) return;
       const st = payoutFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat antrean payout...</div>`;
+      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.loading'))}</div>`;
       try {
         const rows = await api.get<any[]>(`/admin/payouts${q}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        renderSymmetricalGrid(
-          listEl,
-          list,
-          (p, spanClass) => `
-            <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">PAYOUT #${p.id}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      p.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : p.status === 'failed' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                    }">${escapeHtml(p.status)}</span>
-                  </div>
-                  <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(p.nama_organizer || `Org #${p.organizer_id}`)} — ${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray">Tujuan: ${escapeHtml(p.bank_account)} • <span class="font-mono">${escapeHtml(p.account_number)}</span></p>
-                  <p class="text-xs text-neutral-500 dark:text-muted-gray">Diajukan: ${escapeHtml(formatDateIndo(p.created_at))}</p>
-                  ${p.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300">Alasan Tolak: ${escapeHtml(p.rejection_reason)}</p>` : ''}
-                </div>
-
-                <div class="flex flex-col sm:items-end gap-3 shrink-0">
-                  <strong class="text-2xl font-extrabold tracking-tight text-electric-magenta">${escapeHtml(formatRupiah(p.amount))}</strong>
-                  ${p.status === 'pending' ? `
-                    <div class="flex gap-2">
-                      <button type="button" data-payout-approve="${p.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                        Approve Transfer
-                      </button>
-                      <button type="button" data-payout-reject="${p.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
-                        Tolak
-                      </button>
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-          `,
-          `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">Tidak ada pengajuan payout pada filter status ini.</div>`
-        );
+        cachedPayouts = list;
+        paintPayouts(list);
       } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat payout.')}</div>`;
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.payouts.loadError'))}</div>`;
       }
     }
 
@@ -1249,13 +1389,13 @@ const adminNavGroups = [
       const appBtn = target.closest('[data-payout-approve]') as HTMLButtonElement | null;
       if (appBtn) {
         const id = Number(appBtn.dataset.payoutApprove);
-        if (!confirm(`Setujui & tandai Payout #${id} telah ditransfer ke rekening promotor?`)) return;
+        if (!confirm(translate('adminPage.payouts.confirmApprove', { id }))) return;
         try {
           await api.post(`/admin/payouts/${id}/approve`, {});
-          showToast(`Payout #${id} disetujui & selesai.`);
+          showToast(translate('adminPage.payouts.approvedToast', { id }));
           await loadPayouts();
         } catch (err: any) {
-          showToast(err?.message || 'Gagal menyetujui payout.', true);
+          showToast(localizeApiError(err?.message, 'adminPage.payouts.approveError'), true);
         }
         return;
       }
@@ -1263,61 +1403,72 @@ const adminNavGroups = [
       const rejBtn = target.closest('[data-payout-reject]') as HTMLButtonElement | null;
       if (rejBtn) {
         const id = Number(rejBtn.dataset.payoutReject);
-        openReasonPrompt(`TOLAK PAYOUT #${id}`, 'Dana akan dikembalikan secara atomik ke withdrawable_balance promotor.', async (reason) => {
-          try {
-            await api.post(`/admin/payouts/${id}/reject`, { rejection_reason: reason });
-            showToast(`Payout #${id} ditolak & saldo dikembalikan.`);
-            await loadPayouts();
-          } catch (err: any) {
-            showToast(err?.message || 'Gagal menolak payout.', true);
+        openReasonPrompt(
+          translate('adminPage.payouts.rejectPromptTitle', { id }),
+          translate('adminPage.payouts.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.post(`/admin/payouts/${id}/reject`, { rejection_reason: reason });
+              showToast(translate('adminPage.payouts.rejectedToast', { id }));
+              await loadPayouts();
+            } catch (err: any) {
+              showToast(localizeApiError(err?.message, 'adminPage.payouts.rejectError'), true);
+            }
           }
-        });
+        );
       }
     });
 
     // TAB 5: REFUNDS
+    function paintRefunds(list: any[]) {
+      const listEl = document.getElementById('adm-refunds-list');
+      if (!listEl) return;
+      renderSymmetricalGrid(
+        listEl,
+        list,
+        (r, spanClass) => `
+          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">REFUND #${r.id} • ${escapeHtml(r.order_code)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                    r.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                  }">${escapeHtml(fmtAdminStatus(r.status))}</span>
+                </div>
+                <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event)}</h3>
+                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.buyer', { buyer: r.user_email || `User #${r.user_id}` }))}</p>
+                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.reason', { reason: r.alasan || '-' }))}</p>
+              </div>
+              <div class="flex flex-col sm:items-end gap-3 shrink-0">
+                <strong class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(r.amount))}</strong>
+                ${r.status === 'pending' ? `
+                  <button type="button" data-refund-process="${r.id}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
+                    ${escapeHtml(translate('adminPage.refunds.processBtn'))}
+                  </button>
+                ` : `<span class="text-xs text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.processedAt', { date: formatDateIndo(r.processed_at) }))}</span>`}
+              </div>
+            </div>
+          </div>
+        `,
+        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.empty'))}</div>`
+      );
+    }
+
     async function loadRefunds() {
       const listEl = document.getElementById('adm-refunds-list');
       if (!listEl) return;
       const st = refundFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">Memuat antrean refund...</div>`;
+      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.loading'))}</div>`;
       try {
         const rows = await api.get<any[]>(`/admin/refunds${q}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        renderSymmetricalGrid(
-          listEl,
-          list,
-          (r, spanClass) => `
-            <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">REFUND #${r.id} • ${escapeHtml(r.order_code)}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      r.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                    }">${escapeHtml(r.status)}</span>
-                  </div>
-                  <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray">Pembeli: ${escapeHtml(r.user_email || `User #${r.user_id}`)}</p>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray">Alasan: ${escapeHtml(r.alasan || '-')}</p>
-                </div>
-                <div class="flex flex-col sm:items-end gap-3 shrink-0">
-                  <strong class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(r.amount))}</strong>
-                  ${r.status === 'pending' ? `
-                    <button type="button" data-refund-process="${r.id}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
-                      Proses Refund Selesai
-                    </button>
-                  ` : `<span class="text-xs text-neutral-500 dark:text-muted-gray">Diproses: ${escapeHtml(formatDateIndo(r.processed_at))}</span>`}
-                </div>
-              </div>
-            </div>
-          `,
-          `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">Tidak ada antrean refund pada filter ini.</div>`
-        );
+        cachedRefunds = list;
+        paintRefunds(list);
       } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat refund.')}</div>`;
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.refunds.loadError'))}</div>`;
       }
     }
 
@@ -1326,14 +1477,14 @@ const adminNavGroups = [
       const btn = (e.target as HTMLElement).closest('[data-refund-process]') as HTMLButtonElement | null;
       if (!btn) return;
       const id = Number(btn.dataset.refundProcess);
-      if (!confirm(`Tandai Refund #${id} telah berhasil dikembalikan ke pembeli?`)) return;
+      if (!confirm(translate('adminPage.refunds.confirmProcess', { id }))) return;
       btn.disabled = true;
       try {
         await api.post(`/admin/refunds/${id}/process`, {});
-        showToast(`Refund #${id} selesai diproses.`);
+        showToast(translate('adminPage.refunds.processedToast', { id }));
         await loadRefunds();
       } catch (err: any) {
-        showToast(err?.message || 'Gagal memproses refund.', true);
+        showToast(localizeApiError(err?.message, 'adminPage.refunds.processError'), true);
         btn.disabled = false;
       }
     });
@@ -1342,12 +1493,72 @@ const adminNavGroups = [
     let admOrdersOffset = 0;
     const ADM_PAGE_LIMIT = 50;
 
-    async function loadAdminOrders() {
+    function paintAdminOrders(list: any[]) {
       const tbody = document.getElementById('adm-orders-tbody');
       if (!tbody) return;
       const prevBtn = document.getElementById('adm-orders-prev-btn') as HTMLButtonElement | null;
       const nextBtn = document.getElementById('adm-orders-next-btn') as HTMLButtonElement | null;
       const pageInfo = document.getElementById('adm-orders-page-info');
+      const currentPage = Math.floor(admOrdersOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admOrdersOffset + 1, to: admOrdersOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orders.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list
+        .map((o: any) => {
+          const stCls =
+            o.status === 'paid'
+              ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              : o.status === 'pending'
+              ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+              : o.status === 'refunded'
+              ? 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
+              : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
+
+          return `
+            <tr>
+              <td class="py-3">
+                <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(o.order_code)}</strong>
+                <span class="text-[11px] text-neutral-500 dark:text-muted-gray block">
+                  ${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}${o.xendit_invoice_id ? ` • <span class="font-mono">${escapeHtml(o.xendit_invoice_id)}</span>` : ''}
+                </span>
+                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(formatDateIndo(o.paid_at || o.created_at))}</span>
+              </td>
+              <td class="py-3">
+                <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.buyer_username || '-')}</span>
+                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.buyer_email || '-')}</span>
+              </td>
+              <td class="py-3">
+                <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.nama_event || '-')}</span>
+                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.organization_name || '-')}</span>
+              </td>
+              <td class="py-3 text-right">
+                <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(formatRupiah(o.final_amount || 0))}</strong>
+                <span class="text-[10px] text-electric-magenta">${escapeHtml(translate('adminPage.orders.feeLine', { fee: formatRupiah(o.platform_fee || 0) }))}</span>
+              </td>
+              <td class="py-3 text-right">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${stCls}">${escapeHtml(fmtAdminStatus(o.status))}</span>
+                ${o.is_late_payment ? `<span class="block text-[10px] font-bold text-amber-600 dark:text-amber-300 mt-1">${escapeHtml(translate('adminPage.orders.lateBadge', { status: fmtAdminStatus(o.refund_status || 'pending') }))}</span>` : ''}
+                ${o.status === 'paid' ? `<span class="block text-[10px] mt-1 ${o.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-muted-gray'}">${escapeHtml(o.escrow_settled_at ? translate('adminPage.orders.settledBadge') : translate('adminPage.orders.escrowPendingBadge'))}</span>` : ''}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadAdminOrders() {
+      const tbody = document.getElementById('adm-orders-tbody');
+      if (!tbody) return;
       const status = (document.getElementById('adm-orders-status') as HTMLSelectElement | null)?.value || '';
       const lateOnly = Boolean((document.getElementById('adm-orders-late-only') as HTMLInputElement | null)?.checked);
       const q = (document.getElementById('adm-orders-search') as HTMLInputElement | null)?.value.trim() || '';
@@ -1357,64 +1568,15 @@ const adminNavGroups = [
       if (lateOnly) params.set('late_only', 'true');
       if (q) params.set('q', q);
 
-      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">Memuat data transaksi global...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orders.loading'))}</td></tr>`;
       try {
         const rows = await api.get<any[]>(`/admin/orders?${params.toString()}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        const currentPage = Math.floor(admOrdersOffset / ADM_PAGE_LIMIT) + 1;
-        if (pageInfo) {
-          pageInfo.textContent = list.length > 0 ? `Halaman ${currentPage} (${admOrdersOffset + 1}–${admOrdersOffset + list.length})` : `Halaman ${currentPage}`;
-        }
-        if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
-        if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">Tidak ada order yang cocok dengan filter.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = list
-          .map((o: any) => {
-            const stCls =
-              o.status === 'paid'
-                ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                : o.status === 'pending'
-                ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                : o.status === 'refunded'
-                ? 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
-                : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
-
-            return `
-              <tr>
-                <td class="py-3">
-                  <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(o.order_code)}</strong>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray block">
-                    ${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}${o.xendit_invoice_id ? ` • <span class="font-mono">${escapeHtml(o.xendit_invoice_id)}</span>` : ''}
-                  </span>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(formatDateIndo(o.paid_at || o.created_at))}</span>
-                </td>
-                <td class="py-3">
-                  <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.buyer_username || '-')}</span>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.buyer_email || '-')}</span>
-                </td>
-                <td class="py-3">
-                  <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.nama_event || '-')}</span>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.organization_name || '-')}</span>
-                </td>
-                <td class="py-3 text-right">
-                  <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(formatRupiah(o.final_amount || 0))}</strong>
-                  <span class="text-[10px] text-electric-magenta">Fee: ${escapeHtml(formatRupiah(o.platform_fee || 0))}</span>
-                </td>
-                <td class="py-3 text-right">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${stCls}">${escapeHtml(o.status)}</span>
-                  ${o.is_late_payment ? `<span class="block text-[10px] font-bold text-amber-600 dark:text-amber-300 mt-1">LATE PAYMENT (${escapeHtml(o.refund_status || 'pending')})</span>` : ''}
-                  ${o.status === 'paid' ? `<span class="block text-[10px] mt-1 ${o.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-muted-gray'}">${o.escrow_settled_at ? 'Settled H+1' : 'Escrow Pending'}</span>` : ''}
-                </td>
-              </tr>
-            `;
-          })
-          .join('');
+        cachedOrders = list;
+        paintAdminOrders(list);
       } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat daftar order global.')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.orders.loadError'))}</td></tr>`;
       }
     }
 
@@ -1445,12 +1607,69 @@ const adminNavGroups = [
     // TAB 7: USERS DIRECTORY
     let admUsersOffset = 0;
 
-    async function loadAdminUsers() {
+    function paintAdminUsers(list: any[]) {
       const tbody = document.getElementById('adm-users-tbody');
       if (!tbody) return;
       const prevBtn = document.getElementById('adm-users-prev-btn') as HTMLButtonElement | null;
       const nextBtn = document.getElementById('adm-users-next-btn') as HTMLButtonElement | null;
       const pageInfo = document.getElementById('adm-users-page-info');
+      const currentPage = Math.floor(admUsersOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admUsersOffset + 1, to: admUsersOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.users.empty'))}</td></tr>`;
+        return;
+      }
+      const roleLabel = (id: number) =>
+        id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER';
+
+      tbody.innerHTML = list
+        .map((u: any) => {
+          const rLabel = roleLabel(Number(u.role_id));
+          const rCls =
+            Number(u.role_id) === 3
+              ? 'bg-electric-magenta/15 text-electric-magenta border-electric-magenta/40'
+              : Number(u.role_id) === 2
+              ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30'
+              : 'bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white border-neutral-200 dark:border-white/15';
+
+          return `
+            <tr>
+              <td class="py-3">
+                <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.username || '-')}</strong>
+                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(u.email)}</span>
+              </td>
+              <td class="py-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rCls}">${rLabel}</span>
+              </td>
+              <td class="py-3">
+                <span class="${u.is_verified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'} font-bold">
+                  ${escapeHtml(u.is_verified ? translate('adminPage.users.verified') : translate('adminPage.users.unverified'))}
+                </span>
+              </td>
+              <td class="py-3">
+                ${u.organization_name
+                  ? `<span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.organization_name)}</span><span class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase">${escapeHtml(u.organizer_status ? fmtAdminStatus(u.organizer_status) : '-')}</span>`
+                  : `<span class="text-neutral-400 dark:text-muted-gray">-</span>`}
+              </td>
+              <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${Number(u.paid_orders_count || 0)}</td>
+              <td class="py-3 text-right text-neutral-500 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(u.created_at, { showTime: false }))}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadAdminUsers() {
+      const tbody = document.getElementById('adm-users-tbody');
+      if (!tbody) return;
       const roleId = (document.getElementById('adm-users-role') as HTMLSelectElement | null)?.value || '';
       const q = (document.getElementById('adm-users-search') as HTMLInputElement | null)?.value.trim() || '';
 
@@ -1458,61 +1677,15 @@ const adminNavGroups = [
       if (roleId) params.set('role_id', roleId);
       if (q) params.set('q', q);
 
-      tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-neutral-600 dark:text-muted-gray">Memuat direktori akun...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.users.loading'))}</td></tr>`;
       try {
         const rows = await api.get<any[]>(`/admin/users?${params.toString()}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        const currentPage = Math.floor(admUsersOffset / ADM_PAGE_LIMIT) + 1;
-        if (pageInfo) {
-          pageInfo.textContent = list.length > 0 ? `Halaman ${currentPage} (${admUsersOffset + 1}–${admUsersOffset + list.length})` : `Halaman ${currentPage}`;
-        }
-        if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
-        if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-600 dark:text-muted-gray">Tidak ada akun pengguna yang sesuai.</td></tr>`;
-          return;
-        }
-        const roleLabel = (id: number) =>
-          id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER';
-
-        tbody.innerHTML = list
-          .map((u: any) => {
-            const rLabel = roleLabel(Number(u.role_id));
-            const rCls =
-              Number(u.role_id) === 3
-                ? 'bg-electric-magenta/15 text-electric-magenta border-electric-magenta/40'
-                : Number(u.role_id) === 2
-                ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30'
-                : 'bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white border-neutral-200 dark:border-white/15';
-
-            return `
-              <tr>
-                <td class="py-3">
-                  <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.username || '-')}</strong>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(u.email)}</span>
-                </td>
-                <td class="py-3">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rCls}">${rLabel}</span>
-                </td>
-                <td class="py-3">
-                  <span class="${u.is_verified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'} font-bold">
-                    ${u.is_verified ? 'TERVERIFIKASI' : 'BELUM OTP'}
-                  </span>
-                </td>
-                <td class="py-3">
-                  ${u.organization_name
-                    ? `<span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.organization_name)}</span><span class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase">${escapeHtml(u.organizer_status || '-')}</span>`
-                    : `<span class="text-neutral-400 dark:text-muted-gray">-</span>`}
-                </td>
-                <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${Number(u.paid_orders_count || 0)}</td>
-                <td class="py-3 text-right text-neutral-500 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(u.created_at, { showTime: false }))}</td>
-              </tr>
-            `;
-          })
-          .join('');
+        cachedUsers = list;
+        paintAdminUsers(list);
       } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat daftar pengguna.')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.users.loadError'))}</td></tr>`;
       }
     }
 
@@ -1550,9 +1723,9 @@ const adminNavGroups = [
           outEl.textContent = JSON.stringify({ job: jobName, timestamp: new Date().toISOString(), result: res }, null, 2);
           outEl.classList.remove('hidden');
         }
-        showToast(`Worker "${jobName}" selesai dieksekusi.`);
+        showToast(translate('adminPage.audit.jobSuccessToast', { job: jobName }));
       } catch (err: any) {
-        showToast(err?.message || `Gagal menjalankan worker ${jobName}.`, true);
+        showToast(localizeApiError(err?.message, 'adminPage.audit.jobErrorToast').replace('{{job}}', jobName), true);
       } finally {
         btn.disabled = false;
       }
@@ -1560,48 +1733,59 @@ const adminNavGroups = [
 
     let admAuditOffset = 0;
 
-    async function loadAuditLogs() {
+    function paintAuditLogs(list: any[]) {
       const tbody = document.getElementById('adm-audit-tbody');
       if (!tbody) return;
       const prevBtn = document.getElementById('adm-audit-prev-btn') as HTMLButtonElement | null;
       const nextBtn = document.getElementById('adm-audit-next-btn') as HTMLButtonElement | null;
       const pageInfo = document.getElementById('adm-audit-page-info');
+      const currentPage = Math.floor(admAuditOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admAuditOffset + 1, to: admAuditOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.audit.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list
+        .map(
+          (l) => `
+          <tr>
+            <td class="py-2.5 text-neutral-600 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(l.created_at))}</td>
+            <td class="py-2.5 font-mono text-electric-magenta font-bold">${escapeHtml(l.action)}</td>
+            <td class="py-2.5 font-mono text-neutral-950 dark:text-soft-white">${escapeHtml(l.target_type)}${l.target_id ? `#${l.target_id}` : ''}</td>
+            <td class="py-2.5 text-neutral-600 dark:text-muted-gray">${escapeHtml(l.username || l.email || (l.user_id ? `User #${l.user_id}` : 'SYSTEM'))}</td>
+            <td class="py-2.5 font-mono text-neutral-600 dark:text-muted-gray max-w-xs truncate">${escapeHtml(l.ip_address || '-')} • ${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('adm-audit-tbody');
+      if (!tbody) return;
       const action = (document.getElementById('audit-action-input') as HTMLInputElement | null)?.value.trim() || '';
       const target = (document.getElementById('audit-target-input') as HTMLInputElement | null)?.value.trim() || '';
       const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admAuditOffset) });
       if (action) params.set('action', action);
       if (target) params.set('target_type', target);
 
-      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">Memuat jejak audit...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.audit.loading'))}</td></tr>`;
       try {
         const rows = await api.get<any[]>(`/admin/audit-logs?${params.toString()}`);
         if (isDisposed) return;
         const list = Array.isArray(rows) ? rows : [];
-        const currentPage = Math.floor(admAuditOffset / ADM_PAGE_LIMIT) + 1;
-        if (pageInfo) {
-          pageInfo.textContent = list.length > 0 ? `Halaman ${currentPage} (${admAuditOffset + 1}–${admAuditOffset + list.length})` : `Halaman ${currentPage}`;
-        }
-        if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
-        if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-        if (list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">Belum ada catatan audit log sesuai filter.</td></tr>`;
-          return;
-        }
-        tbody.innerHTML = list
-          .map(
-            (l) => `
-            <tr>
-              <td class="py-2.5 text-neutral-600 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(l.created_at))}</td>
-              <td class="py-2.5 font-mono text-electric-magenta font-bold">${escapeHtml(l.action)}</td>
-              <td class="py-2.5 font-mono text-neutral-950 dark:text-soft-white">${escapeHtml(l.target_type)}${l.target_id ? `#${l.target_id}` : ''}</td>
-              <td class="py-2.5 text-neutral-600 dark:text-muted-gray">${escapeHtml(l.username || l.email || (l.user_id ? `User #${l.user_id}` : 'SYSTEM'))}</td>
-              <td class="py-2.5 font-mono text-neutral-600 dark:text-muted-gray max-w-xs truncate">${escapeHtml(l.ip_address || '-')} • ${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
-            </tr>
-          `
-          )
-          .join('');
+        cachedAuditLogs = list;
+        paintAuditLogs(list);
       } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(err?.message || 'Gagal memuat audit logs.')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.audit.loadError'))}</td></tr>`;
       }
     }
 
@@ -1621,6 +1805,19 @@ const adminNavGroups = [
       loadAuditLogs();
     });
 
+    function syncGuardCopy() {
+      const loggedIn = isAuthenticated();
+      if (loggedIn) {
+        if (guardTitle) guardTitle.textContent = translate('adminPage.guard.deniedTitle');
+        if (guardDesc) guardDesc.textContent = translate('adminPage.guard.deniedDesc');
+        loginBtn?.classList.add('hidden');
+      } else {
+        if (guardTitle) guardTitle.textContent = translate('adminPage.guard.loginTitle');
+        if (guardDesc) guardDesc.textContent = translate('adminPage.guard.loginDesc');
+        loginBtn?.classList.remove('hidden');
+      }
+    }
+
     function syncAdminAccess() {
       const loggedIn = isAuthenticated();
       const adminOk = loggedIn && isAdmin();
@@ -1629,15 +1826,7 @@ const adminNavGroups = [
         workspace?.classList.remove('flex');
         accessGuard?.classList.remove('hidden');
         accessGuard?.classList.add('flex');
-        if (loggedIn) {
-          if (guardTitle) guardTitle.textContent = 'AKSES DITOLAK (BUKAN ADMIN)';
-          if (guardDesc) guardDesc.textContent = 'Akun yang sedang login tidak memiliki hak akses Administrator platform.';
-          loginBtn?.classList.add('hidden');
-        } else {
-          if (guardTitle) guardTitle.textContent = 'AKSES KHUSUS ADMINISTRATOR';
-          if (guardDesc) guardDesc.textContent = 'Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol AFTERGLOW.';
-          loginBtn?.classList.remove('hidden');
-        }
+        syncGuardCopy();
         return;
       }
 
@@ -1646,19 +1835,39 @@ const adminNavGroups = [
       workspace?.classList.remove('hidden');
       workspace?.classList.add('flex');
       const user = getStoredUser();
-      if (operatorBadge && user) operatorBadge.textContent = `OPERATOR: ${user.email}`;
+      if (operatorBadge && user) operatorBadge.textContent = translate('adminPage.operatorPrefix', { email: user.email });
       const sidebarOp = document.getElementById('adm-sidebar-operator');
       if (sidebarOp && user) sidebarOp.textContent = user.email;
       activateTab(currentTab);
     }
 
     const onAuthChanged = () => syncAdminAccess();
+    const onLangChange = () => {
+      document.title = translate('adminPage.pageTitle');
+      syncGuardCopy();
+      syncBreadcrumb();
+      const user = getStoredUser();
+      if (operatorBadge && user) operatorBadge.textContent = translate('adminPage.operatorPrefix', { email: user.email });
+      if (cachedPulseDash) paintPulse(cachedPulseDash);
+      if (cachedOrganizers) paintOrganizers(cachedOrganizers);
+      if (cachedEvents) paintEvents(cachedEvents);
+      if (cachedSettleCandidates) paintSettleCandidates(cachedSettleCandidates);
+      if (cachedPayouts) paintPayouts(cachedPayouts);
+      if (cachedRefunds) paintRefunds(cachedRefunds);
+      if (cachedOrders) paintAdminOrders(cachedOrders);
+      if (cachedUsers) paintAdminUsers(cachedUsers);
+      if (cachedAuditLogs) paintAuditLogs(cachedAuditLogs);
+    };
+
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
+    window.addEventListener('afterglow:langchange', onLangChange);
+    document.title = translate('adminPage.pageTitle');
     syncAdminAccess();
 
     return () => {
       isDisposed = true;
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
+      window.removeEventListener('afterglow:langchange', onLangChange);
     };
   }
 
