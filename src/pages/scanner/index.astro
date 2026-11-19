@@ -130,7 +130,7 @@ import Footer from '../../components/landing/Footer.astro';
         <form id="scanner-form" class="space-y-4">
           <div>
             <label for="scanner-ticket-input" class="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2">
-              <span data-i18n="scannerPage.codeLabelPrefix">Kode Tiket atau Payload QR</span> (<span class="text-neutral-950 dark:text-soft-white">TKT-XXX|SECRET</span>)
+              <span data-i18n="scannerPage.codeLabelPrefix">Kode Tiket atau Payload QR</span> (<span class="text-neutral-950 dark:text-soft-white">AFTERGLOW:TKT:TOKEN</span>)
             </label>
             <div class="relative">
               <input 
@@ -244,7 +244,7 @@ import Footer from '../../components/landing/Footer.astro';
   import { api } from '../../lib/api';
   import { hasOrganizerAccess, isAuthenticated } from '../../lib/auth';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
-  import { getJsQrDecoder, isNativeQrDetectorSupported } from '../../lib/qr';
+  import { getJsQrDecoder, isNativeQrDetectorSupported, parseQrPayload } from '../../lib/qr';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   const SHIFT_STORAGE_KEY = 'afterglow_scanner_shift';
@@ -264,18 +264,6 @@ import Footer from '../../components/landing/Footer.astro';
       osc.start();
       osc.stop(ctx.currentTime + (success ? 0.16 : 0.32));
     } catch {}
-  }
-
-  function parseQrPayload(raw: string): { code: string; secret?: string } {
-    const trimmed = raw.trim();
-    if (trimmed.includes('|')) {
-      const [codePart, secretPart] = trimmed.split('|');
-      return {
-        code: (codePart || '').trim(),
-        secret: (secretPart || '').trim() || undefined,
-      };
-    }
-    return { code: trimmed };
   }
 
   function initScannerPage() {
@@ -538,7 +526,8 @@ import Footer from '../../components/landing/Footer.astro';
 
       const parsed = parseQrPayload(rawTicketInput);
       const ticketCode = parsed.code;
-      const qrSecret = parsed.secret || secretInput?.value.trim() || undefined;
+      const totpToken = parsed.totpToken;
+      const qrSecret = parsed.secret || (!totpToken ? secretInput?.value.trim() || undefined : undefined);
       if (!ticketCode) return;
 
       if (submitBtn) submitBtn.disabled = true;
@@ -547,6 +536,7 @@ import Footer from '../../components/landing/Footer.astro';
         const res = await api.post('/tickets/scan', {
           event_id: evId,
           ticket_code: ticketCode,
+          ...(totpToken ? { totp_token: totpToken } : {}),
           ...(qrSecret ? { qr_secret: qrSecret } : {}),
           ...(pinInput?.value.trim() ? { scanner_pin: pinInput.value.trim() } : {}),
           gate: gateInput?.value.trim() || 'Main Gate',
