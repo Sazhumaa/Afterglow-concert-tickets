@@ -410,6 +410,21 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                             <strong class="presale-clock tabular-nums tracking-wider">--:--:--</strong>
                           </div>
                         )}
+                        {cat.isCatSoldOut && event.status !== 'selesai' && event.status !== 'dibatalkan' && (
+                          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              data-waitlist-btn
+                              data-cat-id={cat.id}
+                              data-event-id={event.id}
+                              data-joined="false"
+                              class="waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-all"
+                              data-i18n="eventDetail.waitlistJoin"
+                            >
+                              Masuk Waitlist
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
@@ -1117,12 +1132,86 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       }
     });
 
+    const joinedWaitlistCats = new Set<number>();
+
+    function renderWaitlistButtons() {
+      document.querySelectorAll<HTMLButtonElement>('[data-waitlist-btn]').forEach((btn) => {
+        const catId = Number(btn.dataset.catId || 0);
+        const joined = joinedWaitlistCats.has(catId);
+        btn.dataset.joined = joined ? 'true' : 'false';
+        btn.textContent = translate(joined ? 'eventDetail.waitlistJoined' : 'eventDetail.waitlistJoin');
+        if (joined) {
+          btn.title = translate('eventDetail.waitlistLeaveHint');
+          btn.className = 'waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 transition-all';
+        } else {
+          btn.removeAttribute('title');
+          btn.className = 'waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-all';
+        }
+      });
+    }
+
+    async function syncWaitlistStates() {
+      joinedWaitlistCats.clear();
+      if (!isAuthenticated()) {
+        renderWaitlistButtons();
+        return;
+      }
+      try {
+        const rows = await api.get<any[]>('/users/waitlists');
+        if (Array.isArray(rows)) {
+          rows.forEach((w) => {
+            if (Number(w.event_id) === eventId) joinedWaitlistCats.add(Number(w.category_id));
+          });
+        }
+      } catch {}
+      renderWaitlistButtons();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-waitlist-btn]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!isAuthenticated()) {
+          if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
+          else window.location.href = '/masuk';
+          return;
+        }
+        const catId = Number(btn.dataset.catId || 0);
+        if (!catId) return;
+        const currentlyJoined = joinedWaitlistCats.has(catId);
+        btn.disabled = true;
+        btn.textContent = translate('eventDetail.waitlistSyncing');
+        clearErrorAndConflict();
+        try {
+          if (currentlyJoined) {
+            await api.delete(`/events/${eventId}/categories/${catId}/waitlist`);
+            joinedWaitlistCats.delete(catId);
+          } else {
+            await api.post(`/events/${eventId}/categories/${catId}/waitlist`, {});
+            joinedWaitlistCats.add(catId);
+          }
+        } catch (err: any) {
+          if (errorBox) {
+            errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
+            errorBox.textContent = localizeApiError(err?.message, 'eventDetail.waitlistErr');
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          btn.disabled = false;
+          renderWaitlistButtons();
+        }
+      });
+    });
+
     updateTotals();
     syncBookmarkStatus();
-    const onAuthChanged = () => { syncBookmarkStatus(); };
+    syncWaitlistStates();
+    const onAuthChanged = () => {
+      syncBookmarkStatus();
+      syncWaitlistStates();
+    };
     const onLangChanged = () => {
       syncDetailLocale();
       setBookmarkUi(isSavedState);
+      renderWaitlistButtons();
       updateTotals();
       if (appliedVoucherCode) {
         setVoucherFeedback(
@@ -1303,7 +1392,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       });
 
       if (needsTotalRecalc) {
-        updateSummary();
+        updateTotals();
       }
     };
 

@@ -5,7 +5,7 @@ import RootLayout from '../layouts/RootLayout.astro';
 import Footer from '../components/landing/Footer.astro';
 
 const rawTab = Astro.url.searchParams.get('tab') || 'profile';
-const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab) ? rawTab : 'profile';
+const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].includes(rawTab) ? rawTab : 'profile';
 ---
 
 <RootLayout
@@ -71,6 +71,9 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
         </button>
         <button data-tab="wishlist" data-i18n="accountPage.tabWishlist" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
           Wishlist Konser
+        </button>
+        <button data-tab="waitlist" data-i18n="accountPage.tabWaitlist" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
+          Waitlist Saya
         </button>
         <button data-tab="refunds" data-i18n="accountPage.tabRefunds" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
           Status Refund
@@ -152,6 +155,18 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
         <div id="account-wishlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
+      <!-- TAB 3.5: WAITLIST -->
+      <section id="panel-waitlist" class="acc-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 data-i18n="accountHub.waitlistTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ANTREAN WAITLIST KUOTA SOLD-OUT</h2>
+            <p data-i18n="accountHub.waitlistDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Kamu akan menerima notifikasi prioritas via email saat pesanan yang kedaluwarsa atau dibatalkan melepas kuota kembali.</p>
+          </div>
+          <a href="/events" data-i18n="accountHub.exploreCatalog" class="text-xs font-mono text-electric-magenta hover:underline">Jelajahi Katalog →</a>
+        </div>
+        <div id="account-waitlist-list" class="space-y-4"></div>
+      </section>
+
       <!-- TAB 4: REFUNDS -->
       <section id="panel-refunds" class="acc-panel hidden space-y-6">
         <div>
@@ -203,6 +218,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
     const ordersFilter = document.getElementById('orders-status-filter') as HTMLSelectElement | null;
     const ordersList = document.getElementById('account-orders-list');
     const wishlistGrid = document.getElementById('account-wishlist-grid');
+    const waitlistList = document.getElementById('account-waitlist-list');
     const refundsList = document.getElementById('account-refunds-list');
 
     let currentTab: string = (window as any).__accountInitialTab || 'profile';
@@ -211,6 +227,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
     let cachedUser: any = null;
     let cachedOrders: any[] | null = null;
     let cachedWishlist: any[] | null = null;
+    let cachedWaitlists: any[] | null = null;
     let cachedRefunds: any[] | null = null;
 
     loginBtn?.addEventListener('click', () => {
@@ -238,6 +255,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
 
       if (tab === 'orders') loadOrders();
       if (tab === 'wishlist') loadWishlist();
+      if (tab === 'waitlist') loadWaitlists();
       if (tab === 'refunds') loadRefunds();
     }
 
@@ -501,6 +519,76 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       }
     });
 
+    function renderWaitlistsList(rows: any[]) {
+      if (!waitlistList) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        waitlistList.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.waitlistEmpty'))}</div>`;
+        return;
+      }
+      waitlistList.innerHTML = rows
+        .map((w) => {
+          const isOpenNow = Number(w.kuota_tersedia || 0) > 0;
+          const isNotified = w.status === 'notified' || isOpenNow;
+          return `
+          <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border ${isNotified ? 'border-emerald-500/40 shadow-sm' : 'border-neutral-200 dark:border-white/12'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                  isNotified
+                    ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40'
+                    : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/35'
+                }">${escapeHtml(translate(isNotified ? 'accountHub.waitlistStatusNotified' : 'accountHub.waitlistStatusWaiting'))}</span>
+                ${isOpenNow ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-electric-magenta/15 text-electric-magenta">${escapeHtml(translate('accountHub.waitlistQuotaBack', { count: Number(w.kuota_tersedia) }))}</span>` : ''}
+              </div>
+              <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(w.nama_event)} — <span class="text-electric-magenta">${escapeHtml(w.nama_kategori)}</span></h3>
+              <p class="text-xs font-mono text-neutral-500 dark:text-muted-gray">${escapeHtml(formatRupiah(w.harga))} • ${escapeHtml(w.lokasi_venue || '-')} • ${escapeHtml(translate('accountHub.waitlistSince', { date: formatDateIndo(w.created_at) }))}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a href="/events/${Number(w.event_id)}" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider ${
+                isNotified
+                  ? 'bg-electric-magenta text-white hover:shadow-magenta-glow'
+                  : 'bg-neutral-100 dark:bg-white/10 text-neutral-800 dark:text-soft-white hover:bg-neutral-200 dark:hover:bg-white/20'
+              } transition-all">${escapeHtml(translate('accountHub.waitlistGrabNow'))}</a>
+              <button
+                type="button"
+                data-leave-waitlist-cat="${Number(w.category_id)}"
+                data-leave-waitlist-event="${Number(w.event_id)}"
+                class="px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-600 dark:text-muted-gray hover:text-red-500 hover:border-red-500/40 transition-all"
+              >${escapeHtml(translate('accountHub.waitlistLeaveBtn'))}</button>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    async function loadWaitlists() {
+      if (!waitlistList) return;
+      waitlistList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.waitlistLoading'))}</div>`;
+      try {
+        const rows = await api.get<any[]>('/users/waitlists');
+        if (isDisposed) return;
+        cachedWaitlists = Array.isArray(rows) ? rows : [];
+        renderWaitlistsList(cachedWaitlists);
+      } catch (err: any) {
+        waitlistList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'accountHub.waitlistLoadErr'))}</div>`;
+      }
+    }
+
+    waitlistList?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-leave-waitlist-cat]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const catId = Number(btn.dataset.leaveWaitlistCat || 0);
+      const evId = Number(btn.dataset.leaveWaitlistEvent || 0);
+      if (!catId || !evId) return;
+      btn.disabled = true;
+      try {
+        await api.delete(`/events/${evId}/categories/${catId}/waitlist`);
+        await loadWaitlists();
+      } catch {
+        btn.disabled = false;
+      }
+    });
+
     function renderRefundsList(rows: any[]) {
       if (!refundsList) return;
       if (!Array.isArray(rows) || rows.length === 0) {
@@ -564,6 +652,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'refunds'].includes(rawTab)
       if (cachedUser) paintProfile(cachedUser);
       if (currentTab === 'orders' && cachedOrders) renderOrdersList(cachedOrders, ordersFilter?.value || '');
       if (currentTab === 'wishlist' && cachedWishlist) renderWishlistGrid(cachedWishlist);
+      if (currentTab === 'waitlist' && cachedWaitlists) renderWaitlistsList(cachedWaitlists);
       if (currentTab === 'refunds' && cachedRefunds) renderRefundsList(cachedRefunds);
     };
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
