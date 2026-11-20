@@ -713,6 +713,28 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
                 <input id="edit-cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="edit-cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Buka Penjualan (Opsional)</label>
+                <input id="edit-cat-f-sale-start" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              </div>
+              <div>
+                <label for="edit-cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Tutup Penjualan (Opsional)</label>
+                <input id="edit-cat-f-sale-end" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              </div>
+              <div>
+                <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
+                <select id="edit-cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
+                  <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
+                  <option value="stage_vip">VIP Stage Front</option>
+                  <option value="festival_front">Festival Front Row</option>
+                  <option value="festival_ga">Festival General Standing</option>
+                  <option value="tribune_west">Tribune West / Left</option>
+                  <option value="tribune_east">Tribune East / Right</option>
+                  <option value="balcony">Upper Balcony</option>
+                </select>
+              </div>
+            </div>
             <button type="submit" data-i18n="organizerPage.catSaveEditBtn" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
               Simpan Perubahan Kategori
             </button>
@@ -748,6 +770,28 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
               <div>
                 <label for="cat-f-max" data-i18n="organizerPage.catMaxLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks / Akun</label>
                 <input id="cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Buka Penjualan (Opsional)</label>
+                <input id="cat-f-sale-start" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              </div>
+              <div>
+                <label for="cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Tutup Penjualan (Opsional)</label>
+                <input id="cat-f-sale-end" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              </div>
+              <div>
+                <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
+                <select id="cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
+                  <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
+                  <option value="stage_vip">VIP Stage Front</option>
+                  <option value="festival_front">Festival Front Row</option>
+                  <option value="festival_ga">Festival General Standing</option>
+                  <option value="tribune_west">Tribune West / Left</option>
+                  <option value="tribune_east">Tribune East / Right</option>
+                  <option value="balcony">Upper Balcony</option>
+                </select>
               </div>
             </div>
             <div id="cat-feedback" class="hidden p-2.5 rounded-xl border text-xs font-mono"></div>
@@ -2248,6 +2292,19 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
         (document.getElementById('edit-cat-f-quota') as HTMLInputElement).value = String(Number(cat.kuota_total || 1));
         (document.getElementById('edit-cat-f-compliment') as HTMLInputElement).value = String(Number(cat.kuota_komplimen || 0));
         (document.getElementById('edit-cat-f-max') as HTMLInputElement).value = String(Number(cat.max_per_transaksi ?? 4));
+        const toLocalInput = (iso?: string | null) => {
+          if (!iso) return '';
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return '';
+          const offset = d.getTimezoneOffset() * 60000;
+          return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+        };
+        const editStartEl = document.getElementById('edit-cat-f-sale-start') as HTMLInputElement | null;
+        const editEndEl = document.getElementById('edit-cat-f-sale-end') as HTMLInputElement | null;
+        const editZoneEl = document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null;
+        if (editStartEl) editStartEl.value = toLocalInput(cat.sales_start_at);
+        if (editEndEl) editEndEl.value = toLocalInput(cat.sales_end_at);
+        if (editZoneEl) editZoneEl.value = cat.zone_code || '';
         refreshLivePricePreviews();
         evEditCatForm?.classList.remove('hidden');
         return;
@@ -2276,6 +2333,13 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
         kuota_total: Number((document.getElementById('edit-cat-f-quota') as HTMLInputElement).value),
         kuota_komplimen: Number((document.getElementById('edit-cat-f-compliment') as HTMLInputElement).value || 0),
         max_per_transaksi: Number((document.getElementById('edit-cat-f-max') as HTMLInputElement).value || 4),
+        sales_start_at: (document.getElementById('edit-cat-f-sale-start') as HTMLInputElement | null)?.value
+          ? new Date((document.getElementById('edit-cat-f-sale-start') as HTMLInputElement).value).toISOString()
+          : null,
+        sales_end_at: (document.getElementById('edit-cat-f-sale-end') as HTMLInputElement | null)?.value
+          ? new Date((document.getElementById('edit-cat-f-sale-end') as HTMLInputElement).value).toISOString()
+          : null,
+        zone_code: (document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null)?.value || null,
       };
       if (!priceEl.disabled) {
         payload.harga = Number(priceEl.value);
@@ -2310,6 +2374,13 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
           kuota_total: Number((document.getElementById('cat-f-quota') as HTMLInputElement).value),
           kuota_komplimen: Number((document.getElementById('cat-f-compliment') as HTMLInputElement).value || 0),
           max_per_transaksi: Number((document.getElementById('cat-f-max') as HTMLInputElement).value || 4),
+          sales_start_at: (document.getElementById('cat-f-sale-start') as HTMLInputElement | null)?.value
+            ? new Date((document.getElementById('cat-f-sale-start') as HTMLInputElement).value).toISOString()
+            : null,
+          sales_end_at: (document.getElementById('cat-f-sale-end') as HTMLInputElement | null)?.value
+            ? new Date((document.getElementById('cat-f-sale-end') as HTMLInputElement).value).toISOString()
+            : null,
+          zone_code: (document.getElementById('cat-f-zone') as HTMLSelectElement | null)?.value || null,
         });
         evAddCatForm.reset();
         (document.getElementById('cat-f-compliment') as HTMLInputElement).value = '0';

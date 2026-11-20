@@ -80,6 +80,10 @@ export const buyerId = {
   'eventDetail.pausedDesc':
     'Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.',
   'eventDetail.catSoldOut': 'HABIS',
+  'eventDetail.catUpcoming': 'PRESALE SEGERA',
+  'eventDetail.catEnded': 'PENJUALAN TUTUP',
+  'eventDetail.saleCountdownPrefix': 'War Tiket Dibuka Dalam:',
+  'eventDetail.saleLiveNow': 'WAR TIKET DIBUKA SEKARANG!',
   'eventDetail.catRemaining': 'Sisa {{count}} Tiket',
   'eventDetail.catDefaultDesc': 'Akses resmi arena konser AFTERGLOW.',
   'eventDetail.catMaxPerAcc': 'Maks {{max}} tiket / akun • {{price}} / tiket',
@@ -483,6 +487,10 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'eventDetail.pausedDesc':
     'The promoter has temporarily paused ticket sales for this show. Checkout will resume once sales reopen.',
   'eventDetail.catSoldOut': 'SOLD OUT',
+  'eventDetail.catUpcoming': 'PRESALE SOON',
+  'eventDetail.catEnded': 'SALE ENDED',
+  'eventDetail.saleCountdownPrefix': 'Ticket War Opens In:',
+  'eventDetail.saleLiveNow': 'TICKET WAR IS LIVE NOW!',
   'eventDetail.catRemaining': '{{count}} Tickets Left',
   'eventDetail.catDefaultDesc': 'Official AFTERGLOW concert arena entry pass.',
   'eventDetail.catMaxPerAcc': 'Max {{max}} tickets / account • {{price}} / ticket',

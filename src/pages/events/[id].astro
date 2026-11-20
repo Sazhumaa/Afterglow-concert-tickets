@@ -34,13 +34,26 @@ if (!event) {
 }
 
 const categories = event?.categories || [];
-const firstAvailableIdx = categories.findIndex((c) => Number(c.kuota_tersedia || 0) > 0);
-const mappedCategories = categories.map((cat, idx) => ({
-  ...cat,
-  maxLimit: getCategoryMaxLimit(cat),
-  isCatSoldOut: Boolean(!cat.kuota_tersedia || Number(cat.kuota_tersedia) <= 0),
-  isDefaultSelected: idx === firstAvailableIdx,
-}));
+const isCategoryBuyable = (c: any) =>
+  Number(c.kuota_tersedia || 0) > 0 && c.sale_state !== 'upcoming' && c.sale_state !== 'ended';
+const firstAvailableIdx = categories.findIndex(isCategoryBuyable);
+const mappedCategories = categories.map((cat, idx) => {
+  const saleState = cat.sale_state || 'active';
+  const isUpcoming = saleState === 'upcoming';
+  const isEnded = saleState === 'ended';
+  const isCatSoldOut = Boolean(!cat.kuota_tersedia || Number(cat.kuota_tersedia) <= 0);
+  const isSaleLocked = isUpcoming || isEnded;
+  return {
+    ...cat,
+    saleState,
+    isUpcoming,
+    isEnded,
+    isSaleLocked,
+    maxLimit: getCategoryMaxLimit(cat),
+    isCatSoldOut,
+    isDefaultSelected: idx === firstAvailableIdx,
+  };
+});
 
 const mapsUrl = event ? getGoogleMapsUrl(event.alamat, event.lat, event.lng) : '#';
 const calendarUrl = event ? getGoogleCalendarUrl(event) : '#';
@@ -335,8 +348,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 return (
                   <div
                     class={`category-card p-4 sm:p-5 rounded-2xl border transition-all ${
-                      cat.isCatSoldOut
-                        ? 'opacity-50 bg-neutral-100 dark:bg-void-black/40 border-neutral-200 dark:border-white/5 pointer-events-none'
+                      cat.isCatSoldOut || cat.isEnded
+                        ? 'opacity-60 bg-neutral-100 dark:bg-void-black/40 border-neutral-200 dark:border-white/5'
+                        : cat.isUpcoming
+                        ? 'bg-amber-500/[0.04] dark:bg-void-black/60 border-amber-500/35'
                         : initialQty > 0
                         ? 'bg-electric-magenta/[0.06] dark:bg-void-black/80 border-electric-magenta shadow-magenta-glow'
                         : 'bg-neutral-50 dark:bg-void-black/50 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25'
@@ -348,6 +363,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                     data-cat-limit={cat.maxLimit}
                     data-cat-available={cat.kuota_tersedia}
                     data-cat-qty={initialQty}
+                    data-sales-start={cat.sales_start_at || ''}
+                    data-sales-end={cat.sales_end_at || ''}
+                    data-sale-state={cat.saleState}
+                    data-zone-code={cat.zone_code || ''}
                   >
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div class="flex-1">
@@ -357,6 +376,14 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                           {cat.isCatSoldOut ? (
                             <span data-i18n="eventDetail.catSoldOut" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
                               HABIS
+                            </span>
+                          ) : cat.isUpcoming ? (
+                            <span data-sale-badge data-i18n="eventDetail.catUpcoming" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                              PRESALE SEGERA
+                            </span>
+                          ) : cat.isEnded ? (
+                            <span data-sale-badge data-i18n="eventDetail.catEnded" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
+                              PENJUALAN TUTUP
                             </span>
                           ) : (
                             <span data-cat-remaining={String(cat.kuota_tersedia)} class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta">
@@ -372,6 +399,17 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                         >
                           Maks {cat.maxLimit} tiket / akun • {formatRupiah(cat.harga)} / tiket
                         </span>
+                        {cat.isUpcoming && cat.sales_start_at && (
+                          <div
+                            data-presale-countdown={cat.sales_start_at}
+                            data-cat-id={cat.id}
+                            class="mt-2 flex w-fit items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[10px] font-mono text-amber-700 dark:text-amber-300"
+                          >
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span class="presale-prefix" data-i18n="eventDetail.saleCountdownPrefix">War Tiket Dibuka Dalam:</span>
+                            <strong class="presale-clock tabular-nums tracking-wider">--:--:--</strong>
+                          </div>
+                        )}
                       </div>
 
                       <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
@@ -386,7 +424,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                             type="button"
                             class="cat-qty-minus w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold flex items-center justify-center hover:border-electric-magenta active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
                             data-cat-id={cat.id}
-                            disabled={cat.isCatSoldOut || isPaused}
+                            disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
                             aria-label={`Kurangi jumlah ${cat.nama_kategori}`}
                           >
                             -
@@ -401,7 +439,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                             type="button"
                             class="cat-qty-plus w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold flex items-center justify-center hover:border-electric-magenta active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
                             data-cat-id={cat.id}
-                            disabled={cat.isCatSoldOut || isPaused}
+                            disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
                             aria-label={`Tambah jumlah ${cat.nama_kategori}`}
                           >
                             +
@@ -1180,9 +1218,108 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       }
     });
 
+    const formatPresaleCountdown = (diffMs: number): string => {
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const isEn = (window.__getLang?.() || 'id') === 'en';
+      if (days > 0) {
+        return isEn
+          ? `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`
+          : `${days}h ${pad(hours)}j ${pad(mins)}m ${pad(secs)}d`;
+      }
+      return isEn
+        ? `${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`
+        : `${pad(hours)}j ${pad(mins)}m ${pad(secs)}d`;
+    };
+
+    const tickPresaleCountdowns = () => {
+      const now = Date.now();
+      const isEn = (window.__getLang?.() || 'id') === 'en';
+      let needsTotalRecalc = false;
+
+      document.querySelectorAll<HTMLElement>('.category-card').forEach((card) => {
+        const startRaw = card.dataset.salesStart || '';
+        const endRaw = card.dataset.salesEnd || '';
+        const state = card.dataset.saleState || 'active';
+        const avail = Number(card.dataset.catAvailable || 0);
+        const startMs = startRaw ? Date.parse(startRaw) : NaN;
+        const endMs = endRaw ? Date.parse(endRaw) : NaN;
+
+        if (state === 'upcoming' && !Number.isNaN(startMs)) {
+          const diff = startMs - now;
+          const banner = card.querySelector<HTMLElement>('[data-presale-countdown]');
+          const clock = banner?.querySelector<HTMLElement>('.presale-clock');
+          if (diff > 0) {
+            if (clock) clock.textContent = formatPresaleCountdown(diff);
+          } else {
+            const hasEnded = !Number.isNaN(endMs) && now >= endMs;
+            card.dataset.saleState = hasEnded ? 'ended' : 'active';
+            if (banner) {
+              if (hasEnded) {
+                banner.classList.add('hidden');
+              } else {
+                banner.className = 'mt-2 flex w-fit items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-600 dark:text-emerald-300 font-bold';
+                banner.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>${isEn ? 'TICKET WAR IS LIVE NOW!' : 'WAR TIKET DIBUKA SEKARANG!'}</span>`;
+              }
+            }
+            const badge = card.querySelector<HTMLElement>('[data-sale-badge]');
+            if (badge && !hasEnded && avail > 0) {
+              badge.removeAttribute('data-i18n');
+              badge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta';
+              badge.textContent = isEn ? `${avail} Tickets Left` : `Sisa ${avail} Tiket`;
+            } else if (badge && hasEnded) {
+              badge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
+            }
+            if (!hasEnded && !isPaused && avail > 0) {
+              card.querySelectorAll<HTMLButtonElement>('.cat-qty-minus, .cat-qty-plus').forEach((btn) => {
+                btn.disabled = false;
+              });
+              card.classList.remove('border-amber-500/35', 'bg-amber-500/[0.04]', 'dark:bg-void-black/60');
+              card.classList.add('border-neutral-200', 'dark:border-white/10');
+            }
+          }
+        } else if (state === 'active' && !Number.isNaN(endMs) && now >= endMs) {
+          card.dataset.saleState = 'ended';
+          if (Number(card.dataset.catQty || 0) > 0) {
+            card.dataset.catQty = '0';
+            const qtyEl = card.querySelector<HTMLElement>('.cat-qty-value');
+            if (qtyEl) qtyEl.textContent = '0';
+            needsTotalRecalc = true;
+          }
+          card.querySelectorAll<HTMLButtonElement>('.cat-qty-minus, .cat-qty-plus').forEach((btn) => {
+            btn.disabled = true;
+          });
+          card.classList.add('opacity-60');
+          const remBadge = card.querySelector<HTMLElement>('[data-cat-remaining], [data-sale-badge]');
+          if (remBadge) {
+            remBadge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10';
+            remBadge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
+          }
+        }
+      });
+
+      if (needsTotalRecalc) {
+        updateSummary();
+      }
+    };
+
+    const hasTimedCategories = Array.from(document.querySelectorAll<HTMLElement>('.category-card')).some(
+      (c) => Boolean(c.dataset.salesStart || c.dataset.salesEnd)
+    );
+    let presaleTimer: number | null = null;
+    if (hasTimedCategories) {
+      tickPresaleCountdowns();
+      presaleTimer = window.setInterval(tickPresaleCountdowns, 1000);
+    }
+
     return () => {
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
+      if (presaleTimer) window.clearInterval(presaleTimer);
       if (venueMap) venueMap.remove();
     };
   }

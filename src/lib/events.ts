@@ -23,6 +23,7 @@ export interface BackendEvent {
   is_paused?: boolean;
   genre?: string | null;
   kota?: string | null;
+  venue_layout_preset?: string | null;
   rejection_reason?: string;
   organizer_id: number;
   lineup?: Array<{
@@ -61,6 +62,10 @@ export interface BackendTicketCategory {
   kuota_komplimen?: number;
   max_per_transaksi?: number;
   max_per_order?: number;
+  sales_start_at?: string | null;
+  sales_end_at?: string | null;
+  zone_code?: string | null;
+  sale_state?: 'upcoming' | 'on_sale' | 'ended';
   deskripsi?: string;
 }
 
