@@ -619,6 +619,15 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
             </div>
 
             <div>
+              <label for="ev-f-venue-preset" data-i18n="organizerPage.fVenuePresetLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Preset Peta Panggung SVG</label>
+              <select id="ev-f-venue-preset" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
+                <option value="festival_standing">Festival Standing (VIP Pit + Fest A/B + Tribune)</option>
+                <option value="amphitheater_seated">Amphitheater Seated (Orchestra + Lower/Upper Bowl)</option>
+                <option value="club_stage">Club Intimate Stage (Front Stage + Floor + Balcony)</option>
+              </select>
+            </div>
+
+            <div>
               <label for="ev-f-desc" data-i18n="organizerPage.fDescLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Deskripsi Konser *</label>
               <textarea id="ev-f-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"></textarea>
             </div>
@@ -2088,6 +2097,8 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
         (document.getElementById('ev-f-end') as HTMLInputElement).value = toLocalInputValue(detail.tanggal_selesai);
         (document.getElementById('ev-f-cap') as HTMLInputElement).value = String(detail.kapasitas_venue || 5000);
         (document.getElementById('ev-f-pin') as HTMLInputElement).value = detail.scanner_pin || '';
+        const presetSelectEl = document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null;
+        if (presetSelectEl) presetSelectEl.value = detail.venue_layout_preset || 'festival_standing';
         (document.getElementById('ev-f-desc') as HTMLTextAreaElement).value = detail.deskripsi || '';
         (document.getElementById('ev-f-facilities') as HTMLTextAreaElement).value = parseJsonArrayField(detail.facilities).join('\n');
         (document.getElementById('ev-f-rules') as HTMLTextAreaElement).value = parseJsonArrayField(detail.rules).join('\n');
@@ -2131,12 +2142,14 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
 
       const genreVal = (document.getElementById('ev-f-genre') as HTMLInputElement | null)?.value.trim() || '';
       const kotaVal = (document.getElementById('ev-f-kota') as HTMLInputElement | null)?.value.trim() || '';
+      const venuePresetVal = (document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null)?.value || 'festival_standing';
 
       const payload: any = {
         nama_event: (document.getElementById('ev-f-name') as HTMLInputElement).value.trim(),
         artis: (document.getElementById('ev-f-artis') as HTMLInputElement).value.trim(),
         ...(genreVal ? { genre: genreVal } : {}),
         ...(kotaVal ? { kota: kotaVal } : {}),
+        venue_layout_preset: venuePresetVal,
         alamat: (document.getElementById('ev-f-alamat') as HTMLInputElement).value.trim(),
         lokasi: (document.getElementById('ev-f-lokasi') as HTMLInputElement).value.trim(),
         tanggal_mulai: new Date(startVal).toISOString(),

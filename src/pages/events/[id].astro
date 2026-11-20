@@ -3,6 +3,7 @@ export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
 import Footer from '../../components/landing/Footer.astro';
+import VenueZoneMap from '../../components/events/VenueZoneMap.astro';
 import { ApiError } from '../../lib/api';
 import { fetchEventById, getCategoryMaxLimit, type BackendEvent } from '../../lib/events';
 import { formatRupiah, formatDateIndo, getGoogleMapsUrl, getGoogleCalendarUrl } from '../../lib/formatters';
@@ -339,6 +340,9 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 </p>
               </div>
             )}
+
+            <!-- Interactive Stage Zone Map (Pure SVG) -->
+            <VenueZoneMap preset={event.venue_layout_preset} categories={mappedCategories} />
 
             <!-- Multi-Tier Category Options List -->
             <div class="space-y-4 mb-6" id="ticket-categories-list">
@@ -1046,6 +1050,51 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         e.stopPropagation();
         adjustTierQty(catId, 1);
       });
+    });
+
+    const zoneInspector = document.getElementById('venue-zone-inspector');
+    const zoneGroups = document.querySelectorAll<SVGGElement>('[data-zone-shape]');
+
+    function highlightZone(zoneCode: string | null) {
+      zoneGroups.forEach((g) => {
+        g.classList.toggle('is-zone-active', Boolean(zoneCode && g.dataset.zoneShape === zoneCode));
+      });
+      categoryCards.forEach((c) => {
+        c.classList.toggle('ring-2', Boolean(zoneCode && c.dataset.zoneCode === zoneCode));
+        c.classList.toggle('ring-electric-magenta', Boolean(zoneCode && c.dataset.zoneCode === zoneCode));
+      });
+      if (!zoneInspector || !zoneCode) return;
+      const activeGroup = Array.from(zoneGroups).find((g) => g.dataset.zoneShape === zoneCode);
+      if (activeGroup) {
+        const name = activeGroup.dataset.zoneCatName || zoneCode;
+        const price = activeGroup.dataset.zonePrice || '';
+        const avail = Number(activeGroup.dataset.zoneAvail || 0);
+        const isEn = (window.__getLang?.() || 'id') === 'en';
+        zoneInspector.innerHTML = `
+          <span class="font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(name)}</span>
+          <span class="text-electric-magenta font-bold">${escapeHtml(price)} • ${avail > 0 ? (isEn ? `${avail} left` : `Sisa ${avail}`) : (isEn ? 'SOLD OUT' : 'HABIS')}</span>
+        `;
+      }
+    }
+
+    zoneGroups.forEach((g) => {
+      const zoneCode = g.dataset.zoneShape || null;
+      if (!zoneCode) return;
+      g.addEventListener('mouseenter', () => highlightZone(zoneCode));
+      g.addEventListener('click', () => {
+        highlightZone(zoneCode);
+        const targetCard = Array.from(categoryCards).find((c) => c.dataset.zoneCode === zoneCode);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+
+    categoryCards.forEach((card) => {
+      const zc = card.dataset.zoneCode || null;
+      if (!zc) return;
+      card.addEventListener('mouseenter', () => highlightZone(zc));
+      card.addEventListener('click', () => highlightZone(zc));
     });
 
     voucherBtn?.addEventListener('click', async () => {
