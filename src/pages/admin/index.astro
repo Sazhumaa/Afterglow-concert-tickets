@@ -540,6 +540,39 @@ const adminNavGroups = [
           <pre id="adm-job-output" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono text-emerald-800 dark:text-emerald-300 overflow-x-auto"></pre>
         </div>
 
+        <!-- Email Outbox Monitor & Retry Queue -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span data-i18n="adminPage.outbox.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Relay Notifikasi Transaksi &amp; OTP</span>
+              <h2 data-i18n="adminPage.outbox.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Monitor Antrean Email Outbox</h2>
+              <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="adm-outbox-filter" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white">
+                <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
+                <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
+                <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
+                <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
+                  <th data-i18n="adminPage.outbox.colRecipient" class="pb-3">Penerima &amp; Subjek</th>
+                  <th data-i18n="adminPage.outbox.colStatus" class="pb-3">Status</th>
+                  <th data-i18n="adminPage.outbox.colRetry" class="pb-3">Percobaan &amp; Error</th>
+                  <th data-i18n="adminPage.outbox.colAction" class="pb-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adm-outbox-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Audit Logs Explorer -->
         <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -665,6 +698,7 @@ const adminNavGroups = [
     let cachedRefunds: any[] | null = null;
     let cachedUsers: any[] | null = null;
     let cachedAuditLogs: any[] | null = null;
+    let cachedEmailOutbox: { summary?: any; items?: any[] } | null = null;
     const orgBankDetailsCache = new Map<number, any>();
 
     loginBtn?.addEventListener('click', () => {
@@ -787,7 +821,10 @@ const adminNavGroups = [
       if (currentTab === 'refunds') loadRefunds();
       if (currentTab === 'orders') loadAdminOrders();
       if (currentTab === 'users') loadAdminUsers();
-      if (currentTab === 'audit') loadAuditLogs();
+      if (currentTab === 'audit') {
+        loadEmailOutbox();
+        loadAuditLogs();
+      }
     }
 
     tabBtns.forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab || 'pulse')));
@@ -1815,6 +1852,93 @@ const adminNavGroups = [
       loadAuditLogs();
     });
 
+    function paintEmailOutbox(data: { summary?: any; items?: any[] }) {
+      const summaryEl = document.getElementById('adm-outbox-summary');
+      const tbody = document.getElementById('adm-outbox-tbody');
+      const s = data?.summary || {};
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-300 border border-red-500/25">FAILED: ${Number(s.failed || 0)}</span>
+          <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">PENDING: ${Number(s.pending || 0)}</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">SENT: ${Number(s.sent || 0)}</span>
+        `;
+      }
+      if (!tbody) return;
+      const items = Array.isArray(data?.items) ? data.items : [];
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.outbox.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items
+        .map((row) => {
+          const isFailed = row.status === 'failed';
+          const isPending = row.status === 'pending';
+          const pillCls = isFailed
+            ? 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30'
+            : isPending
+            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+            : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+          return `
+            <tr>
+              <td class="py-3 pr-3">
+                <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(row.recipient)}</strong>
+                <span class="text-[11px] text-neutral-600 dark:text-muted-gray">${escapeHtml(row.subject)}</span>
+              </td>
+              <td class="py-3 pr-3">
+                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${pillCls}">${escapeHtml(row.status)}</span>
+              </td>
+              <td class="py-3 pr-3 font-mono text-[11px] text-neutral-600 dark:text-muted-gray max-w-xs truncate">
+                try=${Number(row.retry_count || 0)}/3 • ${escapeHtml(row.last_error || formatDateIndo(row.sent_at || row.created_at))}
+              </td>
+              <td class="py-3 text-right">
+                ${
+                  isFailed || isPending
+                    ? `<button type="button" data-retry-outbox-id="${Number(row.id)}" class="px-3 py-1.5 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-electric-magenta hover:bg-electric-magenta hover:text-white font-mono text-[10px] font-bold uppercase transition-all">${escapeHtml(translate('adminPage.outbox.retryBtn'))}</button>`
+                    : `<span class="text-[10px] font-mono text-neutral-400">—</span>`
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadEmailOutbox() {
+      const tbody = document.getElementById('adm-outbox-tbody');
+      if (!tbody) return;
+      const filterEl = document.getElementById('adm-outbox-filter') as HTMLSelectElement | null;
+      const params = new URLSearchParams({ limit: '25' });
+      if (filterEl?.value) params.set('status', filterEl.value);
+      tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.outbox.loading'))}</td></tr>`;
+      try {
+        const res = await api.get<{ summary?: any; items?: any[] }>(`/admin/email-outbox?${params.toString()}`);
+        if (isDisposed) return;
+        cachedEmailOutbox = res;
+        paintEmailOutbox(res);
+      } catch (err: any) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.outbox.loadError'))}</td></tr>`;
+      }
+    }
+
+    document.getElementById('adm-outbox-filter')?.addEventListener('change', () => loadEmailOutbox());
+    document.getElementById('adm-outbox-tbody')?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-retry-outbox-id]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const id = Number(btn.dataset.retryOutboxId || 0);
+      if (!id) return;
+      btn.disabled = true;
+      btn.textContent = translate('adminPage.outbox.retrying');
+      try {
+        await api.post(`/admin/email-outbox/${id}/retry`, {});
+        showToast(translate('adminPage.outbox.retryOk', { id }));
+        await loadEmailOutbox();
+      } catch (err: any) {
+        showToast(localizeApiError(err?.message, 'adminPage.outbox.retryErr'), true);
+        btn.disabled = false;
+        btn.textContent = translate('adminPage.outbox.retryBtn');
+      }
+    });
+
     function syncGuardCopy() {
       const loggedIn = isAuthenticated();
       if (loggedIn) {
@@ -1937,6 +2061,7 @@ const adminNavGroups = [
       if (cachedRefunds) paintRefunds(cachedRefunds);
       if (cachedOrders) paintAdminOrders(cachedOrders);
       if (cachedUsers) paintAdminUsers(cachedUsers);
+      if (cachedEmailOutbox) paintEmailOutbox(cachedEmailOutbox);
       if (cachedAuditLogs) paintAuditLogs(cachedAuditLogs);
     };
 
