@@ -203,6 +203,29 @@ import Footer from '../../../components/landing/Footer.astro';
       <p id="receipt-resend-feedback" class="hidden print:hidden mt-3 px-4 py-2.5 rounded-xl border text-xs font-mono text-center"></p>
 
     </div>
+
+    <!-- Batch Printable E-Ticket Bundle (Print-to-PDF Ready) -->
+    <section id="receipt-bundle-section" class="hidden mt-8 space-y-5 print:mt-0 print:[break-before:page]">
+      <div class="flex flex-wrap items-center justify-between gap-3 print:mb-4">
+        <div>
+          <h2 id="receipt-bundle-heading" class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white print:text-black">
+            BUNDLE BOARDING PASS E-TIKET
+          </h2>
+          <p data-i18n="orderReceipt.bundleSubheading" class="text-xs text-neutral-600 dark:text-muted-gray print:text-neutral-600">
+            Simpan atau cetak lembar berikut sebagai arsip / cadangan resmi di pintu venue.
+          </p>
+        </div>
+        <button
+          id="bundle-print-all-btn"
+          type="button"
+          class="print:hidden px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
+          data-i18n="orderReceipt.bundlePrintBtn"
+        >
+          Cetak Semua Pass (PDF)
+        </button>
+      </div>
+      <div id="receipt-bundle-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-1 print:gap-5"></div>
+    </section>
   </div>
 
   <Footer />
@@ -213,6 +236,7 @@ import Footer from '../../../components/landing/Footer.astro';
   import { isAuthenticated } from '../../../lib/auth';
   import { calculatePlatformFee } from '../../../lib/events';
   import { escapeHtml, formatRupiah, formatDateIndo, getGoogleCalendarUrl } from '../../../lib/formatters';
+  import { generateQrSvg } from '../../../lib/qr';
   import { localizeApiError, translate } from '../../../scripts/i18n';
 
   function initReceipt() {
@@ -245,6 +269,10 @@ import Footer from '../../../components/landing/Footer.astro';
     const totalPaidSpan = document.getElementById('receipt-total-paid');
     const ticketsBox = document.getElementById('receipt-tickets-box');
     const ticketCodesEl = document.getElementById('receipt-ticket-codes');
+    const bundleSection = document.getElementById('receipt-bundle-section');
+    const bundleHeading = document.getElementById('receipt-bundle-heading');
+    const bundleCardsEl = document.getElementById('receipt-bundle-cards');
+    const bundlePrintBtn = document.getElementById('bundle-print-all-btn');
     const calendarBtn = document.getElementById('receipt-calendar-btn') as HTMLAnchorElement | null;
     const printBtn = document.getElementById('print-receipt-btn');
     const resendBtn = document.getElementById('resend-ticket-btn') as HTMLButtonElement | null;
@@ -307,6 +335,7 @@ import Footer from '../../../components/landing/Footer.astro';
     });
 
     printBtn?.addEventListener('click', () => window.print());
+    bundlePrintBtn?.addEventListener('click', () => window.print());
     loginBtn?.addEventListener('click', () => {
       if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
       else window.location.href = '/masuk';
@@ -506,6 +535,50 @@ import Footer from '../../../components/landing/Footer.astro';
             .join('');
         } else {
           ticketsBox.classList.add('hidden');
+        }
+      }
+
+      if (bundleSection && bundleCardsEl) {
+        if (tickets.length > 0) {
+          bundleSection.classList.remove('hidden');
+          if (bundleHeading) {
+            bundleHeading.textContent = translate('orderReceipt.bundleHeading', { count: tickets.length });
+          }
+          bundleCardsEl.innerHTML = tickets
+            .map((t: any, idx: number) => {
+              const isTransferred = Boolean(t.is_transferred);
+              const isActive = t.status === 'active' && !isTransferred;
+              const qrText = t.qr_payload || t.ticket_code;
+              const qrSvg = isActive ? generateQrSvg(qrText, 4, 2) : '';
+              return `
+                <article class="rounded-2xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-5 shadow-lg print:bg-white print:text-black print:border-black/30 print:shadow-none print:[break-inside:avoid] flex items-center justify-between gap-4">
+                  <div class="min-w-0 flex-1 space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta print:text-pink-700 font-mono text-[10px] font-bold uppercase">PASS #${idx + 1}</span>
+                      <span class="font-mono text-[10px] font-bold uppercase text-neutral-500 dark:text-muted-gray print:text-neutral-600">${escapeHtml(t.nama_kategori || 'GENERAL')}</span>
+                    </div>
+                    <h3 class="font-display text-xl text-neutral-950 dark:text-soft-white print:text-black truncate">${escapeHtml(eventName)}</h3>
+                    <p class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray print:text-neutral-600 truncate">${escapeHtml(eventAddr)}</p>
+                    <p class="text-[11px] font-mono text-electric-magenta print:text-pink-700">${escapeHtml(formatDateIndo(eventStart))}</p>
+                    <div class="pt-1.5 border-t border-neutral-200 dark:border-white/10 print:border-black/15 text-[11px] font-mono">
+                      <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-600">${escapeHtml(translate('orderReceipt.bundleHolderLabel'))}</span>
+                      <strong class="text-neutral-950 dark:text-soft-white print:text-black"> ${escapeHtml(t.owner_name || user.username || '-')}</strong>
+                    </div>
+                    <p class="font-mono text-xs font-bold tracking-wider text-neutral-950 dark:text-soft-white print:text-black">${escapeHtml(t.ticket_code)}</p>
+                  </div>
+                  <div class="shrink-0 flex flex-col items-center gap-1.5">
+                    ${
+                      isActive
+                        ? `<div class="p-2 rounded-xl bg-white border border-neutral-200 print:border-black/20 w-24 h-24 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">${qrSvg}</div>`
+                        : `<div class="w-24 h-24 rounded-xl bg-neutral-100 dark:bg-void-black border border-dashed border-neutral-300 dark:border-white/20 flex items-center justify-center p-2 text-center text-[9px] font-mono font-bold text-neutral-500 dark:text-muted-gray">${escapeHtml(isTransferred ? translate('orderReceipt.bundleTransferred') : String(t.status || 'INACTIVE').toUpperCase())}</div>`
+                    }
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+        } else {
+          bundleSection.classList.add('hidden');
         }
       }
 
