@@ -84,6 +84,9 @@ import Footer from '../../components/landing/Footer.astro';
       </a>
     </div>
 
+    <!-- Incoming / Pending Transfers Inbox -->
+    <div id="transfers-inbox-panel" class="hidden space-y-3"></div>
+
     <!-- Tickets List Container -->
     <div id="tickets-grid" class="space-y-6 hidden"></div>
   </div>
@@ -212,6 +215,44 @@ import Footer from '../../components/landing/Footer.astro';
     </div>
   </div>
 
+  <!-- OFFICIAL TICKET TRANSFER MODAL -->
+  <div id="transfer-ticket-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 shadow-2xl space-y-5">
+      <div>
+        <span data-i18n="ticketsWallet.transferTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta">HANDOVER RESMI ANTI-CALO</span>
+        <h3 data-i18n="ticketsWallet.transferTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">TRANSFER E-TIKET KE AKUN LAIN</h3>
+        <p id="transfer-ticket-code-label" class="text-[11px] font-mono font-bold text-electric-magenta mt-1"></p>
+        <p data-i18n="ticketsWallet.transferDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1 leading-relaxed">
+          Saat penerima menyetujui transfer, kepemilikan tiket pindah permanen dan QR Secret lama langsung dinonaktifkan (anti-screenshot).
+        </p>
+      </div>
+      <form id="transfer-ticket-form" class="space-y-4">
+        <input type="hidden" id="transfer-ticket-code" />
+        <div>
+          <label for="transfer-email-input" data-i18n="ticketsWallet.transferEmailLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Email Akun AFTERGLOW Penerima</label>
+          <input
+            id="transfer-email-input"
+            type="email"
+            required
+            placeholder="teman@email.com"
+            data-i18n-placeholder="ticketsWallet.transferEmailPh"
+            class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"
+          />
+        </div>
+        <p id="transfer-ticket-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
+        <p id="transfer-ticket-ok" class="hidden text-xs font-mono text-emerald-600 dark:text-emerald-400"></p>
+        <div class="flex gap-3">
+          <button type="button" id="cancel-transfer-modal-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-700 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
+            Batal
+          </button>
+          <button type="submit" id="send-transfer-btn" data-i18n="ticketsWallet.transferSendBtn" class="flex-1 py-2.5 rounded-xl bg-electric-magenta text-xs font-bold uppercase text-white hover:shadow-magenta-glow">
+            Kirim Undangan Transfer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <Footer />
 </RootLayout>
 
@@ -270,7 +311,20 @@ import Footer from '../../components/landing/Footer.astro';
     const cancelRenameBtn = document.getElementById('cancel-rename-btn');
     const saveRenameBtn = document.getElementById('save-rename-btn') as HTMLButtonElement | null;
 
+    // Transfer Modal & Inbox Elements
+    const transfersInboxPanel = document.getElementById('transfers-inbox-panel');
+    const transferModal = document.getElementById('transfer-ticket-modal');
+    const transferForm = document.getElementById('transfer-ticket-form') as HTMLFormElement | null;
+    const transferCodeInput = document.getElementById('transfer-ticket-code') as HTMLInputElement | null;
+    const transferCodeLabel = document.getElementById('transfer-ticket-code-label');
+    const transferEmailInput = document.getElementById('transfer-email-input') as HTMLInputElement | null;
+    const transferErr = document.getElementById('transfer-ticket-err');
+    const transferOk = document.getElementById('transfer-ticket-ok');
+    const cancelTransferModalBtn = document.getElementById('cancel-transfer-modal-btn');
+    const sendTransferBtn = document.getElementById('send-transfer-btn') as HTMLButtonElement | null;
+
     let allTickets: any[] = [];
+    let transfersData: { incoming: any[]; outgoing: any[] } = { incoming: [], outgoing: [] };
     let currentFilter = 'active';
     let currentPayloadToCopy = '';
     let currentPassDetail: any = null;
@@ -539,10 +593,18 @@ import Footer from '../../components/landing/Footer.astro';
       emptyState?.classList.add('hidden');
 
       try {
-        const res = await api.get('/tickets');
+        const [ticketsRes, transfersRes] = await Promise.all([
+          api.get('/tickets'),
+          api.get<{ incoming: any[]; outgoing: any[] }>('/tickets/transfers').catch(() => ({ incoming: [], outgoing: [] })),
+        ]);
         if (isDisposed) return;
-        allTickets = Array.isArray(res) ? res : [];
+        allTickets = Array.isArray(ticketsRes) ? ticketsRes : [];
+        transfersData = {
+          incoming: Array.isArray(transfersRes?.incoming) ? transfersRes.incoming : [],
+          outgoing: Array.isArray(transfersRes?.outgoing) ? transfersRes.outgoing : [],
+        };
         loading?.classList.add('hidden');
+        renderTransfersInbox();
         renderFilteredTickets();
       } catch (err: any) {
         if (isDisposed) return;
@@ -669,6 +731,15 @@ import Footer from '../../components/landing/Footer.astro';
                   >
                     ${escapeHtml(translate('ticketsWallet.openQrPass'))}
                   </button>
+                  ${isActive ? `
+                    <button
+                      type="button"
+                      data-transfer-ticket="${escapeHtml(ticket.ticket_code)}"
+                      class="w-full py-2 px-3 rounded-xl border border-neutral-300 dark:border-white/20 text-neutral-700 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                    >
+                      ${escapeHtml(translate('ticketsWallet.transferBtn'))}
+                    </button>
+                  ` : ''}
                 </div>
               </div>
 
@@ -717,11 +788,149 @@ import Footer from '../../components/landing/Footer.astro';
         renameErr?.classList.add('hidden');
         renameModal?.classList.remove('hidden');
         renameModal?.classList.add('flex');
+        return;
+      }
+
+      const transferBtn = (e.target as HTMLElement).closest('[data-transfer-ticket]') as HTMLButtonElement | null;
+      if (transferBtn) {
+        const code = transferBtn.dataset.transferTicket || '';
+        if (transferCodeInput) transferCodeInput.value = code;
+        if (transferCodeLabel) transferCodeLabel.textContent = code;
+        if (transferEmailInput) transferEmailInput.value = '';
+        transferErr?.classList.add('hidden');
+        transferOk?.classList.add('hidden');
+        transferModal?.classList.remove('hidden');
+        transferModal?.classList.add('flex');
+      }
+    });
+
+    function renderTransfersInbox() {
+      if (!transfersInboxPanel) return;
+      const incoming = transfersData.incoming || [];
+      const pendingOutgoing = (transfersData.outgoing || []).filter((t) => t.status === 'pending');
+
+      if (incoming.length === 0 && pendingOutgoing.length === 0) {
+        transfersInboxPanel.innerHTML = '';
+        transfersInboxPanel.classList.add('hidden');
+        return;
+      }
+
+      const incomingHtml = incoming
+        .map(
+          (t) => `
+          <div class="p-4 sm:p-5 rounded-2xl bg-electric-magenta/[0.08] border border-electric-magenta/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-electric-magenta block">${escapeHtml(translate('ticketsWallet.transferInboxTitle'))}</span>
+              <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(t.nama_event)} — ${escapeHtml(t.nama_kategori)}</h3>
+              <p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(t.ticket_code)} • ${escapeHtml(translate('ticketsWallet.transferFrom', { name: t.sender_name || '-', email: t.sender_email || '' }))}</p>
+            </div>
+            <button
+              type="button"
+              data-accept-transfer-token="${escapeHtml(t.transfer_token)}"
+              class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow shrink-0 transition-all"
+            >${escapeHtml(translate('ticketsWallet.transferAcceptBtn'))}</button>
+          </div>`
+        )
+        .join('');
+
+      const outgoingHtml = pendingOutgoing
+        .map(
+          (t) => `
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <span class="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-300">${escapeHtml(translate('ticketsWallet.transferOutgoingBadge', { email: t.recipient_email }))}</span>
+              <p class="text-xs font-mono text-neutral-700 dark:text-soft-white">${escapeHtml(t.ticket_code)} — ${escapeHtml(t.nama_event)}</p>
+            </div>
+            <button
+              type="button"
+              data-cancel-transfer-id="${Number(t.id)}"
+              class="px-3.5 py-2 rounded-xl border border-amber-500/40 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 shrink-0 transition-all"
+            >${escapeHtml(translate('ticketsWallet.transferCancelBtn'))}</button>
+          </div>`
+        )
+        .join('');
+
+      transfersInboxPanel.innerHTML = `${incomingHtml}${outgoingHtml}`;
+      transfersInboxPanel.classList.remove('hidden');
+    }
+
+    transfersInboxPanel?.addEventListener('click', async (e) => {
+      const acceptBtn = (e.target as HTMLElement).closest('[data-accept-transfer-token]') as HTMLButtonElement | null;
+      if (acceptBtn) {
+        const token = acceptBtn.dataset.acceptTransferToken || '';
+        if (!token) return;
+        acceptBtn.disabled = true;
+        acceptBtn.textContent = translate('ticketsWallet.transferAccepting');
+        try {
+          await api.post(`/tickets/transfers/${encodeURIComponent(token)}/accept`, {});
+          await loadTickets();
+        } catch (err: any) {
+          acceptBtn.disabled = false;
+          acceptBtn.textContent = translate('ticketsWallet.transferAcceptBtn');
+          if (errorMsg) errorMsg.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
+        }
+        return;
+      }
+
+      const cancelBtn = (e.target as HTMLElement).closest('[data-cancel-transfer-id]') as HTMLButtonElement | null;
+      if (cancelBtn) {
+        const id = Number(cancelBtn.dataset.cancelTransferId || 0);
+        if (!id) return;
+        cancelBtn.disabled = true;
+        try {
+          await api.post(`/tickets/transfers/${id}/cancel`, {});
+          await loadTickets();
+        } catch {
+          cancelBtn.disabled = false;
+        }
+      }
+    });
+
+    cancelTransferModalBtn?.addEventListener('click', () => {
+      transferModal?.classList.add('hidden');
+      transferModal?.classList.remove('flex');
+    });
+
+    transferForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = transferCodeInput?.value || '';
+      const email = transferEmailInput?.value.trim() || '';
+      if (!code || !email) return;
+
+      if (sendTransferBtn) {
+        sendTransferBtn.disabled = true;
+        sendTransferBtn.textContent = translate('ticketsWallet.transferSending');
+      }
+      transferErr?.classList.add('hidden');
+      transferOk?.classList.add('hidden');
+
+      try {
+        await api.post(`/tickets/${encodeURIComponent(code)}/transfer`, { recipient_email: email });
+        if (transferOk) {
+          transferOk.textContent = translate('ticketsWallet.transferSentMsg');
+          transferOk.classList.remove('hidden');
+        }
+        await loadTickets();
+        setTimeout(() => {
+          transferModal?.classList.add('hidden');
+          transferModal?.classList.remove('flex');
+        }, 700);
+      } catch (err: any) {
+        if (transferErr) {
+          transferErr.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
+          transferErr.classList.remove('hidden');
+        }
+      } finally {
+        if (sendTransferBtn) {
+          sendTransferBtn.disabled = false;
+          sendTransferBtn.textContent = translate('ticketsWallet.transferSendBtn');
+        }
       }
     });
 
     const onAuthChanged = () => loadTickets();
     const onLangChanged = () => {
+      renderTransfersInbox();
       if (allTickets.length > 0 || !emptyState?.classList.contains('hidden')) {
         renderFilteredTickets();
       }

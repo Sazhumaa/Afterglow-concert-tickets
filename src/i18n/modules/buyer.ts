@@ -305,6 +305,23 @@ export const buyerId = {
   'ticketsWallet.officialReceipt': 'Kuitansi Resmi →',
   'ticketsWallet.qrWarning': 'Jangan bagikan QR Secret kepada siapapun',
   'ticketsWallet.archiveNote': 'Arsip Tiket Resmi AFTERGLOW',
+  'ticketsWallet.transferBtn': 'Transfer Tiket',
+  'ticketsWallet.transferTag': 'HANDOVER RESMI ANTI-CALO',
+  'ticketsWallet.transferTitle': 'TRANSFER E-TIKET KE AKUN LAIN',
+  'ticketsWallet.transferDesc':
+    'Saat penerima menyetujui transfer, kepemilikan tiket pindah permanen dan QR Secret lama langsung dinonaktifkan (anti-screenshot).',
+  'ticketsWallet.transferEmailLabel': 'Email Akun AFTERGLOW Penerima',
+  'ticketsWallet.transferEmailPh': 'teman@email.com',
+  'ticketsWallet.transferSendBtn': 'Kirim Undangan Transfer',
+  'ticketsWallet.transferSending': 'Mengirim...',
+  'ticketsWallet.transferSentMsg': 'Undangan transfer resmi terkirim!',
+  'ticketsWallet.transferErr': 'Gagal memproses transfer tiket.',
+  'ticketsWallet.transferInboxTitle': 'TRANSFER TIKET MENUNGGU KONFIRMASI',
+  'ticketsWallet.transferFrom': 'Dari {{name}} ({{email}})',
+  'ticketsWallet.transferAcceptBtn': 'Terima & Aktifkan QR Baru',
+  'ticketsWallet.transferAccepting': 'Mengaktifkan...',
+  'ticketsWallet.transferOutgoingBadge': 'TRANSFER KELUAR TERTUNDA → {{email}}',
+  'ticketsWallet.transferCancelBtn': 'Batalkan Transfer',
 
   // Account Hub (/account)
   'accountHub.guardDesc':
@@ -734,6 +751,23 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'ticketsWallet.officialReceipt': 'Official Receipt →',
   'ticketsWallet.qrWarning': 'Never share your QR Secret with anyone',
   'ticketsWallet.archiveNote': 'Official AFTERGLOW Ticket Archive',
+  'ticketsWallet.transferBtn': 'Transfer Ticket',
+  'ticketsWallet.transferTag': 'OFFICIAL ANTI-SCALPER HANDOVER',
+  'ticketsWallet.transferTitle': 'TRANSFER E-TICKET TO ANOTHER ACCOUNT',
+  'ticketsWallet.transferDesc':
+    'Once accepted, ownership transfers permanently and the previous QR Secret rotates immediately (anti-screenshot guard).',
+  'ticketsWallet.transferEmailLabel': 'Recipient Registered AFTERGLOW Email',
+  'ticketsWallet.transferEmailPh': 'friend@email.com',
+  'ticketsWallet.transferSendBtn': 'Send Transfer Invite',
+  'ticketsWallet.transferSending': 'Sending...',
+  'ticketsWallet.transferSentMsg': 'Official transfer invite sent!',
+  'ticketsWallet.transferErr': 'Failed to process ticket transfer.',
+  'ticketsWallet.transferInboxTitle': 'PENDING TICKET TRANSFERS',
+  'ticketsWallet.transferFrom': 'From {{name}} ({{email}})',
+  'ticketsWallet.transferAcceptBtn': 'Accept & Rotate QR Pass',
+  'ticketsWallet.transferAccepting': 'Activating...',
+  'ticketsWallet.transferOutgoingBadge': 'PENDING OUTGOING TRANSFER → {{email}}',
+  'ticketsWallet.transferCancelBtn': 'Cancel Transfer',
 
   // Account Hub (/account)
   'accountHub.guardDesc':
