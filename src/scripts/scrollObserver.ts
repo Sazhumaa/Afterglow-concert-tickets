@@ -53,9 +53,25 @@ export function initScrollObserver(): void {
   remaining.forEach((el) => activeRevealObserver?.observe(el));
 }
 
+type ShutterWindow = Window & {
+  __afterglowShutterPendingReveal?: boolean;
+};
+
 // Re-initialize on Astro ClientRouter page navigation
 if (typeof window !== 'undefined') {
   document.addEventListener('astro:before-swap', disconnectScrollObserver);
-  document.addEventListener('astro:after-swap', revealInViewportNow);
-  document.addEventListener('astro:page-load', initScrollObserver);
+
+  document.addEventListener('astro:after-swap', () => {
+    if ((window as ShutterWindow).__afterglowShutterPendingReveal) return;
+    revealInViewportNow();
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    if ((window as ShutterWindow).__afterglowShutterPendingReveal) return;
+    initScrollObserver();
+  });
+
+  window.addEventListener('afterglow:shutter-reveal', () => {
+    initScrollObserver();
+  });
 }

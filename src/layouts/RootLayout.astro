@@ -105,6 +105,33 @@ const {
     <!-- Global Passwordless Auth Modal -->
     <AuthModal />
 
+    <!-- Orbital Iris Shutter Page Transition Overlay (Persisted across ClientRouter swaps) -->
+    <div
+      id="page-shutter-overlay"
+      transition:persist="page-shutter"
+      aria-hidden="true"
+      style="visibility: hidden;"
+      class="print:hidden fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center overflow-hidden"
+    >
+      <canvas id="page-shutter-canvas" class="absolute inset-0 w-full h-full [transform:translateZ(0)]"></canvas>
+      <div
+        id="page-shutter-emblem"
+        style="opacity: 0; will-change: transform, opacity;"
+        class="relative z-10 flex flex-col items-center gap-2 select-none pointer-events-none"
+      >
+        <div class="relative flex items-center justify-center w-20 h-20">
+          <span class="absolute inset-0 rounded-full border border-electric-magenta/40 animate-[spin_6s_linear_infinite]"></span>
+          <span class="absolute inset-2 rounded-full border border-dashed border-soft-white/25"></span>
+          <span class="font-display text-2xl tracking-[0.22em] text-soft-white drop-shadow-[0_0_16px_rgba(209,77,145,0.65)]">
+            AG
+          </span>
+        </div>
+        <span class="font-display text-sm tracking-[0.38em] text-electric-magenta/90 uppercase">
+          AFTERGLOW
+        </span>
+      </div>
+    </div>
+
     <!-- Client-side Motion, Intersection & Language Scripts -->
     <script>
       import '../scripts/scrollObserver';
@@ -113,6 +140,7 @@ const {
       import '../scripts/lenisInit';
       import '../scripts/theme';
       import '../scripts/i18n';
+      import '../scripts/pageTransition';
     </script>
   </body>
 </html>

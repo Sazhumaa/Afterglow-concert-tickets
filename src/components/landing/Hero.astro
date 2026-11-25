@@ -92,7 +92,7 @@ const statPromotersText = Number(platformStats.verified_organizers_count || 0).t
       <div class="lg:col-span-7 flex flex-col justify-center text-left relative">
         
         <!-- Wavy Hand-drawn Doodle Arrow -->
-        <div class="hidden md:block absolute -left-12 lg:-left-16 bottom-36 pointer-events-none select-none text-neutral-800 dark:text-soft-white/70">
+        <div data-animate="reveal" class="delay-300 hidden md:block absolute -left-12 lg:-left-16 bottom-36 pointer-events-none select-none text-neutral-800 dark:text-soft-white/70">
           <svg class="w-14 h-18 transform -rotate-12" viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M 8 72 C 16 52, 6 36, 26 22 C 38 14, 46 12, 52 8" />
             <path d="M 38 8 L 52 8 L 50 22" />
@@ -100,18 +100,18 @@ const statPromotersText = Number(platformStats.verified_organizers_count || 0).t
         </div>
 
         <!-- Headline -->
-        <h1 class="font-sans text-3xl sm:text-4xl md:text-[38px] lg:text-[44px] xl:text-[48px] font-black tracking-tight text-neutral-950 dark:text-soft-white leading-[1.12] mb-6">
+        <h1 data-animate="reveal" class="font-sans text-3xl sm:text-4xl md:text-[38px] lg:text-[44px] xl:text-[48px] font-black tracking-tight text-neutral-950 dark:text-soft-white leading-[1.12] mb-6">
           <span data-i18n="hero.headline1">DENGARKAN LAGU.</span> <br class="hidden sm:inline" />
           <span data-i18n="hero.headline2">SIMPAN MOMEN.</span>
         </h1>
 
         <!-- Subtitle -->
-        <p data-i18n="hero.subheadline" class="text-base sm:text-lg text-neutral-600 dark:text-muted-gray font-normal leading-relaxed max-w-xl mb-10">
+        <p data-animate="reveal" data-i18n="hero.subheadline" class="delay-100 text-base sm:text-lg text-neutral-600 dark:text-muted-gray font-normal leading-relaxed max-w-xl mb-10">
           Rasakan getaran musik dan momen tak terlupakan di depan panggung. Amankan tiket resmi konser idamanmu dengan mudah, aman, dan bebas calo.
         </p>
 
         <!-- CTA Buttons -->
-        <div class="flex flex-wrap items-center gap-4 mb-14">
+        <div data-animate="reveal" class="delay-200 flex flex-wrap items-center gap-4 mb-14">
           <a 
             href="/events" 
             class="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-neutral-950 text-white hover:bg-electric-magenta dark:bg-soft-white dark:text-void-black dark:hover:bg-electric-magenta dark:hover:text-white font-semibold text-base tracking-wide shadow-lg hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
@@ -131,7 +131,7 @@ const statPromotersText = Number(platformStats.verified_organizers_count || 0).t
         </div>
 
         <!-- Bottom Live Stats Row (Database-backed via GET /events/stats) -->
-        <div class="grid grid-cols-3 gap-6 sm:gap-12 pt-8 border-t border-neutral-200/80 dark:border-white/10 max-w-lg">
+        <div data-animate="reveal" class="delay-300 grid grid-cols-3 gap-6 sm:gap-12 pt-8 border-t border-neutral-200/80 dark:border-white/10 max-w-lg">
           <div>
             <span id="hero-stat-tickets" class="block text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight">{statSoldText}</span>
             <span data-i18n="hero.statPassesLabel" class="block text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-neutral-500 dark:text-muted-gray mt-1.5">TIKET TERJUAL</span>
@@ -149,7 +149,7 @@ const statPromotersText = Number(platformStats.verified_organizers_count || 0).t
       </div>
 
       <!-- RIGHT COLUMN: Interactive Live Concert Pass Cards -->
-      <div class="lg:col-span-5 relative flex items-center justify-center min-h-[480px] sm:min-h-[520px] lg:min-h-[580px] w-full select-none">
+      <div data-animate="reveal" class="delay-200 lg:col-span-5 relative flex items-center justify-center min-h-[480px] sm:min-h-[520px] lg:min-h-[580px] w-full select-none">
         
         <!-- 1. Orbital Rings -->
         <svg class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 520 520">

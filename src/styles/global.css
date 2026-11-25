@@ -128,12 +128,19 @@ html:not(.dark) .ghost-text {
   background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(209, 77, 145, 0.18) 0%, transparent 80%);
 }
 
-/* Astro View Transition Clean Opacity Cross-Fade (No Full-Viewport Scale Jitter) */
-::view-transition-old(root) {
-  animation: 150ms ease-out both fade-out;
-}
+/* Astro View Transition: Instant swap beneath the Orbital Iris Shutter overlay */
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 180ms ease-in both fade-in;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root) {
+    animation: 120ms ease-out both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 150ms ease-in both fade-in;
+  }
 }
 
 @keyframes fade-out {
