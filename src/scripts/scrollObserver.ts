@@ -57,17 +57,24 @@ type ShutterWindow = Window & {
   __afterglowShutterPendingReveal?: boolean;
 };
 
+function isShutterHoldingReveal(): boolean {
+  return Boolean(
+    (window as ShutterWindow).__afterglowShutterPendingReveal ||
+      document.documentElement.hasAttribute('data-intro-loading')
+  );
+}
+
 // Re-initialize on Astro ClientRouter page navigation
 if (typeof window !== 'undefined') {
   document.addEventListener('astro:before-swap', disconnectScrollObserver);
 
   document.addEventListener('astro:after-swap', () => {
-    if ((window as ShutterWindow).__afterglowShutterPendingReveal) return;
+    if (isShutterHoldingReveal()) return;
     revealInViewportNow();
   });
 
   document.addEventListener('astro:page-load', () => {
-    if ((window as ShutterWindow).__afterglowShutterPendingReveal) return;
+    if (isShutterHoldingReveal()) return;
     initScrollObserver();
   });
 

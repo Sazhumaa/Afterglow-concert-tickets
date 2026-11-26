@@ -128,6 +128,16 @@ html:not(.dark) .ghost-text {
   background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(209, 77, 145, 0.18) 0%, transparent 80%);
 }
 
+/* Initial First-Visit Loading Shutter (Pre-Paint Flash Prevention) */
+html[data-intro-loading="true"] #page-shutter-overlay {
+  visibility: visible !important;
+  background-color: #0B090B;
+}
+
+html[data-intro-loading="true"] #page-shutter-emblem {
+  opacity: 1 !important;
+}
+
 /* Astro View Transition: Instant swap beneath the Orbital Iris Shutter overlay */
 ::view-transition-old(root),
 ::view-transition-new(root) {

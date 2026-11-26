@@ -73,6 +73,11 @@ const {
 
           const hasAuth = Boolean(localStorage.getItem('afterglow_access_token') && localStorage.getItem('afterglow_user'));
           root.setAttribute('data-auth', hasAuth ? 'true' : 'false');
+
+          const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduceMotion && !sessionStorage.getItem('afterglow_intro_done')) {
+            root.setAttribute('data-intro-loading', 'true');
+          }
         } catch (e) {}
       })();
     </script>

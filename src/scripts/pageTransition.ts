@@ -343,10 +343,187 @@ function playShutterOpen(): void {
   });
 }
 
+const INTRO_SPIRAL_BANDS = 18;
+const INTRO_SPIRAL_ARMS = 2;
+const INTRO_SPIRAL_DURATION_MS = 760;
+
+function renderSpiralIntroFrame(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  progress: number,
+  spinAngle: number
+): void {
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h / 2;
+  const maxRadius = Math.hypot(cx, cy) + 12;
+  const sectorSpan = (Math.PI * 2) / INTRO_SPIRAL_ARMS;
+
+  // 1. Unwinding 2-arm Void Black spiral mask (center-outward stagger + radial twist)
+  ctx.fillStyle = SHUTTER_FILL;
+  for (let b = 0; b < INTRO_SPIRAL_BANDS; b++) {
+    const ratio0 = b / INTRO_SPIRAL_BANDS;
+    const ratio1 = (b + 1) / INTRO_SPIRAL_BANDS;
+    const bandDelay = ratio0 * 0.28;
+    const localT = clamp01((progress - bandDelay) / (1 - 0.28));
+    const eased = easeInOutQuart(localT);
+    const coverage = 1 - eased;
+
+    if (coverage <= 0.002) continue;
+
+    const rInner = ratio0 * maxRadius;
+    const rOuter = ratio1 * maxRadius + 1.5;
+    const wedgeAngle = sectorSpan * coverage;
+    const twist = ratio0 * Math.PI * 1.45;
+    const bandAngle = spinAngle + twist;
+
+    ctx.beginPath();
+    for (let arm = 0; arm < INTRO_SPIRAL_ARMS; arm++) {
+      const startAngle = bandAngle + arm * sectorSpan;
+      const endAngle = startAngle + wedgeAngle + 0.01;
+
+      if (rInner <= 0.5) {
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rOuter, startAngle, endAngle, false);
+        ctx.closePath();
+      } else {
+        ctx.moveTo(cx + Math.cos(startAngle) * rOuter, cy + Math.sin(startAngle) * rOuter);
+        ctx.arc(cx, cy, rOuter, startAngle, endAngle, false);
+        ctx.arc(cx, cy, rInner, endAngle, startAngle, true);
+        ctx.closePath();
+      }
+    }
+    ctx.fill();
+  }
+
+  // 2. Glowing Electric Magenta spiral arms tracing the unwinding vortex
+  const ribbonAlpha = Math.sin(clamp01(progress) * Math.PI) * 0.65;
+  if (ribbonAlpha > 0.01) {
+    ctx.strokeStyle = `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    const steps = 42;
+    for (let arm = 0; arm < INTRO_SPIRAL_ARMS; arm++) {
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const sr = s / steps;
+        const r = sr * maxRadius;
+        const angle = spinAngle + sr * Math.PI * 1.45 + arm * sectorSpan;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+}
+
+function playSpiralIntroOpen(): void {
+  const { overlay, canvas, emblem } = getElements();
+  if (!overlay || !canvas) {
+    releasePendingReveal();
+    return;
+  }
+
+  cancelActiveAnimation();
+  currentMode = 'opening';
+  isAnimating = true;
+  overlay.classList.add('pointer-events-none');
+
+  const startSpin = baseRotation;
+  const targetSpin = startSpin + 1.85;
+  let startTime: number | null = null;
+
+  const tick = (now: number) => {
+    if (startTime === null) startTime = now;
+    const elapsed = now - startTime;
+    const progress = clamp01(elapsed / INTRO_SPIRAL_DURATION_MS);
+    const spin = startSpin + (targetSpin - startSpin) * easeInOutCubic(progress);
+    baseRotation = spin;
+
+    const { ctx, w, h } = syncCanvasSize(canvas);
+    if (ctx) {
+      renderSpiralIntroFrame(ctx, w, h, progress, spin);
+    }
+    updateEmblem(emblem, progress, 'opening');
+
+    if (progress >= 0.45) {
+      releasePendingReveal();
+    }
+
+    if (progress < 1) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+      isAnimating = false;
+      currentMode = 'idle';
+      if (ctx) ctx.clearRect(0, 0, w, h);
+      overlay.style.visibility = 'hidden';
+      if (emblem) emblem.style.opacity = '0';
+    }
+  };
+
+  rafId = requestAnimationFrame(tick);
+}
+
+function runInitialIntroReveal(): void {
+  const root = document.documentElement;
+  if (!root.hasAttribute('data-intro-loading')) return;
+
+  const { overlay, canvas, emblem } = getElements();
+  if (!overlay || !canvas) {
+    root.removeAttribute('data-intro-loading');
+    releasePendingReveal();
+    return;
+  }
+
+  revealDispatched = false;
+  setPendingReveal(true);
+  currentMode = 'closed';
+  overlay.style.visibility = 'visible';
+  if (emblem) {
+    emblem.style.opacity = '1';
+    emblem.style.transform = 'translate3d(0,0,0) scale(1)';
+  }
+
+  // Paint closed backdrop + subtle spiral guide before removing CSS solid fallback
+  const { ctx, w, h } = syncCanvasSize(canvas);
+  if (ctx) {
+    renderSpiralIntroFrame(ctx, w, h, 0, baseRotation);
+  }
+
+  const minHold = new Promise<void>((resolve) => setTimeout(resolve, 260));
+  const pageReady = new Promise<void>((resolve) => {
+    if (document.readyState === 'complete') {
+      resolve();
+    } else {
+      window.addEventListener('load', () => resolve(), { once: true });
+    }
+  });
+  const fontsReady = document.fonts?.ready ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
+  const maxWait = new Promise<void>((resolve) => setTimeout(resolve, 900));
+
+  Promise.all([minHold, Promise.race([Promise.all([pageReady, fontsReady]), maxWait])]).then(() => {
+    try {
+      sessionStorage.setItem('afterglow_intro_done', '1');
+    } catch {}
+    const synced = syncCanvasSize(canvas);
+    if (synced.ctx) {
+      renderSpiralIntroFrame(synced.ctx, synced.w, synced.h, 0, baseRotation);
+    }
+    root.removeAttribute('data-intro-loading');
+    playSpiralIntroOpen();
+  });
+}
+
 function initPageTransitions(): void {
-  const win = window as Window & { __afterglowShutterBound?: boolean };
+  const win = window as ShutterWindow;
   if (win.__afterglowShutterBound) return;
   win.__afterglowShutterBound = true;
+
+  runInitialIntroReveal();
 
   document.addEventListener('astro:before-preparation', (ev: Event) => {
     const navEvent = ev as Event & { loader?: () => Promise<void> };
