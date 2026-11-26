@@ -2,47 +2,95 @@
 export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
-import Footer from '../../components/landing/Footer.astro';
 import VenueMapPicker from '../../components/organizer/VenueMapPicker.astro';
 
 const rawTab = Astro.url.searchParams.get('tab') || 'overview';
 const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(rawTab) ? rawTab : 'overview';
+
+const organizerNavGroups = [
+  {
+    group: 'MONITORING',
+    groupKey: 'organizerPage.navGroup.monitoring',
+    items: [
+      { id: 'overview', label: 'Overview & KPIs', labelKey: 'organizerPage.tabOverview', badgeId: '' },
+    ],
+  },
+  {
+    group: 'MANAJEMEN PANGGUNG',
+    groupKey: 'organizerPage.navGroup.stages',
+    items: [
+      { id: 'events', label: 'Katalog Konser', labelKey: 'organizerPage.tabEvents', badgeId: 'org-badge-events' },
+      { id: 'orders', label: 'Order Masuk', labelKey: 'organizerPage.tabOrders', badgeId: '' },
+    ],
+  },
+  {
+    group: 'OPERASIONAL VENUE',
+    groupKey: 'organizerPage.navGroup.gate',
+    items: [
+      { id: 'gate', label: 'Gate & Kehadiran', labelKey: 'organizerPage.tabGate', badgeId: '' },
+    ],
+  },
+  {
+    group: 'TREASURY & PAYOUT',
+    groupKey: 'organizerPage.navGroup.treasury',
+    items: [
+      { id: 'finance', label: 'Rekening & Payout', labelKey: 'organizerPage.tabFinance', badgeId: '' },
+    ],
+  },
+];
 ---
 
 <RootLayout 
   title="Studio Promotor Konser — AFTERGLOW Organizer Console" 
   description="Kelola event konser, kuota kategori tiket, voucher promo, monitor gate scanner, dan pencairan dana escrow."
+  consoleMode={true}
 >
-  <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto w-full">
+  <div class="relative min-h-screen w-full">
     
-    <!-- Auth Guard -->
-    <div id="org-auth-guard" class="hidden text-center py-24 rounded-3xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-      <span data-i18n="organizerPage.consoleTag" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-2">
-        ORGANIZER CONSOLE
-      </span>
-      <h1 data-i18n="organizerPage.authTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mb-3">MASUK KE STUDIO PROMOTOR</h1>
-      <p data-i18n="organizerPage.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-lg mx-auto mb-6">
-        Login dengan akun AFTERGLOW untuk mendaftar sebagai penyelenggara konser atau mengelola event & pencairan escrow milikmu.
-      </p>
-      <button id="org-login-btn" data-i18n="organizerPage.authBtn" type="button" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-        Masuk / Daftar OTP
-      </button>
-    </div>
+    <!-- Auth & Onboarding Container (Centered for non-verified states) -->
+    <div id="org-gatekeeper-container" class="relative min-h-screen w-full flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+      
+      <!-- Auth Guard -->
+      <div id="org-auth-guard" class="hidden text-center py-20 px-6 sm:px-10 rounded-3xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none max-w-xl w-full">
+        <span data-i18n="organizerPage.consoleTag" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-2">
+          ORGANIZER CONSOLE
+        </span>
+        <h1 data-i18n="organizerPage.authTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mb-3">MASUK KE STUDIO PROMOTOR</h1>
+        <p data-i18n="organizerPage.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-lg mx-auto mb-6">
+          Login dengan akun AFTERGLOW untuk mendaftar sebagai penyelenggara konser atau mengelola event & pencairan escrow milikmu.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="org-login-btn" data-i18n="organizerPage.authBtn" type="button" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+            Masuk / Daftar OTP
+          </button>
+          <a href="/" class="px-7 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+            Kembali ke Beranda
+          </a>
+        </div>
+      </div>
 
-    <!-- Admin Notice (Role 3 cannot use Organizer roleGuard routes directly without Organizer profile) -->
-    <div id="org-admin-notice" class="hidden text-center py-20 rounded-3xl bg-white dark:bg-dark-plum/70 border border-amber-300 dark:border-amber-500/35 shadow-sm dark:shadow-none">
-      <span data-i18n="organizerPage.adminBadge" class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold uppercase">AKUN ADMIN PLATFORM</span>
-      <h2 data-i18n="organizerPage.adminTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mt-3 mb-2">KAMU LOGIN SEBAGAI ADMINISTRATOR</h2>
-      <p data-i18n="organizerPage.adminDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-lg mx-auto mb-6">
-        Untuk mereview promotor, mempublikasikan event, menyetujui payout, atau memproses refund massal, gunakan Admin Command Center.
-      </p>
-      <a href="/admin" data-i18n="organizerPage.adminCta" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-        Buka Admin Command Center →
-      </a>
-    </div>
+      <!-- Admin Notice (Role 3 cannot use Organizer roleGuard routes directly without Organizer profile) -->
+      <div id="org-admin-notice" class="hidden text-center py-20 px-6 sm:px-10 rounded-3xl bg-white dark:bg-dark-plum/70 border border-amber-300 dark:border-amber-500/35 shadow-sm dark:shadow-none max-w-xl w-full">
+        <span data-i18n="organizerPage.adminBadge" class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold uppercase">AKUN ADMIN PLATFORM</span>
+        <h2 data-i18n="organizerPage.adminTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mt-3 mb-2">KAMU LOGIN SEBAGAI ADMINISTRATOR</h2>
+        <p data-i18n="organizerPage.adminDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-lg mx-auto mb-6">
+          Untuk mereview promotor, mempublikasikan event, menyetujui payout, atau memproses refund massal, gunakan Admin Command Center.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="/admin" data-i18n="organizerPage.adminCta" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+            Buka Admin Command Center →
+          </a>
+          <a href="/" class="px-7 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+            Kembali ke Beranda
+          </a>
+        </div>
+      </div>
 
-    <!-- Loading -->
-    <div id="org-loading" class="animate-pulse space-y-6">
+      <!-- Loading -->
+      <div id="org-loading" class="animate-pulse space-y-6 max-w-xl w-full">
+        <div class="h-32 rounded-3xl bg-neutral-200/70 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10"></div>
+        <div class="h-72 rounded-3xl bg-neutral-200/70 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10"></div>
+      </div>
       <div class="h-32 rounded-3xl bg-neutral-200/70 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10"></div>
       <div class="h-72 rounded-3xl bg-neutral-200/70 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10"></div>
     </div>
@@ -145,43 +193,175 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
       </form>
     </div>
 
-    <!-- STATE C: VERIFIED ORGANIZER STUDIO WORKSPACE -->
-    <div id="org-studio-workspace" class="hidden space-y-8">
-      <!-- Studio Top Header -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div>
-          <div class="flex items-center gap-2 mb-2">
-            <span data-i18n="organizerPage.badge" class="px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold uppercase">
-              PROMOTOR TERVERIFIKASI
+    <!-- STATE C: VERIFIED ORGANIZER STUDIO WORKSPACE (Full Command Sidebar + Console Grid) -->
+    <div id="org-studio-workspace" class="hidden min-h-screen flex-col md:flex-row">
+
+      <!-- Left Command Sidebar -->
+      <aside class="w-full md:w-64 lg:w-[272px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-5 gap-4 md:overflow-y-auto">
+        <div class="space-y-4 md:space-y-6">
+          <!-- Console Brand Header -->
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
+            <a href="/" class="flex items-center gap-2.5 group min-w-0">
+              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
+                AG
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-pulse"></span>
+                </div>
+                <span data-i18n="organizerPage.brandSubtitle" class="text-[10px] text-electric-magenta font-bold uppercase tracking-widest block">Promotor Studio</span>
+              </div>
+            </a>
+            <span data-i18n="organizerPage.sidebarOperatorTag" class="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10 text-[10px] font-bold text-neutral-700 dark:text-soft-white font-mono">PROMOTOR</span>
+          </div>
+
+          <!-- Grouped Navigation -->
+          <nav id="org-sidebar-tabs" aria-label="Organizer Studio Navigation" class="flex md:flex-col gap-2 md:gap-5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            {organizerNavGroups.map((grp) => (
+              <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
+                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
+                  {grp.group}
+                </span>
+                {grp.items.map((item) => (
+                  <button
+                    type="button"
+                    data-tab={item.id}
+                    data-label={item.label}
+                    data-label-key={item.labelKey}
+                    class="org-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-xl border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
+                  >
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      {item.id === 'overview' && (
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+                        </svg>
+                      )}
+                      {item.id === 'events' && (
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                        </svg>
+                      )}
+                      {item.id === 'orders' && (
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                      )}
+                      {item.id === 'gate' && (
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                        </svg>
+                      )}
+                      {item.id === 'finance' && (
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      )}
+                      <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
+                    </span>
+
+                    {item.badgeId && (
+                      <span
+                        id={item.badgeId}
+                        class="hidden shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-electric-magenta text-white text-[10px] font-bold flex items-center justify-center font-mono"
+                      >
+                        0
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <!-- Bottom Organizer Profile & Quick Action Panel -->
+        <div class="hidden md:block p-3.5 rounded-2xl bg-neutral-50 dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="studio-sidebar-org-name" class="font-bold text-neutral-900 dark:text-soft-white truncate max-w-[140px]">
+              Soundtix Live Events
             </span>
-            <span id="studio-org-id-badge" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
-            <a id="studio-public-link" data-i18n="organizerPage.publicLink" href="/events" target="_blank" class="hidden text-[11px] font-mono text-electric-magenta hover:underline">
-              Profil Publik -&gt;
+            <span id="studio-sidebar-id-badge" class="px-1.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta font-mono text-[9px] font-bold">
+              ORG #--
+            </span>
+          </div>
+          <div id="studio-sidebar-bank-info" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">
+            Rekening: --
+          </div>
+          <div class="pt-2 border-t border-neutral-200 dark:border-white/10 flex gap-2">
+            <a
+              id="studio-sidebar-public-link"
+              href="/events"
+              target="_blank"
+              data-i18n="organizerPage.publicLink"
+              class="flex-1 py-1.5 px-2 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-center text-[10px] font-semibold text-neutral-700 dark:text-soft-white hover:text-electric-magenta transition-colors truncate"
+            >
+              ↗ Profil Publik
+            </a>
+            <a
+              href="/scanner"
+              data-i18n="organizerPage.gateScannerBtn"
+              class="flex-1 py-1.5 px-2 rounded-xl bg-electric-magenta/10 hover:bg-electric-magenta/20 text-center text-[10px] font-semibold text-electric-magenta transition-colors truncate"
+            >
+              Scanner →
             </a>
           </div>
-          <h1 id="studio-org-title" data-i18n="organizerPage.title" class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
-            PROMOTOR STUDIO
-          </h1>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="open-create-event-btn" type="button" data-i18n="organizerPage.newEventBtn" class="px-5 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-            + Buat Konser Baru (Draft)
-          </button>
-          <a href="/scanner" data-i18n="organizerPage.gateScannerBtn" class="px-5 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
-            Gate Scanner →
+          <a
+            href="/"
+            data-i18n="organizerPage.openPublicSite"
+            class="w-full py-1.5 px-3 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-center text-[10px] font-semibold text-neutral-700 dark:text-soft-white hover:text-electric-magenta transition-colors block"
+          >
+            ↗ Buka Situs Publik
           </a>
         </div>
-      </div>
+      </aside>
 
-      <!-- Navigation Tabs -->
-      <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none w-fit" id="org-studio-tabs">
-        <button data-tab="overview" data-i18n="organizerPage.tabOverview" class="org-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">Overview & KPIs</button>
-        <button data-tab="events" data-i18n="organizerPage.tabEvents" class="org-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">Manajemen Konser</button>
-        <button data-tab="orders" data-i18n="organizerPage.tabOrders" class="org-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">Order Masuk</button>
-        <button data-tab="gate" data-i18n="organizerPage.tabGate" class="org-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">Gate & Kehadiran</button>
-        <button data-tab="finance" data-i18n="organizerPage.tabFinance" class="org-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">Rekening & Payout</button>
-      </div>
+      <!-- Main Ultra-Wide Console Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <!-- Sticky Top Console Control Bar -->
+        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                  <span data-i18n="organizerPage.consoleEyebrow" class="text-electric-magenta">Promotor Studio</span>
+                  <span class="text-neutral-400 dark:text-white/25">/</span>
+                  <span id="org-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">Overview & KPIs</span>
+                </div>
+                <div class="flex items-center gap-3 mt-0.5">
+                  <h1 id="studio-org-title" data-i18n="organizerPage.title" class="text-xl sm:text-2xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight">
+                    PROMOTOR STUDIO
+                  </h1>
+                  <span id="studio-org-id-badge" class="hidden text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
+                  <a id="studio-public-link" data-i18n="organizerPage.publicLink" href="/events" target="_blank" class="hidden text-[11px] font-mono text-electric-magenta hover:underline">
+                    Profil Publik ->
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button
+                id="open-create-event-btn"
+                type="button"
+                data-i18n="organizerPage.newEventBtn"
+                class="px-4 sm:px-5 py-2.5 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
+              >
+                + Buat Konser Baru (Draft)
+              </button>
+              <a
+                href="/scanner"
+                data-i18n="organizerPage.gateScannerBtn"
+                class="px-4 sm:px-5 py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all"
+              >
+                Gate Scanner →
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Panel Content Area -->
+        <div class="flex-1 p-4 sm:p-6 lg:p-8 space-y-8 overflow-y-auto">
 
       <!-- TAB 1: OVERVIEW -->
       <section id="org-panel-overview" class="org-panel hidden space-y-8">
@@ -479,8 +659,9 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
           </div>
         </div>
       </section>
+        </div>
+      </div>
     </div>
-  </div>
 
   <!-- EVENT STUDIO MODAL (CREATE / EDIT / POSTER / CATEGORIES / VOUCHERS) -->
   <div id="event-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/65 dark:bg-black/80 backdrop-blur-md">
@@ -983,8 +1164,6 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
       </div>
     </div>
   </div>
-
-  <Footer />
 </RootLayout>
 
 <script define:vars={{ initialTab }}>
@@ -1162,6 +1341,12 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
       });
       panels.forEach((p) => p.classList.toggle('hidden', p.id !== `org-panel-${tab}`));
 
+      const breadcrumbEl = document.getElementById('org-active-breadcrumb');
+      const activeBtn = Array.from(tabBtns).find((b) => b.dataset.tab === tab);
+      if (breadcrumbEl && activeBtn) {
+        breadcrumbEl.textContent = activeBtn.dataset.label || activeBtn.textContent?.trim() || tab;
+      }
+
       if (tab === 'overview') loadOverview();
       if (tab === 'events') loadOrganizerEvents();
       if (tab === 'orders') loadOrganizerOrdersTab();
@@ -1172,13 +1357,19 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
     tabBtns.forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab || 'overview')));
     document.getElementById('goto-events-tab-btn')?.addEventListener('click', () => activateTab('events'));
 
+    const gatekeeperContainer = document.getElementById('org-gatekeeper-container');
+
     function hideAllRootStates() {
       authGuard?.classList.add('hidden');
+      authGuard?.classList.remove('flex');
       adminNotice?.classList.add('hidden');
+      adminNotice?.classList.remove('flex');
       loadingEl?.classList.add('hidden');
       applyState?.classList.add('hidden');
       statusState?.classList.add('hidden');
       studioWorkspace?.classList.add('hidden');
+      studioWorkspace?.classList.remove('flex');
+      if (gatekeeperContainer) gatekeeperContainer.classList.remove('hidden');
     }
 
     async function bootstrapOrganizer() {
@@ -1186,12 +1377,14 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
         myProfile = null;
         hideAllRootStates();
         authGuard?.classList.remove('hidden');
+        authGuard?.classList.add('flex');
         return;
       }
 
       if (isAdmin()) {
         hideAllRootStates();
         adminNotice?.classList.remove('hidden');
+        adminNotice?.classList.add('flex');
         return;
       }
 
@@ -1216,7 +1409,9 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
           await fetchCurrentUser(); // ensure role_id === 2 synced in localStorage
           if (isDisposed) return;
           hideAllRootStates();
+          if (gatekeeperContainer) gatekeeperContainer.classList.add('hidden');
           studioWorkspace?.classList.remove('hidden');
+          studioWorkspace?.classList.add('flex');
           const titleEl = document.getElementById('studio-org-title');
           const idBadge = document.getElementById('studio-org-id-badge');
           const pubLink = document.getElementById('studio-public-link') as HTMLAnchorElement | null;
@@ -1226,6 +1421,23 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
             pubLink.href = `/organizers/${myProfile.id}`;
             pubLink.classList.remove('hidden');
           }
+
+          // Populate Left Command Sidebar Profile Panel
+          const sideOrg = document.getElementById('studio-sidebar-org-name');
+          const sideBadge = document.getElementById('studio-sidebar-id-badge');
+          const sideBank = document.getElementById('studio-sidebar-bank-info');
+          const sidePubLink = document.getElementById('studio-sidebar-public-link') as HTMLAnchorElement | null;
+          if (sideOrg) sideOrg.textContent = myProfile.organization_name || 'Promotor Organisasi';
+          if (sideBadge) sideBadge.textContent = `ORG #${myProfile.id}`;
+          if (sideBank) {
+            const accNum = String(myProfile.account_number || '');
+            const maskedAcc = accNum.length > 4 ? `••••• ${accNum.slice(-4)}` : accNum;
+            sideBank.textContent = `${myProfile.bank_account || 'Bank'}: ${maskedAcc}`;
+          }
+          if (sidePubLink && myProfile.id) {
+            sidePubLink.href = `/organizers/${myProfile.id}`;
+          }
+
           activateTab(currentTab);
         } else {
           hideAllRootStates();
@@ -1337,6 +1549,12 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
 
       eventFinancialsMap.clear();
       financials.forEach((ef: any) => eventFinancialsMap.set(Number(ef.event_id), ef));
+
+      const evBadge = document.getElementById('org-badge-events');
+      if (evBadge && typeof ev.total_events === 'number') {
+        evBadge.textContent = String(ev.total_events);
+        evBadge.classList.toggle('hidden', Number(ev.total_events) <= 0);
+      }
 
       kpiGrid.innerHTML = [
         { label: translate('organizerPage.kpiGross'), val: formatRupiah(f.total_revenue || 0), sub: translate('organizerPage.kpiGrossSub', { fee: formatRupiah(f.platform_fee || 0) }) },
@@ -1616,6 +1834,13 @@ const initialTab = ['overview', 'events', 'orders', 'gate', 'finance'].includes(
         const list = await api.get<any[]>(`/events${q}`);
         if (isDisposed) return;
         myEvents = Array.isArray(list) ? list : [];
+        if (!currentEvFilter) {
+          const evBadge = document.getElementById('org-badge-events');
+          if (evBadge) {
+            evBadge.textContent = String(myEvents.length);
+            evBadge.classList.toggle('hidden', myEvents.length <= 0);
+          }
+        }
         paintEventsList();
       } catch (err: any) {
         eventsListEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'organizerPage.loadEventsErr'))}</div>`;
