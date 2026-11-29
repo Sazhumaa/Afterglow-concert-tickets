@@ -3,35 +3,49 @@
  * Uses native IntersectionObserver (zero external dependencies)
  */
 let activeRevealObserver: IntersectionObserver | null = null;
+let scrollFallbackHandler: (() => void) | null = null;
+let scrollCheckRaf: number | null = null;
 
 export function disconnectScrollObserver(): void {
   if (activeRevealObserver) {
     activeRevealObserver.disconnect();
     activeRevealObserver = null;
   }
+  if (scrollFallbackHandler) {
+    window.removeEventListener('scroll', scrollFallbackHandler);
+    scrollFallbackHandler = null;
+  }
+  if (scrollCheckRaf !== null) {
+    cancelAnimationFrame(scrollCheckRaf);
+    scrollCheckRaf = null;
+  }
 }
 
 export function revealInViewportNow(): void {
-  const elements = document.querySelectorAll<HTMLElement>('[data-animate="reveal"]:not(.is-visible)');
-  const thresholdY = window.innerHeight * 0.98;
+  const elements = document.querySelectorAll<HTMLElement>('[data-animate^="reveal"]:not(.is-visible)');
+  const thresholdY = window.innerHeight + 80;
   elements.forEach((el) => {
     const rect = el.getBoundingClientRect();
     if (rect.top < thresholdY) {
       el.classList.add('is-visible');
+      activeRevealObserver?.unobserve(el);
     }
   });
+  if (document.querySelectorAll('[data-animate^="reveal"]:not(.is-visible)').length === 0) {
+    disconnectScrollObserver();
+  }
 }
 
 export function initScrollObserver(): void {
   disconnectScrollObserver();
 
-  const elements = document.querySelectorAll<HTMLElement>('[data-animate="reveal"]');
+  const elements = document.querySelectorAll<HTMLElement>('[data-animate^="reveal"]');
   if (!elements.length) return;
 
   // Reveal elements already above or inside the viewport synchronously to prevent pop-in flicker
   revealInViewportNow();
 
-  const remaining = document.querySelectorAll<HTMLElement>('[data-animate="reveal"]:not(.is-visible)');
+  const remaining = document.querySelectorAll<HTMLElement>('[data-animate^="reveal"]:not(.is-visible)');
   if (!remaining.length) return;
 
   activeRevealObserver = new IntersectionObserver(
@@ -43,14 +57,27 @@ export function initScrollObserver(): void {
           activeRevealObserver?.unobserve(entry.target);
         }
       });
+      if (document.querySelectorAll('[data-animate^="reveal"]:not(.is-visible)').length === 0) {
+        disconnectScrollObserver();
+      }
     },
     {
-      threshold: 0.08,
-      rootMargin: '0px 0px -6% 0px',
+      threshold: 0,
+      rootMargin: '0px 0px 80px 0px',
     }
   );
 
   remaining.forEach((el) => activeRevealObserver?.observe(el));
+
+  // Lightweight passive scroll fallback; auto-removes itself once all sections are revealed
+  scrollFallbackHandler = () => {
+    if (scrollCheckRaf !== null) return;
+    scrollCheckRaf = requestAnimationFrame(() => {
+      scrollCheckRaf = null;
+      revealInViewportNow();
+    });
+  };
+  window.addEventListener('scroll', scrollFallbackHandler, { passive: true });
 }
 
 type ShutterWindow = Window & {
