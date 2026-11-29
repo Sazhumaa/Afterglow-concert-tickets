@@ -12,20 +12,17 @@
   <!-- BACKGROUND STAGE ATMOSPHERE & MOUSE SPOTLIGHT -->
   <!-- ======================================================================== -->
   <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-    <!-- Stadium Concert Visual with Laser Silhouette (Full rich concert atmosphere) -->
+    <!-- Stadium Concert Visual with Laser Silhouette (Vivid and visible in both Light and Dark mode) -->
     <img 
       src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=2000&q=85" 
       alt="Concert stage laser lights and cheering crowd" 
-      class="w-full h-full object-cover object-center filter brightness-[0.55] dark:brightness-[0.3] contrast-125"
+      class="w-full h-full object-cover object-center filter brightness-[0.7] dark:brightness-[0.65] contrast-115 saturate-125"
       loading="lazy"
     />
 
-    <!-- Deep Vignette & Darkening Gradients (Smooth stage portal edge fades) -->
-    <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F9] via-transparent to-[#FAF7F9] dark:from-void-black dark:via-dark-plum/30 dark:to-void-black"></div>
-    <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F9]/85 via-transparent to-[#FAF7F9]/85 dark:from-void-black/85 dark:via-transparent dark:to-void-black/85"></div>
-
-    <!-- Center Contrast Scrim: Guarantees text readability without washing out laser visuals -->
-    <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+    <!-- Deep Vignette Gradients (Smooth stage portal edge fades, center stays transparent so image shines through) -->
+    <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F9] via-transparent to-[#FAF7F9] dark:from-void-black dark:via-transparent dark:to-void-black"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F9]/80 via-transparent to-[#FAF7F9]/80 dark:from-void-black/80 dark:via-transparent dark:to-void-black/80"></div>
 
     <!-- Interactive Stage Spotlight (Subtle glow following cursor) -->
     <div 
