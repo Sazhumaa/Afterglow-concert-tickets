@@ -4,136 +4,227 @@ export const prerender = false;
 import RootLayout from '../layouts/RootLayout.astro';
 import Footer from '../components/landing/Footer.astro';
 
-const rawTab = Astro.url.searchParams.get('tab') || 'profile';
-const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].includes(rawTab) ? rawTab : 'profile';
+const rawTab = Astro.url.searchParams.get('tab') || 'hub';
+const openEditOnLoad = rawTab === 'profile';
+const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes(rawTab) ? rawTab : 'hub';
 ---
 
 <RootLayout
-  title="Akun & Riwayat Saya — AFTERGLOW"
-  description="Kelola profil pembeli, riwayat pesanan tiket, konser tersimpan (wishlist), dan status pengembalian dana."
+  title="Hub Penonton & Akun — AFTERGLOW"
+  description="Paspor penonton konsermu: pantau tiket siap scan, status war tiket, wishlist line-up, antrean waitlist, dan identitas gate."
 >
   <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-6xl mx-auto w-full">
+    <!-- Subtle Stage Atmosphere Glow -->
+    <div class="pointer-events-none absolute top-16 left-0 w-72 h-72 rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/15 blur-[120px]"></div>
+
     <!-- Auth Guard -->
-    <div id="account-auth-guard" class="hidden text-center py-24 rounded-3xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-      <h1 data-i18n="accountPage.guardTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">MASUK KE HUB AKUN</h1>
-      <p data-i18n="accountHub.guardDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+    <div id="account-auth-guard" class="hidden text-center py-24 px-6 rounded-3xl bg-white/90 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none backdrop-blur-md">
+      <h1 data-i18n="accountPage.guardTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mb-2 tracking-wide">MASUK KE HUB AKUN</h1>
+      <p data-i18n="accountHub.guardDesc" class="text-sm text-neutral-700 dark:text-neutral-300 max-w-md mx-auto mb-7 font-medium">
         Login untuk mengelola profil identitas tiket, memantau status order, wishlist konser, dan pengajuan refund.
       </p>
-      <button id="account-login-btn" type="button" data-i18n="accountPage.loginBtn" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <button id="account-login-btn" type="button" data-i18n="accountPage.loginBtn" class="px-8 py-3.5 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
         Masuk / Daftar OTP
       </button>
     </div>
 
-    <!-- Main Account Workspace -->
-    <div id="account-workspace" class="hidden space-y-8">
-      <!-- Profile Identity Hero -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-center gap-5">
-          <div id="account-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-electric-magenta to-deep-magenta flex items-center justify-center font-display text-3xl text-white shrink-0">
-            U
+    <!-- Main Fan Hub Workspace -->
+    <div id="account-workspace" class="hidden space-y-8 relative z-10">
+
+      <!-- 1. EDITORIAL FAN HEADER (Open stage layout, zero bulky SaaS box) -->
+      <header class="relative flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-7 border-b border-neutral-200 dark:border-white/10">
+        <!-- Ghost Watermark Typography -->
+        <span aria-hidden="true" class="ghost-text hidden md:block absolute -top-4 right-0 text-7xl lg:text-8xl tracking-wider opacity-60 pointer-events-none select-none">
+          FAN PASS
+        </span>
+
+        <div class="relative flex items-start sm:items-center gap-4 sm:gap-5">
+          <div class="relative shrink-0">
+            <div id="account-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-electric-magenta to-deep-magenta flex items-center justify-center font-display text-3xl sm:text-4xl text-white shadow-magenta-glow">
+              U
+            </div>
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#FAF7F9] dark:border-void-black flex items-center justify-center text-[10px] text-white font-bold">✓</span>
           </div>
+
           <div>
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span id="account-role-badge" data-i18n="accountHub.roleBuyer" class="px-2.5 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold uppercase">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="account-role-badge" data-i18n="accountHub.roleBuyer" class="px-2.5 py-0.5 rounded-full bg-electric-magenta/12 dark:bg-electric-magenta/20 border border-electric-magenta/35 text-electric-magenta font-mono text-[10px] font-bold uppercase tracking-wider">
                 PENONTON RESMI
               </span>
-              <span id="account-verified-badge" data-i18n="accountHub.verifiedBadge" class="px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold uppercase">
+              <span id="account-verified-badge" data-i18n="accountHub.verifiedBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold uppercase">
                 TERVERIFIKASI
               </span>
+              <span id="account-member-since" class="text-xs font-mono text-neutral-600 dark:text-neutral-400"></span>
             </div>
-            <h1 id="account-hero-name" data-i18n="accountHub.loadingAccount" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white tracking-wide">
+
+            <h1 id="account-hero-name" data-i18n="accountHub.loadingAccount" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-none">
               Memuat Akun...
             </h1>
-            <p id="account-hero-email" class="text-xs font-mono text-neutral-600 dark:text-muted-gray mt-0.5">-</p>
+            <p id="account-hero-email" class="text-xs font-mono text-neutral-600 dark:text-muted-gray mt-1">-</p>
+
+            <!-- Lightweight Fan Pulse Strip (Contextual shortcuts, not admin KPIs) -->
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs font-mono">
+              <a href="/tickets" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 text-neutral-800 dark:text-neutral-200 hover:border-electric-magenta transition-colors shadow-sm dark:shadow-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta"></span>
+                <span id="pulse-tickets-label">0 Tiket Aktif</span>
+              </a>
+              <button type="button" data-jump-tab="wishlist" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-white/[0.06] border border-neutral-200 dark:border-white/10 text-neutral-800 dark:text-neutral-200 hover:border-electric-magenta transition-colors shadow-sm dark:shadow-none">
+                <span id="pulse-wishlist-label">0 Wishlist</span>
+              </button>
+              <button type="button" id="pulse-waitlist-btn" data-jump-tab="waitlist" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 text-emerald-700 dark:text-emerald-300 font-semibold hover:brightness-105 transition-all">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="pulse-waitlist-label">0 Waitlist Terbuka</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="/tickets" data-i18n="accountHub.myTickets" class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <!-- Contextual Fan Actions -->
+        <div class="relative flex flex-wrap items-center gap-2.5 shrink-0">
+          <a href="/tickets" data-i18n="accountHub.myTickets" class="px-5 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider shadow-magenta-glow hover:scale-[1.02] active:scale-[0.98] transition-all">
             E-Tiket Saya →
           </a>
-          <a id="account-studio-link" href="/organizer" data-i18n="accountHub.promoterStudio" class="px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
+          <button type="button" data-jump-tab="orders" data-i18n="accountHub.checkWarStatus" class="px-4 py-3 rounded-full bg-white dark:bg-white/[0.06] hover:border-electric-magenta border border-neutral-300 dark:border-white/15 text-neutral-900 dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
+            Cek Status War
+          </button>
+          <a id="account-studio-link" href="/organizer" data-i18n="accountHub.promoterStudio" class="px-4 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
             Studio Promotor
           </a>
-          <a id="account-admin-link" href="/admin" data-i18n="accountHub.adminPanel" class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider transition-all">
+          <a id="account-admin-link" href="/admin" data-i18n="accountHub.adminPanel" class="hidden px-4 py-3 rounded-full bg-amber-50 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider transition-all">
             Admin Panel
           </a>
         </div>
-      </div>
+      </header>
 
-      <!-- Navigation Tabs -->
-      <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none w-fit" id="account-tabs">
-        <button data-tab="profile" data-i18n="accountPage.tabProfile" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
-          Profil Saya
+      <!-- 2. NAVIGATION TABS (Hub Saya is default) -->
+      <nav class="flex items-center gap-2 overflow-x-auto pb-1" id="account-tabs" aria-label="Account Sections">
+        <button data-tab="hub" data-i18n="accountPage.tabHub" class="acc-tab-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all shrink-0">
+          Hub Saya
         </button>
-        <button data-tab="orders" data-i18n="accountPage.tabOrders" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
-          Riwayat Order
+        <button data-tab="orders" class="acc-tab-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all shrink-0 inline-flex items-center gap-1.5">
+          <span data-i18n="accountPage.tabOrders">Riwayat Order</span>
+          <span id="tab-badge-pending" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px]">0</span>
         </button>
-        <button data-tab="wishlist" data-i18n="accountPage.tabWishlist" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
+        <button data-tab="wishlist" data-i18n="accountPage.tabWishlist" class="acc-tab-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all shrink-0">
           Wishlist Konser
         </button>
-        <button data-tab="waitlist" data-i18n="accountPage.tabWaitlist" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
-          Waitlist Saya
+        <button data-tab="waitlist" class="acc-tab-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all shrink-0 inline-flex items-center gap-1.5">
+          <span data-i18n="accountPage.tabWaitlist">Waitlist Saya</span>
+          <span id="tab-dot-waitlist" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         </button>
-        <button data-tab="refunds" data-i18n="accountPage.tabRefunds" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all">
+        <button data-tab="refunds" data-i18n="accountPage.tabRefunds" class="acc-tab-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-all shrink-0">
           Status Refund
         </button>
-      </div>
+      </nav>
 
-      <!-- TAB 1: PROFILE -->
-      <section id="panel-profile" class="acc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div class="lg:col-span-2 p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-          <h2 data-i18n="accountPage.profileHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-1">PENGATURAN IDENTITAS AKUN</h2>
-          <p data-i18n="accountHub.profileDesc" class="text-xs text-neutral-600 dark:text-muted-gray mb-6">Pastikan nama dan nomor ponsel aktif untuk menerima notifikasi jadwal konser.</p>
+      <!-- ==================== TAB 1: HUB SAYA (CONCERT-GOER DEFAULT) ==================== -->
+      <section id="panel-hub" class="acc-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-          <form id="profile-update-form" class="space-y-5">
-            <div>
-              <label data-i18n="accountHub.emailLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Email Terdaftar (Primary OTP)</label>
-              <input id="profile-email-input" type="email" disabled class="w-full px-4 py-3 rounded-xl bg-neutral-100 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-sm text-neutral-500 dark:text-muted-gray cursor-not-allowed" />
-            </div>
+        <!-- Left 7 Cols: Pending War Urgency, Next Concert Pass Spotlight & Quick Radar -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Pending Order Urgency Alert -->
+          <div id="hub-pending-alert" class="hidden"></div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="profile-username-input" data-i18n="accountHub.nameLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap / Username</label>
-                <input id="profile-username-input" type="text" minlength="3" maxlength="50" required class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-              </div>
-
-              <div>
-                <label for="profile-phone-input" data-i18n="accountHub.phoneLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nomor HP / WhatsApp</label>
-                <input id="profile-phone-input" type="tel" pattern="[0-9+]{9,16}" placeholder="081234567890" class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-              </div>
-            </div>
-
-            <div id="profile-feedback" class="hidden p-3.5 rounded-xl border text-xs font-mono"></div>
-
-            <button id="profile-save-btn" type="submit" data-i18n="accountHub.saveProfile" class="px-6 py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-              Simpan Perubahan Profil
-            </button>
-          </form>
-        </div>
-
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <h3 data-i18n="accountHub.securityTitle" class="font-display text-xl text-neutral-950 dark:text-soft-white">RINGKASAN KEAMANAN</h3>
-          <div class="space-y-3 text-xs font-mono">
-            <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex justify-between">
-              <span data-i18n="accountHub.authMethodLabel" class="text-neutral-500 dark:text-muted-gray">Autentikasi:</span>
-              <span data-i18n="accountHub.authMethodValue" class="text-neutral-950 dark:text-soft-white">Passwordless OTP</span>
-            </div>
-            <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex justify-between">
-              <span data-i18n="accountHub.joinedLabel" class="text-neutral-500 dark:text-muted-gray">Bergabung Sejak:</span>
-              <span id="profile-joined-at" class="text-neutral-950 dark:text-soft-white">-</span>
+          <!-- Next Upcoming Concert Pass Card OR Editorial Empty Invitation -->
+          <div id="hub-next-stage">
+            <div class="p-8 rounded-3xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">
+              Memuat panggung terdekatmu...
             </div>
           </div>
-          <p data-i18n="accountHub.securityNote" class="text-[11px] text-neutral-600 dark:text-muted-gray leading-relaxed">
-            Pembelian tiket diawasi sistem anti-calo otomatis per akun dan dilindungi rekening bersama escrow platform.
-          </p>
+
+          <!-- Radar Konsermu (2-Col Quick Peek: Waitlist & Wishlist) -->
+          <div id="hub-radar-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
+
+        <!-- Right 5 Cols: Festival Lanyard Identity Pass (Inline Toggleable Edit) -->
+        <aside class="lg:col-span-5">
+          <div class="relative rounded-3xl overflow-hidden bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
+            <!-- Lanyard Top Slot Accent -->
+            <div class="h-2 w-full bg-gradient-to-r from-deep-magenta via-electric-magenta to-deep-magenta"></div>
+
+            <div class="p-6 sm:p-7 space-y-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span data-i18n="accountHub.idPassTag" class="text-[11px] font-mono font-bold text-electric-magenta uppercase tracking-widest block">
+                    ID PASS PENONTON
+                  </span>
+                  <h2 data-i18n="accountHub.idPassTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wide mt-0.5">
+                    IDENTITAS GATE & KONTAK
+                  </h2>
+                </div>
+                <button
+                  id="toggle-identity-edit-btn"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-800 dark:text-soft-white text-xs font-mono font-semibold transition-all shrink-0"
+                >
+                  ✏️ <span data-i18n="accountHub.editBtn">Ubah</span>
+                </button>
+              </div>
+
+              <!-- View Mode: Clean Festival Lanyard Readout -->
+              <div id="identity-view-mode" class="space-y-3 text-xs font-mono">
+                <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200/80 dark:border-white/10">
+                  <span data-i18n="accountHub.nameLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray block">Nama Lengkap / Username</span>
+                  <span id="view-username" class="text-sm font-sans font-bold text-neutral-950 dark:text-soft-white mt-0.5 block">-</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200/80 dark:border-white/10">
+                  <span data-i18n="accountHub.emailLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray block">Email Terdaftar (Primary OTP)</span>
+                  <span id="view-email" class="text-sm font-mono text-neutral-800 dark:text-neutral-200 mt-0.5 block break-all">-</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2">
+                  <div>
+                    <span data-i18n="accountHub.phoneLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray block">Nomor HP / WhatsApp</span>
+                    <span id="view-phone" class="text-sm font-mono text-neutral-800 dark:text-neutral-200 mt-0.5 block">-</span>
+                  </div>
+                  <span id="view-phone-badge" class="hidden px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                    AKTIF
+                  </span>
+                </div>
+              </div>
+
+              <!-- Inline Edit Mode: Hidden until user clicks Ubah -->
+              <form id="profile-update-form" class="hidden space-y-4">
+                <div>
+                  <label data-i18n="accountHub.emailLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Email Terdaftar (Primary OTP)</label>
+                  <input id="profile-email-input" type="email" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-sm text-neutral-500 dark:text-muted-gray cursor-not-allowed" />
+                </div>
+
+                <div>
+                  <label for="profile-username-input" data-i18n="accountHub.nameLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Nama Lengkap / Username</label>
+                  <input id="profile-username-input" type="text" minlength="3" maxlength="50" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                </div>
+
+                <div>
+                  <label for="profile-phone-input" data-i18n="accountHub.phoneLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Nomor HP / WhatsApp</label>
+                  <input id="profile-phone-input" type="tel" pattern="[0-9+]{9,16}" placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="profile-save-btn" type="submit" data-i18n="accountHub.saveProfile" class="flex-1 px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+                    Simpan Perubahan Profil
+                  </button>
+                  <button id="cancel-identity-edit-btn" type="button" data-i18n="accountHub.cancelEditBtn" class="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-bold text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-all">
+                    Batal
+                  </button>
+                </div>
+              </form>
+
+              <div id="profile-feedback" class="hidden p-3.5 rounded-xl border text-xs font-mono"></div>
+
+              <!-- Security & Anti-Calo Micro Footer -->
+              <div class="pt-3.5 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-600 dark:text-muted-gray">
+                <span data-i18n="accountHub.authMethodValue">Passwordless OTP</span>
+                <span data-i18n="accountHub.antiScalperTag" class="text-emerald-600 dark:text-emerald-400 font-semibold">Anti-Calo & Escrow</span>
+              </div>
+            </div>
+          </div>
+        </aside>
       </section>
 
-      <!-- TAB 2: ORDER HISTORY -->
+      <!-- ==================== TAB 2: ORDER HISTORY ==================== -->
       <section id="panel-orders" class="acc-panel hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <h2 data-i18n="accountHub.ordersTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">RIWAYAT TRANSAKSI WAR TIKET</h2>
+          <h2 data-i18n="accountHub.ordersTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wide">RIWAYAT TRANSAKSI WAR TIKET</h2>
           <select id="orders-status-filter" class="px-4 py-2 rounded-xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-xs font-mono text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta shadow-sm dark:shadow-none">
             <option value="" data-i18n="accountHub.filterAll">Semua Status Order</option>
             <option value="pending" data-i18n="accountHub.filterPending">Pending (Menunggu Bayar)</option>
@@ -146,20 +237,20 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
         <div id="account-orders-list" class="space-y-4"></div>
       </section>
 
-      <!-- TAB 3: WISHLIST -->
+      <!-- ==================== TAB 3: WISHLIST ==================== -->
       <section id="panel-wishlist" class="acc-panel hidden space-y-6">
         <div class="flex items-center justify-between">
-          <h2 data-i18n="accountHub.wishlistTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">KONSER TERSIMPAN (WISHLIST)</h2>
+          <h2 data-i18n="accountHub.wishlistTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wide">KONSER TERSIMPAN (WISHLIST)</h2>
           <a href="/events" data-i18n="accountHub.exploreCatalog" class="text-xs font-mono text-electric-magenta hover:underline">Jelajahi Katalog →</a>
         </div>
         <div id="account-wishlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </section>
 
-      <!-- TAB 3.5: WAITLIST -->
+      <!-- ==================== TAB 4: WAITLIST ==================== -->
       <section id="panel-waitlist" class="acc-panel hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 data-i18n="accountHub.waitlistTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ANTREAN WAITLIST KUOTA SOLD-OUT</h2>
+            <h2 data-i18n="accountHub.waitlistTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wide">ANTREAN WAITLIST KUOTA SOLD-OUT</h2>
             <p data-i18n="accountHub.waitlistDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Kamu akan menerima notifikasi prioritas via email saat pesanan yang kedaluwarsa atau dibatalkan melepas kuota kembali.</p>
           </div>
           <a href="/events" data-i18n="accountHub.exploreCatalog" class="text-xs font-mono text-electric-magenta hover:underline">Jelajahi Katalog →</a>
@@ -167,10 +258,10 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
         <div id="account-waitlist-list" class="space-y-4"></div>
       </section>
 
-      <!-- TAB 4: REFUNDS -->
+      <!-- ==================== TAB 5: REFUNDS ==================== -->
       <section id="panel-refunds" class="acc-panel hidden space-y-6">
         <div>
-          <h2 data-i18n="accountHub.refundsTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">STATUS PENGEMBALIAN DANA (REFUND)</h2>
+          <h2 data-i18n="accountHub.refundsTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wide">STATUS PENGEMBALIAN DANA (REFUND)</h2>
           <p data-i18n="accountHub.refundsDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Riwayat refund otomatis akibat pembatalan konser massal oleh promotor/admin.</p>
         </div>
         <div id="account-refunds-list" class="space-y-4"></div>
@@ -181,8 +272,9 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
   <Footer />
 </RootLayout>
 
-<script define:vars={{ initialTab }}>
+<script define:vars={{ initialTab, openEditOnLoad }}>
   window.__accountInitialTab = initialTab;
+  window.__accountOpenEditOnLoad = openEditOnLoad;
 </script>
 
 <script>
@@ -201,16 +293,35 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
     const roleBadgeEl = document.getElementById('account-role-badge');
     const heroNameEl = document.getElementById('account-hero-name');
     const heroEmailEl = document.getElementById('account-hero-email');
+    const memberSinceEl = document.getElementById('account-member-since');
     const studioLink = document.getElementById('account-studio-link');
     const adminLink = document.getElementById('account-admin-link');
+
+    const pulseTicketsEl = document.getElementById('pulse-tickets-label');
+    const pulseWishlistEl = document.getElementById('pulse-wishlist-label');
+    const pulseWaitlistBtn = document.getElementById('pulse-waitlist-btn');
+    const pulseWaitlistEl = document.getElementById('pulse-waitlist-label');
+    const tabBadgePending = document.getElementById('tab-badge-pending');
+    const tabDotWaitlist = document.getElementById('tab-dot-waitlist');
 
     const tabBtns = document.querySelectorAll<HTMLButtonElement>('.acc-tab-btn');
     const panels = document.querySelectorAll<HTMLElement>('.acc-panel');
 
+    const hubPendingAlert = document.getElementById('hub-pending-alert');
+    const hubNextStage = document.getElementById('hub-next-stage');
+    const hubRadarGrid = document.getElementById('hub-radar-grid');
+
+    const viewModeEl = document.getElementById('identity-view-mode');
+    const editToggleBtn = document.getElementById('toggle-identity-edit-btn');
+    const cancelEditBtn = document.getElementById('cancel-identity-edit-btn');
+    const viewUsernameEl = document.getElementById('view-username');
+    const viewEmailEl = document.getElementById('view-email');
+    const viewPhoneEl = document.getElementById('view-phone');
+    const viewPhoneBadgeEl = document.getElementById('view-phone-badge');
+
     const emailInput = document.getElementById('profile-email-input') as HTMLInputElement | null;
     const usernameInput = document.getElementById('profile-username-input') as HTMLInputElement | null;
     const phoneInput = document.getElementById('profile-phone-input') as HTMLInputElement | null;
-    const joinedAtEl = document.getElementById('profile-joined-at');
     const profileForm = document.getElementById('profile-update-form') as HTMLFormElement | null;
     const profileFeedback = document.getElementById('profile-feedback');
     const profileSaveBtn = document.getElementById('profile-save-btn') as HTMLButtonElement | null;
@@ -221,10 +332,12 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
     const waitlistList = document.getElementById('account-waitlist-list');
     const refundsList = document.getElementById('account-refunds-list');
 
-    let currentTab: string = (window as any).__accountInitialTab || 'profile';
-    let ordersCountdownInterval: any = null;
+    let currentTab: string = (window as any).__accountInitialTab || 'hub';
+    let isEditingIdentity = Boolean((window as any).__accountOpenEditOnLoad);
+    let countdownInterval: any = null;
     let isDisposed = false;
     let cachedUser: any = null;
+    let cachedTickets: any[] | null = null;
     let cachedOrders: any[] | null = null;
     let cachedWishlist: any[] | null = null;
     let cachedWaitlists: any[] | null = null;
@@ -235,9 +348,30 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
       else window.location.href = '/masuk';
     });
 
+    function setIdentityEditMode(open: boolean) {
+      isEditingIdentity = open;
+      viewModeEl?.classList.toggle('hidden', open);
+      profileForm?.classList.toggle('hidden', !open);
+      if (editToggleBtn) {
+        editToggleBtn.innerHTML = open
+          ? `✕ <span>${escapeHtml(translate('accountHub.closeEditBtn'))}</span>`
+          : `✏️ <span>${escapeHtml(translate('accountHub.editBtn'))}</span>`;
+      }
+    }
+
+    setIdentityEditMode(isEditingIdentity);
+    editToggleBtn?.addEventListener('click', () => {
+      profileFeedback?.classList.add('hidden');
+      setIdentityEditMode(!isEditingIdentity);
+    });
+    cancelEditBtn?.addEventListener('click', () => {
+      if (cachedUser) paintProfile(cachedUser);
+      setIdentityEditMode(false);
+    });
+
     function activateTab(tab: string) {
       currentTab = tab;
-      const nextUrl = `${window.location.pathname}?tab=${encodeURIComponent(tab)}`;
+      const nextUrl = tab === 'hub' ? window.location.pathname : `${window.location.pathname}?tab=${encodeURIComponent(tab)}`;
       window.history.replaceState(null, '', nextUrl);
 
       tabBtns.forEach((b) => {
@@ -247,12 +381,15 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
         b.classList.toggle('shadow-magenta-glow', active);
         b.classList.toggle('text-neutral-600', !active);
         b.classList.toggle('dark:text-muted-gray', !active);
+        b.classList.toggle('hover:bg-neutral-100', !active);
+        b.classList.toggle('dark:hover:bg-white/[0.06]', !active);
       });
 
       panels.forEach((p) => {
         p.classList.toggle('hidden', p.id !== `panel-${tab}`);
       });
 
+      if (tab === 'hub') loadHubSummary();
       if (tab === 'orders') loadOrders();
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'waitlist') loadWaitlists();
@@ -261,20 +398,41 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
 
     tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const next = btn.dataset.tab || 'profile';
-        activateTab(next);
+        activateTab(btn.dataset.tab || 'hub');
       });
+    });
+
+    document.addEventListener('click', (e) => {
+      const jump = (e.target as HTMLElement).closest('[data-jump-tab]') as HTMLElement | null;
+      if (!jump) return;
+      const targetTab = jump.dataset.jumpTab;
+      if (targetTab) activateTab(targetTab);
     });
 
     function paintProfile(user: any) {
       if (!user) return;
-      if (avatarEl) avatarEl.textContent = String(user.username || user.email || 'U').charAt(0).toUpperCase();
-      if (heroNameEl) heroNameEl.textContent = user.username || translate('accountHub.defaultUser');
+      const displayName = user.username || translate('accountHub.defaultUser');
+      if (avatarEl) avatarEl.textContent = String(displayName || user.email || 'U').charAt(0).toUpperCase();
+      if (heroNameEl) heroNameEl.textContent = displayName;
       if (heroEmailEl) heroEmailEl.textContent = user.email || '-';
+      if (memberSinceEl) {
+        const joined = user.created_at ? formatDateIndo(user.created_at, { showTime: false }) : '-';
+        memberSinceEl.textContent = `• ${translate('accountHub.memberSinceInline', { date: joined })}`;
+      }
+
+      if (viewUsernameEl) viewUsernameEl.textContent = displayName;
+      if (viewEmailEl) viewEmailEl.textContent = user.email || '-';
+      if (viewPhoneEl) {
+        viewPhoneEl.textContent = user.no_hp ? user.no_hp : translate('accountHub.phoneNotSet');
+      }
+      if (viewPhoneBadgeEl) {
+        viewPhoneBadgeEl.textContent = translate('accountHub.phoneActiveTag');
+        viewPhoneBadgeEl.classList.toggle('hidden', !user.no_hp);
+      }
+
       if (emailInput) emailInput.value = user.email || '';
       if (usernameInput) usernameInput.value = user.username || '';
       if (phoneInput) phoneInput.value = user.no_hp || '';
-      if (joinedAtEl) joinedAtEl.textContent = user.created_at ? formatDateIndo(user.created_at, { showTime: false }) : '-';
 
       if (roleBadgeEl) {
         if (user.role_id === USER_ROLES.ADMIN) roleBadgeEl.textContent = translate('accountHub.roleAdmin');
@@ -313,6 +471,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
         await api.patch('/users/me', payload);
         await fetchCurrentUser();
         await loadProfile();
+        setIdentityEditMode(false);
         if (profileFeedback) {
           profileFeedback.className = 'p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-mono';
           profileFeedback.textContent = translate('accountHub.profileSaved');
@@ -330,6 +489,221 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
       }
     });
 
+    function startCountdownLoop() {
+      clearInterval(countdownInterval);
+      const tick = () => {
+        if (isDisposed) return;
+        const nodes = document.querySelectorAll<HTMLElement>('[data-order-expires]');
+        if (nodes.length === 0) return;
+        const now = Date.now();
+        nodes.forEach((node) => {
+          const expStr = node.dataset.orderExpires;
+          if (!expStr) return;
+          const remaining = Math.max(0, Math.floor((new Date(expStr).getTime() - now) / 1000));
+          if (remaining <= 0) {
+            node.textContent = translate('accountHub.payTimeUp');
+          } else {
+            node.textContent = translate('accountHub.remainingTime', { time: formatCountdown(remaining).formatted });
+          }
+        });
+      };
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    function renderHubSummary() {
+      const tickets = cachedTickets || [];
+      const orders = cachedOrders || [];
+      const wishlist = cachedWishlist || [];
+      const waitlists = cachedWaitlists || [];
+
+      const activeTickets = tickets.filter((t) => t.status === 'active');
+      const pendingOrders = orders.filter((o) => o.status === 'pending');
+      const openWaitlists = waitlists.filter((w) => w.status === 'notified' || Number(w.kuota_tersedia || 0) > 0);
+
+      // Update fan pulse strip & nav badges
+      if (pulseTicketsEl) pulseTicketsEl.textContent = translate('accountHub.pulseTickets', { count: activeTickets.length });
+      if (pulseWishlistEl) pulseWishlistEl.textContent = translate('accountHub.pulseWishlist', { count: wishlist.length });
+      if (pulseWaitlistBtn && pulseWaitlistEl) {
+        pulseWaitlistBtn.classList.toggle('hidden', openWaitlists.length === 0);
+        pulseWaitlistEl.textContent = translate('accountHub.pulseWaitlistOpen', { count: openWaitlists.length });
+      }
+      if (tabBadgePending) {
+        tabBadgePending.classList.toggle('hidden', pendingOrders.length === 0);
+        tabBadgePending.textContent = String(pendingOrders.length);
+      }
+      if (tabDotWaitlist) {
+        tabDotWaitlist.classList.toggle('hidden', openWaitlists.length === 0);
+      }
+
+      // 1. Pending Order Urgency Strip
+      if (hubPendingAlert) {
+        if (pendingOrders.length > 0) {
+          const first = pendingOrders[0];
+          const timerHtml = first.payment_expires_at
+            ? `• <span data-order-expires="${escapeHtml(first.payment_expires_at)}" class="font-mono font-bold"></span>`
+            : '';
+          hubPendingAlert.innerHTML = `
+            <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-2.5 h-2.5 mt-1 sm:mt-0 rounded-full bg-amber-500 animate-ping shrink-0"></span>
+                <div>
+                  <p class="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wide">
+                    ${escapeHtml(translate('accountHub.pendingAlertTitle', { count: pendingOrders.length }))} ${timerHtml}
+                  </p>
+                  <p class="text-xs text-amber-800/85 dark:text-amber-200/80 mt-0.5">
+                    ${escapeHtml(first.nama_event || 'AFTERGLOW Concert')} • ${escapeHtml(formatRupiah(first.final_amount))}
+                  </p>
+                </div>
+              </div>
+              <a href="/orders/${escapeHtml(first.order_code)}" class="px-4 py-2 rounded-xl bg-amber-500 text-void-black text-xs font-bold uppercase tracking-wider shrink-0 hover:brightness-110 transition-all text-center">
+                ${escapeHtml(translate('accountHub.payNowBtn'))}
+              </a>
+            </div>
+          `;
+          hubPendingAlert.classList.remove('hidden');
+        } else {
+          hubPendingAlert.innerHTML = '';
+          hubPendingAlert.classList.add('hidden');
+        }
+      }
+
+      // 2. Next Upcoming Concert Pass OR Empty Stage Card
+      if (hubNextStage) {
+        if (activeTickets.length > 0) {
+          const sorted = [...activeTickets].sort((a, b) => new Date(a.tanggal_mulai || 0).getTime() - new Date(b.tanggal_mulai || 0).getTime());
+          const next = sorted[0];
+          const sameEventCount = activeTickets.filter((t) => String(t.nama_event) === String(next.nama_event)).length;
+
+          hubNextStage.innerHTML = `
+            <div class="relative rounded-3xl overflow-hidden border border-neutral-200 dark:border-white/15 bg-white dark:bg-dark-plum shadow-sm dark:shadow-none">
+              <div class="relative p-6 sm:p-7 bg-gradient-to-br from-dark-plum via-[#150E13] to-void-black text-soft-white">
+                <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" viewBox="0 0 400 180" preserveAspectRatio="none">
+                  <polygon points="0,0 120,0 240,180 40,180" fill="#D14D91" opacity="0.35" />
+                  <polygon points="400,0 290,0 180,180 350,180" fill="#58C4DC" opacity="0.22" />
+                </svg>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    ${next.poster_url ? `<img src="${escapeHtml(resolveAssetUrl(next.poster_url))}" alt="${escapeHtml(next.nama_event)}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-white/15 shrink-0" />` : ''}
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded bg-electric-magenta text-white font-mono text-[10px] font-bold uppercase">${escapeHtml(translate('accountHub.nextStageTag'))}</span>
+                        <span class="text-[11px] font-mono text-emerald-300 font-semibold">• ${escapeHtml(translate('accountHub.qrReadyTag'))}</span>
+                      </div>
+                      <h2 class="font-display text-3xl sm:text-4xl tracking-wide uppercase leading-none text-white">
+                        ${escapeHtml(next.nama_event || 'AFTERGLOW Concert')}
+                      </h2>
+                      <p class="text-xs sm:text-sm text-neutral-300 mt-1.5">
+                        ${escapeHtml(formatDateIndo(next.tanggal_mulai))} • ${escapeHtml(next.alamat || '-')}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-left sm:text-right shrink-0">
+                    <span class="block text-[10px] font-mono text-muted-gray uppercase">${escapeHtml(translate('accountHub.passCategoryLabel'))}</span>
+                    <span class="font-display text-2xl text-electric-magenta tracking-wide">${escapeHtml(next.nama_kategori || 'PASS')} • ${sameEventCount}x</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative px-6 sm:px-7 py-4 border-t border-dashed border-neutral-300 dark:border-white/20 flex flex-wrap items-center justify-between gap-3 bg-neutral-50 dark:bg-void-black/60">
+                <span class="absolute -left-2.5 top-0 -translate-y-1/2 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black border-r border-neutral-200 dark:border-white/15"></span>
+                <span class="absolute -right-2.5 top-0 -translate-y-1/2 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black border-l border-neutral-200 dark:border-white/15"></span>
+                <span class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.gateNote'))}</span>
+                <a href="/tickets" class="px-4 py-2 rounded-xl bg-neutral-950 dark:bg-soft-white text-white dark:text-void-black hover:bg-electric-magenta dark:hover:bg-electric-magenta dark:hover:text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                  ${escapeHtml(translate('accountHub.showGateQr'))}
+                </a>
+              </div>
+            </div>
+          `;
+        } else {
+          hubNextStage.innerHTML = `
+            <div class="p-8 rounded-3xl border border-dashed border-neutral-300 dark:border-white/20 bg-white/80 dark:bg-dark-plum/50 text-center space-y-4">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-electric-magenta/12 border border-electric-magenta/30 flex items-center justify-center text-electric-magenta">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+              </div>
+              <div>
+                <h2 class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wide">${escapeHtml(translate('accountHub.emptyStageTitle'))}</h2>
+                <p class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mt-1.5">${escapeHtml(translate('accountHub.emptyStageDesc'))}</p>
+              </div>
+              <div>
+                <a href="/events" class="inline-flex items-center px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider shadow-magenta-glow hover:scale-[1.02] transition-all">
+                  ${escapeHtml(translate('accountHub.browseLineup'))}
+                </a>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 3. Quick Concert Radar (Waitlist & Wishlist Peek)
+      if (hubRadarGrid) {
+        const firstOpenWaitlist = openWaitlists[0] || waitlists[0];
+        const waitlistCard = firstOpenWaitlist
+          ? `
+            <button type="button" data-jump-tab="waitlist" class="text-left group p-4 rounded-2xl bg-white dark:bg-dark-plum/85 border ${openWaitlists.length > 0 ? 'border-emerald-500/40' : 'border-neutral-200 dark:border-white/12'} hover:border-electric-magenta/60 transition-all shadow-sm dark:shadow-none">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono font-bold ${openWaitlists.length > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-electric-magenta'} uppercase">${escapeHtml(translate('accountHub.radarWaitlistOpen'))}</span>
+                <span class="text-xs text-neutral-400 group-hover:translate-x-0.5 transition-transform">→</span>
+              </div>
+              <p class="text-sm font-bold text-neutral-950 dark:text-soft-white line-clamp-1">${escapeHtml(firstOpenWaitlist.nama_event)}</p>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5 line-clamp-1">${escapeHtml(firstOpenWaitlist.nama_kategori)} • ${escapeHtml(firstOpenWaitlist.lokasi_venue || '-')}</p>
+            </button>
+          `
+          : `
+            <button type="button" data-jump-tab="waitlist" class="text-left group p-4 rounded-2xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 hover:border-electric-magenta/60 transition-all shadow-sm dark:shadow-none">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono font-bold text-neutral-600 dark:text-muted-gray uppercase">${escapeHtml(translate('accountPage.tabWaitlist'))}</span>
+                <span class="text-xs text-neutral-400 group-hover:translate-x-0.5 transition-transform">→</span>
+              </div>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.radarWaitlistEmpty'))}</p>
+            </button>
+          `;
+
+        const firstWish = wishlist[0];
+        const wishlistCard = firstWish
+          ? `
+            <button type="button" data-jump-tab="wishlist" class="text-left group p-4 rounded-2xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 hover:border-electric-magenta/60 transition-all shadow-sm dark:shadow-none">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono font-bold text-electric-magenta uppercase">${escapeHtml(translate('accountHub.radarWishlistTitle', { count: wishlist.length }))}</span>
+                <span class="text-xs text-neutral-400 group-hover:translate-x-0.5 transition-transform">→</span>
+              </div>
+              <p class="text-sm font-bold text-neutral-950 dark:text-soft-white line-clamp-1">${escapeHtml(firstWish.nama_event)}</p>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5 line-clamp-1">${escapeHtml(formatRupiah(firstWish.min_price || 0))} • ${escapeHtml(firstWish.alamat || '-')}</p>
+            </button>
+          `
+          : `
+            <button type="button" data-jump-tab="wishlist" class="text-left group p-4 rounded-2xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 hover:border-electric-magenta/60 transition-all shadow-sm dark:shadow-none">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono font-bold text-electric-magenta uppercase">${escapeHtml(translate('accountHub.radarWishlistTitle', { count: 0 }))}</span>
+                <span class="text-xs text-neutral-400 group-hover:translate-x-0.5 transition-transform">→</span>
+              </div>
+              <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.radarWishlistEmpty'))}</p>
+            </button>
+          `;
+
+        hubRadarGrid.innerHTML = waitlistCard + wishlistCard;
+      }
+
+      startCountdownLoop();
+    }
+
+    async function loadHubSummary() {
+      const [ticketsRes, ordersRes, bookmarksRes, waitlistsRes] = await Promise.allSettled([
+        api.get<any[]>('/tickets'),
+        api.get<any[]>('/orders'),
+        api.get<any[]>('/users/bookmarks'),
+        api.get<any[]>('/users/waitlists'),
+      ]);
+      if (isDisposed) return;
+
+      cachedTickets = ticketsRes.status === 'fulfilled' && Array.isArray(ticketsRes.value) ? ticketsRes.value : [];
+      cachedOrders = ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value) ? ordersRes.value : [];
+      cachedWishlist = bookmarksRes.status === 'fulfilled' && Array.isArray(bookmarksRes.value) ? bookmarksRes.value : [];
+      cachedWaitlists = waitlistsRes.status === 'fulfilled' && Array.isArray(waitlistsRes.value) ? waitlistsRes.value : [];
+
+      renderHubSummary();
+    }
+
     function orderStatusBadge(status: string) {
       const map: Record<string, string> = {
         pending: 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/40',
@@ -340,29 +714,6 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
       };
       const cls = map[status] || 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border-neutral-200 dark:border-white/15';
       return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${cls}">${escapeHtml(status)}</span>`;
-    }
-
-    function startOrdersCountdownLoop() {
-      clearInterval(ordersCountdownInterval);
-      const tick = () => {
-        if (isDisposed || !ordersList) return;
-        const nodes = ordersList.querySelectorAll<HTMLElement>('[data-order-expires]');
-        if (nodes.length === 0) return;
-        const now = Date.now();
-        nodes.forEach((node) => {
-          const expStr = node.dataset.orderExpires;
-          if (!expStr) return;
-          const remaining = Math.max(0, Math.floor((new Date(expStr).getTime() - now) / 1000));
-          if (remaining <= 0) {
-            node.textContent = translate('accountHub.payTimeUp');
-            node.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border-red-200 dark:border-red-500/30';
-          } else {
-            node.textContent = translate('accountHub.remainingTime', { time: formatCountdown(remaining).formatted });
-          }
-        });
-      };
-      tick();
-      ordersCountdownInterval = setInterval(tick, 1000);
     }
 
     function renderOrdersList(rows: any[], statusFilter: string) {
@@ -419,20 +770,21 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
           `;
         })
         .join('');
-      startOrdersCountdownLoop();
+      startCountdownLoop();
     }
 
     async function loadOrders() {
       if (!ordersList) return;
-      clearInterval(ordersCountdownInterval);
+      clearInterval(countdownInterval);
       ordersList.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('accountHub.ordersLoading'))}</div>`;
       const status = ordersFilter?.value || '';
       const q = status ? `?status=${encodeURIComponent(status)}` : '';
       try {
         const rows = await api.get<any[]>(`/orders${q}`);
         if (isDisposed) return;
-        cachedOrders = Array.isArray(rows) ? rows : [];
-        renderOrdersList(cachedOrders, status);
+        const list = Array.isArray(rows) ? rows : [];
+        if (!status) cachedOrders = list;
+        renderOrdersList(list, status);
       } catch (err: any) {
         ordersList.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'accountHub.ordersLoadErr'))}</div>`;
       }
@@ -645,11 +997,14 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
       workspace?.classList.remove('hidden');
       await loadProfile();
       activateTab(currentTab);
+      if (currentTab !== 'hub') loadHubSummary();
     }
 
     const onAuthChanged = () => refreshSessionView();
     const onLangChanged = () => {
       if (cachedUser) paintProfile(cachedUser);
+      setIdentityEditMode(isEditingIdentity);
+      if (cachedTickets || cachedOrders || cachedWishlist || cachedWaitlists) renderHubSummary();
       if (currentTab === 'orders' && cachedOrders) renderOrdersList(cachedOrders, ordersFilter?.value || '');
       if (currentTab === 'wishlist' && cachedWishlist) renderWishlistGrid(cachedWishlist);
       if (currentTab === 'waitlist' && cachedWaitlists) renderWaitlistsList(cachedWaitlists);
@@ -661,7 +1016,7 @@ const initialTab = ['profile', 'orders', 'wishlist', 'waitlist', 'refunds'].incl
 
     return () => {
       isDisposed = true;
-      clearInterval(ordersCountdownInterval);
+      clearInterval(countdownInterval);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
     };
