@@ -12,18 +12,18 @@
         <span data-i18n="why.badge">KEUNGGULAN</span>
       </div>
       <h2 
-        data-animate="reveal" 
+        data-animate="reveal-mask" 
         data-i18n="why.title"
         class="delay-100 font-display text-5xl sm:text-7xl lg:text-8xl text-neutral-950 dark:text-soft-white tracking-wide leading-none mb-4"
       >
-        KENAPA BELI DI SINI?
+        KENAPA FANS PINDAH KE SINI?
       </h2>
       <p 
         data-animate="reveal" 
         data-i18n="why.subtitle"
         class="delay-200 text-sm sm:text-base text-neutral-700 dark:text-neutral-200 max-w-2xl mx-auto leading-relaxed font-medium"
       >
-        Tiket 100% resmi dari promotor, bebas calo, dan dijamin pasti bisa masuk.
+        Dibangun untuk memutus drama war tiket macet, calo, dan tiket palsu.
       </p>
     </div>
 
@@ -40,17 +40,17 @@
           class="tech-node group p-6 sm:p-7 rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/70 hover:shadow-magenta-glow transition-all duration-300 cursor-pointer shadow-sm dark:shadow-none"
         >
           <div class="flex items-center justify-between mb-3 font-mono text-xs">
-            <span data-i18n="why.pillar1Tag" class="text-electric-magenta font-bold tracking-wider">[ 01 // WAR TIKET ADIL ]</span>
+            <span data-i18n="why.pillar1Tag" class="text-electric-magenta font-bold tracking-wider">[ 01 // ANTI-BOT ]</span>
             <span data-i18n="why.pillar1Speed" class="text-emerald-600 dark:text-emerald-400 font-semibold">BEBAS BOT</span>
           </div>
           <h3 data-i18n="why.pillar1Title" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2">
-            WAR TIKET ADIL & ANTI-BOT
+            KUOTA ATOMIK, ANTI-SEROBOT
           </h3>
           <p data-i18n="why.pillar1Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-            Sistem cerdas kami menghentikan bot calo dan spekulan nakal. Setiap fans mendapatkan kesempatan yang sama untuk mengamankan tiket musisi favorit dengan harga resmi tanpa markup liar.
+            Proteksi anti-bot menjaga harga tetap resmi tanpa markup spekulan.
           </p>
           <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-muted-gray">
-            <span data-i18n="why.pillar1Foot">SISTEM: AKSES KUOTA ADIL</span>
+            <span data-i18n="why.pillar1Foot">SISTEM: KUOTA ADIL</span>
             <span data-i18n="why.pillar1Status" class="text-neutral-950 dark:text-white font-bold">100% KHUSUS FANS</span>
           </div>
         </div>
@@ -62,17 +62,17 @@
           id="node-card-2"
         >
           <div class="flex items-center justify-between mb-3 font-mono text-xs">
-            <span data-i18n="why.pillar2Tag" class="text-electric-magenta font-bold tracking-wider">[ 02 // PEMBAYARAN AMAN ]</span>
+            <span data-i18n="why.pillar2Tag" class="text-electric-magenta font-bold tracking-wider">[ 02 // TRANSPARAN ]</span>
             <span data-i18n="why.pillar2Speed" class="text-neutral-900 dark:text-white font-semibold">SEKETIKA</span>
           </div>
           <h3 data-i18n="why.pillar2Title" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2">
-            TRANSAKSI AMAN & TANPA GAGAL
+            HARGA RESMI + FEE JELAS
           </h3>
           <p data-i18n="why.pillar2Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-            Didukung kanal pembayaran resmi berstandar perbankan. Tanpa biaya tersembunyi, tanpa saldo terpotong ganda, dan konfirmasi tiket langsung keluar tanpa menunggu lama.
+            Kanal pembayaran perbankan resmi, tanpa biaya siluman atau saldo terpotong ganda.
           </p>
           <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-muted-gray">
-            <span data-i18n="why.pillar2Foot">METODE: QRIS • VA • KARTU KREDIT</span>
+            <span data-i18n="why.pillar2Foot">METODE: QRIS • VA • KARTU</span>
             <span data-i18n="why.pillar2Status" class="text-emerald-600 dark:text-emerald-400 font-bold">TERKONFIRMASI INSTAN</span>
           </div>
         </div>
@@ -95,7 +95,7 @@
           <div id="hologram-strip" class="h-3 w-full rounded-full hologram-sheen mb-5 transition-all duration-500"></div>
 
           <!-- Pass Brand Header -->
-          <div class="flex items-start justify-between pb-4 border-b border-neutral-200 dark:border-white/10 font-mono">
+          <div id="pass-header-meta" class="flex items-start justify-between pb-4 border-b border-neutral-200 dark:border-white/10 font-mono transition-colors duration-300">
             <div>
               <span data-i18n="why.passBadge" class="text-[9px] text-electric-magenta tracking-widest uppercase block font-bold">KREDENSIAL AFTERGLOW</span>
               <h4 class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white leading-tight">VOID STAGE '26</h4>
@@ -107,7 +107,7 @@
             </div>
           </div>
 
-          <!-- Central Target: The Rotating Dynamic QR Pass -->
+          <!-- Central Target: The Rotating Dynamic QR Pass (GPU Laser Scan) -->
           <div 
             id="ticket-qr-zone" 
             class="my-5 p-4 rounded-2xl bg-neutral-50 dark:bg-void-black border border-neutral-200 dark:border-white/10 text-center transition-all duration-300"
@@ -116,13 +116,14 @@
               <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-ping"></span>
               QR DINAMIS RESMI
             </span>
-            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto bg-white p-1.5 rounded-2xl flex items-center justify-center shadow-md border border-neutral-200 dark:border-none">
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto bg-white p-1.5 rounded-2xl flex items-center justify-center shadow-md border border-neutral-200 dark:border-none overflow-hidden">
               <div class="grid grid-cols-4 gap-1 w-full h-full bg-black p-1 rounded-xl">
                 <div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-black"></div><div class="bg-white rounded-xs"></div>
                 <div class="bg-black"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-black"></div>
                 <div class="bg-white rounded-xs"></div><div class="bg-black"></div><div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div>
                 <div class="bg-white rounded-xs"></div><div class="bg-white rounded-xs"></div><div class="bg-black"></div><div class="bg-white rounded-xs"></div>
               </div>
+              <div class="why-qr-laser pointer-events-none absolute left-1.5 right-1.5 top-2 h-0.5 bg-electric-magenta shadow-[0_0_8px_#D14D91]"></div>
             </div>
             <span data-i18n="why.passRotate" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block mt-2">
               BERGANTI TIAP: 15s • ANTI-SCREENSHOT
@@ -137,7 +138,7 @@
           </div>
 
           <!-- Bottom Pass Meta -->
-          <div class="flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-muted-gray pt-1">
+          <div id="pass-footer-meta" class="flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-muted-gray pt-1 rounded-xl transition-all duration-300">
             <div>
               <span data-i18n="why.passTier" class="text-[9px] block text-neutral-400 dark:text-muted-gray/70">KATEGORI TIKET</span>
               <span data-i18n="why.passTierVal" class="text-neutral-900 dark:text-soft-white font-bold">VIP FESTIVAL</span>
@@ -161,14 +162,14 @@
           id="node-card-3"
         >
           <div class="flex items-center justify-between mb-3 font-mono text-xs">
-            <span data-i18n="why.pillar3Tag" class="text-electric-magenta font-bold tracking-wider">[ 03 // ANTI-PEMALSUAN ]</span>
+            <span data-i18n="why.pillar3Tag" class="text-electric-magenta font-bold tracking-wider">[ 03 // GATE SCAN 0.3s ]</span>
             <span data-i18n="why.pillar3Speed" class="text-neutral-900 dark:text-white font-semibold">SCAN 0.3s</span>
           </div>
           <h3 data-i18n="why.pillar3Title" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2">
-            QR DINAMIS ANTI-PEMALSUAN
+            QR SEKALI PAKAI ANTI-CLONE
           </h3>
           <p data-i18n="why.pillar3Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-            Barcode dinamis yang otomatis berganti berkala mematikan aksi calo tiket palsu, jastip liar, dan screenshot berulang. Tinggal tap langsung di pintu gerbang venue.
+            QR terenkripsi dinamis mematikan screenshot duplikat dan jastip palsu di gate.
           </p>
           <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-muted-gray">
             <span data-i18n="why.pillar3Foot">KEAMANAN: ANTI-SCREENSHOT</span>
@@ -183,14 +184,14 @@
           id="node-card-4"
         >
           <div class="flex items-center justify-between mb-3 font-mono text-xs">
-            <span data-i18n="why.pillar4Tag" class="text-electric-magenta font-bold tracking-wider">[ 04 // MITRA RESMI ]</span>
+            <span data-i18n="why.pillar4Tag" class="text-electric-magenta font-bold tracking-wider">[ 04 // ESCROW PROMOTOR ]</span>
             <span data-i18n="why.pillar4Speed" class="text-emerald-600 dark:text-emerald-400 font-semibold">100% ASLI</span>
           </div>
           <h3 data-i18n="why.pillar4Title" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2">
-            100% TIKET RESMI PROMOTOR
+            100% DARI PROMOTOR RESMI
           </h3>
           <p data-i18n="why.pillar4Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-            Setiap alokasi tiket berasal langsung dari promotor resmi festival dan pengelola venue. Bebas dari penipuan pihak ketiga dan jaminan pasti masuk tanpa rasa was-was.
+            Alokasi langsung dari penyelenggara resmi dengan garansi masuk venue.
           </p>
           <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between font-mono text-[10px] text-neutral-500 dark:text-muted-gray">
             <span data-i18n="why.pillar4Foot">KERJASAMA: LANGSUNG PROMOTOR</span>
@@ -217,6 +218,22 @@
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
   }
+
+  @keyframes whyLaserY {
+    0%, 100% { transform: translateY(0); opacity: 0.7; }
+    50% { transform: translateY(84px); opacity: 1; }
+  }
+
+  .why-qr-laser {
+    animation: whyLaserY 2.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hologram-sheen,
+    .why-qr-laser {
+      animation: none;
+    }
+  }
 </style>
 
 <script>
@@ -224,6 +241,8 @@
     const qrZone = document.getElementById('ticket-qr-zone');
     const holoStrip = document.getElementById('hologram-strip');
     const passCard = document.getElementById('center-stage-pass');
+    const headerMeta = document.getElementById('pass-header-meta');
+    const footerMeta = document.getElementById('pass-footer-meta');
 
     const node1 = document.getElementById('node-card-1');
     const node2 = document.getElementById('node-card-2');
@@ -235,16 +254,20 @@
 
     node1?.addEventListener('mouseenter', () => {
       passCard.classList.add('border-electric-magenta', 'scale-[1.02]');
+      headerMeta?.classList.add('border-electric-magenta/60');
     });
     node1?.addEventListener('mouseleave', () => {
       passCard.classList.remove('border-electric-magenta', 'scale-[1.02]');
+      headerMeta?.classList.remove('border-electric-magenta/60');
     });
 
     node2?.addEventListener('mouseenter', () => {
       passCard.classList.add('border-emerald-500', 'scale-[1.02]');
+      footerMeta?.classList.add('bg-emerald-500/10', 'px-2');
     });
     node2?.addEventListener('mouseleave', () => {
       passCard.classList.remove('border-emerald-500', 'scale-[1.02]');
+      footerMeta?.classList.remove('bg-emerald-500/10', 'px-2');
     });
 
     node3?.addEventListener('mouseenter', () => {
@@ -258,10 +281,12 @@
 
     node4?.addEventListener('mouseenter', () => {
       holoStrip?.classList.add('shadow-magenta-glow', 'scale-105');
+      footerMeta?.classList.add('bg-electric-magenta/10', 'px-2');
       passCard.classList.add('scale-[1.02]');
     });
     node4?.addEventListener('mouseleave', () => {
       holoStrip?.classList.remove('shadow-magenta-glow', 'scale-105');
+      footerMeta?.classList.remove('bg-electric-magenta/10', 'px-2');
       passCard.classList.remove('scale-[1.02]');
     });
   }
