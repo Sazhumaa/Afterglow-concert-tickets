@@ -6,79 +6,150 @@
 // Persistent 3D rotation (stays where dropped, single click snaps back to default). Zero UI clutter.
 ---
 
-<section id="about" class="relative w-full py-16 lg:py-24 px-4 sm:px-6 lg:px-16 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.06] overflow-hidden">
+<section id="about" class="relative w-full pt-16 pb-24 lg:py-24 px-4 sm:px-6 lg:px-16 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.06] overflow-hidden">
   
   <!-- Subtle Background Starlight Dust / Cosmic Atmosphere -->
   <div class="absolute inset-0 pointer-events-none opacity-40 dark:opacity-25" style="background-image: radial-gradient(rgba(209,77,145,0.25) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 36px 36px, 72px 72px; background-position: 0 0, 18px 18px;"></div>
 
-  <!-- Ambient Stage Light Beams & Magenta Flares -->
-  <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-electric-magenta/10 dark:bg-electric-magenta/15 rounded-full blur-[150px] pointer-events-none"></div>
-  <div class="absolute bottom-10 right-1/4 w-[500px] h-[300px] bg-cyan-500/5 dark:bg-cyan-500/10 rounded-full blur-[130px] pointer-events-none"></div>
+  <!-- Ambient Stage Light Beams (Zero GPU Blur Filter Overhead) -->
+  <div
+    class="absolute inset-0 pointer-events-none"
+    style="background: radial-gradient(ellipse 460px 260px at 50% 34%, rgba(209, 77, 145, 0.14), transparent 72%), radial-gradient(ellipse 300px 180px at 72% 82%, rgba(88, 196, 220, 0.08), transparent 72%);"
+  ></div>
 
   <div class="max-w-7xl mx-auto relative z-10 flex flex-col items-center">
     
     <!-- ======================================================================== -->
     <!-- SECTION HEADER: Minimalist Stencil (Clean & Editorial) -->
     <!-- ======================================================================== -->
-    <div data-animate="reveal" class="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-200/80 dark:border-white/10 mb-8 sm:mb-12">
+    <div class="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-200/80 dark:border-white/10 mb-8 sm:mb-12">
       
       <!-- Top Left: Stylized Marker + Title -->
       <div>
-        <div class="flex items-center gap-2 mb-2 font-mono text-[11px] text-electric-magenta font-bold tracking-widest uppercase">
+        <div data-animate="reveal" class="flex items-center gap-2 mb-2 font-mono text-[11px] text-electric-magenta font-bold tracking-widest uppercase">
           <span class="inline-block w-2.5 h-2.5 bg-electric-magenta shadow-magenta-glow"></span>
           <span class="inline-block w-2.5 h-2.5 bg-electric-magenta/40"></span>
           <span data-i18n="about.badge" class="ml-1">TENTANG KAMI</span>
         </div>
         <div class="flex items-baseline gap-4">
-          <h2 data-i18n="about.title" class="font-display text-5xl sm:text-7xl lg:text-8xl text-neutral-950 dark:text-soft-white tracking-tight leading-none">
-            TENTANG AFTERGLOW
+          <h2 data-animate="reveal-mask" data-i18n="about.title" class="font-display text-5xl sm:text-7xl lg:text-8xl text-neutral-950 dark:text-soft-white tracking-tight leading-none">
+            MANIFESTO PANGGUNG.
           </h2>
           <span data-i18n="about.sacredStage" class="font-mono text-xs text-electric-magenta font-bold uppercase tracking-wider hidden sm:inline-block">
             / TIKET RESMI
           </span>
         </div>
-        <p data-i18n="about.subtitle" class="font-mono text-xs text-neutral-600 dark:text-neutral-300 mt-1.5 tracking-wider font-medium">
-          PLATFORM TIKET KONSER RESMI • AMAN & BEBAS CALO
+        <p data-animate="reveal" data-i18n="about.subtitle" class="delay-100 font-mono text-xs text-neutral-600 dark:text-neutral-300 mt-1.5 tracking-wider font-medium">
+          PANGGUNG UNTUK PENONTON SEJATI • BUKAN LADANG SPEKULAN
         </p>
       </div>
 
       <!-- Top Right: Micro Status Pill -->
-      <div class="flex items-center gap-3 font-mono text-xs text-neutral-600 dark:text-neutral-300 font-medium">
+      <div data-animate="reveal" class="flex items-center gap-3 font-mono text-xs text-neutral-600 dark:text-neutral-300 font-medium">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span data-i18n="about.rfidActive" class="tracking-widest uppercase text-[11px]">SISTEM GATE AKTIF</span>
       </div>
     </div>
 
     <!-- ======================================================================== -->
-    <!-- 3D TICKET STAGE ARENA -->
+    <!-- 3D TICKET STAGE ARENA (Responsive Portrait on Mobile, Panoramic on Desktop) -->
     <!-- ======================================================================== -->
     <div 
       id="ticket-stage-viewport"
-      class="w-full flex items-center justify-center py-6 sm:py-10 select-none overflow-visible"
+      class="w-full flex items-center justify-center py-4 sm:py-10 select-none overflow-visible"
       style="perspective: 1600px; -webkit-perspective: 1600px;"
     >
       
       <!-- Floating Card Wrapper (NO FILTER on 3D wrapper to prevent Chromium 3D flattening!) -->
       <div 
         id="interactive-ticket-card" 
-        class="relative w-full max-w-[920px] aspect-[2.63/1] min-h-[260px] sm:min-h-[300px] cursor-grab active:cursor-grabbing will-change-transform touch-none"
+        class="relative w-full max-w-[335px] aspect-[10/14.6] md:max-w-[920px] md:aspect-[2.63/1] cursor-grab active:cursor-grabbing will-change-transform touch-none"
         style="transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-10deg);"
         aria-label="Interactive 3D Concert Ticket Pass"
         role="region"
       >
 
         <!-- ==================================================================== -->
-        <!-- FRONT SIDE OF TICKET (Clean Bounds, Zero Text Overflow) -->
+        <!-- FRONT SIDE OF TICKET (Responsive Mobile Portrait + Desktop Panoramic) -->
         <!-- ==================================================================== -->
         <div 
           class="ticket-face ticket-front absolute inset-0 w-full h-full"
           style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(0deg) translateZ(1px); -webkit-transform: rotateY(0deg) translateZ(1px); filter: drop-shadow(0 25px 45px rgba(0,0,0,0.85)) drop-shadow(0 0 25px rgba(209,77,145,0.35));"
         >
-          <!-- SVG Container defining the exact physical notched contour -->
+          <!-- MOBILE PORTRAIT TICKET (< md) -->
+          <div class="md:hidden relative w-full h-full rounded-3xl bg-gradient-to-br from-[#1A0A22] via-[#0E0514] to-[#200B2A] border-2 border-electric-magenta/80 overflow-hidden flex flex-col justify-between text-soft-white shadow-2xl">
+            <!-- Top Stage Artwork -->
+            <div class="relative h-32 w-full overflow-hidden shrink-0">
+              <img
+                src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80"
+                alt="Stage atmosphere"
+                class="w-full h-full object-cover filter contrast-125 saturate-150 opacity-85"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-[#0E0514]"></div>
+              <span class="absolute top-3 left-4 font-mono text-[10px] font-bold tracking-widest text-[#58C4DC]">● LIVE GIG PASS</span>
+              <span class="absolute bottom-2 left-4 font-display text-lg tracking-wider text-white">SUB-BASS 35Hz // 118 dB</span>
+            </div>
+
+            <!-- Middle Manifesto Body -->
+            <div class="px-5 py-3 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 data-i18n="about.ticketBorn" class="font-display text-2xl text-white tracking-wider leading-none">
+                  TIKET RESMI UNTUK FANS.
+                </h3>
+                <p data-i18n="about.ticketNotBoardroom" class="font-display text-base text-electric-magenta tracking-wider mt-0.5">
+                  BEBAS CALO &amp; PENIPUAN.
+                </p>
+                <p data-i18n="about.ticketProtocol" class="font-mono text-[9px] font-bold text-muted-gray tracking-wider mt-1.5">
+                  AFTERGLOW • TIKET LANGSUNG DARI PROMOTOR
+                </p>
+              </div>
+
+              <div class="space-y-0.5 text-[11px] leading-snug text-soft-white/90 my-2">
+                <p data-i18n="about.line1">Panggung konser adalah ruang sakral.</p>
+                <p data-i18n="about.line2">Momen ketika lampu padam dan bass pertama bergetar</p>
+                <p data-i18n="about.line3">adalah hak murni para penonton sejati—</p>
+                <p data-i18n="about.line4" class="font-bold text-electric-magenta">bukan komoditas bot calo dan spekulan tiket.</p>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-display text-4xl text-electric-magenta leading-none">2026</span>
+                <div class="text-right font-mono">
+                  <span data-i18n="about.pitPass" class="block text-[10px] font-bold text-white">AKSES BARIS TERDEPAN</span>
+                  <span data-i18n="about.priorityGate" class="block text-[9px] text-muted-gray">PINTU: PRIORITAS FRONT-ROW</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perforated Tear Line with Notches -->
+            <div class="relative flex items-center justify-between">
+              <span class="w-4 h-4 -ml-2 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-electric-magenta/60 shrink-0"></span>
+              <span class="flex-1 border-b-2 border-dashed border-electric-magenta/70 mx-1"></span>
+              <span class="w-4 h-4 -mr-2 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-electric-magenta/60 shrink-0"></span>
+            </div>
+
+            <!-- Bottom Iridescent Stub -->
+            <div class="px-5 py-3 bg-gradient-to-r from-[#3C1249] via-[#70264F] via-55% to-[#58C4DC] flex items-center justify-between gap-3 shrink-0">
+              <div class="space-y-0.5">
+                <span data-i18n="about.stubPass" class="font-display text-sm text-white tracking-wider block leading-none">STUB TIKET</span>
+                <span class="font-mono text-[9px] font-bold text-void-black block">AGW-20261109-VOID</span>
+                <span data-i18n="about.100Verified" class="font-mono text-[8px] font-bold text-void-black/90 uppercase block">100% TERVERIFIKASI</span>
+              </div>
+              <!-- Crisp Horizontal Mini Barcode -->
+              <div class="flex items-stretch gap-0.5 h-9 bg-white/20 px-2 py-1 rounded-lg backdrop-blur-xs">
+                <span class="w-1 bg-void-black"></span><span class="w-0.5 bg-void-black"></span><span class="w-1.5 bg-void-black"></span>
+                <span class="w-0.5 bg-void-black"></span><span class="w-1 bg-void-black"></span><span class="w-1.5 bg-void-black"></span>
+                <span class="w-0.5 bg-void-black"></span><span class="w-1 bg-void-black"></span><span class="w-0.5 bg-void-black"></span>
+                <span class="w-1.5 bg-void-black"></span><span class="w-0.5 bg-void-black"></span><span class="w-1 bg-void-black"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESKTOP/TABLET PANORAMIC TICKET (>= md) -->
           <svg 
             viewBox="0 0 1000 380" 
-            class="w-full h-full overflow-visible" 
-            preserveAspectRatio="none"
+            class="hidden md:block w-full h-full overflow-visible" 
+            preserveAspectRatio="xMidYMid meet"
             fill="none" 
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -277,16 +348,66 @@
         </div>
 
         <!-- ==================================================================== -->
-        <!-- BACK SIDE OF TICKET (Creative VIP Backstage Access Credential & Pit Rules) -->
+        <!-- BACK SIDE OF TICKET (Responsive Mobile Portrait + Desktop Panoramic) -->
         <!-- ==================================================================== -->
         <div 
           class="ticket-face ticket-back absolute inset-0 w-full h-full"
           style="backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg) translateZ(1px); -webkit-transform: rotateY(180deg) translateZ(1px); filter: drop-shadow(0 25px 45px rgba(0,0,0,0.85)) drop-shadow(0 0 25px rgba(88,196,220,0.35));"
         >
+          <!-- MOBILE PORTRAIT BACK FACE (< md) -->
+          <div class="md:hidden relative w-full h-full rounded-3xl bg-gradient-to-br from-[#1A0A22] via-[#0E0514] to-[#200B2A] border-2 border-[#58C4DC] overflow-hidden flex flex-col justify-between p-4 text-soft-white shadow-2xl">
+            <!-- Top Security Seal Strip -->
+            <div class="flex items-center justify-between pb-2.5 border-b border-electric-magenta/30 font-mono">
+              <div>
+                <span class="text-[9px] font-bold text-[#58C4DC] block tracking-wider">SECURITY CHIP // SEAL #0042</span>
+                <span data-i18n="about.backRulesTitle" class="font-display text-xl text-white tracking-wider leading-none block mt-0.5">
+                  ATURAN SAKRAL PENONTON KONSER
+                </span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#58C4DC]/15 border border-[#58C4DC]/40 text-[8px] font-bold text-[#58C4DC] shrink-0">
+                RFID
+              </span>
+            </div>
+
+            <!-- 3 Compact Rules -->
+            <div class="space-y-2 my-2 text-[11px]">
+              <div>
+                <span data-i18n="about.backRule1Title" class="font-mono text-[10px] font-bold text-[#58C4DC] block">01. HAK PENONTON SEJATI</span>
+                <p data-i18n="about.backRule1Desc" class="text-soft-white/85 leading-snug">Tiket terikat aman ke fans resmi. Nol alokasi calo dan mark-up liar.</p>
+              </div>
+              <div>
+                <span data-i18n="about.backRule2Title" class="font-mono text-[10px] font-bold text-electric-magenta block">02. AKSES GATE BEBAS KHAWATIR</span>
+                <p data-i18n="about.backRule2Desc" class="text-soft-white/85 leading-snug">QR Code dinamis resmi mematikan screenshot dan tiket palsu di pintu gerbang.</p>
+              </div>
+              <div>
+                <span data-i18n="about.backRule3Title" class="font-mono text-[10px] font-bold text-[#58C4DC] block">03. SOLIDARITAS BARISAN DEPAN</span>
+                <p data-i18n="about.backRule3Desc" class="text-soft-white/85 leading-snug">Saling rangkul di kerumunan. Yang jatuh dibantu berdiri, yang bernyanyi satu suara.</p>
+              </div>
+            </div>
+
+            <!-- Compact Scanner Footer -->
+            <div class="p-3 rounded-2xl bg-[#0C0410] border border-[#58C4DC]/40 flex items-center justify-between gap-3">
+              <div class="relative w-16 h-16 bg-white p-1 rounded-xl shrink-0 overflow-hidden">
+                <div class="grid grid-cols-4 gap-0.5 w-full h-full bg-void-black p-1 rounded-lg">
+                  <div class="bg-white"></div><div class="bg-white"></div><div class="bg-void-black"></div><div class="bg-white"></div>
+                  <div class="bg-void-black"></div><div class="bg-white"></div><div class="bg-white"></div><div class="bg-void-black"></div>
+                  <div class="bg-white"></div><div class="bg-void-black"></div><div class="bg-white"></div><div class="bg-white"></div>
+                  <div class="bg-white"></div><div class="bg-white"></div><div class="bg-void-black"></div><div class="bg-white"></div>
+                </div>
+              </div>
+              <div class="font-mono text-[9px] space-y-1 flex-1 min-w-0">
+                <span data-i18n="about.scannerEngine" class="text-[#58C4DC] font-bold block">SISTEM SCANNER GATE</span>
+                <span class="text-emerald-400 font-bold block">● GATE READY &lt; 35ms</span>
+                <span class="text-muted-gray block truncate">HASH: 0x9F82...4B1A</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DESKTOP/TABLET PANORAMIC BACK FACE (>= md) -->
           <svg 
             viewBox="0 0 1000 380" 
-            class="w-full h-full overflow-visible" 
-            preserveAspectRatio="none"
+            class="hidden md:block w-full h-full overflow-visible" 
+            preserveAspectRatio="xMidYMid meet"
             fill="none" 
             xmlns="http://www.w3.org/2000/svg"
           >
@@ -457,10 +578,25 @@
 
     </div>
 
+    <!-- Mobile-Friendly Flip Action + Micro Drag Hint -->
+    <div class="relative z-20 flex flex-wrap items-center justify-center gap-3 mt-4 mb-2">
+      <button
+        id="ticket-flip-btn"
+        type="button"
+        data-i18n="about.flipBtn"
+        class="px-4 py-2 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 hover:border-electric-magenta text-neutral-900 dark:text-soft-white hover:text-electric-magenta font-mono text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all active:scale-95"
+      >
+        ↻ BALIK SISI TIKET
+      </button>
+      <span data-i18n="about.dragHint" class="font-mono text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider hidden sm:inline">
+        SERET UNTUK PUTAR 3D • KLIK UNTUK RESET POSISI
+      </span>
+    </div>
+
     <!-- ======================================================================== -->
     <!-- MINIMALIST STAGE METADATA STRIP (Zero UI Clutter) -->
     <!-- ======================================================================== -->
-    <div data-animate="reveal" class="w-full flex flex-wrap items-center justify-between gap-4 mt-6 pt-4 border-t border-neutral-200/60 dark:border-white/10 font-mono text-[11px] text-neutral-500 dark:text-muted-gray">
+    <div data-animate="reveal" class="w-full flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 pr-20 sm:pr-0 border-t border-neutral-200/60 dark:border-white/10 font-mono text-[10px] sm:text-[11px] text-neutral-500 dark:text-muted-gray">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span>ALL GATES PROTECTED // DIRECT-TO-PROMOTOR PROTOCOL</span>
@@ -498,6 +634,7 @@
     let velX = 0;
     let velY = 0;
     let isDragging = false;
+    let isBackFacing = false;
     let startPointerX = 0;
     let startPointerY = 0;
     let lastPointerX = 0;
@@ -506,32 +643,9 @@
     let animationFrameId: number | null = null;
     let isDisposed = false;
 
-    // Continuous 60fps Loop
-    function updateCardTransform() {
-      if (isDisposed || !document.body.contains(card)) {
-        animationFrameId = null;
-        return;
-      }
+    const flipBtn = document.getElementById('ticket-flip-btn');
 
-      if (!isDragging) {
-        // Inertia damping when released
-        if (Math.abs(velX) > 0.04 || Math.abs(velY) > 0.04) {
-          targetRotY += velX;
-          targetRotX += velY;
-          velX *= 0.92;
-          velY *= 0.92;
-          // Clamp target X to keep card comfortable to view
-          targetRotX = Math.max(-65, Math.min(65, targetRotX));
-        }
-
-        // Smooth Lerp towards target angle (stays wherever user dropped it!)
-        currentRotX += (targetRotX - currentRotX) * 0.12;
-        currentRotY += (targetRotY - currentRotY) * 0.12;
-      } else {
-        currentRotX = targetRotX;
-        currentRotY = targetRotY;
-      }
-
+    function applyCardFrame() {
       card!.style.transform = `rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg)`;
 
       // Dynamic Holographic Prism Glare
@@ -542,12 +656,72 @@
       card!.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
       card!.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
       card!.style.setProperty('--glare-opacity', glareOpacity.toFixed(2));
+    }
+
+    // On-demand 60fps loop: runs ONLY while dragging/settling, 0% CPU when resting!
+    function updateCardTransform() {
+      if (isDisposed || !document.body.contains(card)) {
+        animationFrameId = null;
+        return;
+      }
+
+      if (!isDragging) {
+        if (Math.abs(velX) > 0.04 || Math.abs(velY) > 0.04) {
+          targetRotY += velX;
+          targetRotX += velY;
+          velX *= 0.92;
+          velY *= 0.92;
+          targetRotX = Math.max(-65, Math.min(65, targetRotX));
+        } else {
+          velX = 0;
+          velY = 0;
+        }
+
+        currentRotX += (targetRotX - currentRotX) * 0.14;
+        currentRotY += (targetRotY - currentRotY) * 0.14;
+      } else {
+        currentRotX = targetRotX;
+        currentRotY = targetRotY;
+      }
+
+      applyCardFrame();
+
+      const isSettled =
+        !isDragging &&
+        Math.abs(velX) < 0.03 &&
+        Math.abs(velY) < 0.03 &&
+        Math.abs(targetRotX - currentRotX) < 0.04 &&
+        Math.abs(targetRotY - currentRotY) < 0.04;
+
+      if (isSettled) {
+        currentRotX = targetRotX;
+        currentRotY = targetRotY;
+        applyCardFrame();
+        animationFrameId = null;
+        return;
+      }
 
       animationFrameId = requestAnimationFrame(updateCardTransform);
     }
 
-    // Start single 60fps Physics Loop
-    animationFrameId = requestAnimationFrame(updateCardTransform);
+    function scheduleCardLoop() {
+      if (!isDisposed && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(updateCardTransform);
+      }
+    }
+
+    // Paint initial resting frame once without spinning up an infinite idle loop
+    applyCardFrame();
+
+    const onFlipClick = () => {
+      isBackFacing = !isBackFacing;
+      velX = 0;
+      velY = 0;
+      targetRotX = defaultRotX;
+      targetRotY = isBackFacing ? 172 : defaultRotY;
+      scheduleCardLoop();
+    };
+    flipBtn?.addEventListener('click', onFlipClick);
 
     const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
@@ -559,6 +733,7 @@
       lastPointerY = e.clientY;
       velX = 0;
       velY = 0;
+      scheduleCardLoop();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -585,6 +760,7 @@
 
       // Restrict extreme flipping on X-axis to keep card pleasant to view
       targetRotX = Math.max(-65, Math.min(65, targetRotX));
+      scheduleCardLoop();
     };
 
     const stopDragging = (e: PointerEvent) => {
@@ -596,12 +772,13 @@
 
       // IF USER CLICKED (tap without dragging) -> SNAP BACK TO DEFAULT SHOWCASE ANGLE!
       if (!hasDragged) {
+        isBackFacing = false;
         targetRotX = defaultRotX;
         targetRotY = defaultRotY;
         velX = 0;
         velY = 0;
       }
-      // IF USER DRAGGED -> It stays right at the new angle with momentum inertia!
+      scheduleCardLoop();
     };
 
     card.addEventListener('pointerdown', onPointerDown);
@@ -615,6 +792,7 @@
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
       }
+      flipBtn?.removeEventListener('click', onFlipClick);
       card.removeEventListener('pointerdown', onPointerDown);
       card.removeEventListener('pointermove', onPointerMove);
       card.removeEventListener('pointerup', stopDragging);
