@@ -15,8 +15,12 @@
           MUSIK BERLALU. MEMORINYA ABADI.
         </p>
         <p data-i18n="footer.desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-sm leading-relaxed mt-2">
-          Platform tiket konser berkecepatan tinggi dengan garansi 100% tiket resmi promotor, perlindungan anti-calo, dan pass digital siap scan di pintu gerbang.
+          Platform tiket konser resmi langsung dari promotor—anti-calo, kuota atomik, dan QR gate siap scan.
         </p>
+        <div class="inline-flex items-center gap-2 self-start mt-1 px-3 py-1 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 font-mono text-[10px] font-bold tracking-wider text-neutral-700 dark:text-soft-white">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span data-i18n="footer.engineStatus">WAR ENGINE AKTIF • 100% PROMOTOR RESMI</span>
+        </div>
       </div>
 
       <!-- Col 2: Discover -->
@@ -62,7 +66,29 @@
         <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors min-h-[44px] flex items-center">
           YouTube
         </a>
+        <button
+          id="footer-top-btn"
+          type="button"
+          data-i18n="footer.topBtn"
+          aria-label="Kembali ke atas"
+          class="px-3.5 py-1.5 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 hover:border-electric-magenta text-neutral-800 dark:text-soft-white hover:text-electric-magenta font-mono text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95"
+        >
+          ATAS ↑
+        </button>
       </div>
     </div>
   </div>
 </footer>
+
+<script>
+  function initFooterTopBtn() {
+    const btn = document.getElementById('footer-top-btn');
+    if (!btn || btn.dataset.topBound === '1') return;
+    btn.dataset.topBound = '1';
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFooterTopBtn);
+</script>
