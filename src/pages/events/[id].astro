@@ -133,7 +133,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
         <!-- Subtle Background Ghost Typography -->
         <div
-          class="ghost-text absolute -bottom-5 right-4 text-[82px] sm:text-[130px] lg:text-[175px] leading-none opacity-80"
+          class="ghost-text absolute -bottom-4 right-6 text-[76px] sm:text-[120px] lg:text-[155px] leading-none opacity-35 dark:opacity-55"
           aria-hidden="true"
         >
           {event.nama_event.split(':')[0].slice(0, 18)}
@@ -238,40 +238,53 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 {event.deskripsi}
               </p>
 
-              <!-- Meta Chips & Quick Links -->
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <div class="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white font-medium">
-                  <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                  <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai)}</span>
+              <!-- Event Date & Venue Info + Quick Actions (Clean 2-Row Separation) -->
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-neutral-700 dark:text-soft-white">
+                  <div class="inline-flex items-center gap-2 font-medium">
+                    <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai)}</span>
+                  </div>
+
+                  <span class="hidden sm:inline text-neutral-400 dark:text-muted-gray/50">•</span>
+
+                  <div class="inline-flex items-center gap-2 font-medium">
+                    <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>{event.alamat}</span>
+                  </div>
                 </div>
 
-                <div class="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white font-medium">
-                  <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  </svg>
-                  <span>{event.alamat}</span>
+                <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+
+                  <a
+                    href={calendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span data-i18n="eventsPage.calBtn">Simpan Kalender</span>
+                  </a>
                 </div>
-
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-                >
-                  <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-
-                <a
-                  href={calendarUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-                >
-                  <span data-i18n="eventsPage.calBtn">Simpan Kalender</span>
-                </a>
               </div>
 
               <!-- Live Stage Occupancy Bar -->
@@ -306,49 +319,41 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             aria-label="Informasi Panggung Konser"
           >
             <div class="flex flex-wrap items-center gap-2">
-              {(event.lineup?.length || event.rundown?.length) ? (
-                <button
-                  type="button"
-                  data-stage-tab="lineup"
-                  role="tab"
-                  aria-selected="true"
-                  class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all bg-electric-magenta text-white shadow-sm cursor-pointer"
-                >
-                  Lineup &amp; Rundown
-                  {event.rundown && event.rundown.length > 0 && (
-                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-black/20 font-mono text-[10px]">{event.rundown.length}</span>
-                  )}
-                </button>
-              ) : null}
+              <button
+                type="button"
+                data-stage-tab="lineup"
+                role="tab"
+                aria-selected="true"
+                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all bg-electric-magenta text-white shadow-sm cursor-pointer"
+              >
+                Lineup &amp; Rundown
+                {event.rundown && event.rundown.length > 0 && (
+                  <span class="stage-tab-badge ml-1.5 px-1.5 py-0.5 rounded bg-black/20 text-white font-mono text-[10px]">{event.rundown.length}</span>
+                )}
+              </button>
 
               <button
                 type="button"
                 data-stage-tab="rules"
                 role="tab"
-                aria-selected={!(event.lineup?.length || event.rundown?.length) ? 'true' : 'false'}
-                class={`stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer ${
-                  !(event.lineup?.length || event.rundown?.length)
-                    ? 'bg-electric-magenta text-white shadow-sm'
-                    : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5'
-                }`}
+                aria-selected="false"
+                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
               >
                 Syarat &amp; Fasilitas
                 {event.rules && event.rules.length > 0 && (
-                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta font-mono text-[10px]">{event.rules.length}</span>
+                  <span class="stage-tab-badge ml-1.5 px-1.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta font-mono text-[10px]">{event.rules.length}</span>
                 )}
               </button>
 
-              {hasCoords && (
-                <button
-                  type="button"
-                  data-stage-tab="location"
-                  role="tab"
-                  aria-selected="false"
-                  class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
-                >
-                  Lokasi &amp; Peta Venue
-                </button>
-              )}
+              <button
+                type="button"
+                data-stage-tab="location"
+                role="tab"
+                aria-selected="false"
+                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
+              >
+                Lokasi &amp; Peta Venue
+              </button>
             </div>
 
             <a
@@ -361,18 +366,17 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           </div>
 
           <!-- Tab Panel 1: Lineup & Scalable Rundown -->
-          {(event.lineup?.length || event.rundown?.length) ? (
-            <div data-stage-panel="lineup" class="p-6 sm:p-8 space-y-8">
-              {event.lineup && event.lineup.length > 0 && (
-                <div>
-                  <div class="mb-5">
-                    <span data-i18n="eventDetail.lineupEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                      SUSUNAN PENGISI ACARA
-                    </span>
-                    <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
-                  </div>
+          <div data-stage-panel="lineup" class="p-6 sm:p-8 space-y-8">
+            <div>
+              <div class="mb-5">
+                <span data-i18n="eventDetail.lineupEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                  SUSUNAN PENGISI ACARA
+                </span>
+                <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
+              </div>
 
-                  {/* Headliner Spotlight (first 2 or role containing headliner) + Supporting Grid */}
+              {event.lineup && event.lineup.length > 0 ? (
+                <>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     {event.lineup.slice(0, 2).map((performer) => (
                       <div class="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-white dark:from-void-black dark:to-dark-plum border border-electric-magenta/40 flex items-center gap-4 group hover:border-electric-magenta transition-all shadow-sm dark:shadow-none">
@@ -407,23 +411,31 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                       ))}
                     </div>
                   )}
+                </>
+              ) : (
+                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                  Penyelenggara belum mencantumkan daftar lineup musisi secara rinci untuk acara ini. Pantau terus pembaruan line-up resmi dari promotor.
                 </div>
               )}
+            </div>
 
-              {event.rundown && event.rundown.length > 0 && (
-                <div class={event.lineup && event.lineup.length > 0 ? 'pt-7 border-t border-neutral-200 dark:border-white/10' : ''}>
-                  <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-                    <div>
-                      <span data-i18n="eventDetail.rundownEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                        JADWAL &amp; WAKTU ACARA
-                      </span>
-                      <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
-                      {event.rundown.length} SLOT ACARA
-                    </span>
-                  </div>
+            <div class="pt-7 border-t border-neutral-200 dark:border-white/10">
+              <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+                <div>
+                  <span data-i18n="eventDetail.rundownEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                    JADWAL &amp; WAKTU ACARA
+                  </span>
+                  <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
+                </div>
+                {event.rundown && event.rundown.length > 0 && (
+                  <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
+                    {event.rundown.length} SLOT ACARA
+                  </span>
+                )}
+              </div>
 
+              {event.rundown && event.rundown.length > 0 ? (
+                <>
                   <div id="rundown-timeline-list" class="relative pl-6 space-y-4 border-l-2 border-electric-magenta/30 ml-2">
                     {event.rundown.map((item, idx) => (
                       <div class={`rundown-item relative ${idx >= 4 ? 'hidden' : ''}`} data-rundown-extra={idx >= 4 ? '1' : undefined}>
@@ -452,30 +464,33 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                       Tampilkan Semua {event.rundown.length} Jadwal Rundown ▼
                     </button>
                   )}
+                </>
+              ) : (
+                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                  Penyelenggara belum mempublikasikan jadwal rundown panggung secara detail. Informasi jam buka gate dan susunan penampilan akan diumumkan menjelang hari H.
                 </div>
               )}
             </div>
-          ) : null}
+          </div>
 
           <!-- Tab Panel 2: Syarat & Ketentuan + Fasilitas Venue -->
-          <div
-            data-stage-panel="rules"
-            class={`p-6 sm:p-8 space-y-8 ${(event.lineup?.length || event.rundown?.length) ? 'hidden' : ''}`}
-          >
-            {event.rules && event.rules.length > 0 ? (
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                  <div>
-                    <span class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                      PRASYARAT &amp; KEAMANAN VENUE
-                    </span>
-                    <h2 data-i18n="eventDetail.rulesTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">SYARAT &amp; KETENTUAN MASUK VENUE</h2>
-                  </div>
+          <div data-stage-panel="rules" class="hidden p-6 sm:p-8 space-y-8">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                  <span class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                    PRASYARAT &amp; KEAMANAN VENUE
+                  </span>
+                  <h2 data-i18n="eventDetail.rulesTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">SYARAT &amp; KETENTUAN MASUK VENUE</h2>
+                </div>
+                {event.rules && event.rules.length > 0 && (
                   <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
                     {event.rules.length} ATURAN WAJIB
                   </span>
-                </div>
+                )}
+              </div>
 
+              {event.rules && event.rules.length > 0 ? (
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {event.rules.map((rule, idx) => (
                     <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex items-start gap-3 text-xs leading-relaxed">
@@ -486,19 +501,20 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                     </div>
                   ))}
                 </div>
-              </div>
-            ) : (
-              <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-muted-gray">
-                Bawa kartu identitas resmi (KTP/SIM/Kartu Pelajar) dan E-Ticket QR AFTERGLOW saat memasuki gerbang venue.
-              </div>
-            )}
+              ) : (
+                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                  Penyelenggara belum mencantumkan syarat khusus tambahan. Penonton tetap wajib membawa kartu identitas resmi (KTP/SIM/Kartu Pelajar) dan E-Ticket QR AFTERGLOW saat gate scanning.
+                </div>
+              )}
+            </div>
 
-            {event.facilities && event.facilities.length > 0 && (
-              <div class="pt-6 border-t border-neutral-200 dark:border-white/10">
-                <span data-i18n="eventDetail.facilitiesEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                  KENYAMANAN PENONTON
-                </span>
-                <h3 data-i18n="eventDetail.facilitiesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">FASILITAS VENUE GEDUNG</h3>
+            <div class="pt-6 border-t border-neutral-200 dark:border-white/10">
+              <span data-i18n="eventDetail.facilitiesEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                KENYAMANAN PENONTON
+              </span>
+              <h3 data-i18n="eventDetail.facilitiesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">FASILITAS VENUE GEDUNG</h3>
+
+              {event.facilities && event.facilities.length > 0 ? (
                 <div class="flex flex-wrap gap-2.5">
                   {event.facilities.map((fac) => (
                     <span class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs font-medium text-neutral-900 dark:text-soft-white flex items-center gap-2">
@@ -507,25 +523,31 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                     </span>
                   ))}
                 </div>
-              </div>
-            )}
+              ) : (
+                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                  Penyelenggara belum merinci daftar fasilitas gedung pada halaman ini.
+                </div>
+              )}
+            </div>
           </div>
 
           <!-- Tab Panel 3: Lokasi & Peta Venue -->
-          {hasCoords && (
-            <div data-stage-panel="location" class="hidden p-6 sm:p-8 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span data-i18n="eventDetail.venuePinLabel" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                    PIN LOKASI VENUE
-                  </span>
-                  <h2 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">{event.alamat}</h2>
-                </div>
+          <div data-stage-panel="location" class="hidden p-6 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span data-i18n="eventDetail.venuePinLabel" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                  PIN LOKASI VENUE
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">{event.alamat}</h2>
+              </div>
+              {hasCoords && (
                 <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">
                   {Number(event.lat).toFixed(4)}, {Number(event.lng).toFixed(4)}
                 </span>
-              </div>
+              )}
+            </div>
 
+            {hasCoords ? (
               <div class="rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/15">
                 <div
                   id="event-venue-map"
@@ -535,8 +557,23 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                   class="w-full h-72 bg-neutral-100 dark:bg-void-black"
                 ></div>
               </div>
-            </div>
-          )}
+            ) : (
+              <div class="p-6 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 space-y-3">
+                <p class="text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                  Penyelenggara belum menyematkan titik koordinat peta interaktif untuk venue ini. Gunakan tombol rute di bawah untuk membuka alamat di Google Maps.
+                </p>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
+                >
+                  <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -853,10 +890,73 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
   )}
 
   <Footer />
-</RootLayout>
+
+<script is:inline>
+  (function () {
+    if (window.__afterglowStageHubBound) return;
+    window.__afterglowStageHubBound = true;
+
+    document.addEventListener('click', function (e) {
+      var targetEl = e.target;
+      if (!(targetEl instanceof Element)) return;
+
+      var tabBtn = targetEl.closest('.stage-hub-tab');
+      if (tabBtn) {
+        e.preventDefault();
+        var targetTab = tabBtn.getAttribute('data-stage-tab');
+        if (!targetTab) return;
+
+        var allTabs = document.querySelectorAll('.stage-hub-tab');
+        allTabs.forEach(function (btn) {
+          var active = btn === tabBtn;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('bg-electric-magenta', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-neutral-600', !active);
+          btn.classList.toggle('dark:text-muted-gray', !active);
+          btn.classList.toggle('hover:bg-neutral-200/60', !active);
+          btn.classList.toggle('dark:hover:bg-white/5', !active);
+
+          var badge = btn.querySelector('.stage-tab-badge');
+          if (badge) {
+            badge.classList.toggle('bg-black/20', active);
+            badge.classList.toggle('text-white', active);
+            badge.classList.toggle('bg-electric-magenta/15', !active);
+            badge.classList.toggle('text-electric-magenta', !active);
+          }
+        });
+
+        document.querySelectorAll('[data-stage-panel]').forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.getAttribute('data-stage-panel') !== targetTab);
+        });
+
+        window.dispatchEvent(new CustomEvent('afterglow:stage-tab-change', { detail: { tab: targetTab } }));
+        return;
+      }
+
+      var expandBtn = targetEl.closest('#rundown-expand-btn');
+      if (expandBtn) {
+        e.preventDefault();
+        var isExpanded = expandBtn.getAttribute('data-expanded') === 'true';
+        var nextExpanded = !isExpanded;
+        expandBtn.setAttribute('data-expanded', String(nextExpanded));
+
+        document.querySelectorAll('[data-rundown-extra="1"]').forEach(function (item) {
+          item.classList.toggle('hidden', !nextExpanded);
+        });
+
+        var total = expandBtn.getAttribute('data-total-count') || '';
+        expandBtn.textContent = nextExpanded
+          ? 'Ringkas Jadwal Rundown ▲'
+          : 'Tampilkan Semua ' + total + ' Jadwal Rundown ▼';
+      }
+    });
+  })();
+</script>
 
 <script>
-  import { AttributionControl, Map as MapLibreMap, Marker, NavigationControl, type StyleSpecification } from 'maplibre-gl';
+  import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import { api, ApiError } from '../../lib/api';
   import { isAuthenticated } from '../../lib/auth';
@@ -925,82 +1025,57 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     const isPaused = arenaBox?.dataset.eventPaused === '1';
 
     let venueMap: MapLibreMap | null = null;
-    const mapContainer = document.getElementById('event-venue-map');
-    if (mapContainer) {
+    let venueMapLoading = false;
+    const ensureVenueMap = async () => {
+      if (venueMap) {
+        requestAnimationFrame(() => venueMap?.resize());
+        return;
+      }
+      if (venueMapLoading) return;
+      const mapContainer = document.getElementById('event-venue-map');
+      if (!mapContainer || mapContainer.offsetParent === null) return;
       const lat = Number(mapContainer.dataset.lat);
       const lng = Number(mapContainer.dataset.lng);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        const isDark = document.documentElement.classList.contains('dark');
-        try {
-          venueMap = new MapLibreMap({
-            container: mapContainer,
-            style: isDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE,
-            center: [lng, lat],
-            zoom: 14,
-            attributionControl: false,
-          });
-          venueMap.addControl(new AttributionControl({ compact: true }), 'bottom-right');
-          venueMap.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-          new Marker({ color: '#D14D91', draggable: false }).setLngLat([lng, lat]).addTo(venueMap);
-          let fallbackApplied = false;
-          venueMap.on('error', () => {
-            if (!fallbackApplied && venueMap) {
-              fallbackApplied = true;
-              venueMap.setStyle(OSM_RASTER_FALLBACK);
-            }
-          });
-        } catch (mapErr) {
-          console.warn('[Venue Map Init Error]:', mapErr);
-        }
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      venueMapLoading = true;
+      try {
+        const { AttributionControl, Map: MapLibreMapCtor, Marker, NavigationControl } = await import('maplibre-gl');
+        venueMap = new MapLibreMapCtor({
+          container: mapContainer,
+          style: isDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE,
+          center: [lng, lat],
+          zoom: 14,
+          attributionControl: false,
+        });
+        venueMap.addControl(new AttributionControl({ compact: true }), 'bottom-right');
+        venueMap.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+        new Marker({ color: '#D14D91', draggable: false }).setLngLat([lng, lat]).addTo(venueMap);
+        let fallbackApplied = false;
+        venueMap.on('error', () => {
+          if (!fallbackApplied && venueMap) {
+            fallbackApplied = true;
+            venueMap.setStyle(OSM_RASTER_FALLBACK);
+          }
+        });
+      } catch (mapErr) {
+        console.warn('[Venue Map Init Error]:', mapErr);
+      } finally {
+        venueMapLoading = false;
       }
-    }
+    };
 
-    // Stage Hub Tab Switcher (Lineup & Rundown / Syarat & Fasilitas / Lokasi Venue)
-    const hubTabs = document.querySelectorAll<HTMLButtonElement>('.stage-hub-tab');
-    const hubPanels = document.querySelectorAll<HTMLElement>('[data-stage-panel]');
-    hubTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const target = tab.dataset.stageTab;
-        if (!target) return;
+    // Initialize map immediately only if location panel is already visible
+    ensureVenueMap();
 
-        hubTabs.forEach((btn) => {
-          const active = btn === tab;
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
-          btn.classList.toggle('bg-electric-magenta', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-neutral-600', !active);
-          btn.classList.toggle('dark:text-muted-gray', !active);
-        });
-
-        hubPanels.forEach((panel) => {
-          panel.classList.toggle('hidden', panel.dataset.stagePanel !== target);
-        });
-
-        if (target === 'location' && venueMap) {
-          requestAnimationFrame(() => venueMap?.resize());
-        }
-      });
-    });
-
-    // Long Rundown Expand / Collapse Toggle
-    const rundownExpandBtn = document.getElementById('rundown-expand-btn') as HTMLButtonElement | null;
-    if (rundownExpandBtn) {
-      rundownExpandBtn.addEventListener('click', () => {
-        const isExpanded = rundownExpandBtn.dataset.expanded === 'true';
-        const nextExpanded = !isExpanded;
-        rundownExpandBtn.dataset.expanded = String(nextExpanded);
-
-        document.querySelectorAll<HTMLElement>('[data-rundown-extra="1"]').forEach((item) => {
-          item.classList.toggle('hidden', !nextExpanded);
-        });
-
-        const total = rundownExpandBtn.dataset.totalCount || '';
-        rundownExpandBtn.textContent = nextExpanded
-          ? 'Ringkas Jadwal Rundown ▲'
-          : `Tampilkan Semua ${total} Jadwal Rundown ▼`;
-      });
-    }
+    const onStageTabChange = (ev: Event) => {
+      const tab = (ev as CustomEvent<{ tab?: string }>).detail?.tab;
+      if (tab === 'location') {
+        requestAnimationFrame(ensureVenueMap);
+      }
+    };
+    window.addEventListener('afterglow:stage-tab-change', onStageTabChange);
 
     if (!arenaBox) {
       window.addEventListener('afterglow:langchange', syncDetailLocale);
@@ -1677,14 +1752,20 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     return () => {
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
+      window.removeEventListener('afterglow:stage-tab-change', onStageTabChange);
       if (presaleTimer) window.clearInterval(presaleTimer);
       if (venueMap) venueMap.remove();
     };
   }
 
   let warArenaCleanup: (() => void) | undefined;
-  document.addEventListener('astro:page-load', () => {
+  const mountWarArena = () => {
     if (warArenaCleanup) warArenaCleanup();
     warArenaCleanup = initWarArena();
-  });
+  };
+  document.addEventListener('astro:page-load', mountWarArena);
+  if (document.readyState !== 'loading' && !warArenaCleanup && document.querySelector('.stage-hub-tab')) {
+    mountWarArena();
+  }
 </script>
+</RootLayout>
