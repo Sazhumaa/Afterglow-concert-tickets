@@ -25,10 +25,19 @@ const RINGS: RingConfig[] = [
   { innerRatio: 0.76, outerRatio: 1.04, delayMs: 66, angleOffset: 0.42, wedgeCount: 6 },
 ];
 
-const CLOSE_DURATION_MS = 380;
-const OPEN_DURATION_MS = 480;
+const CLOSE_DURATION_MS = 534;
+const OPEN_DURATION_MS = 534;
 const MAX_STAGGER_MS = RINGS[RINGS.length - 1].delayMs;
-const SHUTTER_FILL = '#0B090B';
+const SHUTTER_FILL_LIGHT = '#0B090B';
+const SHUTTER_FILL_DARK = '#20151D';
+
+function isDarkMode(): boolean {
+  return document.documentElement.classList.contains('dark');
+}
+
+function getShutterFill(): string {
+  return isDarkMode() ? SHUTTER_FILL_DARK : SHUTTER_FILL_LIGHT;
+}
 
 let rafId: number | null = null;
 let settleTimeoutId: number | null = null;
@@ -126,6 +135,9 @@ function renderShutterFrame(
   const maxRadius = Math.hypot(cx, cy) + 8;
   const duration = mode === 'closing' ? CLOSE_DURATION_MS : OPEN_DURATION_MS;
 
+  const dark = isDarkMode();
+  const shutterFill = getShutterFill();
+
   for (let rIdx = 0; rIdx < RINGS.length; rIdx++) {
     const ring = RINGS[rIdx];
     const localT = clamp01((elapsedMs - ring.delayMs) / duration);
@@ -142,7 +154,7 @@ function renderShutterFrame(
     const ringRotation = rotationAngle + ring.angleOffset;
 
     // Batch all wedges of this ring into a single path + fill call
-    ctx.fillStyle = SHUTTER_FILL;
+    ctx.fillStyle = shutterFill;
     ctx.beginPath();
     for (let i = 0; i < ring.wedgeCount; i++) {
       const startAngle = ringRotation + i * sectorSpan;
@@ -164,8 +176,9 @@ function renderShutterFrame(
     // Batch active magenta leading-edge lines into a single stroke call
     if (coverage > 0.02 && coverage < 0.985) {
       const edgeFade = Math.sin(coverage * Math.PI);
-      ctx.strokeStyle = `rgba(209, 77, 145, ${(0.45 * edgeFade).toFixed(3)})`;
-      ctx.lineWidth = 1.25;
+      const edgeAlpha = (dark ? 0.65 : 0.45) * edgeFade;
+      ctx.strokeStyle = `rgba(209, 77, 145, ${edgeAlpha.toFixed(3)})`;
+      ctx.lineWidth = dark ? 1.5 : 1.25;
       ctx.beginPath();
       for (let i = 0; i < ring.wedgeCount; i++) {
         const startAngle = ringRotation + i * sectorSpan;
@@ -181,8 +194,8 @@ function renderShutterFrame(
       const lineAlpha = Math.min(coverage * 1.25, 1);
       ctx.strokeStyle =
         rIdx === 2
-          ? `rgba(209, 77, 145, ${(0.22 * lineAlpha).toFixed(3)})`
-          : `rgba(248, 240, 245, ${(0.08 * lineAlpha).toFixed(3)})`;
+          ? `rgba(209, 77, 145, ${((dark ? 0.36 : 0.22) * lineAlpha).toFixed(3)})`
+          : `rgba(248, 240, 245, ${((dark ? 0.14 : 0.08) * lineAlpha).toFixed(3)})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
@@ -345,7 +358,7 @@ function playShutterOpen(): void {
 
 const INTRO_SPIRAL_BANDS = 18;
 const INTRO_SPIRAL_ARMS = 2;
-const INTRO_SPIRAL_DURATION_MS = 760;
+const INTRO_SPIRAL_DURATION_MS = 1200;
 
 function renderSpiralIntroFrame(
   ctx: CanvasRenderingContext2D,
@@ -361,8 +374,8 @@ function renderSpiralIntroFrame(
   const maxRadius = Math.hypot(cx, cy) + 12;
   const sectorSpan = (Math.PI * 2) / INTRO_SPIRAL_ARMS;
 
-  // 1. Unwinding 2-arm Void Black spiral mask (center-outward stagger + radial twist)
-  ctx.fillStyle = SHUTTER_FILL;
+  // 1. Unwinding 2-arm spiral mask (center-outward stagger + radial twist)
+  ctx.fillStyle = getShutterFill();
   for (let b = 0; b < INTRO_SPIRAL_BANDS; b++) {
     const ratio0 = b / INTRO_SPIRAL_BANDS;
     const ratio1 = (b + 1) / INTRO_SPIRAL_BANDS;

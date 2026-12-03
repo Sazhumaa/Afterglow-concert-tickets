@@ -116,141 +116,62 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       </div>
     </div>
   ) : (
-    <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto w-full">
-      <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-muted-gray mb-8">
-        <a href="/" data-i18n="eventDetail.crumbHome" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">HOME</a>
-        <span>/</span>
-        <a href="/events" data-i18n="eventDetail.crumbConcerts" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">KONSER</a>
-        <span>/</span>
-        <span class="text-electric-magenta truncate max-w-[200px] sm:max-w-md">{event.nama_event}</span>
-      </nav>
+    <div class="relative pb-24 w-full">
+      <!-- 1. RECTANGULAR STAGE BANNER CONTAINER (Full-Width, No Card Frame, No Ticket Prices) -->
+      <section class="relative w-full overflow-hidden border-b border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-void-black pt-28 pb-10 sm:pb-12">
+        <!-- Ambient Poster Backdrop & Stage Light Wash -->
+        {event.poster_url && (
+          <img
+            src={event.poster_url}
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-15 dark:opacity-25 blur-2xl scale-110 pointer-events-none select-none"
+          />
+        )}
+        <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F9]/85 via-[#FAF7F9]/90 to-[#FAF7F9] dark:from-void-black/75 dark:via-void-black/85 dark:to-void-black pointer-events-none"></div>
+        <div class="absolute inset-0 stage-light-beam pointer-events-none"></div>
 
-      <!-- Main Hero Split (Left: Stage Poster Art, Right: Details & War Arena) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        <!-- LEFT COLUMN: Concert Artwork, Venue Pin & Quick Info (5 cols) -->
-        <div class="lg:col-span-5 flex flex-col gap-6">
-          <div class="relative w-full aspect-[4/5] rounded-3xl overflow-hidden bg-void-black border border-neutral-200 dark:border-white/15 shadow-2xl group">
-            <img
-              src={event.poster_url || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80'}
-              alt={event.nama_event}
-              class="w-full h-full object-cover object-center filter brightness-95 contrast-105 group-hover:scale-105 transition-transform duration-700"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-dark-plum via-transparent to-transparent"></div>
+        <!-- Subtle Background Ghost Typography -->
+        <div
+          class="ghost-text absolute -bottom-5 right-4 text-[82px] sm:text-[130px] lg:text-[175px] leading-none opacity-80"
+          aria-hidden="true"
+        >
+          {event.nama_event.split(':')[0].slice(0, 18)}
+        </div>
 
-            <!-- Availability Tag -->
-            <div class="absolute top-5 right-5">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+          <!-- Top Bar: Breadcrumb + Availability & Wishlist -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
+            <nav class="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-muted-gray">
+              <a href="/" data-i18n="eventDetail.crumbHome" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">HOME</a>
+              <span>/</span>
+              <a href="/events" data-i18n="eventDetail.crumbConcerts" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">KONSER</a>
+              <span>/</span>
+              <span class="text-electric-magenta truncate max-w-[180px] sm:max-w-md">{event.nama_event}</span>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
               {isSoldOut ? (
-                <span data-i18n="eventDetail.statusSoldOut" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
+                <span data-i18n="eventDetail.statusSoldOut" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
                   HABIS TERJUAL
                 </span>
               ) : isPaused ? (
-                <span data-i18n="eventDetail.statusPaused" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 shadow-lg">
+                <span data-i18n="eventDetail.statusPaused" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 shadow-lg">
                   PENJUALAN DIJEDA
                 </span>
               ) : (
-                <span data-i18n="eventDetail.statusAvailable" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow">
+                <span data-i18n="eventDetail.statusAvailable" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow">
                   TIKET TERSEDIA
                 </span>
               )}
-            </div>
 
-            <!-- Organizer Badge (Clickable -> Public Promoter Page) -->
-            <div class="absolute top-5 left-5">
-              <a
-                href={promoterHref}
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold tracking-wider uppercase bg-void-black/85 backdrop-blur-md text-soft-white border border-white/15 hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-              >
-                <span data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}>{event.organization_name || 'Promotor Resmi'}</span>
-                <span aria-hidden="true">-&gt;</span>
-              </a>
-            </div>
-
-            <!-- Bottom Poster Text Overlay -->
-            <div class="absolute bottom-6 left-6 right-6">
-              <span data-i18n="eventDetail.headlineArtist" class="text-xs font-mono text-electric-magenta uppercase tracking-wider block mb-1">HEADLINE ARTIST</span>
-              <p class="font-display text-3xl text-soft-white leading-tight drop-shadow-md">
-                {event.artis}
-              </p>
-            </div>
-          </div>
-
-          <!-- Smart Action Buttons: Google Maps & Calendar -->
-          <div class="grid grid-cols-2 gap-3">
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta shadow-sm dark:shadow-none transition-all"
-            >
-              <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
-            </a>
-
-            <a
-              href={calendarUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta shadow-sm dark:shadow-none transition-all"
-            >
-              <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span data-i18n="eventsPage.calBtn">Simpan Kalender</span>
-            </a>
-          </div>
-
-          {hasCoords && (
-            <div class="rounded-2xl overflow-hidden bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-              <div class="px-4 py-2.5 border-b border-neutral-200 dark:border-white/10 flex items-center justify-between text-[11px] font-mono">
-                <span data-i18n="eventDetail.venuePinLabel" class="uppercase tracking-wider font-bold text-neutral-700 dark:text-soft-white">PIN LOKASI VENUE</span>
-                <span class="text-neutral-500 dark:text-muted-gray">{Number(event.lat).toFixed(4)}, {Number(event.lng).toFixed(4)}</span>
-              </div>
-              <div
-                id="event-venue-map"
-                data-lat={String(event.lat)}
-                data-lng={String(event.lng)}
-                data-venue={event.alamat}
-                class="w-full h-56 bg-neutral-100 dark:bg-void-black"
-              ></div>
-            </div>
-          )}
-        </div>
-
-        <!-- RIGHT COLUMN: Concert Info & Ticket Selection (7 cols) -->
-        <div class="lg:col-span-7 flex flex-col gap-8">
-          <div>
-            <div class="flex items-start justify-between gap-4 mb-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-2 mb-2">
-                  <span data-i18n="eventsPage.detailBadge" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase">
-                    KONSER MUSIK LIVE // RESMI
-                  </span>
-                  {event.genre && (
-                    <span class="px-2 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta text-[10px] font-mono font-bold uppercase">
-                      {event.genre}
-                    </span>
-                  )}
-                  {event.kota && (
-                    <span class="px-2 py-0.5 rounded bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white text-[10px] font-mono font-bold uppercase">
-                      {event.kota}
-                    </span>
-                  )}
-                </div>
-                <h1 class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide leading-tight">
-                  {event.nama_event}
-                </h1>
-              </div>
               <button
                 type="button"
                 id="detail-bookmark-btn"
                 data-event-id={event.id}
                 data-i18n-aria="eventDetail.wishlistAria"
                 aria-label="Simpan ke Wishlist"
-                class="shrink-0 mt-1 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-xs font-semibold text-neutral-900 dark:text-soft-white shadow-sm dark:shadow-none hover:border-electric-magenta hover:text-electric-magenta transition-all"
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 text-xs font-semibold text-neutral-900 dark:text-soft-white shadow-sm dark:shadow-none hover:border-electric-magenta hover:text-electric-magenta transition-all"
               >
                 <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -258,100 +179,417 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 <span id="detail-bookmark-label" data-i18n="eventDetail.saveBtn">Simpan</span>
               </button>
             </div>
+          </div>
 
-            <!-- Date & Venue Highlights -->
-            <div class="flex flex-wrap items-center gap-4 text-sm text-neutral-600 dark:text-muted-gray mt-4 mb-6">
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span data-i18n-date={event.tanggal_mulai} class="text-neutral-900 dark:text-soft-white font-medium">{formatDateIndo(event.tanggal_mulai)}</span>
-              </div>
-              <span>•</span>
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                </svg>
-                <span class="text-neutral-900 dark:text-soft-white font-medium">{event.alamat}</span>
-              </div>
-              {event.organizer_id && (
-                <>
-                  <span>•</span>
+          <!-- Rectangular Banner Split: Editorial Artwork Strip + Stage Identity -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Rectangular Poster Frame (4 cols) -->
+            <div class="lg:col-span-4">
+              <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-[5/4] overflow-hidden bg-void-black border border-neutral-200 dark:border-white/15 shadow-2xl group">
+                <img
+                  src={event.poster_url || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80'}
+                  alt={event.nama_event}
+                  class="w-full h-full object-cover object-center filter brightness-95 contrast-105 group-hover:scale-105 transition-transform duration-700"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-void-black/90 via-void-black/25 to-transparent"></div>
+
+                <div class="absolute top-3.5 left-3.5">
                   <a
                     href={promoterHref}
-                    data-promoter-name={event.organization_name || `ID #${event.organizer_id}`}
-                    class="text-xs font-mono text-electric-magenta hover:underline font-semibold"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase bg-void-black/85 backdrop-blur-md text-soft-white border border-white/15 hover:border-electric-magenta hover:text-electric-magenta transition-colors"
                   >
-                    Promotor: {event.organization_name || `ID #${event.organizer_id}`}
+                    <span data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}>{event.organization_name || 'Promotor Resmi'}</span>
+                    <span aria-hidden="true">-&gt;</span>
                   </a>
-                </>
-              )}
+                </div>
+
+                <div class="absolute bottom-4 left-4 right-4">
+                  <span data-i18n="eventDetail.headlineArtist" class="text-[10px] font-mono text-electric-magenta uppercase tracking-wider block mb-0.5">HEADLINE ARTIST</span>
+                  <p class="font-display text-2xl sm:text-3xl text-soft-white leading-tight drop-shadow-md">
+                    {event.artis}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray leading-relaxed mb-6">
-              {event.deskripsi}
-            </p>
+            <!-- Banner Info (8 cols) -->
+            <div class="lg:col-span-8 space-y-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span data-i18n="eventsPage.detailBadge" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase">
+                  KONSER MUSIK LIVE // RESMI
+                </span>
+                {event.genre && (
+                  <span class="px-2 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta text-[10px] font-mono font-bold uppercase">
+                    {event.genre}
+                  </span>
+                )}
+                {event.kota && (
+                  <span class="px-2 py-0.5 rounded bg-neutral-200/80 dark:bg-white/10 text-neutral-700 dark:text-soft-white text-[10px] font-mono font-bold uppercase">
+                    {event.kota}
+                  </span>
+                )}
+              </div>
 
-            <!-- Venue Physical Occupancy Gauge -->
-            <div class="p-4 rounded-2xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none mb-8">
-              <div class="flex items-center justify-between text-xs font-mono mb-2">
-                <span data-i18n="eventDetail.occupancyLabel" class="text-neutral-500 dark:text-muted-gray uppercase">Okupansi Venue & Kuota Panggung:</span>
-                <span data-occupancy-pct={String(occupancyPct)} class="text-electric-magenta font-bold">{occupancyPct}% Terisi</span>
+              <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]">
+                {event.nama_event}
+              </h1>
+
+              <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray leading-relaxed max-w-3xl">
+                {event.deskripsi}
+              </p>
+
+              <!-- Meta Chips & Quick Links -->
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div class="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white font-medium">
+                  <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai)}</span>
+                </div>
+
+                <div class="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white font-medium">
+                  <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  </svg>
+                  <span>{event.alamat}</span>
+                </div>
+
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                >
+                  <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+
+                <a
+                  href={calendarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/10 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                >
+                  <span data-i18n="eventsPage.calBtn">Simpan Kalender</span>
+                </a>
               </div>
-              <div class="w-full h-2 rounded-full bg-neutral-200 dark:bg-void-black overflow-hidden">
-                <div
-                  class="h-full bg-gradient-to-r from-electric-magenta to-deep-magenta rounded-full transition-all duration-1000"
-                  style={`width: ${occupancyPct}%;`}
-                ></div>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-neutral-600 dark:text-muted-gray mt-2">
-                <span><span data-i18n="eventDetail.venueCapacity">Kapasitas Gedung:</span> <strong data-audience-count={venueCapacity.toLocaleString('id-ID')}>{venueCapacity.toLocaleString('id-ID')} Penonton</strong></span>
-                <span><span data-i18n="eventDetail.remainingQuota">Sisa Kuota:</span> <strong data-ticket-quota={String(event.available_quota)}>{event.available_quota} Tiket</strong></span>
+
+              <!-- Live Stage Occupancy Bar -->
+              <div class="max-w-2xl pt-1">
+                <div class="flex items-center justify-between text-xs font-mono mb-1.5">
+                  <span data-i18n="eventDetail.occupancyLabel" class="text-neutral-500 dark:text-muted-gray uppercase">Okupansi Venue &amp; Kuota Panggung:</span>
+                  <span data-occupancy-pct={String(occupancyPct)} class="text-electric-magenta font-bold">{occupancyPct}% Terisi</span>
+                </div>
+                <div class="w-full h-2 bg-neutral-200 dark:bg-white/10 overflow-hidden">
+                  <div
+                    class="h-full bg-gradient-to-r from-electric-magenta to-deep-magenta transition-all duration-1000"
+                    style={`width: ${occupancyPct}%;`}
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-neutral-600 dark:text-muted-gray mt-1.5 font-mono">
+                  <span><span data-i18n="eventDetail.venueCapacity">Kapasitas Gedung:</span> <strong data-audience-count={venueCapacity.toLocaleString('id-ID')}>{venueCapacity.toLocaleString('id-ID')} Penonton</strong></span>
+                  <span><span data-i18n="eventDetail.remainingQuota">Sisa Kuota:</span> <strong data-ticket-quota={String(event.available_quota)}>{event.available_quota} Tiket</strong></span>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <!-- ============================================== -->
-          <!-- WAR TIKET ARENA: MULTI-TIER QUANTITY CART      -->
-          <!-- ============================================== -->
+      <!-- 2. STAGE EXPERIENCE HUB (Lineup, Rundown, Syarat & Fasilitas, Lokasi) BEFORE Ticket Prices -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 mt-10">
+        <div class="rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-lg overflow-hidden">
+          <!-- Hub Tab Navigation -->
           <div
-            id="war-arena-box"
-            data-event-id={event.id}
-            data-event-paused={isPaused ? '1' : '0'}
-            class="rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-6 sm:p-8 backdrop-blur-xl shadow-xl"
+            class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-void-black/60"
+            role="tablist"
+            aria-label="Informasi Panggung Konser"
           >
-            <div class="flex items-center justify-between mb-6 pb-4 border-b border-neutral-200 dark:border-white/10">
-              <div>
-                <h2 data-i18n="eventDetail.chooseCatTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">PILIH KATEGORI TIKET</h2>
-                <p data-i18n="eventDetail.chooseCatDesc" class="text-xs text-neutral-600 dark:text-muted-gray">Atur jumlah tiket tiap kelas dalam satu checkout sekaligus.</p>
-              </div>
-              <span data-i18n="eventDetail.transparentFee" class="px-2.5 py-1 rounded bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[10px] font-bold">
-                BIAYA TRANSPARAN 5%
-              </span>
+            <div class="flex flex-wrap items-center gap-2">
+              {(event.lineup?.length || event.rundown?.length) ? (
+                <button
+                  type="button"
+                  data-stage-tab="lineup"
+                  role="tab"
+                  aria-selected="true"
+                  class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all bg-electric-magenta text-white shadow-sm cursor-pointer"
+                >
+                  Lineup &amp; Rundown
+                  {event.rundown && event.rundown.length > 0 && (
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-black/20 font-mono text-[10px]">{event.rundown.length}</span>
+                  )}
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                data-stage-tab="rules"
+                role="tab"
+                aria-selected={!(event.lineup?.length || event.rundown?.length) ? 'true' : 'false'}
+                class={`stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer ${
+                  !(event.lineup?.length || event.rundown?.length)
+                    ? 'bg-electric-magenta text-white shadow-sm'
+                    : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5'
+                }`}
+              >
+                Syarat &amp; Fasilitas
+                {event.rules && event.rules.length > 0 && (
+                  <span class="ml-1.5 px-1.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta font-mono text-[10px]">{event.rules.length}</span>
+                )}
+              </button>
+
+              {hasCoords && (
+                <button
+                  type="button"
+                  data-stage-tab="location"
+                  role="tab"
+                  aria-selected="false"
+                  class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
+                >
+                  Lokasi &amp; Peta Venue
+                </button>
+              )}
             </div>
 
-            {isPaused && (
-              <div class="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
-                <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
-                  PENJUALAN TIKET DIJEDA SEMENTARA
-                </span>
-                <p data-i18n="eventDetail.pausedDesc" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                  Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.
-                </p>
+            <a
+              href="#war-arena-box"
+              class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-electric-magenta hover:underline"
+            >
+              <span>Langsung Pilih Pass</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+
+          <!-- Tab Panel 1: Lineup & Scalable Rundown -->
+          {(event.lineup?.length || event.rundown?.length) ? (
+            <div data-stage-panel="lineup" class="p-6 sm:p-8 space-y-8">
+              {event.lineup && event.lineup.length > 0 && (
+                <div>
+                  <div class="mb-5">
+                    <span data-i18n="eventDetail.lineupEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                      SUSUNAN PENGISI ACARA
+                    </span>
+                    <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
+                  </div>
+
+                  {/* Headliner Spotlight (first 2 or role containing headliner) + Supporting Grid */}
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    {event.lineup.slice(0, 2).map((performer) => (
+                      <div class="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-white dark:from-void-black dark:to-dark-plum border border-electric-magenta/40 flex items-center gap-4 group hover:border-electric-magenta transition-all shadow-sm dark:shadow-none">
+                        <div class="w-16 h-16 rounded-2xl bg-electric-magenta text-white flex items-center justify-center font-display text-3xl shrink-0 shadow-magenta-glow group-hover:scale-105 transition-transform">
+                          {performer.name.replace(/^\./, '').charAt(0)}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <span class="inline-block text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta uppercase">
+                            {performer.role || 'Headliner'}
+                          </span>
+                          <h3 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white mt-1 truncate">{performer.name}</h3>
+                          <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-xs font-mono text-neutral-600 dark:text-muted-gray">
+                            {performer.time || 'Waktu TBA'}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {event.lineup.length > 2 && (
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                      {event.lineup.slice(2).map((performer) => (
+                        <div class="p-4 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/50 transition-all">
+                          <span class="text-[10px] font-mono font-bold text-electric-magenta uppercase block">
+                            {performer.role || 'Artist'}
+                          </span>
+                          <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white mt-0.5 truncate">{performer.name}</h4>
+                          <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray mt-1">
+                            {performer.time || 'Waktu TBA'}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {event.rundown && event.rundown.length > 0 && (
+                <div class={event.lineup && event.lineup.length > 0 ? 'pt-7 border-t border-neutral-200 dark:border-white/10' : ''}>
+                  <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+                    <div>
+                      <span data-i18n="eventDetail.rundownEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                        JADWAL &amp; WAKTU ACARA
+                      </span>
+                      <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
+                      {event.rundown.length} SLOT ACARA
+                    </span>
+                  </div>
+
+                  <div id="rundown-timeline-list" class="relative pl-6 space-y-4 border-l-2 border-electric-magenta/30 ml-2">
+                    {event.rundown.map((item, idx) => (
+                      <div class={`rundown-item relative ${idx >= 4 ? 'hidden' : ''}`} data-rundown-extra={idx >= 4 ? '1' : undefined}>
+                        <span class="w-3 h-3 rounded-full bg-electric-magenta ring-4 ring-white dark:ring-dark-plum absolute -left-[31px] top-1.5"></span>
+                        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/55 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-3">
+                          <span class="px-3 py-1 rounded-lg bg-white dark:bg-dark-plum border border-electric-magenta/40 text-electric-magenta font-mono text-xs font-bold shrink-0 w-fit">
+                            {item.time}
+                          </span>
+                          <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white">{item.title}</h4>
+                            <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">{item.description}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {event.rundown.length > 4 && (
+                    <button
+                      type="button"
+                      id="rundown-expand-btn"
+                      data-total-count={String(event.rundown.length)}
+                      data-expanded="false"
+                      class="mt-5 w-full py-2.5 px-4 rounded-xl border border-neutral-200 dark:border-white/15 bg-neutral-50 dark:bg-void-black/60 hover:border-electric-magenta text-xs font-mono font-bold text-electric-magenta transition-colors cursor-pointer"
+                    >
+                      Tampilkan Semua {event.rundown.length} Jadwal Rundown ▼
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          <!-- Tab Panel 2: Syarat & Ketentuan + Fasilitas Venue -->
+          <div
+            data-stage-panel="rules"
+            class={`p-6 sm:p-8 space-y-8 ${(event.lineup?.length || event.rundown?.length) ? 'hidden' : ''}`}
+          >
+            {event.rules && event.rules.length > 0 ? (
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div>
+                    <span class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                      PRASYARAT &amp; KEAMANAN VENUE
+                    </span>
+                    <h2 data-i18n="eventDetail.rulesTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">SYARAT &amp; KETENTUAN MASUK VENUE</h2>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
+                    {event.rules.length} ATURAN WAJIB
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {event.rules.map((rule, idx) => (
+                    <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex items-start gap-3 text-xs leading-relaxed">
+                      <span class="font-mono font-bold text-electric-magenta shrink-0 px-2 py-0.5 rounded bg-electric-magenta/10">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span class="text-neutral-700 dark:text-muted-gray">{rule}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-muted-gray">
+                Bawa kartu identitas resmi (KTP/SIM/Kartu Pelajar) dan E-Ticket QR AFTERGLOW saat memasuki gerbang venue.
               </div>
             )}
 
-            <!-- Interactive Stage Zone Map (Pure SVG) -->
+            {event.facilities && event.facilities.length > 0 && (
+              <div class="pt-6 border-t border-neutral-200 dark:border-white/10">
+                <span data-i18n="eventDetail.facilitiesEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                  KENYAMANAN PENONTON
+                </span>
+                <h3 data-i18n="eventDetail.facilitiesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">FASILITAS VENUE GEDUNG</h3>
+                <div class="flex flex-wrap gap-2.5">
+                  {event.facilities.map((fac) => (
+                    <span class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs font-medium text-neutral-900 dark:text-soft-white flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-electric-magenta"></span>
+                      <span>{fac}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <!-- Tab Panel 3: Lokasi & Peta Venue -->
+          {hasCoords && (
+            <div data-stage-panel="location" class="hidden p-6 sm:p-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span data-i18n="eventDetail.venuePinLabel" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+                    PIN LOKASI VENUE
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">{event.alamat}</h2>
+                </div>
+                <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">
+                  {Number(event.lat).toFixed(4)}, {Number(event.lng).toFixed(4)}
+                </span>
+              </div>
+
+              <div class="rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/15">
+                <div
+                  id="event-venue-map"
+                  data-lat={String(event.lat)}
+                  data-lng={String(event.lng)}
+                  data-venue={event.alamat}
+                  class="w-full h-72 bg-neutral-100 dark:bg-void-black"
+                ></div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- 3. WAR TIKET ARENA: PASS SELECTION + STICKY CHECKOUT DOCK        -->
+      <!-- Placed AFTER Lineup/Rundown/Rules so user sees stage info first  -->
+      <!-- ================================================================ -->
+      <section
+        id="war-arena-box"
+        data-event-id={event.id}
+        data-event-paused={isPaused ? '1' : '0'}
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 mt-12 scroll-mt-24"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <span class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
+              TICKET PASS SELECTION
+            </span>
+            <h2 data-i18n="eventDetail.chooseCatTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">
+              PILIH KATEGORI TIKET
+            </h2>
+            <p data-i18n="eventDetail.chooseCatDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">
+              Atur jumlah tiket tiap kelas dalam satu checkout sekaligus.
+            </p>
+          </div>
+          <span data-i18n="eventDetail.transparentFee" class="px-3 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[11px] font-bold">
+            BIAYA TRANSPARAN 5%
+          </span>
+        </div>
+
+        {isPaused && (
+          <div class="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
+            <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
+              PENJUALAN TIKET DIJEDA SEMENTARA
+            </span>
+            <p data-i18n="eventDetail.pausedDesc" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+              Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.
+            </p>
+          </div>
+        )}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- LEFT COLUMN (7 cols): Optional Zone Map + Ticket-Stub Pass Cards -->
+          <div class="lg:col-span-7 space-y-5">
             <VenueZoneMap preset={event.venue_layout_preset} categories={mappedCategories} />
 
-            <!-- Multi-Tier Category Options List -->
-            <div class="space-y-4 mb-6" id="ticket-categories-list">
+            <div class="space-y-4" id="ticket-categories-list">
               {mappedCategories.map((cat) => {
                 const initialQty = cat.isDefaultSelected && !isPaused ? 1 : 0;
                 const maxAllowed = Math.max(0, Math.min(cat.maxLimit, Number(cat.kuota_tersedia || 0)));
                 return (
                   <div
-                    class={`category-card p-4 sm:p-5 rounded-2xl border transition-all ${
+                    class={`category-card relative p-5 sm:p-6 rounded-2xl border transition-all ${
                       cat.isCatSoldOut || cat.isEnded
                         ? 'opacity-60 bg-neutral-100 dark:bg-void-black/40 border-neutral-200 dark:border-white/5'
                         : cat.isUpcoming
@@ -372,9 +610,13 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                     data-sale-state={cat.saleState}
                     data-zone-code={cat.zone_code || ''}
                   >
+                    {/* Ticket-Stub Left & Right Notches */}
+                    <span aria-hidden="true" class="hidden sm:block absolute top-1/2 -left-2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border-r border-neutral-200 dark:border-white/15"></span>
+                    <span aria-hidden="true" class="hidden sm:block absolute top-1/2 -right-2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border-l border-neutral-200 dark:border-white/15"></span>
+
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div class="flex-1">
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <div class="flex-1 sm:pr-5 sm:border-r sm:border-dashed border-neutral-200 dark:border-white/15">
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
                           <span class="w-2.5 h-2.5 rounded-full cat-indicator bg-electric-magenta"></span>
                           <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">{cat.nama_kategori}</h3>
                           {cat.isCatSoldOut ? (
@@ -399,10 +641,11 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                         <span
                           data-cat-limit-label={String(cat.maxLimit)}
                           data-cat-price-formatted={formatRupiah(cat.harga)}
-                          class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray mt-1 inline-block"
+                          class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray mt-1.5 inline-block"
                         >
                           Maks {cat.maxLimit} tiket / akun • {formatRupiah(cat.harga)} / tiket
                         </span>
+
                         {cat.isUpcoming && cat.sales_start_at && (
                           <div
                             data-presale-countdown={cat.sales_start_at}
@@ -414,6 +657,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                             <strong class="presale-clock tabular-nums tracking-wider">--:--:--</strong>
                           </div>
                         )}
+
                         {cat.isCatSoldOut && event.status !== 'selesai' && event.status !== 'dibatalkan' && (
                           <div class="mt-2.5 flex flex-wrap items-center gap-2">
                             <button
@@ -431,17 +675,15 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                         )}
                       </div>
 
-                      <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
-                        <div class="text-left sm:text-right">
-                          <span class="font-display text-2xl text-neutral-950 dark:text-soft-white block">
-                            {formatRupiah(cat.harga)}
-                          </span>
-                        </div>
+                      <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0 sm:pl-2">
+                        <span class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">
+                          {formatRupiah(cat.harga)}
+                        </span>
 
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2 p-1 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/15">
                           <button
                             type="button"
-                            class="cat-qty-minus w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold flex items-center justify-center hover:border-electric-magenta active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
+                            class="cat-qty-minus w-8 h-8 rounded-lg font-bold text-neutral-900 dark:text-soft-white flex items-center justify-center hover:bg-electric-magenta hover:text-white active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
                             data-cat-id={cat.id}
                             disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
                             aria-label={`Kurangi jumlah ${cat.nama_kategori}`}
@@ -456,7 +698,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                           </span>
                           <button
                             type="button"
-                            class="cat-qty-plus w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold flex items-center justify-center hover:border-electric-magenta active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
+                            class="cat-qty-plus w-8 h-8 rounded-lg font-bold text-neutral-900 dark:text-soft-white flex items-center justify-center hover:bg-electric-magenta hover:text-white active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
                             data-cat-id={cat.id}
                             disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
                             aria-label={`Tambah jumlah ${cat.nama_kategori}`}
@@ -470,212 +712,143 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 );
               })}
             </div>
-
-            <!-- Selected Cart Items Breakdown -->
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 mb-6">
-              <div class="flex items-center justify-between text-xs font-mono mb-2">
-                <span data-i18n="eventDetail.summaryTitle" class="font-bold text-neutral-950 dark:text-soft-white uppercase">Ringkasan Pilihan Tiket</span>
-                <span id="summary-total-qty" class="text-electric-magenta font-bold">0 Tiket</span>
-              </div>
-              <div id="selected-items-breakdown" class="space-y-1.5 text-xs text-neutral-600 dark:text-muted-gray">
-                <span>Pilih minimal 1 tiket dari kategori di atas.</span>
-              </div>
-            </div>
-
-            <!-- Voucher Promo Preview Input -->
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 mb-6">
-              <label for="detail-voucher-input" data-i18n="eventDetail.voucherLabel" class="text-xs font-bold text-neutral-950 dark:text-soft-white block mb-2">
-                Punya Kode Voucher Konser?
-              </label>
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  id="detail-voucher-input"
-                  data-i18n-placeholder="eventDetail.voucherPlaceholder"
-                  placeholder="MASUKKAN KODE VOUCHER"
-                  class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono uppercase text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta"
-                />
-                <button
-                  type="button"
-                  id="detail-voucher-btn"
-                  data-i18n="eventDetail.voucherApply"
-                  disabled={isPaused}
-                  class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-white dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40"
-                >
-                  Pakai
-                </button>
-                <button
-                  type="button"
-                  id="detail-voucher-clear"
-                  data-i18n="eventDetail.voucherClear"
-                  class="hidden px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
-                >
-                  Hapus
-                </button>
-              </div>
-              <p id="detail-voucher-msg" class="hidden text-[11px] font-mono mt-2"></p>
-            </div>
-
-            <!-- Price Summary (Transparent 5% Fee Breakdown) -->
-            <div class="space-y-2 py-4 border-t border-b border-neutral-200 dark:border-white/10 text-xs font-mono mb-6">
-              <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                <span data-i18n="eventDetail.subtotalLabel">Subtotal Tiket:</span>
-                <span id="summary-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-              </div>
-              <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
-                <span><span data-i18n="eventDetail.discountLabel">Diskon Voucher</span> (<span id="summary-discount-code"></span>):</span>
-                <span id="summary-discount">-Rp 0</span>
-              </div>
-              <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                <span data-i18n="eventDetail.feeLabel">Platform &amp; Convenience Fee (5%):</span>
-                <span id="summary-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-              </div>
-              <div class="flex justify-between text-sm font-bold pt-2 border-t border-neutral-200 dark:border-white/10">
-                <span data-i18n="eventDetail.grandTotalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Tagihan Lunas:</span>
-                <span id="summary-grand-total" class="font-display text-2xl text-electric-magenta">Rp 0</span>
-              </div>
-            </div>
-
-            <!-- Inline Checkout Error & Pending Conflict Resolution -->
-            <div id="checkout-error-box" class="hidden mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono"></div>
-
-            <div id="pending-order-conflict-box" class="hidden mb-5 p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <div>
-                  <span data-i18n="eventDetail.conflictBadge" class="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300 font-bold block">
-                    Order Aktif Masih Berlangsung
-                  </span>
-                  <p id="conflict-order-text" data-i18n="eventDetail.conflictDefault" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
-                    Kamu masih memiliki order pending untuk konser ini. Selesaikan atau batalkan sebelum membuat order baru.
-                  </p>
-                </div>
-                <span id="conflict-order-code" class="px-2.5 py-1 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-bold shrink-0"></span>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <a
-                  id="conflict-continue-btn"
-                  href="/account?tab=orders"
-                  data-i18n="eventDetail.conflictContinue"
-                  class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-void-black text-xs font-bold uppercase tracking-wider transition-all"
-                >
-                  Lanjutkan Pembayaran
-                </a>
-                <button
-                  type="button"
-                  id="conflict-cancel-btn"
-                  data-i18n="eventDetail.conflictCancel"
-                  class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
-                >
-                  Batalkan Order Sebelumnya
-                </button>
-              </div>
-            </div>
-
-            <!-- Checkout CTA Button -->
-            <button
-              id="checkout-trigger-btn"
-              type="button"
-              class="w-full py-4 px-8 rounded-2xl bg-electric-magenta text-white font-bold text-base tracking-wider uppercase flex items-center justify-center gap-3 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
-              disabled={isSoldOut || isPaused || mappedCategories.length === 0}
-            >
-              <span class="btn-text" data-i18n={isPaused ? 'eventDetail.ctaPaused' : 'eventDetail.ctaWar'}>
-                {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'WAR TIKET SEKARANG // LANJUTKAN CHECKOUT'}
-              </span>
-              <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-            </button>
           </div>
-        </div>
-      </div>
 
-      <!-- LOWER SECTION: Lineup, Rundown, Facilities, Rules -->
-      <div class="mt-20 space-y-16">
-        {event.lineup && event.lineup.length > 0 && (
-          <section>
-            <div class="mb-8">
-              <span data-i18n="eventDetail.lineupEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                SUSUNAN PENGISI ACARA
-              </span>
-              <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {event.lineup.map((performer) => (
-                <div class="p-5 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none flex items-center gap-4 group hover:border-electric-magenta/60 transition-all">
-                  <div class="w-14 h-14 rounded-full bg-neutral-50 dark:bg-void-black border border-neutral-200 dark:border-white/15 flex items-center justify-center font-display text-xl text-electric-magenta shrink-0 group-hover:scale-110 transition-transform">
-                    {performer.name.charAt(0)}
-                  </div>
-                  <div>
-                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta uppercase">
-                      {performer.role || 'Artist'}
-                    </span>
-                    <h4 class="font-bold text-base text-neutral-950 dark:text-soft-white mt-1">{performer.name}</h4>
-                    <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-xs text-neutral-600 dark:text-muted-gray">{performer.time || 'Waktu TBA'}</p>
-                  </div>
+          <!-- RIGHT COLUMN (5 cols): STICKY DIGITAL CONCERT PASS CHECKOUT DOCK -->
+          <aside class="lg:col-span-5 lg:sticky lg:top-24">
+            <div class="rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-6 sm:p-7 backdrop-blur-xl shadow-xl space-y-5">
+              <div class="flex items-center justify-between pb-4 border-b border-dashed border-neutral-200 dark:border-white/15">
+                <div>
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-electric-magenta block">
+                    RINGKASAN WAR TIKET
+                  </span>
+                  <h3 data-i18n="eventDetail.summaryTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white uppercase">
+                    Ringkasan Pilihan Tiket
+                  </h3>
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {event.rundown && event.rundown.length > 0 && (
-          <section>
-            <div class="mb-8">
-              <span data-i18n="eventDetail.rundownEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                JADWAL &amp; WAKTU ACARA
-              </span>
-              <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
-            </div>
-
-            <div class="space-y-4">
-              {event.rundown.map((item) => (
-                <div class="p-5 rounded-2xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none flex items-start gap-5">
-                  <div class="px-3 py-1.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-electric-magenta/40 text-electric-magenta font-mono text-xs font-bold shrink-0">
-                    {item.time}
-                  </div>
-                  <div>
-                    <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white">{item.title}</h4>
-                    <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">{item.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {event.facilities && event.facilities.length > 0 && (
-          <section>
-            <div class="mb-6">
-              <span data-i18n="eventDetail.facilitiesEyebrow" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                KENYAMANAN PENONTON
-              </span>
-              <h2 data-i18n="eventDetail.facilitiesTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">FASILITAS VENUE GEDUNG</h2>
-            </div>
-
-            <div class="flex flex-wrap gap-3">
-              {event.facilities.map((fac) => (
-                <span class="px-4 py-2.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-medium text-neutral-900 dark:text-soft-white flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-electric-magenta"></span>
-                  <span>{fac}</span>
+                <span id="summary-total-qty" class="px-3 py-1 rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta font-mono text-xs font-bold">
+                  0 Tiket
                 </span>
-              ))}
-            </div>
-          </section>
-        )}
+              </div>
 
-        {event.rules && event.rules.length > 0 && (
-          <section class="p-8 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-            <h3 data-i18n="eventDetail.rulesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">SYARAT &amp; KETENTUAN MASUK VENUE</h3>
-            <ul class="space-y-2.5 text-xs text-neutral-600 dark:text-muted-gray list-disc pl-5">
-              {event.rules.map((rule) => (
-                <li>{rule}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
+              <!-- Selected Cart Items Breakdown -->
+              <div id="selected-items-breakdown" class="space-y-2 text-xs text-neutral-600 dark:text-muted-gray">
+                <span>Pilih minimal 1 tiket dari kategori di samping.</span>
+              </div>
+
+              <!-- Voucher Promo Preview Input -->
+              <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
+                <label for="detail-voucher-input" data-i18n="eventDetail.voucherLabel" class="text-xs font-bold text-neutral-950 dark:text-soft-white block mb-2">
+                  Punya Kode Voucher Konser?
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    type="text"
+                    id="detail-voucher-input"
+                    data-i18n-placeholder="eventDetail.voucherPlaceholder"
+                    placeholder="MASUKKAN KODE VOUCHER"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono uppercase text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta"
+                  />
+                  <button
+                    type="button"
+                    id="detail-voucher-btn"
+                    data-i18n="eventDetail.voucherApply"
+                    disabled={isPaused}
+                    class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-white dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40"
+                  >
+                    Pakai
+                  </button>
+                  <button
+                    type="button"
+                    id="detail-voucher-clear"
+                    data-i18n="eventDetail.voucherClear"
+                    class="hidden px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
+                  >
+                    Hapus
+                  </button>
+                </div>
+                <p id="detail-voucher-msg" class="hidden text-[11px] font-mono mt-2"></p>
+              </div>
+
+              <!-- Price Summary (Transparent 5% Fee Breakdown) -->
+              <div class="space-y-2 py-4 border-t border-b border-dashed border-neutral-200 dark:border-white/15 text-xs font-mono">
+                <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
+                  <span data-i18n="eventDetail.subtotalLabel">Subtotal Tiket:</span>
+                  <span id="summary-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
+                </div>
+                <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
+                  <span><span data-i18n="eventDetail.discountLabel">Diskon Voucher</span> (<span id="summary-discount-code"></span>):</span>
+                  <span id="summary-discount">-Rp 0</span>
+                </div>
+                <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
+                  <span data-i18n="eventDetail.feeLabel">Platform &amp; Convenience Fee (5%):</span>
+                  <span id="summary-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-baseline text-sm font-bold pt-2 border-t border-neutral-200 dark:border-white/10">
+                  <span data-i18n="eventDetail.grandTotalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Tagihan Lunas:</span>
+                  <span id="summary-grand-total" class="font-display text-3xl text-electric-magenta">Rp 0</span>
+                </div>
+              </div>
+
+              <!-- Pre-Checkout Gate Requirement Reminder -->
+              <div class="p-3 rounded-2xl bg-electric-magenta/[0.06] dark:bg-electric-magenta/10 border border-electric-magenta/25 text-[11px] text-neutral-700 dark:text-muted-gray leading-relaxed">
+                <strong class="text-neutral-950 dark:text-soft-white">Prasyarat Gate:</strong> Wajib bawa kartu identitas asli sesuai nama E-Ticket. 1 QR hanya berlaku 1× scan masuk.
+              </div>
+
+              <!-- Inline Checkout Error & Pending Conflict Resolution -->
+              <div id="checkout-error-box" class="hidden p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono"></div>
+
+              <div id="pending-order-conflict-box" class="hidden p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div>
+                    <span data-i18n="eventDetail.conflictBadge" class="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300 font-bold block">
+                      Order Aktif Masih Berlangsung
+                    </span>
+                    <p id="conflict-order-text" data-i18n="eventDetail.conflictDefault" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
+                      Kamu masih memiliki order pending untuk konser ini. Selesaikan atau batalkan sebelum membuat order baru.
+                    </p>
+                  </div>
+                  <span id="conflict-order-code" class="px-2.5 py-1 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-bold shrink-0"></span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <a
+                    id="conflict-continue-btn"
+                    href="/account?tab=orders"
+                    data-i18n="eventDetail.conflictContinue"
+                    class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-void-black text-xs font-bold uppercase tracking-wider transition-all"
+                  >
+                    Lanjutkan Pembayaran
+                  </a>
+                  <button
+                    type="button"
+                    id="conflict-cancel-btn"
+                    data-i18n="eventDetail.conflictCancel"
+                    class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
+                  >
+                    Batalkan Order Sebelumnya
+                  </button>
+                </div>
+              </div>
+
+              <!-- Checkout CTA Button -->
+              <button
+                id="checkout-trigger-btn"
+                type="button"
+                class="w-full py-4 px-8 rounded-2xl bg-electric-magenta text-white font-bold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-3 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
+                disabled={isSoldOut || isPaused || mappedCategories.length === 0}
+              >
+                <span class="btn-text" data-i18n={isPaused ? 'eventDetail.ctaPaused' : 'eventDetail.ctaWar'}>
+                  {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'WAR TIKET SEKARANG // LANJUTKAN CHECKOUT'}
+                </span>
+                <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
     </div>
   )}
 
@@ -780,6 +953,53 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           console.warn('[Venue Map Init Error]:', mapErr);
         }
       }
+    }
+
+    // Stage Hub Tab Switcher (Lineup & Rundown / Syarat & Fasilitas / Lokasi Venue)
+    const hubTabs = document.querySelectorAll<HTMLButtonElement>('.stage-hub-tab');
+    const hubPanels = document.querySelectorAll<HTMLElement>('[data-stage-panel]');
+    hubTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.stageTab;
+        if (!target) return;
+
+        hubTabs.forEach((btn) => {
+          const active = btn === tab;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('bg-electric-magenta', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-neutral-600', !active);
+          btn.classList.toggle('dark:text-muted-gray', !active);
+        });
+
+        hubPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.stagePanel !== target);
+        });
+
+        if (target === 'location' && venueMap) {
+          requestAnimationFrame(() => venueMap?.resize());
+        }
+      });
+    });
+
+    // Long Rundown Expand / Collapse Toggle
+    const rundownExpandBtn = document.getElementById('rundown-expand-btn') as HTMLButtonElement | null;
+    if (rundownExpandBtn) {
+      rundownExpandBtn.addEventListener('click', () => {
+        const isExpanded = rundownExpandBtn.dataset.expanded === 'true';
+        const nextExpanded = !isExpanded;
+        rundownExpandBtn.dataset.expanded = String(nextExpanded);
+
+        document.querySelectorAll<HTMLElement>('[data-rundown-extra="1"]').forEach((item) => {
+          item.classList.toggle('hidden', !nextExpanded);
+        });
+
+        const total = rundownExpandBtn.dataset.totalCount || '';
+        rundownExpandBtn.textContent = nextExpanded
+          ? 'Ringkas Jadwal Rundown ▲'
+          : `Tampilkan Semua ${total} Jadwal Rundown ▼`;
+      });
     }
 
     if (!arenaBox) {

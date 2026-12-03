@@ -163,6 +163,10 @@ html[data-intro-loading="true"] #page-shutter-overlay {
   background-color: #0B090B;
 }
 
+html.dark[data-intro-loading="true"] #page-shutter-overlay {
+  background-color: #20151D;
+}
+
 html[data-intro-loading="true"] #page-shutter-emblem {
   opacity: 1 !important;
 }
@@ -171,6 +175,39 @@ html[data-intro-loading="true"] #page-shutter-emblem {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
+}
+
+/* Liquid Soundwave Theme Transition (Dark / Light Mode) */
+html.theme-liquid-transition #theme-wave-rim {
+  view-transition-name: afterglow-wave-rim;
+}
+
+html.theme-liquid-transition::view-transition-old(root),
+html.theme-liquid-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-liquid-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-liquid-transition::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.theme-liquid-transition::view-transition-group(afterglow-wave-rim) {
+  z-index: 10;
+  animation: none;
+}
+
+html.theme-liquid-transition::view-transition-old(afterglow-wave-rim) {
+  display: none;
+}
+
+html.theme-liquid-transition::view-transition-new(afterglow-wave-rim) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
