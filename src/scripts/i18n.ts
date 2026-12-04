@@ -218,11 +218,11 @@ export function switchLanguageWithTransition(lang: Language): void {
             [
               {
                 clipPath: 'polygon(-8% 0%, 3% 0%, -15% 100%, -26% 100%)',
-                opacity: 0.9,
+                opacity: 0.55,
                 offset: 0,
               },
               {
-                opacity: 0.85,
+                opacity: 0.42,
                 offset: 0.72,
               },
               {

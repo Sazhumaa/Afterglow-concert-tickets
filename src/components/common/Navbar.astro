@@ -14,32 +14,32 @@ const pathname = Astro.url.pathname;
     </a>
 
     <!-- Desktop Nav Links -->
-    <nav class="hidden md:flex items-center gap-8">
+    <nav class="hidden md:flex items-center gap-5 lg:gap-7">
       <a 
         href="/events" 
         data-i18n="nav.discoverEvents"
-        class={`text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/events') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[118px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/events') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Jelajahi Konser
       </a>
       <a 
         href="/#about" 
         data-i18n="nav.about"
-        class="text-sm tracking-wide text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200"
+        class="min-w-[94px] text-center whitespace-nowrap text-sm tracking-wide text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200"
       >
         Tentang Kami
       </a>
       <a 
         href="/tickets" 
         data-i18n="nav.myTickets"
-        class={`text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/tickets') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[80px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/tickets') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Tiket Saya
       </a>
       <a 
         href="/organizer" 
         data-i18n="nav.createEvent"
-        class={`text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/organizer') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[84px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/organizer') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Buat Event
       </a>
@@ -99,7 +99,7 @@ const pathname = Astro.url.pathname;
           id="nav-signin-btn" 
           type="button" 
           data-i18n="nav.signIn"
-          class="text-sm font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
+          class="min-w-[72px] text-center whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
         >
           Masuk
         </button>
@@ -192,7 +192,7 @@ const pathname = Astro.url.pathname;
       <a 
         href="/events" 
         data-i18n="nav.getTickets"
-        class="px-5 py-2.5 rounded-full bg-electric-magenta text-soft-white font-medium text-sm tracking-wide hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+        class="min-w-[120px] text-center whitespace-nowrap px-5 py-2.5 rounded-full bg-electric-magenta text-soft-white font-medium text-sm tracking-wide hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
       >
         Beli Tiket
       </a>
