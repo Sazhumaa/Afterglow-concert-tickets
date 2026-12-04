@@ -134,6 +134,127 @@ export function setLanguage(lang: Language): void {
   applyLanguage(lang);
 }
 
+const LANG_TRANSITION_DURATION_MS = 480;
+const LANG_SWEEP_EASING = 'cubic-bezier(0.86, 0, 0.07, 1)';
+
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+  skipTransition: () => void;
+}
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (updateCallback: () => void | Promise<void>) => ViewTransitionLike;
+};
+
+let activeLangTransition: ViewTransitionLike | null = null;
+let activeLangAnimations: Animation[] = [];
+
+function cleanupLangTransitionArtifacts(): void {
+  activeLangAnimations.forEach((anim) => anim.cancel());
+  activeLangAnimations = [];
+  activeLangTransition = null;
+
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.remove('lang-spotlight-transition');
+  document.getElementById('lang-spotlight-rim')?.classList.add('hidden');
+}
+
+export function switchLanguageWithTransition(lang: Language): void {
+  if (typeof document === 'undefined') return;
+  if (lang === getStoredLanguage()) return;
+
+  const root = document.documentElement;
+  const docWithVT = document as DocumentWithViewTransition;
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reducedMotion || typeof docWithVT.startViewTransition !== 'function') {
+    setLanguage(lang);
+    return;
+  }
+
+  if (activeLangTransition) {
+    try {
+      activeLangTransition.skipTransition();
+    } catch {}
+    cleanupLangTransitionArtifacts();
+  }
+
+  const spotlightRim = document.getElementById('lang-spotlight-rim');
+  root.classList.add('lang-spotlight-transition');
+
+  const transition = docWithVT.startViewTransition(() => {
+    if (spotlightRim) {
+      spotlightRim.classList.remove('hidden');
+    }
+    setLanguage(lang);
+  });
+
+  activeLangTransition = transition;
+
+  transition.ready
+    .then(() => {
+      if (activeLangTransition !== transition) return;
+
+      const rootAnim = root.animate(
+        [
+          { clipPath: 'polygon(-20% 0%, 0% 0%, -18% 100%, -20% 100%)' },
+          { clipPath: 'polygon(-20% 0%, 120% 0%, 102% 100%, -20% 100%)' },
+        ],
+        {
+          duration: LANG_TRANSITION_DURATION_MS,
+          easing: LANG_SWEEP_EASING,
+          pseudoElement: '::view-transition-new(root)',
+          fill: 'forwards',
+        }
+      );
+      activeLangAnimations.push(rootAnim);
+
+      if (spotlightRim) {
+        try {
+          const rimAnim = root.animate(
+            [
+              {
+                clipPath: 'polygon(-8% 0%, 3% 0%, -15% 100%, -26% 100%)',
+                opacity: 0.9,
+                offset: 0,
+              },
+              {
+                opacity: 0.85,
+                offset: 0.72,
+              },
+              {
+                clipPath: 'polygon(112% 0%, 123% 0%, 105% 100%, 94% 100%)',
+                opacity: 0,
+                offset: 1,
+              },
+            ],
+            {
+              duration: LANG_TRANSITION_DURATION_MS,
+              easing: LANG_SWEEP_EASING,
+              pseudoElement: '::view-transition-new(afterglow-lang-rim)',
+              fill: 'forwards',
+            }
+          );
+          activeLangAnimations.push(rimAnim);
+        } catch {
+          // Graceful fallback if pseudo-element isn't captured on this browser
+        }
+      }
+    })
+    .catch(() => {
+      cleanupLangTransitionArtifacts();
+    });
+
+  transition.finished.finally(() => {
+    if (activeLangTransition === transition) {
+      cleanupLangTransitionArtifacts();
+    }
+  });
+}
+
 export function setupI18n(): void {
   const currentLang = getStoredLanguage();
   applyLanguage(currentLang, document);
@@ -145,13 +266,21 @@ export function setupI18n(): void {
       e.preventDefault();
       const targetLang = btn.getAttribute('data-lang-btn') as Language | null;
       if (targetLang && (targetLang === 'id' || targetLang === 'en')) {
-        setLanguage(targetLang);
+        switchLanguageWithTransition(targetLang);
       }
     });
   });
 }
 
 if (typeof document !== 'undefined') {
+  document.addEventListener('astro:before-preparation', () => {
+    if (activeLangTransition) {
+      try {
+        activeLangTransition.skipTransition();
+      } catch {}
+      cleanupLangTransitionArtifacts();
+    }
+  });
   document.addEventListener('astro:before-swap', (ev: any) => {
     const newDoc: Document | undefined = ev?.newDocument;
     if (!newDoc) return;

@@ -210,6 +210,39 @@ html.theme-liquid-transition::view-transition-new(afterglow-wave-rim) {
   mix-blend-mode: normal;
 }
 
+/* Spotlight Sweep Language Transition (ID <-> EN) */
+html.lang-spotlight-transition #lang-spotlight-rim {
+  view-transition-name: afterglow-lang-rim;
+}
+
+html.lang-spotlight-transition::view-transition-old(root),
+html.lang-spotlight-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.lang-spotlight-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.lang-spotlight-transition::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.lang-spotlight-transition::view-transition-group(afterglow-lang-rim) {
+  z-index: 10;
+  animation: none;
+}
+
+html.lang-spotlight-transition::view-transition-old(afterglow-lang-rim) {
+  display: none;
+}
+
+html.lang-spotlight-transition::view-transition-new(afterglow-lang-rim) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root) {
     animation: 120ms ease-out both fade-out;
