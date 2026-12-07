@@ -145,7 +145,7 @@ let activeLangAnimations: Animation[] = [];
 let activeLangTimeoutId: number | null = null;
 let activeLangToken = 0;
 
-function cleanupLangTransitionArtifacts(): void {
+function cleanupLangTransitionArtifacts(targets?: HTMLElement[]): void {
   if (activeLangTimeoutId !== null) {
     window.clearTimeout(activeLangTimeoutId);
     activeLangTimeoutId = null;
@@ -156,6 +156,17 @@ function cleanupLangTransitionArtifacts(): void {
     } catch {}
   });
   activeLangAnimations = [];
+  if (targets) {
+    targets.forEach((el) => {
+      el.style.opacity = '';
+    });
+  } else if (typeof document !== 'undefined') {
+    document.querySelectorAll<HTMLElement>('[data-i18n], [data-i18n-html]').forEach((el) => {
+      if (el.style.opacity === '0') {
+        el.style.opacity = '';
+      }
+    });
+  }
 }
 
 function getVisibleTranslatableElements(): HTMLElement[] {
@@ -219,8 +230,8 @@ export function switchLanguageWithTransition(lang: Language): void {
     maxOutEnd = Math.max(maxOutEnd, delay + LANG_OUT_DURATION_MS);
     const outAnim = el.animate(
       [
-        { opacity: 1, transform: 'translateY(0px)', filter: 'blur(0px)' },
-        { opacity: 0, transform: 'translateY(-4px)', filter: 'blur(2px)' },
+        { opacity: 1, transform: 'translateY(0px)' },
+        { opacity: 0, transform: 'translateY(-4px)' },
       ],
       {
         duration: LANG_OUT_DURATION_MS,
@@ -235,7 +246,11 @@ export function switchLanguageWithTransition(lang: Language): void {
   activeLangTimeoutId = window.setTimeout(() => {
     if (token !== activeLangToken) return;
 
-    // Cancel fade-out forwards hold before swapping text & running fade-in
+    // Lock opacity at 0 before cancelling outAnim so elements never flash at opacity 1
+    targets.forEach((el) => {
+      el.style.opacity = '0';
+    });
+
     activeLangAnimations.forEach((anim) => {
       try {
         anim.cancel();
@@ -246,33 +261,39 @@ export function switchLanguageWithTransition(lang: Language): void {
     setLanguage(lang);
 
     const inTargets = getVisibleTranslatableElements();
+    const inPromises: Promise<Animation>[] = [];
+
     inTargets.forEach((el, idx) => {
       const delay = Math.min(idx * LANG_STAGGER_STEP_MS, LANG_MAX_STAGGER_MS);
       const inAnim = el.animate(
         [
-          { opacity: 0, transform: 'translateY(6px)', filter: 'blur(2px)' },
-          { opacity: 1, transform: 'translateY(0px)', filter: 'blur(0px)' },
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'translateY(0px)' },
         ],
         {
           duration: LANG_IN_DURATION_MS,
           delay,
           easing: LANG_EASE_IN,
-          fill: 'forwards',
+          fill: 'both',
         }
       );
-      inAnim.onfinish = () => {
-        try {
-          inAnim.cancel();
-        } catch {}
-      };
       activeLangAnimations.push(inAnim);
+      inPromises.push(inAnim.finished.catch(() => inAnim));
     });
 
-    activeLangTimeoutId = window.setTimeout(() => {
+    // Clear inline opacity lock on next frame now that fill: 'both' holds opacity: 0 during delay
+    requestAnimationFrame(() => {
+      if (token !== activeLangToken) return;
+      targets.forEach((el) => {
+        el.style.opacity = '';
+      });
+    });
+
+    Promise.all(inPromises).then(() => {
       if (token === activeLangToken) {
-        cleanupLangTransitionArtifacts();
+        cleanupLangTransitionArtifacts(inTargets);
       }
-    }, LANG_IN_DURATION_MS + LANG_MAX_STAGGER_MS + 40);
+    });
   }, maxOutEnd);
 }
 

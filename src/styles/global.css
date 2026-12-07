@@ -90,40 +90,34 @@ html:not(.dark) .ghost-text {
   line-height: 0.85;
 }
 
-/* Ultra-lightweight Scroll Reveal Animations (Opsi 1 Lyric Stagger Style, 1s) */
+/* Ultra-lightweight Scroll Reveal Animations (Opsi 1 Lyric Stagger Style, 1s, Zero-Snap Compositor) */
 [data-animate="reveal"] {
   opacity: 0;
   transform: translateY(12px);
-  filter: blur(4px);
   transition:
     opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 [data-animate="reveal"].is-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
   will-change: auto;
 }
 
 [data-animate="reveal-mask"] {
   opacity: 0;
   transform: translateY(14px);
-  filter: blur(4px);
   transition:
     opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 1s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 [data-animate="reveal-mask"].is-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
   will-change: auto;
 }
 
