@@ -134,125 +134,146 @@ export function setLanguage(lang: Language): void {
   applyLanguage(lang);
 }
 
-const LANG_TRANSITION_DURATION_MS = 850;
-const LANG_SWEEP_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
+const LANG_OUT_DURATION_MS = 340;
+const LANG_IN_DURATION_MS = 520;
+const LANG_STAGGER_STEP_MS = 14;
+const LANG_MAX_STAGGER_MS = 140;
+const LANG_EASE_OUT = 'cubic-bezier(0.4, 0, 1, 1)';
+const LANG_EASE_IN = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-interface ViewTransitionLike {
-  ready: Promise<void>;
-  finished: Promise<void>;
-  skipTransition: () => void;
-}
-
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (updateCallback: () => void | Promise<void>) => ViewTransitionLike;
-};
-
-let activeLangTransition: ViewTransitionLike | null = null;
 let activeLangAnimations: Animation[] = [];
+let activeLangTimeoutId: number | null = null;
+let activeLangToken = 0;
 
 function cleanupLangTransitionArtifacts(): void {
-  activeLangAnimations.forEach((anim) => anim.cancel());
+  if (activeLangTimeoutId !== null) {
+    window.clearTimeout(activeLangTimeoutId);
+    activeLangTimeoutId = null;
+  }
+  activeLangAnimations.forEach((anim) => {
+    try {
+      anim.cancel();
+    } catch {}
+  });
   activeLangAnimations = [];
-  activeLangTransition = null;
+}
 
-  if (typeof document === 'undefined') return;
-  document.documentElement.classList.remove('lang-spotlight-transition');
-  document.getElementById('lang-spotlight-rim')?.classList.add('hidden');
+function getVisibleTranslatableElements(): HTMLElement[] {
+  const vh = window.innerHeight || 900;
+  const nodes = document.querySelectorAll<HTMLElement>('[data-i18n], [data-i18n-html]');
+  const visible: HTMLElement[] = [];
+
+  nodes.forEach((el) => {
+    if (el.closest('[data-lang-btn]')) return;
+    if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    if (rect.bottom >= -80 && rect.top <= vh + 80) {
+      visible.push(el);
+    }
+  });
+
+  return visible;
 }
 
 export function switchLanguageWithTransition(lang: Language): void {
   if (typeof document === 'undefined') return;
   if (lang === getStoredLanguage()) return;
 
-  const root = document.documentElement;
-  const docWithVT = document as DocumentWithViewTransition;
   const reducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (reducedMotion || typeof docWithVT.startViewTransition !== 'function') {
+  if (reducedMotion || typeof Element.prototype.animate !== 'function') {
+    cleanupLangTransitionArtifacts();
     setLanguage(lang);
     return;
   }
 
-  if (activeLangTransition) {
-    try {
-      activeLangTransition.skipTransition();
-    } catch {}
-    cleanupLangTransitionArtifacts();
+  cleanupLangTransitionArtifacts();
+  const token = ++activeLangToken;
+  const targets = getVisibleTranslatableElements();
+
+  if (!targets.length) {
+    setLanguage(lang);
+    return;
   }
 
-  const spotlightRim = document.getElementById('lang-spotlight-rim');
-  root.classList.add('lang-spotlight-transition');
-
-  const transition = docWithVT.startViewTransition(() => {
-    if (spotlightRim) {
-      spotlightRim.classList.remove('hidden');
+  // Update switcher pill state immediately for crisp button feedback
+  document.querySelectorAll<HTMLElement>('[data-lang-btn]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-lang-btn') === lang;
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    if (isActive) {
+      btn.classList.add('bg-electric-magenta', 'text-white', 'shadow-sm');
+      btn.classList.remove('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
+    } else {
+      btn.classList.remove('bg-electric-magenta', 'text-white', 'shadow-sm');
+      btn.classList.add('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
     }
-    setLanguage(lang);
   });
 
-  activeLangTransition = transition;
+  let maxOutEnd = LANG_OUT_DURATION_MS;
 
-  transition.ready
-    .then(() => {
-      if (activeLangTransition !== transition) return;
+  targets.forEach((el, idx) => {
+    const delay = Math.min(idx * LANG_STAGGER_STEP_MS, LANG_MAX_STAGGER_MS);
+    maxOutEnd = Math.max(maxOutEnd, delay + LANG_OUT_DURATION_MS);
+    const outAnim = el.animate(
+      [
+        { opacity: 1, transform: 'translateY(0px)', filter: 'blur(0px)' },
+        { opacity: 0, transform: 'translateY(-4px)', filter: 'blur(2px)' },
+      ],
+      {
+        duration: LANG_OUT_DURATION_MS,
+        delay,
+        easing: LANG_EASE_OUT,
+        fill: 'forwards',
+      }
+    );
+    activeLangAnimations.push(outAnim);
+  });
 
-      const rootAnim = root.animate(
+  activeLangTimeoutId = window.setTimeout(() => {
+    if (token !== activeLangToken) return;
+
+    // Cancel fade-out forwards hold before swapping text & running fade-in
+    activeLangAnimations.forEach((anim) => {
+      try {
+        anim.cancel();
+      } catch {}
+    });
+    activeLangAnimations = [];
+
+    setLanguage(lang);
+
+    const inTargets = getVisibleTranslatableElements();
+    inTargets.forEach((el, idx) => {
+      const delay = Math.min(idx * LANG_STAGGER_STEP_MS, LANG_MAX_STAGGER_MS);
+      const inAnim = el.animate(
         [
-          { clipPath: 'polygon(-20% 0%, 0% 0%, -18% 100%, -20% 100%)' },
-          { clipPath: 'polygon(-20% 0%, 120% 0%, 102% 100%, -20% 100%)' },
+          { opacity: 0, transform: 'translateY(6px)', filter: 'blur(2px)' },
+          { opacity: 1, transform: 'translateY(0px)', filter: 'blur(0px)' },
         ],
         {
-          duration: LANG_TRANSITION_DURATION_MS,
-          easing: LANG_SWEEP_EASING,
-          pseudoElement: '::view-transition-new(root)',
+          duration: LANG_IN_DURATION_MS,
+          delay,
+          easing: LANG_EASE_IN,
           fill: 'forwards',
         }
       );
-      activeLangAnimations.push(rootAnim);
-
-      if (spotlightRim) {
+      inAnim.onfinish = () => {
         try {
-          const rimAnim = root.animate(
-            [
-              {
-                clipPath: 'polygon(-12% 0%, 4% 0%, -18% 100%, -34% 100%)',
-                opacity: 0.72,
-                offset: 0,
-              },
-              {
-                opacity: 0.58,
-                offset: 0.75,
-              },
-              {
-                clipPath: 'polygon(114% 0%, 130% 0%, 108% 100%, 92% 100%)',
-                opacity: 0,
-                offset: 1,
-              },
-            ],
-            {
-              duration: LANG_TRANSITION_DURATION_MS,
-              easing: LANG_SWEEP_EASING,
-              pseudoElement: '::view-transition-new(afterglow-lang-rim)',
-              fill: 'forwards',
-            }
-          );
-          activeLangAnimations.push(rimAnim);
-        } catch {
-          // Graceful fallback if pseudo-element isn't captured on this browser
-        }
-      }
-    })
-    .catch(() => {
-      cleanupLangTransitionArtifacts();
+          inAnim.cancel();
+        } catch {}
+      };
+      activeLangAnimations.push(inAnim);
     });
 
-  transition.finished.finally(() => {
-    if (activeLangTransition === transition) {
-      cleanupLangTransitionArtifacts();
-    }
-  });
+    activeLangTimeoutId = window.setTimeout(() => {
+      if (token === activeLangToken) {
+        cleanupLangTransitionArtifacts();
+      }
+    }, LANG_IN_DURATION_MS + LANG_MAX_STAGGER_MS + 40);
+  }, maxOutEnd);
 }
 
 export function setupI18n(): void {
@@ -274,12 +295,8 @@ export function setupI18n(): void {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('astro:before-preparation', () => {
-    if (activeLangTransition) {
-      try {
-        activeLangTransition.skipTransition();
-      } catch {}
-      cleanupLangTransitionArtifacts();
-    }
+    activeLangToken++;
+    cleanupLangTransitionArtifacts();
   });
   document.addEventListener('astro:before-swap', (ev: any) => {
     const newDoc: Document | undefined = ev?.newDocument;
