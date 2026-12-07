@@ -134,8 +134,8 @@ export function setLanguage(lang: Language): void {
   applyLanguage(lang);
 }
 
-const LANG_TRANSITION_DURATION_MS = 480;
-const LANG_SWEEP_EASING = 'cubic-bezier(0.86, 0, 0.07, 1)';
+const LANG_TRANSITION_DURATION_MS = 850;
+const LANG_SWEEP_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 interface ViewTransitionLike {
   ready: Promise<void>;
@@ -217,16 +217,16 @@ export function switchLanguageWithTransition(lang: Language): void {
           const rimAnim = root.animate(
             [
               {
-                clipPath: 'polygon(-8% 0%, 3% 0%, -15% 100%, -26% 100%)',
-                opacity: 0.55,
+                clipPath: 'polygon(-12% 0%, 4% 0%, -18% 100%, -34% 100%)',
+                opacity: 0.72,
                 offset: 0,
               },
               {
-                opacity: 0.42,
-                offset: 0.72,
+                opacity: 0.58,
+                offset: 0.75,
               },
               {
-                clipPath: 'polygon(112% 0%, 123% 0%, 105% 100%, 94% 100%)',
+                clipPath: 'polygon(114% 0%, 130% 0%, 108% 100%, 92% 100%)',
                 opacity: 0,
                 offset: 1,
               },
