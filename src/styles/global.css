@@ -161,14 +161,10 @@ html:not(.dark) .ghost-text {
   background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(209, 77, 145, 0.18) 0%, transparent 80%);
 }
 
-/* Initial First-Visit Loading Shutter (Pre-Paint Flash Prevention) */
+/* Initial First-Visit Stage Spotlight Loading Curtain (Pre-Paint Flash Prevention) */
 html[data-intro-loading="true"] #page-shutter-overlay {
   visibility: visible !important;
-  background-color: #0B090B;
-}
-
-html.dark[data-intro-loading="true"] #page-shutter-overlay {
-  background-color: #6E1E50;
+  background-color: #060507;
 }
 
 html[data-intro-loading="true"]:not([data-intro-fading="true"]) #intro-progress-wrap {
@@ -176,30 +172,53 @@ html[data-intro-loading="true"]:not([data-intro-fading="true"]) #intro-progress-
   opacity: 1 !important;
 }
 
-/* Clean Borderless Game Title-Screen Menu Items */
-.intro-game-item {
-  transition: color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Option 1: House Lights Out — Narrow Moving Stage Spotlight Beams */
+#intro-progress-wrap {
+  --intro-mx: 50%;
+  --intro-my: 50%;
+  --intro-beam-ang: 0deg;
+  --intro-load: 0;
 }
-.intro-game-item .intro-game-cursor {
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+.intro-spot-beam-left {
+  opacity: calc(0.25 + 0.35 * var(--intro-load));
+  transform: rotate(calc(-14deg + var(--intro-beam-ang)));
+  background: linear-gradient(180deg, rgba(209, 77, 145, 0.16) 0%, rgba(112, 38, 79, 0.06) 44%, transparent 80%);
+  clip-path: polygon(47% 0%, 53% 0%, 100% 100%, 0% 100%);
+  will-change: transform, opacity;
 }
-.intro-game-item:hover .intro-game-cursor,
-.intro-game-item:focus-visible .intro-game-cursor,
-.intro-game-item.is-default .intro-game-cursor {
-  opacity: 1;
-  transform: translateX(0);
+
+.intro-spot-beam-right {
+  opacity: calc(0.2 + 0.3 * var(--intro-load));
+  transform: rotate(calc(14deg + var(--intro-beam-ang)));
+  background: linear-gradient(180deg, rgba(209, 77, 145, 0.13) 0%, rgba(112, 38, 79, 0.05) 44%, transparent 80%);
+  clip-path: polygon(47% 0%, 53% 0%, 100% 100%, 0% 100%);
+  will-change: transform, opacity;
 }
-.intro-game-item .intro-game-line {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+
+.intro-spot-cursor-light {
+  background: radial-gradient(380px circle at var(--intro-mx) var(--intro-my), rgba(209, 77, 145, 0.09), transparent 72%);
 }
-.intro-game-item:hover .intro-game-line,
-.intro-game-item:focus-visible .intro-game-line,
-.intro-game-item.is-default .intro-game-line {
-  transform: scaleX(1);
+
+.intro-spot-text-mask {
+  background: radial-gradient(
+    260px circle at var(--intro-mx) var(--intro-my),
+    rgba(248, 240, 245, 1) 0%,
+    rgba(232, 198, 218, 0.74) 45%,
+    rgba(205, 192, 200, 0.42) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro-spot-line {
+  background: linear-gradient(
+    90deg,
+    rgba(209, 77, 145, 0.4) 0%,
+    rgba(209, 77, 145, 0.95) 55%,
+    rgba(248, 240, 245, 0.95) 100%
+  );
 }
 
 /* Astro View Transition: Instant swap beneath the Orbital Iris Shutter overlay */

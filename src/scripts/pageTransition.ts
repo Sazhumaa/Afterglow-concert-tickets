@@ -1,5 +1,3 @@
-import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
-
 /**
  * Concentric Radial Wedge Page Transition ("Orbital Iris Shutter")
  *
@@ -368,7 +366,8 @@ function renderSpiralIntroFrame(
   w: number,
   h: number,
   progress: number,
-  spinAngle: number
+  spinAngle: number,
+  fillOverride?: string
 ): void {
   ctx.clearRect(0, 0, w, h);
 
@@ -378,7 +377,7 @@ function renderSpiralIntroFrame(
   const sectorSpan = (Math.PI * 2) / INTRO_SPIRAL_ARMS;
 
   // 1. Unwinding 2-arm spiral mask (center-outward stagger + radial twist)
-  ctx.fillStyle = getShutterFill();
+  ctx.fillStyle = fillOverride ?? getShutterFill();
   for (let b = 0; b < INTRO_SPIRAL_BANDS; b++) {
     const ratio0 = b / INTRO_SPIRAL_BANDS;
     const ratio1 = (b + 1) / INTRO_SPIRAL_BANDS;
@@ -417,10 +416,12 @@ function renderSpiralIntroFrame(
   // 2. Glowing Electric Magenta spiral arms tracing the unwinding vortex
   const dark = isDarkMode();
   const ribbonAlpha = 0.45 + 0.55 * Math.sin(clamp01(progress) * Math.PI);
-  ctx.strokeStyle = dark
-    ? `rgba(255, 110, 180, ${ribbonAlpha.toFixed(3)})`
-    : `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`;
-  ctx.lineWidth = dark ? 2.6 : 2.0;
+  ctx.strokeStyle = fillOverride
+    ? `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`
+    : dark
+      ? `rgba(255, 110, 180, ${ribbonAlpha.toFixed(3)})`
+      : `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`;
+  ctx.lineWidth = dark || fillOverride ? 2.4 : 2.0;
   const steps = 42;
   for (let arm = 0; arm < INTRO_SPIRAL_ARMS; arm++) {
     ctx.beginPath();
@@ -437,7 +438,7 @@ function renderSpiralIntroFrame(
   }
 }
 
-function playSpiralIntroOpen(skipEmblem = true): void {
+function playSpiralIntroOpen(skipEmblem = true, fillOverride?: string): void {
   const { overlay, canvas, emblem } = getElements();
   const progressWrap = document.getElementById('intro-progress-wrap');
   if (!overlay || !canvas) {
@@ -471,7 +472,7 @@ function playSpiralIntroOpen(skipEmblem = true): void {
 
     const { ctx, w, h } = syncCanvasSize(canvas);
     if (ctx) {
-      renderSpiralIntroFrame(ctx, w, h, progress, spin);
+      renderSpiralIntroFrame(ctx, w, h, progress, spin, fillOverride);
     }
     if (!skipEmblem) {
       updateEmblem(emblem, progress, 'opening');
@@ -500,61 +501,8 @@ function playSpiralIntroOpen(skipEmblem = true): void {
   rafId = requestAnimationFrame(tick);
 }
 
-const INTRO_LOADER_DURATION_MS = 2000;
-
-function renderIntroWaveFrame(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  timeSec: number,
-  progressRatio: number,
-  isReady: boolean,
-  ampScale = 1
-): void {
-  ctx.clearRect(0, 0, w, h);
-
-  const midY = h / 2;
-  const activeWidth = w * progressRatio;
-  const baseAmp = isReady ? 5 : 4 + progressRatio * 7.5;
-  const ampBase = baseAmp * ampScale;
-
-  // 1. Clean 1px horizon baseline
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, midY);
-  ctx.lineTo(w, midY);
-  ctx.stroke();
-
-  // 2. Monochrome crisp waveform (primary bone-white + subtle harmonic)
-  const layers = [
-    { amp: ampBase, freq: 0.036, speed: 3.6, color: 'rgba(248, 240, 245, 0.9)', width: 1.5 },
-    { amp: ampBase * 0.45, freq: 0.058, speed: -4.4, color: 'rgba(255, 255, 255, 0.34)', width: 1.0 },
-  ];
-
-  for (const layer of layers) {
-    ctx.strokeStyle = layer.color;
-    ctx.lineWidth = layer.width;
-    ctx.beginPath();
-
-    const step = 3;
-    const drawEnd = Math.max(6, activeWidth);
-    for (let x = 0; x <= drawEnd; x += step) {
-      const edgeFade = Math.sin(clamp01(x / Math.max(1, drawEnd)) * Math.PI);
-      const env = Math.pow(edgeFade, 0.7);
-      const y = midY + Math.sin(x * layer.freq + timeSec * layer.speed) * layer.amp * env;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  // 3. Single crisp accent tip marker while loading (< 100%)
-  if (!isReady && progressRatio > 0.01 && progressRatio < 1) {
-    ctx.fillStyle = '#FF6EB4';
-    ctx.fillRect(activeWidth - 1.5, midY - 4, 3, 8);
-  }
-}
+const INTRO_LOADER_DURATION_MS = 1750;
+const INTRO_STAGE_BG = '#060507';
 
 function runInitialIntroReveal(): void {
   const root = document.documentElement;
@@ -564,14 +512,7 @@ function runInitialIntroReveal(): void {
   const { overlay, canvas, emblem } = getElements();
   const progressWrap = document.getElementById('intro-progress-wrap');
   const textFill = document.getElementById('intro-text-fill');
-  const waveCanvas = document.getElementById('intro-wave-canvas') as HTMLCanvasElement | null;
-  const progressPct = document.getElementById('intro-progress-pct');
-  const progressStatus = document.getElementById('intro-progress-status');
-  const enterActions = document.getElementById('intro-enter-actions');
-  const enterBtn = document.getElementById('intro-enter-btn');
-  const enterLabel = document.getElementById('intro-enter-label');
-  const skipBtn = document.getElementById('intro-skip-audio-btn');
-  const skipLabel = document.getElementById('intro-skip-label');
+  const horizonFill = document.getElementById('intro-horizon-fill');
 
   if (!overlay || !canvas) {
     isInitialIntroRunning = false;
@@ -594,75 +535,37 @@ function runInitialIntroReveal(): void {
     progressWrap.style.opacity = '1';
     progressWrap.style.transform = 'translate3d(0,0,0)';
   }
-  if (enterActions) {
-    enterActions.style.opacity = '0';
-    enterActions.style.pointerEvents = 'none';
-    enterActions.style.transform = 'translate3d(0, 10px, 0)';
-  }
 
-  // Keep solid stage curtain under the monochrome loader (no spiral yet)
+  // Keep solid pitch-black stage curtain behind Option 1 Spotlight until exit spiral opens
   const { ctx, w, h } = syncCanvasSize(canvas);
   if (ctx) {
-    ctx.fillStyle = getShutterFill();
+    ctx.fillStyle = INTRO_STAGE_BG;
     ctx.fillRect(0, 0, w, h);
   }
 
-  let waveCtx: CanvasRenderingContext2D | null = null;
-  let waveW = 400;
-  let waveH = 36;
-  if (waveCanvas) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    waveW = waveCanvas.clientWidth || 360;
-    waveH = waveCanvas.clientHeight || 36;
-    waveCanvas.width = Math.floor(waveW * dpr);
-    waveCanvas.height = Math.floor(waveH * dpr);
-    waveCtx = waveCanvas.getContext('2d');
-    if (waveCtx) waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  const isEn = root.lang === 'en';
-  const labels = isEn
-    ? {
-        s1: 'SYS.SOUNDCHECK',
-        s2: 'CALIBRATING',
-        s3: 'ARENA.SYNC',
-        done: 'GATE.READY',
-        enter: 'ENTER + AUDIO',
-        skip: 'ENTER SILENT',
-      }
-    : {
-        s1: 'SYS.SOUNDCHECK',
-        s2: 'KALIBRASI',
-        s3: 'SINKRON ARENA',
-        done: 'GATE.READY',
-        enter: 'MASUK + AUDIO',
-        skip: 'MASUK HENING',
-      };
-
-  if (enterLabel) enterLabel.textContent = labels.enter;
-  if (skipLabel) skipLabel.textContent = labels.skip;
-
   let currentProgress = 0;
   let assetsReady = false;
-  let barDone = false;
-  let introEntered = false;
-  let waveRafId: number | null = null;
-  let targetAmpScale = 1;
-  let currentAmpScale = 1;
+  let introClosing = false;
+  let introRafId: number | null = null;
+
+  let targetNx = 0.5;
+  let targetNy = 0.5;
+  let currentNx = 0.5;
+  let currentNy = 0.5;
 
   const setLoaderProgress = (val: number) => {
     currentProgress = Math.max(currentProgress, Math.min(100, val));
+    const ratio = currentProgress / 100;
+    const rightPct = (100 - currentProgress).toFixed(2);
+
     if (textFill) {
-      textFill.style.clipPath = `inset(0 ${(100 - currentProgress).toFixed(2)}% 0 0)`;
+      textFill.style.clipPath = `inset(0 ${rightPct}% 0 0)`;
     }
-    if (progressPct) {
-      progressPct.textContent = `${String(Math.round(currentProgress)).padStart(3, '0')}%`;
+    if (horizonFill) {
+      horizonFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
-    if (progressStatus) {
-      if (currentProgress >= 99) progressStatus.textContent = labels.done;
-      else if (currentProgress >= 70) progressStatus.textContent = labels.s3;
-      else if (currentProgress >= 35) progressStatus.textContent = labels.s2;
-      else progressStatus.textContent = labels.s1;
+    if (progressWrap) {
+      progressWrap.style.setProperty('--intro-load', ratio.toFixed(4));
     }
   };
 
@@ -676,173 +579,102 @@ function runInitialIntroReveal(): void {
     }
   });
   const fontsReady = document.fonts?.ready ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
-  const maxWait = new Promise<void>((resolve) => setTimeout(resolve, 2600));
+  const maxWait = new Promise<void>((resolve) => setTimeout(resolve, 2400));
   const minHold = new Promise<void>((resolve) => setTimeout(resolve, INTRO_LOADER_DURATION_MS));
 
   Promise.all([minHold, Promise.race([Promise.all([pageReady, fontsReady]), maxWait])]).then(() => {
     assetsReady = true;
   });
 
-  // Active cursor styling swaps between option 01 and 02 on hover like a classic game title menu
-  const onEnterHover = () => {
-    targetAmpScale = 1.65;
-    enterBtn?.classList.add('is-default');
-    skipBtn?.classList.remove('is-default');
+  const onPointerMove = (e: PointerEvent) => {
+    targetNx = clamp01(e.clientX / (window.innerWidth || 1));
+    targetNy = clamp01(e.clientY / (window.innerHeight || 1));
   };
-  const onSkipHover = () => {
-    targetAmpScale = 0.2;
-    skipBtn?.classList.add('is-default');
-    enterBtn?.classList.remove('is-default');
+  const onPointerLeaveWindow = () => {
+    targetNx = 0.5;
+    targetNy = 0.5;
   };
-  const onLeaveHover = () => {
-    targetAmpScale = 1.0;
-  };
-  enterBtn?.addEventListener('pointerenter', onEnterHover);
-  enterBtn?.addEventListener('pointerleave', onLeaveHover);
-  skipBtn?.addEventListener('pointerenter', onSkipHover);
-  skipBtn?.addEventListener('pointerleave', onLeaveHover);
 
-  const enterStage = (withAudio: boolean) => {
-    if (introEntered) return;
-    introEntered = true;
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerleave', onPointerLeaveWindow);
 
-    window.removeEventListener('keydown', onIntroKey);
-    enterBtn?.removeEventListener('pointerenter', onEnterHover);
-    enterBtn?.removeEventListener('pointerleave', onLeaveHover);
-    skipBtn?.removeEventListener('pointerenter', onSkipHover);
-    skipBtn?.removeEventListener('pointerleave', onLeaveHover);
+  const revealStage = () => {
+    if (introClosing) return;
+    introClosing = true;
 
-    window.dispatchEvent(new CustomEvent('afterglow:enter-stage', { detail: { audio: withAudio } }));
+    window.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerleave', onPointerLeaveWindow);
 
-    if (enterActions) {
-      enterActions.style.pointerEvents = 'none';
-    }
     root.setAttribute('data-intro-fading', 'true');
     if (progressWrap) {
       progressWrap.style.opacity = '0';
-      progressWrap.style.transform = 'translate3d(0, 6px, 0)';
+      progressWrap.style.transform = 'translate3d(0, 4px, 0)';
     }
 
     window.setTimeout(() => {
-      if (waveRafId !== null) {
-        cancelAnimationFrame(waveRafId);
-        waveRafId = null;
+      if (introRafId !== null) {
+        cancelAnimationFrame(introRafId);
+        introRafId = null;
       }
       if (progressWrap) {
         progressWrap.style.display = 'none';
         progressWrap.style.opacity = '1';
         progressWrap.style.transform = 'translate3d(0,0,0)';
       }
-      if (enterActions) {
-        enterActions.style.opacity = '0';
-      }
       try {
         sessionStorage.setItem('afterglow_intro_done', '1');
       } catch {}
       const synced = syncCanvasSize(canvas);
       if (synced.ctx) {
-        renderSpiralIntroFrame(synced.ctx, synced.w, synced.h, 0, baseRotation);
+        renderSpiralIntroFrame(synced.ctx, synced.w, synced.h, 0, baseRotation, INTRO_STAGE_BG);
       }
       root.removeAttribute('data-intro-loading');
       root.removeAttribute('data-intro-fading');
-      playSpiralIntroOpen(true);
-    }, 280);
+      playSpiralIntroOpen(true, INTRO_STAGE_BG);
+    }, 260);
   };
-
-  const onEnterClick = () => enterStage(true);
-  const onSkipClick = () => enterStage(false);
-  const onIntroKey = (e: KeyboardEvent) => {
-    if (!barDone || introEntered) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      enterStage(true);
-    } else if (e.key === 'm' || e.key === 'M') {
-      e.preventDefault();
-      enterStage(false);
-    }
-  };
-
-  enterBtn?.addEventListener('click', onEnterClick, { once: true });
-  skipBtn?.addEventListener('click', onSkipClick, { once: true });
-  window.addEventListener('keydown', onIntroKey);
 
   const barStart = performance.now();
   let finishStart: number | null = null;
   let finishFrom = 0;
 
   const tickLoader = (now: number) => {
-    if (introEntered) return;
+    if (introClosing) return;
 
-    const timeSec = (now - barStart) / 1000;
-    currentAmpScale += (targetAmpScale - currentAmpScale) * 0.12;
+    currentNx += (targetNx - currentNx) * 0.085;
+    currentNy += (targetNy - currentNy) * 0.085;
 
-    if (!barDone) {
-      if (!assetsReady) {
-        const elapsed = now - barStart;
-        const t = clamp01(elapsed / INTRO_LOADER_DURATION_MS);
-        const eased = easeInOutCubic(t);
-        const wave = Math.sin(t * Math.PI * 3) * 1.2;
-        setLoaderProgress(Math.min(92, eased * 92 + wave));
-      } else {
-        if (finishStart === null) {
-          finishStart = now;
-          finishFrom = currentProgress;
-        }
-        const finishT = clamp01((now - finishStart) / 240);
-        setLoaderProgress(finishFrom + (100 - finishFrom) * easeInOutCubic(finishT));
+    if (progressWrap) {
+      progressWrap.style.setProperty('--intro-mx', `${(currentNx * 100).toFixed(2)}%`);
+      progressWrap.style.setProperty('--intro-my', `${(currentNy * 100).toFixed(2)}%`);
+      progressWrap.style.setProperty('--intro-beam-ang', `${((currentNx - 0.5) * 14).toFixed(2)}deg`);
+    }
 
-        if (finishT >= 1) {
-          barDone = true;
-          setLoaderProgress(100);
-          if (enterActions) {
-            enterActions.style.opacity = '1';
-            enterActions.style.pointerEvents = 'auto';
-            enterActions.style.transform = 'translate3d(0, 0, 0)';
-          }
-        }
+    if (!assetsReady) {
+      const elapsed = now - barStart;
+      const t = clamp01(elapsed / INTRO_LOADER_DURATION_MS);
+      const eased = easeInOutCubic(t);
+      const wave = Math.sin(t * Math.PI * 3) * 1.1;
+      setLoaderProgress(Math.min(92, eased * 92 + wave));
+    } else {
+      if (finishStart === null) {
+        finishStart = now;
+        finishFrom = currentProgress;
+      }
+      const finishT = clamp01((now - finishStart) / 240);
+      setLoaderProgress(finishFrom + (100 - finishFrom) * easeInOutCubic(finishT));
+
+      if (finishT >= 1) {
+        setLoaderProgress(100);
+        window.setTimeout(revealStage, 180);
+        return;
       }
     }
 
-    if (waveCtx) {
-      renderIntroWaveFrame(waveCtx, waveW, waveH, timeSec, currentProgress / 100, barDone, currentAmpScale);
-    }
-
-    waveRafId = requestAnimationFrame(tickLoader);
+    introRafId = requestAnimationFrame(tickLoader);
   };
 
-  waveRafId = requestAnimationFrame(tickLoader);
-}
-
-function swapBodyPreservingAudioPortal(newBody: HTMLElement, oldBody: HTMLElement): void {
-  const portal = document.getElementById('hud-yt-portal');
-  if (!portal || portal.parentElement !== oldBody) {
-    swapFunctions.swapBodyElement(newBody, oldBody);
-    return;
-  }
-
-  for (const attr of Array.from(oldBody.attributes)) {
-    oldBody.removeAttribute(attr.name);
-  }
-  for (const attr of Array.from(newBody.attributes)) {
-    oldBody.setAttribute(attr.name, attr.value);
-  }
-
-  const PERSIST_ATTR = 'data-astro-transition-persist';
-  for (const el of oldBody.querySelectorAll(`[${PERSIST_ATTR}]`)) {
-    const id = el.getAttribute(PERSIST_ATTR);
-    const newEl = id ? newBody.querySelector(`[${PERSIST_ATTR}="${id}"]`) : null;
-    if (newEl) {
-      newEl.replaceWith(el);
-    }
-  }
-
-  for (const child of Array.from(oldBody.childNodes)) {
-    if (child !== portal) {
-      child.remove();
-    }
-  }
-
-  oldBody.append(...Array.from(newBody.childNodes));
+  introRafId = requestAnimationFrame(tickLoader);
 }
 
 function initPageTransitions(): void {
@@ -864,22 +696,6 @@ function initPageTransitions(): void {
         playShutterOpen();
         throw err;
       }
-    };
-  });
-
-  document.addEventListener('astro:before-swap', (ev: Event) => {
-    const swapEv = ev as TransitionBeforeSwapEvent;
-    if (!swapEv?.newDocument || typeof swapEv.swap !== 'function') return;
-    if (!document.getElementById('hud-yt-portal')) return;
-
-    swapEv.swap = () => {
-      const doc = swapEv.newDocument;
-      swapFunctions.deselectScripts(doc);
-      swapFunctions.swapRootAttributes(doc);
-      swapFunctions.swapHeadElements(doc);
-      const restoreFocus = swapFunctions.saveFocus();
-      swapBodyPreservingAudioPortal(doc.body, document.body);
-      restoreFocus();
     };
   });
 
