@@ -32,7 +32,18 @@ export async function isNativeQrDetectorSupported(): Promise<boolean> {
   }
 }
 
-let cachedJsQr: ((data: Uint8ClampedArray, width: number, height: number) => { data?: string } | null) | null = null;
+type JsQrOptions = {
+  inversionAttempts?: 'dontInvert' | 'onlyInvert' | 'attemptBoth' | 'invertFirst';
+};
+
+type JsQrFn = (
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  options?: JsQrOptions
+) => { data?: string } | null;
+
+let cachedJsQr: JsQrFn | null = null;
 
 export interface ParsedQrPayload {
   code: string;
@@ -115,10 +126,40 @@ export async function verifyWebCryptoTotpOrSecret(
 /**
  * Lazy-load lightweight Canvas 2D QR decoder fallback (~45KB) when BarcodeDetector is unavailable
  */
-export async function getJsQrDecoder() {
+export async function getJsQrDecoder(): Promise<JsQrFn> {
   if (!cachedJsQr) {
     const mod = await import('jsqr');
-    cachedJsQr = mod.default as any;
+    cachedJsQr = mod.default as unknown as JsQrFn;
   }
   return cachedJsQr!;
+}
+
+/**
+ * Decode a QR frame via jsQR using bounded resolution + dual-polarity inversion
+ * so both dark-on-light and light-on-dark glowing phone screens decode reliably.
+ */
+export function decodeQrFromCanvas(
+  source: HTMLVideoElement | ImageBitmap,
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  jsQR: JsQrFn,
+  maxDimension = 640
+): string {
+  const srcWidth = 'videoWidth' in source ? source.videoWidth : source.width;
+  const srcHeight = 'videoHeight' in source ? source.videoHeight : source.height;
+  if (!srcWidth || !srcHeight) return '';
+
+  const scale = Math.min(1, maxDimension / Math.max(srcWidth, srcHeight));
+  const targetWidth = Math.max(1, Math.round(srcWidth * scale));
+  const targetHeight = Math.max(1, Math.round(srcHeight * scale));
+
+  if (canvas.width !== targetWidth) canvas.width = targetWidth;
+  if (canvas.height !== targetHeight) canvas.height = targetHeight;
+
+  ctx.drawImage(source, 0, 0, targetWidth, targetHeight);
+  const imgData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+  const decoded = jsQR(imgData.data, targetWidth, targetHeight, {
+    inversionAttempts: 'attemptBoth',
+  });
+  return decoded?.data ? String(decoded.data).trim() : '';
 }
