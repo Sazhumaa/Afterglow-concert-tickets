@@ -120,19 +120,26 @@ import Footer from '../../components/landing/Footer.astro';
       <!-- Left: Scanner Input + Camera Viewport (7 cols) -->
       <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-6 sm:p-8 shadow-xl dark:shadow-2xl backdrop-blur-2xl space-y-6">
         
-        <!-- Camera QR Controls -->
-        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+        <!-- Live QR Camera Stage (Always-Visible Viewfinder + Hardware Torch Controls) -->
+        <div class="rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 p-4 space-y-3.5">
+          <!-- Camera Header Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0">
               <span data-i18n="scannerPage.camTitle" class="text-xs font-bold text-neutral-950 dark:text-soft-white block">Pemindai Kamera QR Langsung</span>
-              <span id="camera-support-hint" data-i18n="scannerPage.camChecking" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Memeriksa dukungan BarcodeDetector browser...</span>
+              <span id="camera-support-hint" data-i18n="scannerPage.camChecking" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block truncate">Memeriksa dukungan BarcodeDetector browser...</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                id="camera-device-select"
+                aria-label="Pilih Lensa Kamera"
+                data-i18n-aria="scannerPage.camSelectLabel"
+                class="hidden max-w-[170px] px-2.5 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-200 dark:border-white/15 text-[11px] font-mono text-neutral-800 dark:text-soft-white focus:outline-none focus:border-electric-magenta"
+              ></select>
               <button
                 type="button"
                 id="camera-toggle-btn"
                 data-i18n="scannerPage.camEnable"
-                class="px-4 py-2 rounded-xl bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/40 dark:border-electric-magenta/50 text-electric-magenta hover:bg-electric-magenta hover:text-white text-xs font-bold uppercase transition-all"
+                class="px-3.5 py-2 rounded-xl bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/40 dark:border-electric-magenta/50 text-electric-magenta hover:bg-electric-magenta hover:text-white text-xs font-bold uppercase transition-all cursor-pointer"
               >
                 Aktifkan Kamera
               </button>
@@ -143,14 +150,176 @@ import Footer from '../../components/landing/Footer.astro';
             </div>
           </div>
 
-          <div id="camera-viewport-wrap" class="hidden relative rounded-2xl overflow-hidden bg-black aspect-video border border-electric-magenta/40">
-            <video id="scanner-video" playsinline muted class="w-full h-full object-cover"></video>
-            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div class="w-44 h-44 border-2 border-electric-magenta rounded-2xl shadow-[0_0_25px_rgba(209,77,145,0.45)]"></div>
+          <!-- Always-Visible Camera Viewport Frame -->
+          <div
+            id="camera-viewport-wrap"
+            class="relative rounded-2xl overflow-hidden bg-[#0B090B] min-h-[300px] sm:min-h-[320px] border border-neutral-800 dark:border-white/15 shadow-inner select-none flex flex-col justify-center"
+          >
+            <!-- Live Video Stream -->
+            <video
+              id="scanner-video"
+              autoplay
+              playsinline
+              muted
+              class="hidden absolute inset-0 w-full h-full object-cover"
+            ></video>
+
+            <!-- STANDBY STATE OVERLAY (Visible when camera is off; normal flow prevents clipping on mobile) -->
+            <div
+              id="camera-standby-overlay"
+              class="relative z-10 w-full min-h-[300px] sm:min-h-[320px] flex flex-col items-center justify-center px-5 py-7 sm:px-7 sm:py-8 text-center bg-[radial-gradient(ellipse_at_top,rgba(209,77,145,0.22),rgba(11,9,11,0.96)_68%)]"
+            >
+              <!-- Decorative Reticle Corners -->
+              <span aria-hidden="true" class="pointer-events-none absolute top-3.5 left-3.5 w-6 h-6 sm:w-7 sm:h-7 border-t-2 border-l-2 border-electric-magenta/60 rounded-tl-lg"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute top-3.5 right-3.5 w-6 h-6 sm:w-7 sm:h-7 border-t-2 border-r-2 border-electric-magenta/60 rounded-tr-lg"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 w-6 h-6 sm:w-7 sm:h-7 border-b-2 border-l-2 border-electric-magenta/60 rounded-bl-lg"></span>
+              <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 right-3.5 w-6 h-6 sm:w-7 sm:h-7 border-b-2 border-r-2 border-electric-magenta/60 rounded-br-lg"></span>
+
+              <div class="w-12 h-12 rounded-2xl bg-electric-magenta/15 border border-electric-magenta/40 flex items-center justify-center text-electric-magenta mb-3 shadow-magenta-glow shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+              </div>
+
+              <span data-i18n="scannerPage.camStandbyTag" class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-electric-magenta">
+                CAMERA STANDBY // SIAP PINDAI
+              </span>
+              <h3 data-i18n="scannerPage.camStandbyTitle" class="font-display text-2xl sm:text-3xl text-soft-white tracking-wide mt-1 leading-tight">
+                ARAHKAN KE QR BOARDING PASS
+              </h3>
+              <p data-i18n="scannerPage.camStandbyDesc" class="text-[11px] sm:text-xs text-muted-gray max-w-md mt-1.5 leading-relaxed">
+                Nyalakan kamera gerbang untuk memindai QR dinamis penonton secara real-time. Mendukung senter LED di HP untuk area venue gelap.
+              </p>
+
+              <!-- Inline Error / HTTPS Warning Banner -->
+              <div
+                id="camera-error-banner"
+                class="hidden mt-3 max-w-md px-3.5 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-[11px] font-mono text-red-200 leading-relaxed"
+              ></div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  id="camera-hero-start-btn"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider shadow-magenta-glow hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span id="camera-hero-start-label" data-i18n="scannerPage.camStartHeroBtn">Aktifkan Kamera QR</span>
+                </button>
+              </div>
             </div>
-            <span data-i18n="scannerPage.liveScanning" class="absolute bottom-2 left-3 px-2.5 py-1 rounded bg-black/75 text-[10px] font-mono text-emerald-400">
-              LIVE CAMERA SCANNING...
-            </span>
+
+            <!-- LIVE SCANNING HUD OVERLAY (Visible when camera stream is active) -->
+            <div id="camera-live-overlay" class="hidden absolute inset-0 pointer-events-none flex flex-col justify-between">
+              <!-- Top Status Bar -->
+              <div class="relative z-10 flex items-center justify-between gap-2 p-3 bg-gradient-to-b from-black/75 via-black/35 to-transparent">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span id="camera-live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                    <span id="camera-live-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="camera-live-badge-text" data-i18n="scannerPage.liveScanning">LIVE SCANNING</span>
+                  </span>
+                  <span id="camera-lens-badge" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-black/65 border border-white/15 text-[10px] font-mono text-soft-white/90 truncate max-w-[160px]">
+                    Kamera Belakang
+                  </span>
+                </div>
+                <span id="camera-torch-indicator" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-mono font-bold uppercase">
+                  <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                  </svg>
+                  <span>FLASH ON</span>
+                </span>
+              </div>
+
+              <!-- Center Targeting Reticle with Animated Laser Sweep -->
+              <div class="relative flex-1 flex flex-col items-center justify-center px-4">
+                <div
+                  id="camera-reticle-box"
+                  class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl shadow-[0_0_0_9999px_rgba(11,9,11,0.45)] transition-colors duration-200 overflow-hidden"
+                >
+                  <!-- 4 Precision Corner Brackets -->
+                  <span data-reticle-corner class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-electric-magenta rounded-tl-xl transition-colors duration-200"></span>
+                  <span data-reticle-corner class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-electric-magenta rounded-tr-xl transition-colors duration-200"></span>
+                  <span data-reticle-corner class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-electric-magenta rounded-bl-xl transition-colors duration-200"></span>
+                  <span data-reticle-corner class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-electric-magenta rounded-br-xl transition-colors duration-200"></span>
+
+                  <!-- Animated Magenta Laser Scanline -->
+                  <div
+                    id="camera-laser-line"
+                    class="qr-laser-line absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-electric-magenta to-transparent shadow-[0_0_12px_#D14D91]"
+                  ></div>
+                </div>
+                <span data-i18n="scannerPage.camReticleHint" class="relative z-10 mt-2.5 px-2.5 py-0.5 rounded bg-black/60 text-[10px] font-mono text-soft-white/85">
+                  Posisikan QR tiket di dalam kotak
+                </span>
+              </div>
+
+              <!-- In-Viewfinder Instant Result HUD Flash -->
+              <div class="relative z-10 px-3 pb-2">
+                <div
+                  id="camera-hud-result"
+                  class="hidden mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span id="camera-hud-icon" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold"></span>
+                    <div class="min-w-0 flex-1">
+                      <span id="camera-hud-tag" class="block text-[10px] font-mono font-bold uppercase tracking-wider"></span>
+                      <p id="camera-hud-detail" class="text-xs font-semibold truncate"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Interactive Floating Control Bar -->
+              <div class="relative z-10 pointer-events-auto p-3 pt-2 bg-gradient-to-t from-black/85 via-black/55 to-transparent flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                  <!-- Hardware Flash / Torch Toggle -->
+                  <button
+                    type="button"
+                    id="camera-torch-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                    </svg>
+                    <span id="camera-torch-label" data-i18n="scannerPage.camTorchOff">Flash: OFF</span>
+                  </button>
+
+                  <!-- Flip / Switch Camera Button -->
+                  <button
+                    type="button"
+                    id="camera-switch-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span data-i18n="scannerPage.camSwitchBtn">Balik Kamera</span>
+                  </button>
+
+                  <!-- Pause / Resume Decoding -->
+                  <button
+                    type="button"
+                    id="camera-pause-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+                  >
+                    <span id="camera-pause-label" data-i18n="scannerPage.camPauseBtn">Jeda</span>
+                  </button>
+                </div>
+
+                <!-- Stop Camera -->
+                <button
+                  type="button"
+                  id="camera-stop-btn"
+                  data-i18n="scannerPage.camDisable"
+                  class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+                >
+                  Matikan Kamera
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -268,11 +437,47 @@ import Footer from '../../components/landing/Footer.astro';
   <Footer />
 </RootLayout>
 
+<style>
+  @keyframes qr-laser-sweep {
+    0% {
+      top: 10%;
+      opacity: 0.45;
+    }
+    50% {
+      top: 86%;
+      opacity: 1;
+    }
+    100% {
+      top: 10%;
+      opacity: 0.45;
+    }
+  }
+
+  .qr-laser-line {
+    animation: qr-laser-sweep 2.1s ease-in-out infinite;
+  }
+
+  .qr-laser-line.is-paused {
+    animation-play-state: paused;
+    opacity: 0.25;
+  }
+</style>
+
 <script>
   import { ApiError, api } from '../../lib/api';
   import { hasOrganizerAccess, isAuthenticated } from '../../lib/auth';
+  import {
+    CameraScannerError,
+    applyTorchConstraint,
+    detectTorchSupport,
+    isCameraEnvironmentSupported,
+    startCameraStream,
+    stopCameraStream,
+    type CameraDeviceInfo,
+    type CameraFacingMode,
+  } from '../../lib/cameraScanner';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
-  import { getJsQrDecoder, isNativeQrDetectorSupported, parseQrPayload } from '../../lib/qr';
+  import { decodeQrFromCanvas, getJsQrDecoder, isNativeQrDetectorSupported, parseQrPayload } from '../../lib/qr';
   import {
     enqueueOfflineScan,
     getOfflineManifest,
@@ -323,6 +528,14 @@ import Footer from '../../components/landing/Footer.astro';
     } catch {}
   }
 
+  function triggerHaptic(success: boolean) {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(success ? [65] : [130, 60, 130]);
+      }
+    } catch {}
+  }
+
   function initScannerPage() {
     const authNotice = document.getElementById('scanner-auth-notice');
     const loginBtn = document.getElementById('scanner-login-btn');
@@ -339,7 +552,29 @@ import Footer from '../../components/landing/Footer.astro';
 
     const camHint = document.getElementById('camera-support-hint');
     const camToggleBtn = document.getElementById('camera-toggle-btn') as HTMLButtonElement | null;
-    const camWrap = document.getElementById('camera-viewport-wrap');
+    const camHeroStartBtn = document.getElementById('camera-hero-start-btn') as HTMLButtonElement | null;
+    const camHeroStartLabel = document.getElementById('camera-hero-start-label');
+    const camStopBtn = document.getElementById('camera-stop-btn') as HTMLButtonElement | null;
+    const camTorchBtn = document.getElementById('camera-torch-btn') as HTMLButtonElement | null;
+    const camTorchLabel = document.getElementById('camera-torch-label');
+    const camTorchIndicator = document.getElementById('camera-torch-indicator');
+    const camSwitchBtn = document.getElementById('camera-switch-btn') as HTMLButtonElement | null;
+    const camDeviceSelect = document.getElementById('camera-device-select') as HTMLSelectElement | null;
+    const camPauseBtn = document.getElementById('camera-pause-btn') as HTMLButtonElement | null;
+    const camPauseLabel = document.getElementById('camera-pause-label');
+    const camStandbyOverlay = document.getElementById('camera-standby-overlay');
+    const camLiveOverlay = document.getElementById('camera-live-overlay');
+    const camErrorBanner = document.getElementById('camera-error-banner');
+    const camLiveBadge = document.getElementById('camera-live-badge');
+    const camLiveDot = document.getElementById('camera-live-dot');
+    const camLiveBadgeText = document.getElementById('camera-live-badge-text');
+    const camLensBadge = document.getElementById('camera-lens-badge');
+    const camLaserLine = document.getElementById('camera-laser-line');
+    const camReticleCorners = document.querySelectorAll<HTMLElement>('[data-reticle-corner]');
+    const camHudResult = document.getElementById('camera-hud-result');
+    const camHudIcon = document.getElementById('camera-hud-icon');
+    const camHudTag = document.getElementById('camera-hud-tag');
+    const camHudDetail = document.getElementById('camera-hud-detail');
     const videoEl = document.getElementById('scanner-video') as HTMLVideoElement | null;
     const qrImageInput = document.getElementById('qr-image-input') as HTMLInputElement | null;
 
@@ -372,8 +607,19 @@ import Footer from '../../components/landing/Footer.astro';
 
     let isDisposed = false;
     let camStream: MediaStream | null = null;
+    let camTrack: MediaStreamTrack | null = null;
     let camLoopId: number | null = null;
     let isScanning = false;
+    let isStartingCamera = false;
+    let isPausedScan = false;
+    let isProcessingScan = false;
+    let currentFacingMode: CameraFacingMode = 'environment';
+    let currentDeviceId = '';
+    let availableCameras: CameraDeviceInfo[] = [];
+    let torchSupported = false;
+    let torchEnabled = false;
+    let torchRecheckTimer: number | null = null;
+    let hudFlashTimer: number | null = null;
     let useNativeDetector = false;
     let camHintMode: 'checking' | 'ready' | 'error' = 'checking';
     let lastCamError = '';
@@ -717,7 +963,47 @@ import Footer from '../../components/landing/Footer.astro';
       await processScan(codeInput.value);
     });
 
+    function flashCameraHud(isValid: boolean, detailText: string) {
+      if (!isScanning || !camHudResult || !camHudIcon || !camHudTag || !camHudDetail) return;
+      if (hudFlashTimer) window.clearTimeout(hudFlashTimer);
+
+      camHudResult.classList.remove('hidden');
+      if (isValid) {
+        camHudResult.className = 'mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200 bg-emerald-950/90 border-emerald-400/70 text-emerald-50';
+        camHudIcon.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold bg-emerald-500 text-white';
+        camHudIcon.textContent = '✓';
+        camHudTag.textContent = translate('scannerPage.camHudValid');
+        camHudTag.className = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300';
+      } else {
+        camHudResult.className = 'mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200 bg-red-950/90 border-red-400/75 text-red-50';
+        camHudIcon.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold bg-red-600 text-white';
+        camHudIcon.textContent = '✕';
+        camHudTag.textContent = translate('scannerPage.camHudInvalid');
+        camHudTag.className = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-red-300';
+      }
+      camHudDetail.textContent = detailText;
+
+      camReticleCorners.forEach((corner) => {
+        corner.classList.remove('border-electric-magenta', 'border-emerald-400', 'border-red-500');
+        corner.classList.add(isValid ? 'border-emerald-400' : 'border-red-500');
+      });
+
+      hudFlashTimer = window.setTimeout(() => {
+        camHudResult.classList.add('hidden');
+        camReticleCorners.forEach((corner) => {
+          corner.classList.remove('border-emerald-400', 'border-red-500');
+          corner.classList.add('border-electric-magenta');
+        });
+      }, 2200);
+    }
+
     function showScanResult(isValid: boolean, data: any) {
+      triggerHaptic(isValid);
+      const hudSummary = isValid
+        ? `${data.owner || translate('scannerPage.defaultOwner')} • ${data.category || translate('scannerPage.defaultCategory')}`
+        : data.title || data.desc || translate('scannerPage.invalidTitle');
+      flashCameraHud(isValid, hudSummary);
+
       if (!resultBox || !resultIconDisc || !resultStatusTag || !resultTitle || !resultDesc || !resultMeta) return;
       resultBox.classList.remove('hidden');
 
@@ -803,31 +1089,182 @@ import Footer from '../../components/landing/Footer.astro';
       camHint.textContent = translate('scannerPage.camChecking');
     }
 
+    function showCameraError(message: string) {
+      camHintMode = 'error';
+      lastCamError = message;
+      renderCamHint();
+      if (camErrorBanner) {
+        if (message) {
+          camErrorBanner.textContent = message;
+          camErrorBanner.classList.remove('hidden');
+        } else {
+          camErrorBanner.textContent = '';
+          camErrorBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function syncTorchUi() {
+      if (!camTorchBtn || !camTorchLabel) return;
+      if (!torchSupported) {
+        camTorchBtn.disabled = true;
+        camTorchBtn.title = translate('scannerPage.camTorchUnsupportedTitle');
+        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-muted-gray text-[11px] font-mono font-bold uppercase transition-all opacity-50 cursor-not-allowed';
+        camTorchLabel.textContent = translate('scannerPage.camTorchUnsupported');
+        camTorchIndicator?.classList.add('hidden');
+        return;
+      }
+
+      camTorchBtn.disabled = false;
+      camTorchBtn.title = '';
+      if (torchEnabled) {
+        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 text-void-black border border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.55)] text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
+        camTorchLabel.textContent = translate('scannerPage.camTorchOn');
+        camTorchIndicator?.classList.remove('hidden');
+      } else {
+        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
+        camTorchLabel.textContent = translate('scannerPage.camTorchOff');
+        camTorchIndicator?.classList.add('hidden');
+      }
+    }
+
+    function syncPauseUi() {
+      if (camPauseLabel) {
+        camPauseLabel.textContent = isPausedScan
+          ? translate('scannerPage.camResumeBtn')
+          : translate('scannerPage.camPauseBtn');
+      }
+      if (camLiveBadge && camLiveDot && camLiveBadgeText) {
+        if (isPausedScan) {
+          camLiveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-amber-400/50 text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider';
+          camLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          camLiveBadgeText.textContent = translate('scannerPage.camPausedBadge');
+        } else {
+          camLiveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider';
+          camLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+          camLiveBadgeText.textContent = translate('scannerPage.liveScanning');
+        }
+      }
+      camLaserLine?.classList.toggle('is-paused', isPausedScan);
+    }
+
+    function syncCameraLensUi() {
+      if (videoEl) {
+        videoEl.classList.toggle('scale-x-[-1]', currentFacingMode === 'user');
+      }
+      if (camLensBadge) {
+        camLensBadge.textContent =
+          currentFacingMode === 'user'
+            ? translate('scannerPage.camLensFront')
+            : translate('scannerPage.camLensRear');
+      }
+      if (camDeviceSelect) {
+        if (availableCameras.length > 1) {
+          camDeviceSelect.innerHTML = availableCameras
+            .map(
+              (dev, idx) =>
+                `<option value="${escapeHtml(dev.deviceId)}" ${dev.deviceId === currentDeviceId ? 'selected' : ''}>${escapeHtml(dev.label || `Camera ${idx + 1}`)}</option>`
+            )
+            .join('');
+          camDeviceSelect.classList.remove('hidden');
+        } else {
+          camDeviceSelect.classList.add('hidden');
+        }
+      }
+    }
+
+    function mapCameraErrorMessage(err: unknown): string {
+      if (err instanceof CameraScannerError) {
+        if (err.code === 'INSECURE_CONTEXT') return translate('scannerPage.camInsecureContextErr');
+        if (err.code === 'PERMISSION_DENIED') return translate('scannerPage.camPermissionErr');
+        if (err.code === 'NOT_FOUND') return translate('scannerPage.camNotFoundErr');
+        if (err.code === 'IN_USE') return translate('scannerPage.camInUseErr');
+        if (err.code === 'UNSUPPORTED') return translate('scannerPage.camUnsupportedErr');
+      }
+      return (err as { message?: string })?.message || translate('scannerPage.camPermissionErr');
+    }
+
     // Native BarcodeDetector Camera & Image Support + jsQR Canvas Fallback
+    const envCheck = isCameraEnvironmentSupported();
+    if (!envCheck.ok) {
+      showCameraError(
+        envCheck.reason === 'INSECURE_CONTEXT'
+          ? translate('scannerPage.camInsecureContextErr')
+          : translate('scannerPage.camUnsupportedErr')
+      );
+    }
+
     isNativeQrDetectorSupported().then((supported) => {
       if (isDisposed || !camHint) return;
       useNativeDetector = supported;
-      camHintMode = 'ready';
-      renderCamHint();
+      if (camHintMode !== 'error') {
+        camHintMode = 'ready';
+        renderCamHint();
+      }
     });
 
-    function stopCamera() {
+    async function stopCamera() {
       isScanning = false;
+      isPausedScan = false;
+      isProcessingScan = false;
       if (camLoopId) {
         cancelAnimationFrame(camLoopId);
         camLoopId = null;
       }
-      if (camStream) {
-        camStream.getTracks().forEach((t) => t.stop());
-        camStream = null;
+      if (torchRecheckTimer) {
+        window.clearTimeout(torchRecheckTimer);
+        torchRecheckTimer = null;
       }
-      camWrap?.classList.add('hidden');
+      if (hudFlashTimer) {
+        window.clearTimeout(hudFlashTimer);
+        hudFlashTimer = null;
+      }
+      const streamToStop = camStream;
+      const wasTorchOn = torchEnabled;
+      camStream = null;
+      camTrack = null;
+      torchEnabled = false;
+      torchSupported = false;
+
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.srcObject = null;
+        videoEl.classList.add('hidden');
+        videoEl.classList.remove('scale-x-[-1]');
+      }
+      camLiveOverlay?.classList.add('hidden');
+      camHudResult?.classList.add('hidden');
+      camStandbyOverlay?.classList.remove('hidden');
+      camDeviceSelect?.classList.add('hidden');
       if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camEnable');
+      if (camHeroStartBtn) camHeroStartBtn.disabled = false;
+      if (camHeroStartLabel) camHeroStartLabel.textContent = translate('scannerPage.camStartHeroBtn');
+      syncTorchUi();
+      syncPauseUi();
+
+      await stopCameraStream(streamToStop, wasTorchOn);
     }
 
-    async function startCamera() {
-      if (!videoEl || !navigator.mediaDevices?.getUserMedia) return;
+    async function startCamera(override?: { facingMode?: CameraFacingMode; deviceId?: string }) {
+      if (!videoEl || isStartingCamera) return;
+      isStartingCamera = true;
+      showCameraError('');
+      if (camHeroStartBtn) camHeroStartBtn.disabled = true;
+      if (camHeroStartLabel) camHeroStartLabel.textContent = translate('scannerPage.camStarting');
+      if (camToggleBtn) camToggleBtn.disabled = true;
+
       try {
+        if (camStream) {
+          await stopCameraStream(camStream, torchEnabled);
+          camStream = null;
+          camTrack = null;
+          torchEnabled = false;
+          torchSupported = false;
+        }
+
+        const targetFacing = override?.facingMode ?? currentFacingMode;
+        const targetDevice = override?.deviceId;
+
         const detector = useNativeDetector
           ? new (window as any).BarcodeDetector({ formats: ['qr_code'] })
           : null;
@@ -836,17 +1273,55 @@ import Footer from '../../components/landing/Footer.astro';
         const scanCtx = scanCanvas?.getContext('2d', { willReadFrequently: true }) || null;
         let lastFallbackScanAt = 0;
 
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const started = await startCameraStream({
+          facingMode: targetFacing,
+          deviceId: targetDevice,
+        });
+
+        if (isDisposed) {
+          await stopCameraStream(started.stream, false);
+          return;
+        }
+
+        camStream = started.stream;
+        camTrack = started.track;
+        currentFacingMode = started.facingMode;
+        currentDeviceId = started.deviceId;
+        availableCameras = started.devices;
+        torchSupported = started.torchSupported;
+        torchEnabled = false;
+
         videoEl.srcObject = camStream;
+        videoEl.classList.remove('hidden');
         await videoEl.play();
-        camWrap?.classList.remove('hidden');
+
+        camStandbyOverlay?.classList.add('hidden');
+        camLiveOverlay?.classList.remove('hidden');
         if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camDisable');
         isScanning = true;
+        isPausedScan = false;
+        camHintMode = 'ready';
+        renderCamHint();
+        syncCameraLensUi();
+        syncTorchUi();
+        syncPauseUi();
+
+        // Android Chrome sometimes populates torch capability slightly after play()
+        if (!torchSupported && camTrack) {
+          torchRecheckTimer = window.setTimeout(() => {
+            if (!isScanning || isDisposed || !camTrack) return;
+            const delayedTorch = detectTorchSupport(camTrack);
+            if (delayedTorch !== torchSupported) {
+              torchSupported = delayedTorch;
+              syncTorchUi();
+            }
+          }, 250);
+        }
 
         const detectFrame = async () => {
           if (!isScanning || isDisposed || !videoEl) return;
           try {
-            if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            if (!isPausedScan && !isProcessingScan && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
               let rawVal = '';
               const now = Date.now();
 
@@ -855,42 +1330,95 @@ import Footer from '../../components/landing/Footer.astro';
                 if (Array.isArray(codes) && codes.length > 0 && codes[0].rawValue) {
                   rawVal = String(codes[0].rawValue).trim();
                 }
-              } else if (jsQR && scanCanvas && scanCtx && now - lastFallbackScanAt >= 150) {
+              } else if (jsQR && scanCanvas && scanCtx && now - lastFallbackScanAt >= 120) {
                 lastFallbackScanAt = now;
-                scanCanvas.width = videoEl.videoWidth;
-                scanCanvas.height = videoEl.videoHeight;
-                scanCtx.drawImage(videoEl, 0, 0, scanCanvas.width, scanCanvas.height);
-                const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-                const decoded = jsQR(imgData.data, scanCanvas.width, scanCanvas.height);
-                if (decoded?.data) rawVal = String(decoded.data).trim();
+                rawVal = decodeQrFromCanvas(videoEl, scanCanvas, scanCtx, jsQR, 640);
               }
 
               if (rawVal && (rawVal !== lastScannedCode || now - lastScannedAt > 2500)) {
                 lastScannedCode = rawVal;
                 lastScannedAt = now;
+                isProcessingScan = true;
                 codeInput.value = rawVal;
-                await processScan(rawVal);
+                try {
+                  await processScan(rawVal);
+                } finally {
+                  isProcessingScan = false;
+                }
               }
             }
           } catch {}
-          camLoopId = requestAnimationFrame(detectFrame);
+          if (isScanning && !isDisposed) {
+            camLoopId = requestAnimationFrame(detectFrame);
+          }
         };
+        if (camLoopId) cancelAnimationFrame(camLoopId);
         camLoopId = requestAnimationFrame(detectFrame);
-      } catch (err: any) {
-        camHintMode = 'error';
-        lastCamError = err?.message || '';
-        renderCamHint();
-        stopCamera();
+      } catch (err: unknown) {
+        await stopCamera();
+        showCameraError(mapCameraErrorMessage(err));
+      } finally {
+        isStartingCamera = false;
+        if (camToggleBtn) camToggleBtn.disabled = false;
+        if (camHeroStartBtn && !isScanning) camHeroStartBtn.disabled = false;
+        if (camHeroStartLabel && !isScanning) camHeroStartLabel.textContent = translate('scannerPage.camStartHeroBtn');
       }
+    }
+
+    async function toggleTorch() {
+      if (!isScanning || !camTrack || !torchSupported) return;
+      const next = !torchEnabled;
+      const ok = await applyTorchConstraint(camTrack, next);
+      if (ok) {
+        torchEnabled = next;
+        syncTorchUi();
+      } else {
+        flashCameraHud(false, translate('scannerPage.camTorchErr'));
+      }
+    }
+
+    async function switchCamera() {
+      if (!isScanning || isStartingCamera) return;
+      if (availableCameras.length > 1 && currentDeviceId) {
+        const curIdx = availableCameras.findIndex((d) => d.deviceId === currentDeviceId);
+        const nextCam = availableCameras[(curIdx + 1) % availableCameras.length];
+        if (nextCam?.deviceId) {
+          await startCamera({
+            deviceId: nextCam.deviceId,
+            facingMode: nextCam.facingGuess === 'unknown' ? (currentFacingMode === 'environment' ? 'user' : 'environment') : nextCam.facingGuess,
+          });
+          return;
+        }
+      }
+      const nextFacing: CameraFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      await startCamera({ facingMode: nextFacing });
     }
 
     camToggleBtn?.addEventListener('click', () => {
       if (isScanning) stopCamera();
       else startCamera();
     });
+    camHeroStartBtn?.addEventListener('click', () => startCamera());
+    camStopBtn?.addEventListener('click', () => stopCamera());
+    camTorchBtn?.addEventListener('click', () => toggleTorch());
+    camSwitchBtn?.addEventListener('click', () => switchCamera());
+    camPauseBtn?.addEventListener('click', () => {
+      if (!isScanning) return;
+      isPausedScan = !isPausedScan;
+      syncPauseUi();
+    });
+    camDeviceSelect?.addEventListener('change', () => {
+      const selectedId = camDeviceSelect.value;
+      if (!selectedId || !isScanning) return;
+      const picked = availableCameras.find((d) => d.deviceId === selectedId);
+      startCamera({
+        deviceId: selectedId,
+        facingMode: picked && picked.facingGuess !== 'unknown' ? picked.facingGuess : currentFacingMode,
+      });
+    });
 
-    qrImageInput?.addEventListener('change', async () => {
-      const file = qrImageInput.files?.[0];
+    async function handleQrImageFile(inputEl: HTMLInputElement | null) {
+      const file = inputEl?.files?.[0];
       if (!file) return;
       try {
         const bitmap = await createImageBitmap(file);
@@ -905,14 +1433,9 @@ import Footer from '../../components/landing/Footer.astro';
         if (!rawVal) {
           const jsQR = await getJsQrDecoder();
           const canvas = document.createElement('canvas');
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
           if (ctx) {
-            ctx.drawImage(bitmap, 0, 0);
-            const imgData = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
-            const decoded = jsQR(imgData.data, bitmap.width, bitmap.height);
-            if (decoded?.data) rawVal = String(decoded.data).trim();
+            rawVal = decodeQrFromCanvas(bitmap, canvas, ctx, jsQR, 1280);
           }
         }
         bitmap.close?.();
@@ -925,9 +1448,11 @@ import Footer from '../../components/landing/Footer.astro';
       } catch (err: any) {
         alert(localizeApiError(err?.message, 'scannerPage.qrImageFail'));
       } finally {
-        qrImageInput.value = '';
+        if (inputEl) inputEl.value = '';
       }
-    });
+    }
+
+    qrImageInput?.addEventListener('change', () => handleQrImageFile(qrImageInput));
 
     async function refreshOfflineHud() {
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
@@ -1077,10 +1602,16 @@ import Footer from '../../components/landing/Footer.astro';
       syncShiftDisplay();
       renderCamHint();
       refreshOfflineHud();
+      syncTorchUi();
+      syncPauseUi();
+      syncCameraLensUi();
       if (camToggleBtn) {
         camToggleBtn.textContent = isScanning
           ? translate('scannerPage.camDisable')
           : translate('scannerPage.camEnable');
+      }
+      if (camHeroStartLabel && !isStartingCamera) {
+        camHeroStartLabel.textContent = translate('scannerPage.camStartHeroBtn');
       }
       if (cachedAttendanceData && lastAttendanceEventId) {
         paintAttendance(cachedAttendanceData, lastAttendanceEventId);
@@ -1094,11 +1625,18 @@ import Footer from '../../components/landing/Footer.astro';
       }
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden && isScanning) {
+        stopCamera();
+      }
+    };
+
     const onAuthChanged = () => syncAuthView();
     window.addEventListener('online', onNetworkChange);
     window.addEventListener('offline', onNetworkChange);
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
     window.addEventListener('afterglow:langchange', onLangChanged);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     loadShiftFromStorage();
     syncAuthView();
 
@@ -1109,6 +1647,7 @@ import Footer from '../../components/landing/Footer.astro';
       window.removeEventListener('offline', onNetworkChange);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }
 
