@@ -223,7 +223,6 @@ export const landingId = {
   'cta.zeroBotInfo': '100% BEBAS CALO',
 
   // Floating HUD
-  'hud.audioToggle': 'AUDIO PANGGUNG',
   'hud.circleText': '• BELI TIKET • RASAKAN KONSER •',
   'hud.now': 'GAS',
 
@@ -565,7 +564,6 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'cta.zeroBotInfo': '100% NO SCALPERS',
 
   // Floating HUD
-  'hud.audioToggle': 'STAGE AUDIO',
   'hud.circleText': '• GET TICKETS • LIVE EXPERIENCES •',
   'hud.now': 'NOW',
 

@@ -47,110 +47,133 @@ function getEventStatus(event: BackendEvent) {
   title="Jadwal & Tiket Konser — AFTERGLOW" 
   description="Cari musisi favoritmu dan beli tiket konser musik resmi di Indonesia."
 >
-  <div class="pt-32 pb-24 px-6 lg:px-12 max-w-7xl mx-auto w-full">
-    <!-- Header Banner -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-      <div>
-        <span data-i18n="eventsPage.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-2">
+  <div class="pt-32 pb-24 px-6 lg:px-12 max-w-7xl mx-auto w-full relative">
+    <!-- Subtle Ghost Watermark & Stage Glow -->
+    <div class="pointer-events-none select-none absolute top-24 right-6 lg:right-12 font-display text-[88px] sm:text-[136px] leading-none text-neutral-900/[0.03] dark:text-white/[0.03] tracking-wider hidden sm:block">
+      TOUR 2026
+    </div>
+
+    <!-- C1 Editorial Header Banner -->
+    <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+      <div class="space-y-2.5 max-w-2xl">
+        <span data-i18n="eventsPage.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
           KATALOG RESMI // JADWAL TUR
         </span>
-        <h1 data-i18n="eventsPage.title" class="font-display text-5xl sm:text-7xl text-neutral-950 dark:text-soft-white tracking-wide">
+        <h1 data-i18n="eventsPage.title" class="font-display text-5xl sm:text-7xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.94]">
           JADWAL & TIKET KONSER
         </h1>
-        <p data-i18n="eventsPage.subtitle" class="text-neutral-600 dark:text-muted-gray text-base mt-2 max-w-xl">
+        <p data-i18n="eventsPage.subtitle" class="text-neutral-600 dark:text-muted-gray text-sm sm:text-base max-w-xl leading-relaxed">
           Amankan tiket konser resmi dari promotor terpercaya. Tanpa calo, transaksi transparan, dan garansi masuk venue 100%.
         </p>
       </div>
 
-      <!-- Quick Search Bar (Debounced) -->
-      <div class="relative w-full md:w-96">
+      <!-- Subtle Editorial Live Telemetry -->
+      <div class="flex items-center gap-6 font-mono text-xs shrink-0 border-l border-neutral-200 dark:border-white/10 pl-5 py-1">
+        <div>
+          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-muted-gray">Shows Live</div>
+          <div id="events-live-count" class="text-2xl font-bold text-neutral-950 dark:text-soft-white">
+            {String(initialEvents.length).padStart(2, '0')}
+          </div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-muted-gray">Cities</div>
+          <div class="text-2xl font-bold text-electric-magenta">
+            {String(CITY_PRESETS.length).padStart(2, '0')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Full-Row Search + Genre, City & Sort Controls -->
+    <div class="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center gap-3 mb-6">
+      <div class="relative flex-1">
         <input 
           type="text" 
           id="events-search-input"
           value={initialQuery}
           data-i18n-placeholder="eventsPage.searchPlaceholder"
           placeholder="Cari artis, konser, atau kota..." 
-          class="w-full px-5 py-3.5 pl-12 rounded-full bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta focus:shadow-magenta-glow transition-all shadow-sm dark:shadow-none"
+          class="w-full px-4 py-3 pl-11 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all shadow-sm dark:shadow-none"
         />
-        <svg class="w-4 h-4 text-neutral-400 dark:text-muted-gray absolute left-4.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-neutral-400 dark:text-muted-gray absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
+          <span data-i18n="eventsCatalog.genreLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Genre:</span>
+          <select
+            id="events-genre-select"
+            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
+          >
+            <option value="" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.allGenreOpt" selected={!initialGenre}>Semua Genre</option>
+            {hasCustomGenre && <option value={initialGenre} class="bg-white dark:bg-[#181216]" selected>{initialGenre}</option>}
+            {GENRE_PRESETS.map((g) => (
+              <option value={g} class="bg-white dark:bg-[#181216]" selected={initialGenre.toLowerCase() === g.toLowerCase()}>{g}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
+          <span data-i18n="eventsCatalog.cityLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Kota:</span>
+          <select 
+            id="events-city-select" 
+            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
+          >
+            <option value="" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.allCityOpt" selected={!initialKota}>Semua Kota</option>
+            {hasCustomCity && <option value={initialKota} class="bg-white dark:bg-[#181216]" selected>{initialKota}</option>}
+            {CITY_PRESETS.map((city) => (
+              <option value={city} class="bg-white dark:bg-[#181216]" selected={initialKota.toLowerCase() === city.toLowerCase()}>{city}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
+          <span data-i18n="eventsCatalog.sortLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Urutkan:</span>
+          <select 
+            id="events-sort-select" 
+            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
+          >
+            <option value="terdekat" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortNearest" selected={initialSort === 'terdekat'}>Terdekat</option>
+            <option value="terbaru" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortNewest" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
+            <option value="termurah" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortCheapest" selected={initialSort === 'termurah'}>Harga Termurah</option>
+          </select>
+        </div>
+      </div>
     </div>
 
-    <!-- Category, City & Sort Controls Bar -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-4 border-b border-neutral-200 dark:border-white/10">
-      <!-- Category Filter Tabs -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 no-scrollbar" id="category-filter-group">
+    <!-- Numbered Architectural Line-Up Category Strip -->
+    <div class="relative z-10 border-y border-neutral-200 dark:border-white/10 py-1.5 mb-10">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="category-filter-group">
         <button 
           data-category="all" 
-          data-i18n="eventsCatalog.allGenreBtn"
-          class={`cat-filter-btn px-5 py-2 rounded-full text-xs shrink-0 transition-all ${
+          class={`cat-filter-btn group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shrink-0 transition-all ${
             initialCategory === 'all'
-              ? 'font-semibold bg-electric-magenta text-white shadow-magenta-glow'
-              : 'font-medium bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-neutral-300 dark:hover:border-white/20'
+              ? 'font-semibold bg-electric-magenta/15 text-neutral-950 dark:text-white'
+              : 'font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
           }`}
         >
-          Semua Genre
+          <span class={`cat-num font-mono text-[10px] ${initialCategory === 'all' ? 'text-electric-magenta' : 'text-neutral-400 dark:text-white/30 group-hover:text-neutral-600 dark:group-hover:text-white/60'}`}>01</span>
+          <span data-i18n="eventsCatalog.allGenreBtn">Semua Genre</span>
         </button>
-        {MOCK_CATEGORIES.map((cat) => {
+        {MOCK_CATEGORIES.map((cat, idx) => {
           const isActive = initialCategory === cat.slug;
+          const num = String(idx + 2).padStart(2, '0');
           return (
             <button 
               data-category={cat.slug} 
-              class={`cat-filter-btn px-5 py-2 rounded-full text-xs shrink-0 transition-colors ${
+              class={`cat-filter-btn group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shrink-0 transition-all ${
                 isActive
-                  ? 'font-semibold bg-electric-magenta text-white shadow-magenta-glow'
-                  : 'font-medium bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-neutral-300 dark:hover:border-white/20'
+                  ? 'font-semibold bg-electric-magenta/15 text-neutral-950 dark:text-white'
+                  : 'font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
               }`}
             >
-              {cat.name}
+              <span class={`cat-num font-mono text-[10px] ${isActive ? 'text-electric-magenta' : 'text-neutral-400 dark:text-white/30 group-hover:text-neutral-600 dark:group-hover:text-white/60'}`}>{num}</span>
+              <span>{cat.name}</span>
             </button>
           );
         })}
-      </div>
-
-      <!-- Genre, City & Sort Selection -->
-      <div class="flex flex-wrap items-center gap-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <span data-i18n="eventsCatalog.genreLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Genre:</span>
-          <select
-            id="events-genre-select"
-            class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
-          >
-            <option value="" data-i18n="eventsCatalog.allGenreOpt" selected={!initialGenre}>Semua Genre</option>
-            {hasCustomGenre && <option value={initialGenre} selected>{initialGenre}</option>}
-            {GENRE_PRESETS.map((g) => (
-              <option value={g} selected={initialGenre.toLowerCase() === g.toLowerCase()}>{g}</option>
-            ))}
-          </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span data-i18n="eventsCatalog.cityLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Kota:</span>
-          <select 
-            id="events-city-select" 
-            class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
-          >
-            <option value="" data-i18n="eventsCatalog.allCityOpt" selected={!initialKota}>Semua Kota</option>
-            {hasCustomCity && <option value={initialKota} selected>{initialKota}</option>}
-            {CITY_PRESETS.map((city) => (
-              <option value={city} selected={initialKota.toLowerCase() === city.toLowerCase()}>{city}</option>
-            ))}
-          </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span data-i18n="eventsCatalog.sortLabel" class="text-xs text-neutral-500 dark:text-muted-gray font-mono uppercase">Urutkan:</span>
-          <select 
-            id="events-sort-select" 
-            class="px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs text-neutral-900 dark:text-soft-white focus:outline-none focus:border-electric-magenta font-medium"
-          >
-            <option value="terdekat" data-i18n="eventsCatalog.sortNearest" selected={initialSort === 'terdekat'}>Terdekat</option>
-            <option value="terbaru" data-i18n="eventsCatalog.sortNewest" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
-            <option value="termurah" data-i18n="eventsCatalog.sortCheapest" selected={initialSort === 'termurah'}>Harga Termurah</option>
-          </select>
-        </div>
       </div>
     </div>
 
@@ -449,11 +472,16 @@ function getEventStatus(event: BackendEvent) {
     let isDisposed = false;
     const bookmarkedIds = new Set<number>();
 
+    const liveCountEl = document.getElementById('events-live-count');
+
     function refreshPaginationLabel() {
       if (paginationInfo) {
         paginationInfo.textContent = currentOffset > 0
           ? translate('eventsCatalog.showingCount', { count: currentOffset })
           : '';
+      }
+      if (liveCountEl) {
+        liveCountEl.textContent = String(currentOffset).padStart(2, '0');
       }
     }
 
@@ -600,18 +628,28 @@ function getEventStatus(event: BackendEvent) {
     citySelect?.addEventListener('change', () => reloadCatalog(false));
     sortSelect?.addEventListener('change', () => reloadCatalog(false));
 
-    const activeTabCls = ['font-semibold', 'bg-electric-magenta', 'text-white', 'shadow-magenta-glow'];
-    const inactiveTabCls = ['font-medium', 'bg-white', 'dark:bg-dark-plum', 'border', 'border-neutral-200', 'dark:border-white/10', 'text-neutral-600', 'dark:text-muted-gray'];
+    const activeTabCls = ['font-semibold', 'bg-electric-magenta/15', 'text-neutral-950', 'dark:text-white'];
+    const inactiveTabCls = ['font-medium', 'text-neutral-600', 'dark:text-muted-gray', 'hover:text-neutral-950', 'dark:hover:text-white', 'hover:bg-neutral-100', 'dark:hover:bg-white/5'];
+    const activeNumCls = ['text-electric-magenta'];
+    const inactiveNumCls = ['text-neutral-400', 'dark:text-white/30', 'group-hover:text-neutral-600', 'dark:group-hover:text-white/60'];
+
+    function paintCategoryTabs() {
+      catBtns.forEach((b) => {
+        const isActive = (b.dataset.category || 'all') === activeCategory;
+        activeTabCls.forEach((c) => b.classList.toggle(c, isActive));
+        inactiveTabCls.forEach((c) => b.classList.toggle(c, !isActive));
+        const numEl = b.querySelector('.cat-num');
+        if (numEl) {
+          activeNumCls.forEach((c) => numEl.classList.toggle(c, isActive));
+          inactiveNumCls.forEach((c) => numEl.classList.toggle(c, !isActive));
+        }
+      });
+    }
 
     catBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCategory = btn.dataset.category || 'all';
-        catBtns.forEach((b) => {
-          b.classList.remove(...activeTabCls);
-          b.classList.add(...inactiveTabCls);
-        });
-        btn.classList.remove(...inactiveTabCls);
-        btn.classList.add(...activeTabCls);
+        paintCategoryTabs();
         reloadCatalog(false);
       });
     });
@@ -622,11 +660,7 @@ function getEventStatus(event: BackendEvent) {
       if (citySelect) citySelect.value = '';
       if (sortSelect) sortSelect.value = 'terdekat';
       activeCategory = 'all';
-      catBtns.forEach((b) => {
-        const isAll = b.dataset.category === 'all';
-        activeTabCls.forEach((c) => b.classList.toggle(c, isAll));
-        inactiveTabCls.forEach((c) => b.classList.toggle(c, !isAll));
-      });
+      paintCategoryTabs();
       reloadCatalog(false);
     });
 
