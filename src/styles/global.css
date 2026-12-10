@@ -168,11 +168,38 @@ html[data-intro-loading="true"] #page-shutter-overlay {
 }
 
 html.dark[data-intro-loading="true"] #page-shutter-overlay {
-  background-color: #20151D;
+  background-color: #6E1E50;
 }
 
-html[data-intro-loading="true"] #page-shutter-emblem {
+html[data-intro-loading="true"]:not([data-intro-fading="true"]) #intro-progress-wrap {
+  display: flex !important;
   opacity: 1 !important;
+}
+
+/* Clean Borderless Game Title-Screen Menu Items */
+.intro-game-item {
+  transition: color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-game-item .intro-game-cursor {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-game-item:hover .intro-game-cursor,
+.intro-game-item:focus-visible .intro-game-cursor,
+.intro-game-item.is-default .intro-game-cursor {
+  opacity: 1;
+  transform: translateX(0);
+}
+.intro-game-item .intro-game-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-game-item:hover .intro-game-line,
+.intro-game-item:focus-visible .intro-game-line,
+.intro-game-item.is-default .intro-game-line {
+  transform: scaleX(1);
 }
 
 /* Astro View Transition: Instant swap beneath the Orbital Iris Shutter overlay */

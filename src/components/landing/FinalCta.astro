@@ -12,62 +12,69 @@
   <!-- BACKGROUND STAGE ATMOSPHERE & MOUSE SPOTLIGHT -->
   <!-- ======================================================================== -->
   <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-    <!-- Stadium Concert Visual with Laser Silhouette (Vivid and visible in both Light and Dark mode) -->
+    <!-- Stadium Concert Visual with Laser Silhouette (High-contrast backdrop in both Light and Dark mode) -->
     <img 
       src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=2000&q=85" 
       alt="Concert stage laser lights and cheering crowd" 
-      class="w-full h-full object-cover object-center filter brightness-[0.7] dark:brightness-[0.65] contrast-115 saturate-125"
+      class="w-full h-full object-cover object-center filter brightness-[0.5] dark:brightness-[0.45] contrast-115 saturate-125"
       loading="lazy"
     />
 
-    <!-- Deep Vignette Gradients (Smooth stage portal edge fades, center stays transparent so image shines through) -->
-    <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F9] via-transparent to-[#FAF7F9] dark:from-void-black dark:via-transparent dark:to-void-black"></div>
-    <div class="absolute inset-0 bg-gradient-to-r from-[#FAF7F9]/80 via-transparent to-[#FAF7F9]/80 dark:from-void-black/80 dark:via-transparent dark:to-void-black/80"></div>
+    <!-- Dark Stage Scrim for Razor-Sharp White Typography -->
+    <div 
+      class="absolute inset-0"
+      style="background: radial-gradient(ellipse 78% 72% at 50% 50%, rgba(11,9,11,0.72) 0%, rgba(11,9,11,0.48) 60%, rgba(11,9,11,0.28) 100%);"
+    ></div>
+
+    <!-- Subtle Section Edge Blends (Kept tight to borders so top eyebrow & bottom bar stay dark-backed) -->
+    <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#FAF7F9] to-transparent dark:from-void-black"></div>
+    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FAF7F9] to-transparent dark:from-void-black"></div>
+    <div class="absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#FAF7F9]/70 to-transparent dark:from-void-black/80"></div>
+    <div class="absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#FAF7F9]/70 to-transparent dark:from-void-black/80"></div>
 
     <!-- Interactive Stage Spotlight (Subtle glow following cursor) -->
     <div 
       id="stage-spotlight-beam"
       class="absolute inset-0 pointer-events-none transition-opacity duration-700"
-      style="background: radial-gradient(circle 420px at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(209,77,145,0.25) 0%, rgba(88,196,220,0.12) 40%, transparent 75%); mix-blend-mode: screen;"
+      style="background: radial-gradient(circle 420px at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(209,77,145,0.22) 0%, rgba(88,196,220,0.1) 40%, transparent 75%); mix-blend-mode: screen;"
     ></div>
   </div>
 
   <!-- ======================================================================== -->
-  <!-- MAIN COMPACT CONTENT (Luminous, High-Contrast White & Electric Magenta) -->
+  <!-- MAIN COMPACT CONTENT (Crisp High-Contrast White + Header Accent) -->
   <!-- ======================================================================== -->
   <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-center">
     
-    <!-- Top Micro Telemetry Pill -->
+    <!-- Top Micro Eyebrow -->
     <div 
       data-animate="reveal" 
-      class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-void-black/60 dark:bg-white/[0.08] border border-white/25 backdrop-blur-md mb-6 shadow-md"
+      class="inline-flex items-center gap-2.5 mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
     >
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span data-i18n="cta.telemetry" class="font-mono text-[11px] font-bold tracking-widest text-electric-magenta uppercase">
+      <span data-i18n="cta.telemetry" class="font-mono text-[11px] font-bold tracking-widest text-white uppercase">
         // PANGGUNG BERIKUTNYA MENUNGGU
       </span>
-      <span class="text-white/40 text-xs">•</span>
-      <span data-i18n="cta.promoterBacked" class="font-mono text-[11px] font-semibold text-white uppercase tracking-wider">
+      <span class="text-white/75 font-mono text-[11px]">•</span>
+      <span data-i18n="cta.promoterBacked" class="font-mono text-[11px] font-bold text-white uppercase tracking-widest">
         100% PROMOTOR RESMI
       </span>
     </div>
 
-    <!-- 2-Line Compact Headline (Pure White + Electric Magenta gradient, razor-sharp on image) -->
+    <!-- 2-Line Compact Headline (White + Electric Magenta gradient accent, crisp against dark scrim) -->
     <h2 
       data-animate="reveal-mask" 
-      class="delay-100 font-display text-5xl sm:text-7xl md:text-8xl text-white leading-[0.95] tracking-wide mb-6 uppercase drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]"
+      class="delay-100 font-display text-5xl sm:text-7xl md:text-8xl text-white leading-[0.95] tracking-wide mb-6 uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]"
     >
       <span data-i18n="cta.headline1">LAMPU SEGERA PADAM.</span><br />
-      <span data-i18n="cta.headline2" class="text-transparent bg-clip-text bg-gradient-to-r from-white via-electric-magenta to-white drop-shadow-[0_2px_16px_rgba(209,77,145,0.45)]">
+      <span data-i18n="cta.headline2" class="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#EC62A9] to-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
         AMANKAN TIKETMU.
       </span>
     </h2>
 
-    <!-- Concise Copy (Pure White with shadow for 100% clarity over concert photo) -->
+    <!-- Concise Copy (Pure White with strong shadow for 100% clarity) -->
     <p 
       data-animate="reveal" 
       data-i18n="cta.subtitle"
-      class="delay-200 text-base sm:text-lg text-white/95 max-w-xl mb-9 font-medium leading-relaxed font-sans drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
+      class="delay-200 text-base sm:text-lg text-white max-w-xl mb-9 font-medium leading-relaxed font-sans drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
     >
       Jangan tunggu sold out. Pilih konsernya dan kunci kuotamu dalam hitungan detik.
     </p>
@@ -99,10 +106,10 @@
         </svg>
       </a>
 
-      <!-- Secondary: Create Event (Frosted Glass button with crisp white typography) -->
+      <!-- Secondary: Create Event (Dark Frosted Glass button with crisp white typography) -->
       <a 
         href="/organizer" 
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-white/20 hover:bg-white/30 border border-white/40 text-white font-mono text-xs uppercase tracking-wider font-bold transition-all duration-300 backdrop-blur-md hover:scale-105 active:scale-95 shadow-md"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-void-black/45 hover:bg-void-black/65 border border-white/50 text-white font-mono text-xs uppercase tracking-wider font-bold transition-all duration-300 backdrop-blur-md hover:scale-105 active:scale-95 shadow-lg"
       >
         <span data-i18n="cta.secondaryBtn">BUAT EVENT</span>
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -111,16 +118,16 @@
       </a>
     </div>
 
-    <!-- Minimalist Bottom Footprint Line (Crisp, High Contrast White & Magenta) -->
+    <!-- Minimalist Bottom Footprint Line (Unified Crisp White) -->
     <div 
       data-animate="reveal" 
-      class="delay-400 mt-10 pt-6 border-t border-white/20 flex flex-wrap items-center justify-center gap-6 font-mono text-xs sm:text-[13px] text-white/90 font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
+      class="delay-400 mt-10 pt-6 border-t border-white/25 flex flex-wrap items-center justify-center gap-6 font-mono text-xs sm:text-[13px] text-white font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
     >
       <span data-i18n="cta.stagesInfo">PANGGUNG: JKT // BDG // DPS // YOG</span>
-      <span class="hidden sm:inline text-white/40">•</span>
+      <span class="hidden sm:inline text-white/60">•</span>
       <span data-i18n="cta.dynamicQrInfo">SCAN MASUK CEPAT</span>
-      <span class="hidden sm:inline text-white/40">•</span>
-      <span data-i18n="cta.zeroBotInfo" class="text-pink-400 dark:text-electric-magenta font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">100% BEBAS CALO</span>
+      <span class="hidden sm:inline text-white/60">•</span>
+      <span data-i18n="cta.zeroBotInfo" class="font-bold text-white">100% BEBAS CALO</span>
     </div>
 
   </div>

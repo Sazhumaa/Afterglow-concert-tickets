@@ -14,21 +14,19 @@ export function disconnectHudObserver(): void {
 export function initHudObserver(): void {
   disconnectHudObserver();
 
-  const hudElement = document.querySelector('[data-element="floating-hud"]');
+  const hudElements = Array.from(document.querySelectorAll('[data-element^="floating-hud"]'));
   const footerElement = document.querySelector('[data-element="footer"]');
 
-  if (!hudElement) return;
-  hudElement.classList.remove('is-intersecting-footer');
+  if (hudElements.length === 0) return;
+  hudElements.forEach((el) => el.classList.remove('is-intersecting-footer'));
   if (!footerElement) return;
 
   activeHudObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          hudElement.classList.add('is-intersecting-footer');
-        } else {
-          hudElement.classList.remove('is-intersecting-footer');
-        }
+        hudElements.forEach((el) => {
+          el.classList.toggle('is-intersecting-footer', entry.isIntersecting);
+        });
       });
     },
     {

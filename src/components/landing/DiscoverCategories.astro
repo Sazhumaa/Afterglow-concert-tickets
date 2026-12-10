@@ -1,120 +1,95 @@
 ---
-// Section 03: Discover Categories — Layered Bento + Cutout Objects (Zero-Lag Hover/Click/Scroll)
+// Section 03: Discover Categories — Interactive Perforated Concert Ticket Stubs
+// Features: 2-Featured + 4-Compact grid, CSS masked scalloped perforations, 3D holographic foil tilt,
+// and interactive tear-off stub preview revealing live genre headliners & soundcheck equalizer.
 import { MOCK_CATEGORIES } from '../../data/mockCategories';
+import { CATEGORY_SEARCH_MAP, fetchEvents, type BackendEvent } from '../../lib/events';
 
 interface CategoryVisualMeta {
   code: string;
-  colSpan: string;
-  tag: string;
-  subkicker?: string;
+  subkicker: string;
   cities: string;
   priceRange: string;
   gradient: string;
-  hasEqualizer?: boolean;
-  isPanoramic?: boolean;
+  bpm: string;
+  stageType: string;
+  defaultHeadliners: string;
+  defaultConcert: string;
   delayClass: string;
-  assetSvg: string;
 }
 
 const CATEGORY_META: Record<string, CategoryVisualMeta> = {
   'music-festival': {
     code: '01',
-    colSpan: 'lg:col-span-7 md:col-span-2',
-    tag: 'STAGE MATRIX // 35Hz',
     subkicker: 'STADIUM & OUTDOOR ARENA',
-    cities: 'JKT • BDG • DPS',
-    priceRange: 'Rp 350rb – 2,4jt',
+    cities: 'JKT • BDG • YOG',
+    priceRange: 'Rp 275rb – 2,4jt',
     gradient: 'from-[#1B0C1A] via-[#70264F] to-[#D14D91]',
-    hasEqualizer: true,
+    bpm: '124 BPM',
+    stageType: 'MULTI-STAGE OPEN AIR',
+    defaultHeadliners: 'Sheila on 7 • Kunto Aji • Nadin Amizah',
+    defaultConcert: 'PRAMBANAN SOUNDSTAGE TOUR',
     delayClass: '',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <path d="M8 52h48M14 52V24l18-12 18 12v28" />
-      <path d="M20 24l12 14 12-14" stroke="#D14D91" />
-      <circle cx="32" cy="18" r="3" fill="#D14D91" stroke="none" />
-      <path d="M20 52v-8a12 12 0 0 1 24 0v8" />
-      <path d="M10 16l6 4M54 16l-6 4" stroke="#58C4DC" />
-    </svg>`,
   },
   'electronic-edm': {
     code: '02',
-    colSpan: 'lg:col-span-5 md:col-span-2',
-    tag: 'SYNTH // 128–150 BPM',
     subkicker: 'CLUB & LASER ARENA',
     cities: 'JKT • BALI • SBY',
     priceRange: 'Rp 280rb – 1,9jt',
     gradient: 'from-[#0E1324] via-[#4A1C40] to-[#58C4DC]',
-    hasEqualizer: true,
+    bpm: '138 BPM',
+    stageType: 'LASER DOME ARENA',
+    defaultHeadliners: 'Weird Genius • Diskoria • Dipha Barus',
+    defaultConcert: 'MIDNIGHT SYNTH & LASER NIGHT',
     delayClass: 'delay-75',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <rect x="8" y="16" width="48" height="32" rx="6" />
-      <circle cx="23" cy="32" r="9" />
-      <circle cx="23" cy="32" r="2.5" fill="#D14D91" stroke="none" />
-      <circle cx="43" cy="26" r="4" stroke="#58C4DC" />
-      <path d="M38 38h10M38 42h10" stroke="#D14D91" />
-    </svg>`,
   },
   'pop-kpop': {
     code: '03',
-    colSpan: 'lg:col-span-4 md:col-span-1',
-    tag: 'GLOBAL IDOL ARENA',
+    subkicker: 'GLOBAL IDOL ARENA',
     cities: 'ICE BSD • GBK • INAS',
-    priceRange: 'Rp 950rb – 3,8jt',
+    priceRange: 'Rp 350rb – 3,8jt',
     gradient: 'from-[#2A0E24] via-[#9D2E6B] to-[#F472B6]',
+    bpm: '116 BPM',
+    stageType: 'LIGHTSTICK STADIUM',
+    defaultHeadliners: 'Tulus • Hindia • Reality Club',
+    defaultConcert: 'MAIN STADIUM ARENA TOUR',
     delayClass: 'delay-150',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <circle cx="32" cy="22" r="12" stroke="#D14D91" />
-      <path d="M32 13l2.6 5.2 5.7.8-4.1 4 1 5.7-5.2-2.7-5.2 2.7 1-5.7-4.1-4 5.7-.8z" fill="#D14D91" stroke="none" />
-      <rect x="27" y="34" width="10" height="20" rx="3" />
-      <path d="M29 41h6" stroke="#58C4DC" />
-    </svg>`,
   },
   'rock-alternative': {
     code: '04',
-    colSpan: 'lg:col-span-4 md:col-span-1',
-    tag: 'HIGH GAIN // 118 dB',
-    cities: 'JKT • BDG • YOG',
+    subkicker: 'HIGH GAIN // 118 DB',
+    cities: 'JKT • BDG • SBY',
     priceRange: 'Rp 180rb – 1,5jt',
     gradient: 'from-[#161015] via-[#3F162B] to-[#E11D48]',
-    hasEqualizer: true,
+    bpm: '148 BPM',
+    stageType: 'BARRICADE MOSH PIT',
+    defaultHeadliners: 'Slank • Jamrud • Voice of Baceprot',
+    defaultConcert: 'DISTORTION LIVE CIRCUIT',
     delayClass: 'delay-225',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <path d="M44 10l10 10-8 8-4-4-12 12c2 5 0 11-5 15-6 5-14 4-17-2-3-5 0-12 5-15 4-3 9-3 13-1l12-12-4-4 10-7z" />
-      <circle cx="20" cy="44" r="3" fill="#D14D91" stroke="none" />
-      <path d="M14 20l4-4M48 44l4-4" stroke="#58C4DC" />
-    </svg>`,
   },
   'jazz-soul': {
     code: '05',
-    colSpan: 'lg:col-span-4 md:col-span-2',
-    tag: 'INTIMATE ACOUSTICS',
+    subkicker: 'INTIMATE ACOUSTICS',
     cities: 'JKT • BDG • SBY',
     priceRange: 'Rp 250rb – 1,2jt',
     gradient: 'from-[#1F1510] via-[#5C2B3B] to-[#F59E0B]',
+    bpm: '94 BPM',
+    stageType: 'VELVET BRASS HALL',
+    defaultHeadliners: "Maliq & D'Essentials • Danilla • Laufey",
+    defaultConcert: 'VELVET ACOUSTIC SESSIONS',
     delayClass: 'delay-300',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <rect x="24" y="10" width="16" height="26" rx="8" />
-      <path d="M18 28a14 14 0 0 0 28 0M32 42v12M22 54h20" />
-      <path d="M26 19h12M26 25h12" stroke="#D14D91" />
-    </svg>`,
   },
   'indie-local': {
     code: '06',
-    colSpan: 'lg:col-span-12 md:col-span-2',
-    tag: 'UNDERGROUND CIRCUIT',
-    subkicker: 'RAW SOUNDSTAGE // INDIE CIRCUIT',
-    cities: 'YOG • BDG • SMG • MLG',
+    subkicker: 'RAW SOUNDSTAGE // INDIE',
+    cities: 'YOG • BDG • JKT',
     priceRange: 'Rp 75rb – 320rb',
     gradient: 'from-[#120D14] via-[#43193A] to-[#D14D91]',
-    isPanoramic: true,
+    bpm: '110 BPM',
+    stageType: 'INTIMATE GIGS',
+    defaultHeadliners: 'The Adams • Sore • White Shoes',
+    defaultConcert: 'SABUGA INDIE COLLECTIVE',
     delayClass: 'delay-375',
-    assetSvg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-soft-white">
-      <rect x="10" y="18" width="44" height="28" rx="4" />
-      <circle cx="22" cy="32" r="5" stroke="#D14D91" />
-      <circle cx="42" cy="32" r="5" stroke="#D14D91" />
-      <path d="M27 32h10M18 46l4-6h20l4 6" />
-      <circle cx="22" cy="32" r="1.5" fill="#58C4DC" stroke="none" />
-      <circle cx="42" cy="32" r="1.5" fill="#58C4DC" stroke="none" />
-    </svg>`,
   },
 };
 
@@ -127,7 +102,10 @@ const orderedSlugs = [
   'indie-local',
 ];
 
-const CATEGORY_I18N: Record<string, { titleKey: string; descKey: string; ctaKey: string; defaultTitle: string; defaultDesc: string; defaultCta: string }> = {
+const CATEGORY_I18N: Record<
+  string,
+  { titleKey: string; descKey: string; ctaKey: string; defaultTitle: string; defaultDesc: string; defaultCta: string }
+> = {
   'music-festival': {
     titleKey: 'categories.festivalsTitle',
     descKey: 'categories.festivalsDesc',
@@ -178,9 +156,63 @@ const CATEGORY_I18N: Record<string, { titleKey: string; descKey: string; ctaKey:
   },
 };
 
+// Enrich genre headliners with live catalog data when available
+let liveEvents: BackendEvent[] = [];
+try {
+  liveEvents = await fetchEvents({ limit: 30, sort: 'terdekat', scope: 'public' });
+} catch {
+  liveEvents = [];
+}
+
+function getArenaPreview(slug: string, meta: CategoryVisualMeta) {
+  const keyword = (CATEGORY_SEARCH_MAP[slug] || '').toLowerCase();
+  const matched = liveEvents.filter((ev) => {
+    const genre = (ev.genre || '').toLowerCase();
+    const title = (ev.nama_event || '').toLowerCase();
+    return keyword && (genre.includes(keyword) || title.includes(keyword));
+  });
+  const topEvent = matched[0];
+  return {
+    liveCount: matched.length > 0 ? matched.length : null,
+    headliners: topEvent?.artis ? topEvent.artis.split(',').slice(0, 3).map((s) => s.trim()).join(' • ') : meta.defaultHeadliners,
+    concertTitle: topEvent?.nama_event || meta.defaultConcert,
+    eventHref: topEvent?.id ? `/events/${topEvent.id}` : `/events?category=${slug}`,
+  };
+}
+
 const categories = orderedSlugs
   .map((slug) => MOCK_CATEGORIES.find((c) => c.slug === slug))
   .filter(Boolean) as typeof MOCK_CATEGORIES;
+
+const featuredCategories = categories.slice(0, 2);
+const compactCategories = categories.slice(2, 6);
+
+// Crisp deterministic barcode bar widths
+const BARCODE_BARS = [
+  { x: 0, w: 2 },
+  { x: 4, w: 1 },
+  { x: 7, w: 3 },
+  { x: 12, w: 1 },
+  { x: 15, w: 2 },
+  { x: 19, w: 1 },
+  { x: 22, w: 2 },
+  { x: 26, w: 3 },
+  { x: 31, w: 1 },
+  { x: 34, w: 2 },
+  { x: 38, w: 1 },
+  { x: 41, w: 3 },
+  { x: 46, w: 2 },
+  { x: 50, w: 1 },
+  { x: 53, w: 2 },
+  { x: 57, w: 3 },
+  { x: 62, w: 1 },
+  { x: 65, w: 2 },
+  { x: 69, w: 1 },
+  { x: 72, w: 3 },
+  { x: 77, w: 2 },
+  { x: 81, w: 1 },
+  { x: 84, w: 2 },
+];
 ---
 
 <section id="categories" class="relative w-full py-24 sm:py-28 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.04]">
@@ -188,290 +220,623 @@ const categories = orderedSlugs
     <!-- Section Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14">
       <div>
-        <div data-animate="reveal" class="flex items-center gap-2 mb-3">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-electric-magenta/15 text-electric-magenta border border-electric-magenta/30">
-            <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-pulse"></span>
-            <span data-i18n="categories.badge">KATEGORI KONSER</span>
+        <div data-animate="reveal" class="flex items-center gap-2.5 mb-1.5">
+          <span data-i18n="categories.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
+            KATEGORI KONSER
           </span>
-          <span data-i18n="categories.genreFrequencies" class="text-xs text-neutral-500 dark:text-muted-gray font-mono">6 ARENA SUARA</span>
+          <span class="text-neutral-400 dark:text-white/25 font-mono text-[11px]">•</span>
+          <span data-i18n="categories.genreFrequencies" class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray">
+            6 ARENA SUARA
+          </span>
         </div>
-        <h2 
-          data-animate="reveal-mask" 
+        <h2
+          data-animate="reveal-mask"
           data-i18n="categories.title"
           class="delay-100 font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide"
         >
           PILIH ARENA MUSIKMU.
         </h2>
-        <p 
-          data-animate="reveal" 
+        <p
+          data-animate="reveal"
           data-i18n="categories.subtitle"
           class="delay-200 text-sm sm:text-base text-neutral-700 dark:text-neutral-200 max-w-xl mt-2 leading-relaxed font-medium"
         >
-          Sorot untuk kedalaman 3D, atau intip kota &amp; harga sebelum masuk katalog.
+          Arahkan kursor untuk kilau foil 3D, atau sobek stub tiketnya untuk intip headliner.
         </p>
       </div>
 
-      <!-- Quick Action / Link to Full Catalog -->
-      <a 
-        data-animate="reveal"
-        href="/events" 
-        class="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-neutral-900 dark:text-soft-white hover:text-electric-magenta text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm shrink-0"
-      >
-        <span data-i18n="categories.viewAll">LIHAT SEMUA GENRE</span>
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-        </svg>
-      </a>
+      <!-- Quick Actions -->
+      <div data-animate="reveal" class="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
+        <button
+          id="categories-tear-all-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/80 dark:bg-dark-plum/80 border border-neutral-300/80 dark:border-white/15 hover:border-electric-magenta text-neutral-800 dark:text-soft-white hover:text-electric-magenta font-mono text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95"
+        >
+          <svg class="w-3.5 h-3.5 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+          </svg>
+          <span id="categories-tear-all-label" data-i18n="categories.tearAllBtn">SOBEK SEMUA</span>
+        </button>
+
+        <a
+          href="/events"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white dark:bg-soft-white dark:text-void-black hover:bg-electric-magenta dark:hover:bg-electric-magenta dark:hover:text-white text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-sm"
+        >
+          <span data-i18n="categories.viewAll">LIHAT SEMUA GENRE</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
     </div>
 
-    <!-- Layered Bento Grid (7+5 / 4+4+4 / 12) -->
-    <div id="categories-bento-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6">
-      {categories.map((cat) => {
-        const meta = CATEGORY_META[cat.slug];
-        const i18nInfo = CATEGORY_I18N[cat.slug];
-        const isLarge = meta.colSpan.includes('lg:col-span-7') || meta.isPanoramic;
+    <div id="categories-ticket-grid">
+      <!-- Row 1: 2 Featured Wide Concert Ticket Passes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {featuredCategories.map((cat) => {
+          const meta = CATEGORY_META[cat.slug];
+          const i18nInfo = CATEGORY_I18N[cat.slug];
+          const preview = getArenaPreview(cat.slug, meta);
+          const countDisplay = preview.liveCount ?? cat.count;
 
-        return (
-          <article
-            data-animate="reveal"
-            class={`genre-bento-card ${meta.delayClass} ${meta.colSpan} group relative rounded-3xl overflow-hidden bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/70 hover:shadow-magenta-glow transition-all duration-300 shadow-sm dark:shadow-none flex flex-col justify-between p-6 sm:p-7 ${
-              meta.isPanoramic ? 'lg:flex-row lg:items-center' : 'min-h-[270px]'
-            }`}
-          >
-            <!-- One-shot diagonal glass sheen sweep on hover -->
-            <div class="bento-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-electric-magenta/10 dark:via-white/10 to-transparent z-0"></div>
-
-            <!-- Main Content Column (High-Contrast Solid Surface) -->
-            <div class={`relative z-10 flex flex-col justify-between gap-4 ${meta.isPanoramic ? 'lg:max-w-xl' : 'flex-1'}`}>
-              <div>
-                <!-- Badges Row -->
-                <div class="flex flex-wrap items-center gap-2 mb-3">
-                  <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 text-electric-magenta">
-                    {meta.tag}
-                  </span>
-
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-[10px] font-mono font-bold text-neutral-800 dark:text-soft-white">
-                    {meta.hasEqualizer && (
-                      <span class="flex items-end gap-0.5 h-3 mr-0.5" aria-hidden="true">
-                        <span class="w-0.5 h-3 bg-electric-magenta rounded-full eq-scale-1"></span>
-                        <span class="w-0.5 h-3 bg-electric-magenta rounded-full eq-scale-2"></span>
-                        <span class="w-0.5 h-3 bg-electric-magenta rounded-full eq-scale-3"></span>
-                        <span class="w-0.5 h-3 bg-electric-magenta rounded-full eq-scale-4"></span>
-                      </span>
-                    )}
-                    <span>{cat.count}</span>
-                    <span data-i18n="categories.passesLabel">KONSER</span>
-                  </span>
-                </div>
-
-                {meta.subkicker && (
-                  <span class="text-[11px] font-mono tracking-widest text-electric-magenta uppercase block mb-1 font-semibold">
-                    {meta.subkicker}
-                  </span>
-                )}
-
-                <a href={`/events?category=${cat.slug}`} class="block focus:outline-none">
-                  <h3
-                    data-i18n={i18nInfo.titleKey}
-                    class={`font-display ${isLarge ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2`}
-                  >
-                    {i18nInfo.defaultTitle}
-                  </h3>
-                </a>
-
-                <p data-i18n={i18nInfo.descKey} class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed max-w-md">
-                  {i18nInfo.defaultDesc}
-                </p>
-              </div>
-
-              <!-- Action Links Row -->
-              <div class="flex flex-wrap items-center gap-3 pt-2">
+          return (
+            <div data-animate="reveal" class={`ticket-stub-shell ${meta.delayClass}`}>
+              <article
+                class="ticket-stub-card group relative bg-white dark:bg-[#221426] grid grid-cols-1 sm:grid-cols-12 min-h-[280px]"
+                data-ticket-card
+              >
+                <!-- Full-Card Stretched Link (z-10; interactive buttons sit at z-20) -->
                 <a
                   href={`/events?category=${cat.slug}`}
-                  class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-neutral-950 dark:text-soft-white hover:text-electric-magenta transition-colors"
-                >
-                  <span data-i18n={i18nInfo.ctaKey}>{i18nInfo.defaultCta}</span>
-                  <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </a>
+                  aria-label={`${i18nInfo.defaultCta} — ${i18nInfo.defaultTitle}`}
+                  class="absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-magenta"
+                ></a>
 
-                <button
-                  type="button"
-                  data-peek-toggle
-                  data-i18n="categories.peekBtn"
-                  class="px-3 py-1 rounded-full bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-700 dark:text-soft-white hover:text-electric-magenta transition-all active:scale-95"
-                >
-                  ↻ INTIP ARENA
-                </button>
-              </div>
+                <!-- Cursor-reactive Holographic Foil Glare -->
+                <div class="ticket-foil-glare pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
+
+                <!-- Left Main Ticket Body -->
+                <div class="sm:col-span-7 p-6 sm:p-7 pt-7 sm:pt-8 pb-6 sm:pb-8 flex flex-col justify-between relative z-10 pointer-events-none border-b-2 border-dotted border-neutral-300 dark:border-white/15 sm:border-b-0 sm:border-r-2">
+                  <!-- Tear Notches along Vertical Seam (Desktop) -->
+                  <span class="hidden sm:block absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black z-30" aria-hidden="true"></span>
+                  <span class="hidden sm:block absolute -bottom-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black z-30" aria-hidden="true"></span>
+
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
+                        {meta.subkicker}
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <!-- Live Soundwave Equalizer (Animates on hover or when torn) -->
+                        <span class="ticket-eq flex items-end gap-[2px] h-3" aria-hidden="true">
+                          <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-1"></span>
+                          <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-2"></span>
+                          <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-3"></span>
+                          <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-4"></span>
+                        </span>
+                        <span class="font-mono text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray">
+                          NO. {meta.code}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3
+                      data-i18n={i18nInfo.titleKey}
+                      class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-2"
+                    >
+                      {i18nInfo.defaultTitle}
+                    </h3>
+
+                    <p data-i18n={i18nInfo.descKey} class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                      {i18nInfo.defaultDesc}
+                    </p>
+                  </div>
+
+                  <!-- Structured Ticket Specs + Interactive Tear Action -->
+                  <div class="mt-4 pt-3.5 border-t-2 border-dotted border-neutral-300 dark:border-white/15">
+                    <div class="grid grid-cols-3 gap-2 font-mono mb-3.5">
+                      <div>
+                        <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">KONSER :</span>
+                        <span class="text-[11px] font-bold text-neutral-900 dark:text-soft-white">
+                          {countDisplay} <span data-i18n="categories.passesLabel">KONSER</span>
+                        </span>
+                      </div>
+                      <div>
+                        <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">KOTA :</span>
+                        <span class="text-[11px] font-bold text-neutral-900 dark:text-soft-white truncate block">{meta.cities}</span>
+                      </div>
+                      <div>
+                        <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">HARGA :</span>
+                        <span class="text-[11px] font-bold text-electric-magenta truncate block">{meta.priceRange}</span>
+                      </div>
+                    </div>
+
+                    <div class="pt-3 border-t-2 border-dotted border-neutral-300 dark:border-white/15 flex flex-wrap items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors">
+                        <span data-i18n={i18nInfo.ctaKey}>{i18nInfo.defaultCta}</span>
+                        <svg class="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                      </span>
+
+                      <button
+                        type="button"
+                        data-tear-btn
+                        aria-expanded="false"
+                        class="pointer-events-auto relative z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-neutral-100 dark:bg-white/10 hover:bg-electric-magenta hover:text-white dark:hover:bg-electric-magenta text-neutral-800 dark:text-soft-white font-mono text-[10px] font-bold uppercase tracking-wider transition-colors active:scale-95"
+                      >
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+                        </svg>
+                        <span data-tear-label data-i18n="categories.tearBtn">INTIP LINE-UP</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Perforated Detachable Stub -->
+                <div class="ticket-right-stub sm:col-span-5 p-4 pt-5 sm:p-5 sm:pt-7 sm:pb-7 flex flex-col justify-between relative z-10 pointer-events-none">
+                  <!-- Flip Container: Stage Photo <-> Backstage Headliner Pass -->
+                  <div class="relative flex-1 min-h-[170px] [perspective:900px]">
+                    <div class="ticket-panel-flipper relative w-full h-full">
+                      <!-- FRONT: Framed Stage Artwork -->
+                      <div class={`ticket-panel-face absolute inset-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-white/15 bg-gradient-to-br ${meta.gradient}`}>
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          class="w-full h-full object-cover object-center grayscale-[15%] contrast-115 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                          loading="lazy"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                        <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] font-bold tracking-widest text-white/95 uppercase">
+                          <span>{meta.bpm}</span>
+                          <span>ARENA #{meta.code}</span>
+                        </div>
+                      </div>
+
+                      <!-- BACK (Torn State): Backstage Line-Up Preview -->
+                      <div class="ticket-panel-face ticket-panel-back absolute inset-0 rounded-lg overflow-hidden border-2 border-electric-magenta bg-[#140A18] text-soft-white p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 font-mono text-[9px] font-bold uppercase tracking-widest text-electric-magenta">
+                          <span data-i18n="categories.lineupLabel">HEADLINER ARENA</span>
+                          <span>{meta.bpm}</span>
+                        </div>
+
+                        <div class="my-auto py-1">
+                          <span class="block font-mono text-[9px] uppercase tracking-wider text-neutral-400 mb-0.5">
+                            {meta.stageType}
+                          </span>
+                          <p class="font-display text-xl sm:text-2xl tracking-wide text-white leading-tight line-clamp-2">
+                            {preview.headliners}
+                          </p>
+                          <p class="font-mono text-[10px] text-neutral-300 mt-1 truncate">
+                            {preview.concertTitle}
+                          </p>
+                        </div>
+
+                        <div class="pt-2 border-t border-white/15 flex items-center justify-between gap-2">
+                          <span class="font-mono text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
+                            GATE PASS READY
+                          </span>
+                          <a
+                            href={preview.eventHref}
+                            class="relative z-20 font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta hover:text-white transition-colors"
+                          >
+                            CEK EVENT →
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Crisp SVG Barcode + Serial Stamp -->
+                  <div class="mt-3 flex items-center justify-between gap-3">
+                    <div class="font-mono text-[9px] text-neutral-500 dark:text-muted-gray tracking-widest">
+                      <span class="ticket-stamp-front block font-bold text-neutral-800 dark:text-soft-white">ADMIT ONE</span>
+                      <span class="ticket-stamp-torn hidden font-bold text-electric-magenta">STUB TORN ✓</span>
+                      <span class="block text-[8px]">AGW-2026-{meta.code}</span>
+                    </div>
+                    <svg class="w-20 h-4 text-neutral-900 dark:text-soft-white/85 shrink-0" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true">
+                      {BARCODE_BARS.map((bar) => (
+                        <rect x={bar.x} y="0" width={bar.w} height="18" />
+                      ))}
+                    </svg>
+                  </div>
+                </div>
+              </article>
             </div>
+          );
+        })}
+      </div>
 
-            <!-- Layered Visual Cluster: Scroll Float + Hover 3-Layer Depth + Click 180° Crate Peek -->
-            <div class={`bento-scroll-float relative z-10 shrink-0 ${
-              meta.isPanoramic ? 'mt-6 lg:mt-0 w-44 sm:w-52 h-32' : 'mt-5 sm:mt-4 self-end sm:self-end w-40 h-28'
-            } [perspective:900px]`}>
-              <div
-                data-peek-toggle
-                role="button"
-                tabindex="0"
-                aria-label={`Intip arena ${i18nInfo.defaultTitle}`}
-                class="bento-crate-flipper relative w-full h-full cursor-pointer"
+      <!-- Row 2: 4 Vertical Concert Ticket Stubs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {compactCategories.map((cat) => {
+          const meta = CATEGORY_META[cat.slug];
+          const i18nInfo = CATEGORY_I18N[cat.slug];
+          const preview = getArenaPreview(cat.slug, meta);
+          const countDisplay = preview.liveCount ?? cat.count;
+
+          return (
+            <div data-animate="reveal" class={`ticket-stub-shell ${meta.delayClass}`}>
+              <article
+                class="ticket-stub-card group relative bg-white dark:bg-[#221426] flex flex-col h-full"
+                data-ticket-card
               >
-                <!-- FRONT FACE: Tilted Concert Photo Slice + Overlapping Foreground SVG Cutout Asset -->
-                <div class="bento-crate-face absolute inset-0 flex items-center justify-end">
-                  <!-- Layer 2: Crisp Tilted Concert Photo Slice -->
-                  <div class={`bento-layer-photo relative w-32 sm:w-36 h-24 sm:h-28 rounded-2xl overflow-hidden bg-gradient-to-br ${meta.gradient} rotate-3 border border-white/25 dark:border-white/15 shadow-lg`}>
-                    <img
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      class="w-full h-full object-cover object-center filter contrast-110 brightness-95"
-                      loading="lazy"
-                    />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
-                    <span class="absolute bottom-1.5 right-2 font-mono text-[8px] font-bold tracking-widest text-white/85 uppercase">
-                      #{meta.code}
+                <!-- Full-Card Stretched Link (z-10; interactive buttons sit at z-20) -->
+                <a
+                  href={`/events?category=${cat.slug}`}
+                  aria-label={`${i18nInfo.defaultCta} — ${i18nInfo.defaultTitle}`}
+                  class="absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-magenta"
+                ></a>
+
+                <!-- Cursor-reactive Holographic Foil Glare -->
+                <div class="ticket-foil-glare pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
+
+                <!-- Top Section: Framed Artwork / Line-Up Back Flip -->
+                <div class="p-3.5 pt-6 pb-0 relative z-10 pointer-events-none">
+                  <div class="relative h-36 [perspective:900px]">
+                    <div class="ticket-panel-flipper relative w-full h-full">
+                      <!-- FRONT: Stage Photo -->
+                      <div class={`ticket-panel-face absolute inset-0 rounded-lg overflow-hidden border border-neutral-300 dark:border-white/15 bg-gradient-to-br ${meta.gradient}`}>
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          class="w-full h-full object-cover object-center grayscale-[15%] contrast-115 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
+                          loading="lazy"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-widest text-white/95">
+                          <span>{meta.bpm}</span>
+                          <span>#{meta.code}</span>
+                        </div>
+                      </div>
+
+                      <!-- BACK (Torn State): Headliner Preview -->
+                      <div class="ticket-panel-face ticket-panel-back absolute inset-0 rounded-lg overflow-hidden border-2 border-electric-magenta bg-[#140A18] text-soft-white p-3 flex flex-col justify-between">
+                        <div class="flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-widest text-electric-magenta">
+                          <span data-i18n="categories.lineupLabel">HEADLINER</span>
+                          <span class="ticket-eq flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                            <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-1"></span>
+                            <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-2"></span>
+                            <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-3"></span>
+                          </span>
+                        </div>
+                        <p class="font-display text-lg tracking-wide text-white leading-tight line-clamp-2">
+                          {preview.headliners}
+                        </p>
+                        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
+                          <span class="font-mono text-[9px] text-neutral-400 truncate">{meta.stageType}</span>
+                          <a
+                            href={preview.eventHref}
+                            class="relative z-20 font-mono text-[9px] font-bold uppercase text-electric-magenta hover:text-white shrink-0"
+                          >
+                            CEK →
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Title & Subgenre -->
+                <div class="px-5 pt-4 pb-3.5 relative z-10 pointer-events-none">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="block font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta truncate">
+                      {meta.subkicker}
+                    </span>
+                    <span class="ticket-eq flex items-end gap-[2px] h-2.5 shrink-0" aria-hidden="true">
+                      <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-1"></span>
+                      <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-2"></span>
+                      <span class="w-[2px] h-full bg-electric-magenta rounded-full eq-bar-3"></span>
                     </span>
                   </div>
 
-                  <!-- Layer 3: Foreground Tactile Cutout Asset -->
-                  <div
-                    class="bento-layer-asset absolute left-0 bottom-0 w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl bg-void-black border-2 border-electric-magenta/75 p-3 shadow-[0_14px_28px_rgba(11,9,11,0.45)] flex items-center justify-center"
-                    set:html={meta.assetSvg}
-                  />
+                  <h3
+                    data-i18n={i18nInfo.titleKey}
+                    class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-1.5"
+                  >
+                    {i18nInfo.defaultTitle}
+                  </h3>
+
+                  <p data-i18n={i18nInfo.descKey} class="text-xs text-neutral-600 dark:text-muted-gray leading-relaxed line-clamp-2">
+                    {i18nInfo.defaultDesc}
+                  </p>
                 </div>
 
-                <!-- BACK FACE (Revealed on Click): Quick Arena Telemetry -->
-                <div class="bento-crate-face bento-crate-back absolute inset-0 rounded-2xl bg-void-black text-soft-white border-2 border-electric-magenta p-3 flex flex-col justify-between shadow-magenta-glow">
-                  <div class="flex items-center justify-between font-mono text-[9px] text-electric-magenta font-bold">
-                    <span>ARENA #{meta.code}</span>
-                    <span data-i18n="categories.closeBtn">✕ TUTUP</span>
+                <!-- Dotted Tear Line + Side Cutout Notches -->
+                <div class="relative border-t-2 border-dotted border-neutral-300 dark:border-white/15 my-0.5 z-20 pointer-events-none">
+                  <span class="absolute -top-2.5 -left-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black" aria-hidden="true"></span>
+                  <span class="absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black" aria-hidden="true"></span>
+                </div>
+
+                <!-- Bottom Detachable Stub -->
+                <div class="ticket-bottom-stub px-5 pt-3.5 pb-6 flex-1 flex flex-col justify-between relative z-10 pointer-events-none">
+                  <div class="grid grid-cols-2 gap-x-3 gap-y-2 font-mono mb-3">
+                    <div>
+                      <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">KONSER :</span>
+                      <span class="text-[11px] font-bold text-neutral-900 dark:text-soft-white">
+                        {countDisplay} <span data-i18n="categories.passesLabel">KONSER</span>
+                      </span>
+                    </div>
+                    <div>
+                      <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">HARGA :</span>
+                      <span class="text-[11px] font-bold text-electric-magenta truncate block">{meta.priceRange}</span>
+                    </div>
+                    <div class="col-span-2 flex items-center justify-between gap-2 pt-0.5">
+                      <div class="min-w-0">
+                        <span class="block text-[9px] uppercase tracking-wider text-neutral-400 dark:text-muted-gray">KOTA :</span>
+                        <span class="text-[11px] font-bold text-neutral-800 dark:text-soft-white truncate block">{meta.cities}</span>
+                      </div>
+                      <svg class="w-16 h-3.5 text-neutral-900 dark:text-soft-white/80 shrink-0" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true">
+                        {BARCODE_BARS.map((bar) => (
+                          <rect x={bar.x} y="0" width={bar.w} height="18" />
+                        ))}
+                      </svg>
+                    </div>
                   </div>
-                  <div>
-                    <span data-i18n="categories.citiesLabel" class="font-mono text-[8px] text-muted-gray uppercase block">KOTA AKTIF</span>
-                    <span class="font-bold text-[11px] tracking-wide text-soft-white block truncate">{meta.cities}</span>
-                  </div>
-                  <div>
-                    <span data-i18n="categories.priceLabel" class="font-mono text-[8px] text-muted-gray uppercase block">KISARAN TIKET</span>
-                    <span class="font-mono text-[11px] font-bold text-emerald-400 block">{meta.priceRange}</span>
+
+                  <div class="pt-3 border-t-2 border-dotted border-neutral-300 dark:border-white/15 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-neutral-900 dark:text-soft-white group-hover:text-electric-magenta transition-colors">
+                      <span data-i18n={i18nInfo.ctaKey}>{i18nInfo.defaultCta}</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+
+                    <button
+                      type="button"
+                      data-tear-btn
+                      aria-expanded="false"
+                      class="pointer-events-auto relative z-20 px-2 py-1 rounded bg-neutral-100 dark:bg-white/10 hover:bg-electric-magenta hover:text-white dark:hover:bg-electric-magenta text-neutral-800 dark:text-soft-white font-mono text-[9px] font-bold uppercase tracking-wider transition-colors active:scale-95 shrink-0"
+                    >
+                      <span data-tear-label data-i18n="categories.tearBtn">INTIP LINE-UP</span>
+                    </button>
                   </div>
                 </div>
-              </div>
+              </article>
             </div>
-          </article>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* GPU-only Equalizer Scale (Zero Layout Reflow) */
-  @keyframes eqScaleY1 { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
-  @keyframes eqScaleY2 { 0%, 100% { transform: scaleY(0.85); } 50% { transform: scaleY(0.35); } }
-  @keyframes eqScaleY3 { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
-  @keyframes eqScaleY4 { 0%, 100% { transform: scaleY(0.95); } 50% { transform: scaleY(0.4); } }
-
-  .eq-scale-1 { animation: eqScaleY1 0.8s ease-in-out infinite; transform-origin: bottom; }
-  .eq-scale-2 { animation: eqScaleY2 0.7s ease-in-out infinite 0.1s; transform-origin: bottom; }
-  .eq-scale-3 { animation: eqScaleY3 0.9s ease-in-out infinite 0.2s; transform-origin: bottom; }
-  .eq-scale-4 { animation: eqScaleY4 0.65s ease-in-out infinite 0.15s; transform-origin: bottom; }
-
-  /* One-shot Glass Sheen Sweep on Hover */
-  .bento-sheen {
-    transform: translateX(-140%) skewX(-18deg);
-    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Drop-shadow follows the masked scalloped ticket silhouette cleanly */
+  .ticket-stub-shell {
+    perspective: 1000px;
+    filter: drop-shadow(0 2px 4px rgba(11, 9, 11, 0.09)) drop-shadow(0 12px 24px rgba(11, 9, 11, 0.06));
+    transition: filter 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .genre-bento-card:hover .bento-sheen {
-    transform: translateX(360%) skewX(-18deg);
+  .ticket-stub-shell:hover {
+    filter: drop-shadow(0 4px 10px rgba(209, 77, 145, 0.2)) drop-shadow(0 18px 34px rgba(209, 77, 145, 0.22));
+  }
+  :global(.dark) .ticket-stub-shell {
+    filter: drop-shadow(0 4px 12px rgba(209, 77, 145, 0.14)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.7));
+  }
+  :global(.dark) .ticket-stub-shell:hover {
+    filter: drop-shadow(0 6px 16px rgba(244, 114, 182, 0.32)) drop-shadow(0 18px 36px rgba(209, 77, 145, 0.28));
   }
 
-  /* Pure CSS 3-Layer Depth Separation on Hover */
-  .bento-layer-photo {
-    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .genre-bento-card:hover .bento-layer-photo {
-    transform: rotate(6deg) scale(1.06) translate(4px, -2px);
+  /* True CSS Masked Top & Bottom Scalloped Ticket Perforations */
+  .ticket-stub-card {
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-mask-image:
+      radial-gradient(circle at 9px 0, transparent 4px, #000 4.5px),
+      radial-gradient(circle at 9px 100%, transparent 4px, #000 4.5px);
+    mask-image:
+      radial-gradient(circle at 9px 0, transparent 4px, #000 4.5px),
+      radial-gradient(circle at 9px 100%, transparent 4px, #000 4.5px);
+    -webkit-mask-position: top left, bottom left;
+    mask-position: top left, bottom left;
+    -webkit-mask-size: 18px 51%, 18px 51%;
+    mask-size: 18px 51%, 18px 51%;
+    -webkit-mask-repeat: repeat-x, repeat-x;
+    mask-repeat: repeat-x, repeat-x;
   }
 
-  .bento-layer-asset {
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Holographic Stage Foil Glare */
+  .ticket-foil-glare {
+    opacity: 0;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(209, 77, 145, 0.14),
+      rgba(88, 196, 220, 0.08) 45%,
+      transparent 72%
+    );
+    transition: opacity 0.28s ease;
   }
-  .genre-bento-card:hover .bento-layer-asset {
-    transform: translate(-8px, -7px) rotate(-6deg) scale(1.09);
+  .ticket-stub-card:hover .ticket-foil-glare {
+    opacity: 1;
   }
 
-  /* Click 180° Crate-Peek Flip */
-  .bento-crate-flipper {
+  /* Artwork <-> Backstage Line-Up 3D Flip */
+  .ticket-panel-flipper {
     transform-style: preserve-3d;
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .genre-bento-card.is-peeked .bento-crate-flipper {
+  .ticket-stub-card.is-torn .ticket-panel-flipper {
     transform: rotateY(180deg);
   }
-  .bento-crate-face {
+  .ticket-panel-face {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
-  .bento-crate-back {
+  .ticket-panel-back {
     transform: rotateY(180deg);
+    pointer-events: none;
+  }
+  .ticket-panel-back a {
+    pointer-events: none;
+  }
+  .ticket-stub-card.is-torn .ticket-panel-back a {
+    pointer-events: auto;
   }
 
-  /* Native CSS Scroll-Driven Depth Float (Compositor-only, zero JS) */
-  @supports (animation-timeline: view()) {
-    @keyframes bentoScrollFloat {
-      from { transform: translateY(8px); }
-      to { transform: translateY(-8px); }
-    }
-    .bento-scroll-float {
-      animation: bentoScrollFloat linear both;
-      animation-timeline: view();
-      animation-range: entry 15% exit 85%;
-    }
+  /* Tactile Stub Tear Physics */
+  .ticket-right-stub,
+  .ticket-bottom-stub {
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+  .ticket-stub-card.is-torn .ticket-right-stub {
+    transform: translateX(4px) rotate(1.1deg);
+  }
+  .ticket-stub-card.is-torn .ticket-bottom-stub {
+    transform: translateY(4px) rotate(-1deg);
+  }
+
+  .ticket-stub-card.is-torn .ticket-stamp-front {
+    display: none;
+  }
+  .ticket-stub-card.is-torn .ticket-stamp-torn {
+    display: block;
+  }
+
+  /* Live Soundwave Equalizer (Only dances on card hover or torn state) */
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3,
+  .eq-bar-4 {
+    transform-origin: bottom;
+    transform: scaleY(0.35);
+    transition: transform 0.25s ease;
+  }
+  .eq-bar-2 { transform: scaleY(0.75); }
+  .eq-bar-3 { transform: scaleY(0.5); }
+  .eq-bar-4 { transform: scaleY(0.85); }
+
+  @keyframes ticketEq1 { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+  @keyframes ticketEq2 { 0%, 100% { transform: scaleY(0.9); } 50% { transform: scaleY(0.35); } }
+  @keyframes ticketEq3 { 0%, 100% { transform: scaleY(0.42); } 50% { transform: scaleY(1); } }
+  @keyframes ticketEq4 { 0%, 100% { transform: scaleY(0.85); } 50% { transform: scaleY(0.3); } }
+
+  .ticket-stub-card:hover .eq-bar-1,
+  .ticket-stub-card.is-torn .eq-bar-1 { animation: ticketEq1 0.72s ease-in-out infinite; }
+  .ticket-stub-card:hover .eq-bar-2,
+  .ticket-stub-card.is-torn .eq-bar-2 { animation: ticketEq2 0.64s ease-in-out infinite 0.1s; }
+  .ticket-stub-card:hover .eq-bar-3,
+  .ticket-stub-card.is-torn .eq-bar-3 { animation: ticketEq3 0.8s ease-in-out infinite 0.18s; }
+  .ticket-stub-card:hover .eq-bar-4,
+  .ticket-stub-card.is-torn .eq-bar-4 { animation: ticketEq4 0.68s ease-in-out infinite 0.08s; }
 
   @media (prefers-reduced-motion: reduce) {
-    .eq-scale-1,
-    .eq-scale-2,
-    .eq-scale-3,
-    .eq-scale-4,
-    .bento-scroll-float {
-      animation: none !important;
-    }
-    .bento-sheen,
-    .bento-layer-photo,
-    .bento-layer-asset,
-    .bento-crate-flipper {
+    .ticket-stub-card,
+    .ticket-panel-flipper,
+    .ticket-right-stub,
+    .ticket-bottom-stub,
+    .ticket-foil-glare {
       transition: none !important;
+      transform: none !important;
+    }
+    .ticket-stub-card:hover .eq-bar-1,
+    .ticket-stub-card:hover .eq-bar-2,
+    .ticket-stub-card:hover .eq-bar-3,
+    .ticket-stub-card:hover .eq-bar-4,
+    .ticket-stub-card.is-torn .eq-bar-1,
+    .ticket-stub-card.is-torn .eq-bar-2,
+    .ticket-stub-card.is-torn .eq-bar-3,
+    .ticket-stub-card.is-torn .eq-bar-4 {
+      animation: none !important;
     }
   }
 </style>
 
 <script>
-  function initCategoryCratePeeks() {
-    const grid = document.getElementById('categories-bento-grid');
-    if (!grid || grid.dataset.peekBound === '1') return;
-    grid.dataset.peekBound = '1';
+  function initInteractiveTickets() {
+    const grid = document.getElementById('categories-ticket-grid');
+    if (!grid || grid.dataset.ticketsBound === '1') return;
+    grid.dataset.ticketsBound = '1';
 
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-ticket-card]'));
+    const tearAllBtn = document.getElementById('categories-tear-all-btn');
+    const tearAllLabel = document.getElementById('categories-tear-all-label');
+
+    const getLang = () => document.documentElement.lang === 'en' ? 'en' : 'id';
+
+    function syncTearButtonState(card: HTMLElement) {
+      const isTorn = card.classList.contains('is-torn');
+      const btn = card.querySelector<HTMLButtonElement>('[data-tear-btn]');
+      const label = btn?.querySelector<HTMLElement>('[data-tear-label]');
+      if (!btn || !label) return;
+      btn.setAttribute('aria-expanded', isTorn ? 'true' : 'false');
+      const lang = getLang();
+      if (isTorn) {
+        label.setAttribute('data-i18n', 'categories.untornBtn');
+        label.textContent = lang === 'en' ? 'CLOSE STUB' : 'TUTUP STUB';
+      } else {
+        label.setAttribute('data-i18n', 'categories.tearBtn');
+        label.textContent = lang === 'en' ? 'PEEK LINE-UP' : 'INTIP LINE-UP';
+      }
+    }
+
+    function syncTearAllState() {
+      if (!tearAllLabel) return;
+      const allTorn = cards.length > 0 && cards.every((c) => c.classList.contains('is-torn'));
+      const lang = getLang();
+      if (allTorn) {
+        tearAllLabel.setAttribute('data-i18n', 'categories.untornAllBtn');
+        tearAllLabel.textContent = lang === 'en' ? 'RESET STUBS' : 'TUTUP SEMUA';
+      } else {
+        tearAllLabel.setAttribute('data-i18n', 'categories.tearAllBtn');
+        tearAllLabel.textContent = lang === 'en' ? 'TEAR ALL STUBS' : 'SOBEK SEMUA';
+      }
+    }
+
+    // Individual Stub Tear Toggle
     grid.addEventListener('click', (e) => {
-      const trigger = (e.target as HTMLElement).closest('[data-peek-toggle]');
-      if (!trigger) return;
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tear-btn]');
+      if (!btn) return;
       e.preventDefault();
       e.stopPropagation();
-      const card = trigger.closest('.genre-bento-card');
-      if (card) {
-        card.classList.toggle('is-peeked');
-      }
+      const card = btn.closest<HTMLElement>('[data-ticket-card]');
+      if (!card) return;
+      card.classList.toggle('is-torn');
+      syncTearButtonState(card);
+      syncTearAllState();
     });
 
-    grid.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const trigger = (e.target as HTMLElement).closest('[data-peek-toggle][role="button"]');
-      if (!trigger) return;
-      e.preventDefault();
-      trigger.closest('.genre-bento-card')?.classList.toggle('is-peeked');
+    // Cascade Tear/Close All Stubs
+    tearAllBtn?.addEventListener('click', () => {
+      const shouldTear = !cards.every((c) => c.classList.contains('is-torn'));
+      cards.forEach((card, idx) => {
+        window.setTimeout(() => {
+          card.classList.toggle('is-torn', shouldTear);
+          syncTearButtonState(card);
+          if (idx === cards.length - 1) syncTearAllState();
+        }, idx * 55);
+      });
     });
+
+    // Lightweight 3D Holographic Foil & Magnetic Tilt (Pointer-only, RAF throttled)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsHover = window.matchMedia('(hover: hover)').matches;
+    if (!prefersReducedMotion && supportsHover) {
+      cards.forEach((card) => {
+        let rafId = 0;
+        card.addEventListener('pointermove', (ev) => {
+          const rect = card.getBoundingClientRect();
+          const x = ev.clientX - rect.left;
+          const y = ev.clientY - rect.top;
+          const px = x / rect.width;
+          const py = y / rect.height;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+            card.style.setProperty('--rx', `${((0.5 - py) * 5).toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${((px - 0.5) * 6).toFixed(2)}deg`);
+          });
+        });
+
+        card.addEventListener('pointerleave', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+      });
+    }
   }
 
-  document.addEventListener('astro:page-load', initCategoryCratePeeks);
+  document.addEventListener('astro:page-load', initInteractiveTickets);
 </script>

@@ -1,3 +1,5 @@
+import { swapFunctions, type TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
 /**
  * Concentric Radial Wedge Page Transition ("Orbital Iris Shutter")
  *
@@ -29,7 +31,7 @@ const CLOSE_DURATION_MS = 534;
 const OPEN_DURATION_MS = 534;
 const MAX_STAGGER_MS = RINGS[RINGS.length - 1].delayMs;
 const SHUTTER_FILL_LIGHT = '#0B090B';
-const SHUTTER_FILL_DARK = '#20151D';
+const SHUTTER_FILL_DARK = '#6E1E50';
 
 function isDarkMode(): boolean {
   return document.documentElement.classList.contains('dark');
@@ -42,6 +44,7 @@ function getShutterFill(): string {
 let rafId: number | null = null;
 let settleTimeoutId: number | null = null;
 let isAnimating = false;
+let isInitialIntroRunning = false;
 let currentMode: 'idle' | 'closing' | 'closed' | 'opening' = 'idle';
 let baseRotation = 0;
 let revealDispatched = false;
@@ -194,9 +197,9 @@ function renderShutterFrame(
       const lineAlpha = Math.min(coverage * 1.25, 1);
       ctx.strokeStyle =
         rIdx === 2
-          ? `rgba(209, 77, 145, ${((dark ? 0.36 : 0.22) * lineAlpha).toFixed(3)})`
-          : `rgba(248, 240, 245, ${((dark ? 0.14 : 0.08) * lineAlpha).toFixed(3)})`;
-      ctx.lineWidth = 1;
+          ? `rgba(255, 110, 180, ${((dark ? 0.92 : 0.65) * Math.max(0.45, lineAlpha)).toFixed(3)})`
+          : `rgba(248, 240, 245, ${((dark ? 0.45 : 0.25) * Math.max(0.4, lineAlpha)).toFixed(3)})`;
+      ctx.lineWidth = dark ? 1.6 : 1.2;
       ctx.beginPath();
       ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
       ctx.stroke();
@@ -412,30 +415,33 @@ function renderSpiralIntroFrame(
   }
 
   // 2. Glowing Electric Magenta spiral arms tracing the unwinding vortex
-  const ribbonAlpha = Math.sin(clamp01(progress) * Math.PI) * 0.65;
-  if (ribbonAlpha > 0.01) {
-    ctx.strokeStyle = `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`;
-    ctx.lineWidth = 1.6;
-    const steps = 42;
-    for (let arm = 0; arm < INTRO_SPIRAL_ARMS; arm++) {
-      ctx.beginPath();
-      for (let s = 0; s <= steps; s++) {
-        const sr = s / steps;
-        const r = sr * maxRadius;
-        const angle = spinAngle + sr * Math.PI * 1.45 + arm * sectorSpan;
-        const x = cx + Math.cos(angle) * r;
-        const y = cy + Math.sin(angle) * r;
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+  const dark = isDarkMode();
+  const ribbonAlpha = 0.45 + 0.55 * Math.sin(clamp01(progress) * Math.PI);
+  ctx.strokeStyle = dark
+    ? `rgba(255, 110, 180, ${ribbonAlpha.toFixed(3)})`
+    : `rgba(209, 77, 145, ${ribbonAlpha.toFixed(3)})`;
+  ctx.lineWidth = dark ? 2.6 : 2.0;
+  const steps = 42;
+  for (let arm = 0; arm < INTRO_SPIRAL_ARMS; arm++) {
+    ctx.beginPath();
+    for (let s = 0; s <= steps; s++) {
+      const sr = s / steps;
+      const r = sr * maxRadius;
+      const angle = spinAngle + sr * Math.PI * 1.45 + arm * sectorSpan;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if (s === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
+    ctx.stroke();
   }
 }
 
-function playSpiralIntroOpen(): void {
+function playSpiralIntroOpen(skipEmblem = true): void {
   const { overlay, canvas, emblem } = getElements();
+  const progressWrap = document.getElementById('intro-progress-wrap');
   if (!overlay || !canvas) {
+    isInitialIntroRunning = false;
     releasePendingReveal();
     return;
   }
@@ -444,6 +450,13 @@ function playSpiralIntroOpen(): void {
   currentMode = 'opening';
   isAnimating = true;
   overlay.classList.add('pointer-events-none');
+  if (skipEmblem && emblem) {
+    emblem.style.opacity = '0';
+  }
+  if (progressWrap) {
+    progressWrap.style.display = 'none';
+    progressWrap.style.opacity = '1';
+  }
 
   const startSpin = baseRotation;
   const targetSpin = startSpin + 1.85;
@@ -460,7 +473,9 @@ function playSpiralIntroOpen(): void {
     if (ctx) {
       renderSpiralIntroFrame(ctx, w, h, progress, spin);
     }
-    updateEmblem(emblem, progress, 'opening');
+    if (!skipEmblem) {
+      updateEmblem(emblem, progress, 'opening');
+    }
 
     if (progress >= 0.45) {
       releasePendingReveal();
@@ -471,23 +486,97 @@ function playSpiralIntroOpen(): void {
     } else {
       rafId = null;
       isAnimating = false;
+      isInitialIntroRunning = false;
       currentMode = 'idle';
       if (ctx) ctx.clearRect(0, 0, w, h);
       overlay.style.visibility = 'hidden';
-      if (emblem) emblem.style.opacity = '0';
+      if (emblem) {
+        emblem.style.opacity = '0';
+        emblem.style.transform = 'translate3d(0,0,0) scale(1)';
+      }
     }
   };
 
   rafId = requestAnimationFrame(tick);
 }
 
+const INTRO_LOADER_DURATION_MS = 2000;
+
+function renderIntroWaveFrame(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  timeSec: number,
+  progressRatio: number,
+  isReady: boolean,
+  ampScale = 1
+): void {
+  ctx.clearRect(0, 0, w, h);
+
+  const midY = h / 2;
+  const activeWidth = w * progressRatio;
+  const baseAmp = isReady ? 5 : 4 + progressRatio * 7.5;
+  const ampBase = baseAmp * ampScale;
+
+  // 1. Clean 1px horizon baseline
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(w, midY);
+  ctx.stroke();
+
+  // 2. Monochrome crisp waveform (primary bone-white + subtle harmonic)
+  const layers = [
+    { amp: ampBase, freq: 0.036, speed: 3.6, color: 'rgba(248, 240, 245, 0.9)', width: 1.5 },
+    { amp: ampBase * 0.45, freq: 0.058, speed: -4.4, color: 'rgba(255, 255, 255, 0.34)', width: 1.0 },
+  ];
+
+  for (const layer of layers) {
+    ctx.strokeStyle = layer.color;
+    ctx.lineWidth = layer.width;
+    ctx.beginPath();
+
+    const step = 3;
+    const drawEnd = Math.max(6, activeWidth);
+    for (let x = 0; x <= drawEnd; x += step) {
+      const edgeFade = Math.sin(clamp01(x / Math.max(1, drawEnd)) * Math.PI);
+      const env = Math.pow(edgeFade, 0.7);
+      const y = midY + Math.sin(x * layer.freq + timeSec * layer.speed) * layer.amp * env;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // 3. Single crisp accent tip marker while loading (< 100%)
+  if (!isReady && progressRatio > 0.01 && progressRatio < 1) {
+    ctx.fillStyle = '#FF6EB4';
+    ctx.fillRect(activeWidth - 1.5, midY - 4, 3, 8);
+  }
+}
+
 function runInitialIntroReveal(): void {
   const root = document.documentElement;
   if (!root.hasAttribute('data-intro-loading')) return;
 
+  isInitialIntroRunning = true;
   const { overlay, canvas, emblem } = getElements();
+  const progressWrap = document.getElementById('intro-progress-wrap');
+  const textFill = document.getElementById('intro-text-fill');
+  const waveCanvas = document.getElementById('intro-wave-canvas') as HTMLCanvasElement | null;
+  const progressPct = document.getElementById('intro-progress-pct');
+  const progressStatus = document.getElementById('intro-progress-status');
+  const enterActions = document.getElementById('intro-enter-actions');
+  const enterBtn = document.getElementById('intro-enter-btn');
+  const enterLabel = document.getElementById('intro-enter-label');
+  const skipBtn = document.getElementById('intro-skip-audio-btn');
+  const skipLabel = document.getElementById('intro-skip-label');
+
   if (!overlay || !canvas) {
+    isInitialIntroRunning = false;
     root.removeAttribute('data-intro-loading');
+    root.removeAttribute('data-intro-fading');
     releasePendingReveal();
     return;
   }
@@ -496,18 +585,89 @@ function runInitialIntroReveal(): void {
   setPendingReveal(true);
   currentMode = 'closed';
   overlay.style.visibility = 'visible';
+  overlay.classList.remove('pointer-events-none');
   if (emblem) {
-    emblem.style.opacity = '1';
-    emblem.style.transform = 'translate3d(0,0,0) scale(1)';
+    emblem.style.opacity = '0';
+  }
+  if (progressWrap) {
+    progressWrap.style.display = 'flex';
+    progressWrap.style.opacity = '1';
+    progressWrap.style.transform = 'translate3d(0,0,0)';
+  }
+  if (enterActions) {
+    enterActions.style.opacity = '0';
+    enterActions.style.pointerEvents = 'none';
+    enterActions.style.transform = 'translate3d(0, 10px, 0)';
   }
 
-  // Paint closed backdrop + subtle spiral guide before removing CSS solid fallback
+  // Keep solid stage curtain under the monochrome loader (no spiral yet)
   const { ctx, w, h } = syncCanvasSize(canvas);
   if (ctx) {
-    renderSpiralIntroFrame(ctx, w, h, 0, baseRotation);
+    ctx.fillStyle = getShutterFill();
+    ctx.fillRect(0, 0, w, h);
   }
 
-  const minHold = new Promise<void>((resolve) => setTimeout(resolve, 260));
+  let waveCtx: CanvasRenderingContext2D | null = null;
+  let waveW = 400;
+  let waveH = 36;
+  if (waveCanvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    waveW = waveCanvas.clientWidth || 360;
+    waveH = waveCanvas.clientHeight || 36;
+    waveCanvas.width = Math.floor(waveW * dpr);
+    waveCanvas.height = Math.floor(waveH * dpr);
+    waveCtx = waveCanvas.getContext('2d');
+    if (waveCtx) waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const isEn = root.lang === 'en';
+  const labels = isEn
+    ? {
+        s1: 'SYS.SOUNDCHECK',
+        s2: 'CALIBRATING',
+        s3: 'ARENA.SYNC',
+        done: 'GATE.READY',
+        enter: 'ENTER + AUDIO',
+        skip: 'ENTER SILENT',
+      }
+    : {
+        s1: 'SYS.SOUNDCHECK',
+        s2: 'KALIBRASI',
+        s3: 'SINKRON ARENA',
+        done: 'GATE.READY',
+        enter: 'MASUK + AUDIO',
+        skip: 'MASUK HENING',
+      };
+
+  if (enterLabel) enterLabel.textContent = labels.enter;
+  if (skipLabel) skipLabel.textContent = labels.skip;
+
+  let currentProgress = 0;
+  let assetsReady = false;
+  let barDone = false;
+  let introEntered = false;
+  let waveRafId: number | null = null;
+  let targetAmpScale = 1;
+  let currentAmpScale = 1;
+
+  const setLoaderProgress = (val: number) => {
+    currentProgress = Math.max(currentProgress, Math.min(100, val));
+    if (textFill) {
+      textFill.style.clipPath = `inset(0 ${(100 - currentProgress).toFixed(2)}% 0 0)`;
+    }
+    if (progressPct) {
+      progressPct.textContent = `${String(Math.round(currentProgress)).padStart(3, '0')}%`;
+    }
+    if (progressStatus) {
+      if (currentProgress >= 99) progressStatus.textContent = labels.done;
+      else if (currentProgress >= 70) progressStatus.textContent = labels.s3;
+      else if (currentProgress >= 35) progressStatus.textContent = labels.s2;
+      else progressStatus.textContent = labels.s1;
+    }
+  };
+
+  setLoaderProgress(0);
+
   const pageReady = new Promise<void>((resolve) => {
     if (document.readyState === 'complete') {
       resolve();
@@ -516,19 +676,173 @@ function runInitialIntroReveal(): void {
     }
   });
   const fontsReady = document.fonts?.ready ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
-  const maxWait = new Promise<void>((resolve) => setTimeout(resolve, 900));
+  const maxWait = new Promise<void>((resolve) => setTimeout(resolve, 2600));
+  const minHold = new Promise<void>((resolve) => setTimeout(resolve, INTRO_LOADER_DURATION_MS));
 
   Promise.all([minHold, Promise.race([Promise.all([pageReady, fontsReady]), maxWait])]).then(() => {
-    try {
-      sessionStorage.setItem('afterglow_intro_done', '1');
-    } catch {}
-    const synced = syncCanvasSize(canvas);
-    if (synced.ctx) {
-      renderSpiralIntroFrame(synced.ctx, synced.w, synced.h, 0, baseRotation);
-    }
-    root.removeAttribute('data-intro-loading');
-    playSpiralIntroOpen();
+    assetsReady = true;
   });
+
+  // Active cursor styling swaps between option 01 and 02 on hover like a classic game title menu
+  const onEnterHover = () => {
+    targetAmpScale = 1.65;
+    enterBtn?.classList.add('is-default');
+    skipBtn?.classList.remove('is-default');
+  };
+  const onSkipHover = () => {
+    targetAmpScale = 0.2;
+    skipBtn?.classList.add('is-default');
+    enterBtn?.classList.remove('is-default');
+  };
+  const onLeaveHover = () => {
+    targetAmpScale = 1.0;
+  };
+  enterBtn?.addEventListener('pointerenter', onEnterHover);
+  enterBtn?.addEventListener('pointerleave', onLeaveHover);
+  skipBtn?.addEventListener('pointerenter', onSkipHover);
+  skipBtn?.addEventListener('pointerleave', onLeaveHover);
+
+  const enterStage = (withAudio: boolean) => {
+    if (introEntered) return;
+    introEntered = true;
+
+    window.removeEventListener('keydown', onIntroKey);
+    enterBtn?.removeEventListener('pointerenter', onEnterHover);
+    enterBtn?.removeEventListener('pointerleave', onLeaveHover);
+    skipBtn?.removeEventListener('pointerenter', onSkipHover);
+    skipBtn?.removeEventListener('pointerleave', onLeaveHover);
+
+    window.dispatchEvent(new CustomEvent('afterglow:enter-stage', { detail: { audio: withAudio } }));
+
+    if (enterActions) {
+      enterActions.style.pointerEvents = 'none';
+    }
+    root.setAttribute('data-intro-fading', 'true');
+    if (progressWrap) {
+      progressWrap.style.opacity = '0';
+      progressWrap.style.transform = 'translate3d(0, 6px, 0)';
+    }
+
+    window.setTimeout(() => {
+      if (waveRafId !== null) {
+        cancelAnimationFrame(waveRafId);
+        waveRafId = null;
+      }
+      if (progressWrap) {
+        progressWrap.style.display = 'none';
+        progressWrap.style.opacity = '1';
+        progressWrap.style.transform = 'translate3d(0,0,0)';
+      }
+      if (enterActions) {
+        enterActions.style.opacity = '0';
+      }
+      try {
+        sessionStorage.setItem('afterglow_intro_done', '1');
+      } catch {}
+      const synced = syncCanvasSize(canvas);
+      if (synced.ctx) {
+        renderSpiralIntroFrame(synced.ctx, synced.w, synced.h, 0, baseRotation);
+      }
+      root.removeAttribute('data-intro-loading');
+      root.removeAttribute('data-intro-fading');
+      playSpiralIntroOpen(true);
+    }, 280);
+  };
+
+  const onEnterClick = () => enterStage(true);
+  const onSkipClick = () => enterStage(false);
+  const onIntroKey = (e: KeyboardEvent) => {
+    if (!barDone || introEntered) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enterStage(true);
+    } else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      enterStage(false);
+    }
+  };
+
+  enterBtn?.addEventListener('click', onEnterClick, { once: true });
+  skipBtn?.addEventListener('click', onSkipClick, { once: true });
+  window.addEventListener('keydown', onIntroKey);
+
+  const barStart = performance.now();
+  let finishStart: number | null = null;
+  let finishFrom = 0;
+
+  const tickLoader = (now: number) => {
+    if (introEntered) return;
+
+    const timeSec = (now - barStart) / 1000;
+    currentAmpScale += (targetAmpScale - currentAmpScale) * 0.12;
+
+    if (!barDone) {
+      if (!assetsReady) {
+        const elapsed = now - barStart;
+        const t = clamp01(elapsed / INTRO_LOADER_DURATION_MS);
+        const eased = easeInOutCubic(t);
+        const wave = Math.sin(t * Math.PI * 3) * 1.2;
+        setLoaderProgress(Math.min(92, eased * 92 + wave));
+      } else {
+        if (finishStart === null) {
+          finishStart = now;
+          finishFrom = currentProgress;
+        }
+        const finishT = clamp01((now - finishStart) / 240);
+        setLoaderProgress(finishFrom + (100 - finishFrom) * easeInOutCubic(finishT));
+
+        if (finishT >= 1) {
+          barDone = true;
+          setLoaderProgress(100);
+          if (enterActions) {
+            enterActions.style.opacity = '1';
+            enterActions.style.pointerEvents = 'auto';
+            enterActions.style.transform = 'translate3d(0, 0, 0)';
+          }
+        }
+      }
+    }
+
+    if (waveCtx) {
+      renderIntroWaveFrame(waveCtx, waveW, waveH, timeSec, currentProgress / 100, barDone, currentAmpScale);
+    }
+
+    waveRafId = requestAnimationFrame(tickLoader);
+  };
+
+  waveRafId = requestAnimationFrame(tickLoader);
+}
+
+function swapBodyPreservingAudioPortal(newBody: HTMLElement, oldBody: HTMLElement): void {
+  const portal = document.getElementById('hud-yt-portal');
+  if (!portal || portal.parentElement !== oldBody) {
+    swapFunctions.swapBodyElement(newBody, oldBody);
+    return;
+  }
+
+  for (const attr of Array.from(oldBody.attributes)) {
+    oldBody.removeAttribute(attr.name);
+  }
+  for (const attr of Array.from(newBody.attributes)) {
+    oldBody.setAttribute(attr.name, attr.value);
+  }
+
+  const PERSIST_ATTR = 'data-astro-transition-persist';
+  for (const el of oldBody.querySelectorAll(`[${PERSIST_ATTR}]`)) {
+    const id = el.getAttribute(PERSIST_ATTR);
+    const newEl = id ? newBody.querySelector(`[${PERSIST_ATTR}="${id}"]`) : null;
+    if (newEl) {
+      newEl.replaceWith(el);
+    }
+  }
+
+  for (const child of Array.from(oldBody.childNodes)) {
+    if (child !== portal) {
+      child.remove();
+    }
+  }
+
+  oldBody.append(...Array.from(newBody.childNodes));
 }
 
 function initPageTransitions(): void {
@@ -553,13 +867,31 @@ function initPageTransitions(): void {
     };
   });
 
+  document.addEventListener('astro:before-swap', (ev: Event) => {
+    const swapEv = ev as TransitionBeforeSwapEvent;
+    if (!swapEv?.newDocument || typeof swapEv.swap !== 'function') return;
+    if (!document.getElementById('hud-yt-portal')) return;
+
+    swapEv.swap = () => {
+      const doc = swapEv.newDocument;
+      swapFunctions.deselectScripts(doc);
+      swapFunctions.swapRootAttributes(doc);
+      swapFunctions.swapHeadElements(doc);
+      const restoreFocus = swapFunctions.saveFocus();
+      swapBodyPreservingAudioPortal(doc.body, document.body);
+      restoreFocus();
+    };
+  });
+
   document.addEventListener('astro:after-swap', () => {
+    if (isInitialIntroRunning) return;
     if (currentMode === 'closed' || currentMode === 'closing') {
       playShutterOpen();
     }
   });
 
   document.addEventListener('astro:page-load', () => {
+    if (isInitialIntroRunning) return;
     if (!isAnimating && currentMode === 'closed') {
       playShutterOpen();
     }
