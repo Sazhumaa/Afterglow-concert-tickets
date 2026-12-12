@@ -5,7 +5,7 @@
 
 <section 
   id="final-cta-section"
-  class="relative w-full py-20 sm:py-28 px-6 lg:px-12 overflow-hidden border-t border-neutral-200/80 dark:border-white/[0.06] bg-[#FAF7F9] dark:bg-void-black"
+  class="relative w-full pt-20 pb-28 sm:pt-24 sm:pb-32 px-6 lg:px-12 overflow-hidden bg-[#FAF7F9] dark:bg-void-black"
 >
   
   <!-- ======================================================================== -->
@@ -26,24 +26,30 @@
       style="background: radial-gradient(ellipse 78% 72% at 50% 50%, rgba(11,9,11,0.72) 0%, rgba(11,9,11,0.48) 60%, rgba(11,9,11,0.28) 100%);"
     ></div>
 
-    <!-- Subtle Section Edge Blends (Kept tight to borders so top eyebrow & bottom bar stay dark-backed) -->
-    <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#FAF7F9] to-transparent dark:from-void-black"></div>
-    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FAF7F9] to-transparent dark:from-void-black"></div>
-    <div class="absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#FAF7F9]/70 to-transparent dark:from-void-black/80"></div>
-    <div class="absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#FAF7F9]/70 to-transparent dark:from-void-black/80"></div>
+    <!-- Subtle Section Edge Blends -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden leading-none">
+      <svg viewBox="0 0 1440 56" preserveAspectRatio="none" class="w-full h-8 sm:h-12 block">
+        <path
+          d="M0,0 L1440,0 L1440,18 C1020,56 420,56 0,18 Z"
+          class="fill-[#FAF7F9] dark:fill-void-black"
+        />
+      </svg>
+    </div>
+    <div class="absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-void-black/55 to-transparent dark:from-void-black/75"></div>
+    <div class="absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-void-black/55 to-transparent dark:from-void-black/75"></div>
 
     <!-- Interactive Stage Spotlight (Subtle glow following cursor) -->
     <div 
       id="stage-spotlight-beam"
-      class="absolute inset-0 pointer-events-none transition-opacity duration-700"
-      style="background: radial-gradient(circle 420px at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(209,77,145,0.22) 0%, rgba(88,196,220,0.1) 40%, transparent 75%); mix-blend-mode: screen;"
+      class="hidden lg:block absolute inset-0 pointer-events-none transition-opacity duration-700"
+      style="background: radial-gradient(circle 420px at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(209,77,145,0.22) 0%, rgba(88,196,220,0.1) 40%, transparent 75%);"
     ></div>
   </div>
 
   <!-- ======================================================================== -->
   <!-- MAIN COMPACT CONTENT (Crisp High-Contrast White + Header Accent) -->
   <!-- ======================================================================== -->
-  <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center text-center">
+  <div class="relative z-10 max-w-2xl mx-auto flex flex-col items-center text-center">
     
     <!-- Top Micro Eyebrow -->
     <div 
@@ -51,7 +57,7 @@
       class="inline-flex items-center gap-2.5 mb-3 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]"
     >
       <span data-i18n="cta.telemetry" class="font-mono text-[11px] font-bold tracking-widest text-white uppercase">
-        // PANGGUNG BERIKUTNYA MENUNGGU
+        SIAP NONTON KONSER?
       </span>
       <span class="text-white/75 font-mono text-[11px]">•</span>
       <span data-i18n="cta.promoterBacked" class="font-mono text-[11px] font-bold text-white uppercase tracking-widest">
@@ -62,7 +68,7 @@
     <!-- 2-Line Compact Headline (White + Electric Magenta gradient accent, crisp against dark scrim) -->
     <h2 
       data-animate="reveal-mask" 
-      class="delay-100 font-display text-5xl sm:text-7xl md:text-8xl text-white leading-[0.95] tracking-wide mb-6 uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]"
+      class="delay-100 font-display text-4xl sm:text-6xl md:text-7xl text-white leading-[0.95] tracking-wide mb-4 uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]"
     >
       <span data-i18n="cta.headline1">LAMPU SEGERA PADAM.</span><br />
       <span data-i18n="cta.headline2" class="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#EC62A9] to-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
@@ -74,9 +80,9 @@
     <p 
       data-animate="reveal" 
       data-i18n="cta.subtitle"
-      class="delay-200 text-base sm:text-lg text-white max-w-xl mb-9 font-medium leading-relaxed font-sans drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+      class="delay-200 text-sm sm:text-base text-white max-w-lg mb-7 font-medium leading-relaxed font-sans drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
     >
-      Jangan tunggu sold out. Pilih konsernya dan kunci kuotamu dalam hitungan detik.
+      Jangan tunggu habis. Pilih konsernya dan beli tiketmu sekarang.
     </p>
 
     <!-- Compact Action Buttons (Special Mini Ticket Styling) -->
@@ -92,11 +98,11 @@
         <!-- Shimmer Sheen on Hover -->
         <div class="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
         
-        <!-- Live Soundwave Bars inside Button -->
-        <span class="flex items-center gap-0.5 h-3">
-          <span class="w-0.5 h-2 bg-white rounded-full animate-bounce"></span>
-          <span class="w-0.5 h-3 bg-white rounded-full animate-bounce [animation-delay:0.15s]"></span>
-          <span class="w-0.5 h-1.5 bg-white rounded-full animate-bounce [animation-delay:0.3s]"></span>
+        <!-- Static Soundwave Bars inside Button (zero continuous bounce overhead) -->
+        <span class="flex items-center gap-0.5 h-3" aria-hidden="true">
+          <span class="w-0.5 h-2 bg-white rounded-full"></span>
+          <span class="w-0.5 h-3 bg-white rounded-full"></span>
+          <span class="w-0.5 h-1.5 bg-white rounded-full"></span>
         </span>
         
         <span data-i18n="cta.primaryBtn">CARI TIKET KONSER</span>
@@ -130,6 +136,20 @@
       <span data-i18n="cta.zeroBotInfo" class="font-bold text-white">100% BEBAS CALO</span>
     </div>
 
+  </div>
+
+  <!-- Curved Double-Layer Wave Transition (Bottom of FinalCta, matching ss2) -->
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 overflow-hidden leading-none">
+    <svg viewBox="0 0 1440 96" preserveAspectRatio="none" class="w-full h-12 sm:h-16 md:h-20 block">
+      <path
+        d="M0,20 C420,92 1020,92 1440,12 L1440,96 L0,96 Z"
+        class="fill-[#D14D91]/85 dark:fill-[#D14D91]/70"
+      />
+      <path
+        d="M0,32 C420,98 1020,98 1440,24 L1440,96 L0,96 Z"
+        class="fill-[#88062B] dark:fill-[#70264F]"
+      />
+    </svg>
   </div>
 </section>
 

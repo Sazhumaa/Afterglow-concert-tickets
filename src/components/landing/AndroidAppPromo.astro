@@ -1,0 +1,210 @@
+---
+// Section: Mobile App Promo — Seamless Void Stage (Opsi B1 Ultra-Clean, 2-Col Desktop / 1-Col Mobile)
+// Plug in APP_STORE_URL or PLAY_STORE_URL below when the mobile builds are ready for public release.
+const APP_STORE_URL = '';
+const PLAY_STORE_URL = '';
+---
+
+<section
+  id="android-app"
+  class="relative w-full pt-2 pb-12 sm:pt-4 sm:pb-14 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black overflow-hidden"
+>
+  <div class="w-full max-w-6xl mx-auto">
+    <!-- Compact Void Stage Container aligned to max-w-6xl spine -->
+    <div
+      data-animate="reveal"
+      class="group relative rounded-3xl overflow-hidden bg-[#09060A] text-soft-white border border-neutral-900/15 dark:border-white/10 shadow-[0_18px_48px_rgba(11,9,11,0.18)] dark:shadow-[0_0_42px_rgba(209,77,145,0.08)]"
+    >
+      <!-- Subtle Top Electric Magenta Hairline -->
+      <div
+        aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-electric-magenta/90 to-transparent"
+      ></div>
+
+      <!-- Soft Magenta Stage Ambient behind Artwork -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 right-0 w-[520px] h-[440px] rounded-full"
+        style="background: radial-gradient(circle, rgba(209,77,145,0.2) 0%, rgba(112,38,79,0.07) 44%, transparent 72%);"
+      ></div>
+
+      <!-- Subtle Editorial Ghost Text (Desktop only, tucked out of content flow) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none select-none hidden xl:block absolute -bottom-7 left-10 font-display text-[128px] leading-none tracking-wider text-white/[0.025] uppercase"
+      >
+        AFTERGLOW APP
+      </div>
+
+      <!-- Clean 2-Column Compact Grid on Desktop, 1-Column Stack on Mobile -->
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
+        <!-- LEFT COLUMN: Focused Direct-to-Install Pitch & Store Badges -->
+        <div class="lg:col-span-7 p-7 sm:p-9 lg:p-11">
+          <span
+            data-i18n="androidApp.kicker"
+            class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-2"
+          >
+            APLIKASI MOBILE • ANDROID &amp; IOS
+          </span>
+
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl text-white leading-[0.95] tracking-wide uppercase">
+            <span data-i18n="androidApp.title1">WAR TIKET LEBIH CEPAT</span><br />
+            <span data-i18n="androidApp.title2" class="text-electric-magenta">
+              DARI GENGGAMANMU.
+            </span>
+          </h2>
+
+          <p
+            data-i18n="androidApp.subtitle"
+            class="text-sm text-[#C2AEB9] max-w-md leading-relaxed mt-3 mb-6"
+          >
+            Akses e-tiket QR tanpa sinyal di pintu gate dan terima pengingat war tiket langsung dari HP.
+          </p>
+
+          <!-- Official-Style Store Badges (App Store & Google Play) -->
+          <div class="flex flex-wrap items-center gap-3.5">
+            <!-- App Store Badge -->
+            {APP_STORE_URL ? (
+              <a
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Download on the App Store"
+                class="inline-flex items-center gap-3 min-w-[186px] px-5 py-3 rounded-xl bg-white hover:bg-[#F8F0F5] border border-white text-[#120C11] shadow-[0_10px_28px_rgba(255,255,255,0.1)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+              >
+                <svg class="w-6 h-6 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
+                </svg>
+                <span class="flex flex-col items-start text-left leading-none">
+                  <span class="text-[10px] font-medium tracking-wide text-neutral-600 mb-0.5">Download on the</span>
+                  <span class="text-[17px] font-bold tracking-tight text-[#120C11]">App Store</span>
+                </span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                data-store-soon-trigger="App Store"
+                aria-label="Download on the App Store"
+                class="inline-flex items-center gap-3 min-w-[186px] px-5 py-3 rounded-xl bg-white hover:bg-[#F8F0F5] border border-white text-[#120C11] shadow-[0_10px_28px_rgba(255,255,255,0.1)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+              >
+                <svg class="w-6 h-6 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z" />
+                </svg>
+                <span class="flex flex-col items-start text-left leading-none">
+                  <span class="text-[10px] font-medium tracking-wide text-neutral-600 mb-0.5">Download on the</span>
+                  <span class="text-[17px] font-bold tracking-tight text-[#120C11]">App Store</span>
+                </span>
+              </button>
+            )}
+
+            <!-- Google Play Badge (Multicolor Official Play Icon) -->
+            {PLAY_STORE_URL ? (
+              <a
+                href={PLAY_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get it on Google Play"
+                class="inline-flex items-center gap-3 min-w-[194px] px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 hover:border-electric-magenta/70 text-white hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+              >
+                <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M3.18 2.34A1.5 1.5 0 0 0 2.7 3.45v17.1c0 .44.18.84.48 1.11l.06.05 9.58-9.58v-.23L3.24 2.29l-.06.05Z" />
+                  <path fill="#FBBC04" d="m16.01 15.32-3.19-3.19v-.23l3.19-3.19.07.04 3.78 2.15c1.08.61 1.08 1.62 0 2.23l-3.78 2.15-.07.04Z" />
+                  <path fill="#EA4335" d="M16.08 15.28 12.82 12 3.18 21.66c.36.38.95.42 1.62.05l11.28-6.43Z" />
+                  <path fill="#34A853" d="M16.08 8.72 4.8 2.29c-.67-.37-1.26-.33-1.62.05L12.82 12l3.26-3.28Z" />
+                </svg>
+                <span class="flex flex-col items-start text-left leading-none">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wider text-white/75 mb-0.5">GET IT ON</span>
+                  <span class="text-[17px] font-bold tracking-tight text-white">Google Play</span>
+                </span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                data-store-soon-trigger="Google Play"
+                aria-label="Get it on Google Play"
+                class="inline-flex items-center gap-3 min-w-[194px] px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 hover:border-electric-magenta/70 text-white hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+              >
+                <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M3.18 2.34A1.5 1.5 0 0 0 2.7 3.45v17.1c0 .44.18.84.48 1.11l.06.05 9.58-9.58v-.23L3.24 2.29l-.06.05Z" />
+                  <path fill="#FBBC04" d="m16.01 15.32-3.19-3.19v-.23l3.19-3.19.07.04 3.78 2.15c1.08.61 1.08 1.62 0 2.23l-3.78 2.15-.07.04Z" />
+                  <path fill="#EA4335" d="M16.08 15.28 12.82 12 3.18 21.66c.36.38.95.42 1.62.05l11.28-6.43Z" />
+                  <path fill="#34A853" d="M16.08 8.72 4.8 2.29c-.67-.37-1.26-.33-1.62.05L12.82 12l3.26-3.28Z" />
+                </svg>
+                <span class="flex flex-col items-start text-left leading-none">
+                  <span class="text-[9.5px] font-semibold uppercase tracking-wider text-white/75 mb-0.5">GET IT ON</span>
+                  <span class="text-[17px] font-bold tracking-tight text-white">Google Play</span>
+                </span>
+              </button>
+            )}
+          </div>
+
+          <!-- Inline Status Feedback (Appears when clicking preview badges before store release) -->
+          <div
+            id="android-app-feedback"
+            role="status"
+            aria-live="polite"
+            class="hidden mt-4 px-4 py-2.5 rounded-xl bg-electric-magenta/15 border border-electric-magenta/40 text-xs text-soft-white font-medium max-w-md"
+          >
+            <span data-i18n="androidApp.toastMsg">
+              Aplikasi mobile AFTERGLOW sedang dalam tahap persiapan rilis — tautan unduh resmi segera aktif.
+            </span>
+          </div>
+
+          <!-- Compact Build Spec Metadata Strip -->
+          <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[#8E7A87]">
+            <span data-i18n="androidApp.specVersion">ANDROID 10+ &amp; IOS • RINGAN &amp; CEPAT</span>
+            <span class="text-white/20">•</span>
+            <span data-i18n="androidApp.specStatus" class="text-emerald-400 font-semibold">SEGERA RILIS RESMI</span>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Slimmer Blended Mobile App Artwork -->
+        <div class="lg:col-span-5 relative flex items-center justify-center px-6 pb-7 pt-0 sm:px-8 lg:p-6 overflow-hidden">
+          <!-- Stage Spotlight Aura Behind Phone -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] rounded-full"
+            style="background: radial-gradient(circle, rgba(209,77,145,0.22) 0%, transparent 70%);"
+          ></div>
+
+          <div
+            class="relative z-10 w-full max-w-[340px] lg:max-w-[390px] aspect-[16/10] overflow-hidden"
+            style="-webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 54%, transparent 96%); mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 54%, transparent 96%);"
+          >
+            <img
+              src="/afterglow-android-app.jpg"
+              alt="Ilustrasi aplikasi mobile AFTERGLOW dengan e-tiket konser QR"
+              class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initAndroidAppPromo() {
+    const section = document.getElementById('android-app');
+    const feedback = document.getElementById('android-app-feedback');
+    if (!section || !feedback || section.dataset.androidBound === '1') return;
+    section.dataset.androidBound = '1';
+
+    let hideTimer: number | null = null;
+    const triggers = section.querySelectorAll<HTMLButtonElement>('[data-store-soon-trigger]');
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        feedback.classList.remove('hidden');
+        if (hideTimer !== null) window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => {
+          feedback.classList.add('hidden');
+          hideTimer = null;
+        }, 5000);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initAndroidAppPromo);
+</script>

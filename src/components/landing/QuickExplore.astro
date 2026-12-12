@@ -1,0 +1,230 @@
+---
+// Section: Quick Explore — Wide Editorial Tour City & Genre Jump Strip
+// Bridges the dark Organizer band and the curved Final CTA stage finale on #FAF7F9 / void-black.
+import { fetchEvents } from '../../lib/events';
+
+interface CityPreset {
+  code: string;
+  name: string;
+  region: string;
+  query: string;
+}
+
+const CITY_STOPS: CityPreset[] = [
+  { code: 'JKT', name: 'Jakarta', region: 'JABODETABEK', query: 'Jakarta' },
+  { code: 'BDG', name: 'Bandung', region: 'JAWA BARAT', query: 'Bandung' },
+  { code: 'DPS', name: 'Bali', region: 'DENPASAR & BADUNG', query: 'Bali' },
+  { code: 'YOG', name: 'Yogyakarta', region: 'DIY & SEKITAR', query: 'Yogyakarta' },
+  { code: 'SBY', name: 'Surabaya', region: 'JAWA TIMUR', query: 'Surabaya' },
+  { code: 'MDN', name: 'Medan', region: 'SUMATERA UTARA', query: 'Medan' },
+];
+
+const GENRE_STOPS = [
+  'Festival',
+  'Pop',
+  'Rock',
+  'Electronic',
+  'Jazz',
+  'Indie',
+  'R&B',
+  'Hip-Hop',
+];
+
+const publicEvents = await fetchEvents({ limit: 50, sort: 'terdekat', scope: 'public' });
+
+const cityCounts: Record<string, number> = {};
+const genreCounts: Record<string, number> = {};
+
+for (const ev of publicEvents) {
+  const citySource = `${ev.kota || ''} ${ev.alamat || ''}`.toLowerCase();
+  for (const city of CITY_STOPS) {
+    const aliases =
+      city.query === 'Bali'
+        ? ['bali', 'denpasar', 'badung', 'kuta', 'ubud', 'canggu']
+        : city.query === 'Yogyakarta'
+          ? ['yogyakarta', 'jogja', 'sleman']
+          : [city.query.toLowerCase()];
+    if (aliases.some((alias) => citySource.includes(alias))) {
+      cityCounts[city.query] = (cityCounts[city.query] || 0) + 1;
+    }
+  }
+
+  const genreText = String(ev.genre || '').toLowerCase();
+  if (genreText) {
+    for (const genre of GENRE_STOPS) {
+      if (genreText.includes(genre.toLowerCase())) {
+        genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+      }
+    }
+  }
+}
+---
+
+<section
+  id="quick-explore"
+  class="relative w-full pt-14 pb-10 sm:pt-16 sm:pb-12 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black overflow-hidden"
+>
+  <div class="relative z-10 w-full max-w-6xl mx-auto">
+    <!-- Subtle Editorial Ghost Watermark (Desktop Only, Aligned to Container Spine) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none select-none hidden lg:block absolute -top-5 right-0 -z-10 font-display text-[112px] leading-none tracking-wider text-neutral-950/[0.03] dark:text-white/[0.03]"
+    >
+      TOUR ROUTE
+    </div>
+
+    <!-- Wide Editorial Header Row -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span
+          data-animate="reveal"
+          data-i18n="quickExplore.kicker"
+          class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1.5"
+        >
+          JELAJAH CEPAT • KOTA &amp; GENRE
+        </span>
+        <h2
+          data-animate="reveal-mask"
+          data-i18n="quickExplore.title"
+          class="font-display text-4xl sm:text-5xl lg:text-[54px] text-neutral-950 dark:text-soft-white tracking-wide leading-none"
+        >
+          MAU NONTON DI KOTA MANA?
+        </h2>
+        <p
+          data-i18n="quickExplore.subtitle"
+          class="text-sm sm:text-base text-neutral-600 dark:text-neutral-300 mt-2 max-w-2xl leading-relaxed"
+        >
+          Belum ketemu konser yang cocok di atas? Langsung loncat ke jadwal kota atau genre favoritmu.
+        </p>
+      </div>
+
+      <a
+        href="/events"
+        class="group inline-flex items-center gap-2 self-start md:self-auto px-5 py-2.5 rounded-full border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161015] hover:border-electric-magenta hover:text-electric-magenta font-mono text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white transition-all shrink-0"
+      >
+        <span data-i18n="quickExplore.allSchedule">SEMUA JADWAL KONSER</span>
+        <svg
+          class="w-4 h-4 transform group-hover:translate-x-1 transition-transform"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          viewBox="0 0 24 24"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- Row 1: Tour City Boarding Cards (6 Cities, Aligned to max-w-6xl Spine) -->
+    <div
+      data-animate="reveal"
+      class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 lg:gap-4"
+    >
+      {CITY_STOPS.map((city) => {
+        const count = cityCounts[city.query] || 0;
+        return (
+          <a
+            href={`/events?kota=${encodeURIComponent(city.query)}`}
+            class="group relative flex flex-col justify-between min-h-[126px] sm:min-h-[136px] p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161015] border border-neutral-200/90 dark:border-white/10 hover:border-electric-magenta dark:hover:border-electric-magenta hover:-translate-y-0.5 shadow-[0_2px_12px_rgba(18,12,17,0.03)] hover:shadow-[0_12px_28px_rgba(209,77,145,0.14)] dark:shadow-none transition-all duration-200 overflow-hidden"
+          >
+            <!-- Subtle Bottom Hover Accent Line -->
+            <span
+              aria-hidden="true"
+              class="absolute inset-x-0 bottom-0 h-0.5 bg-electric-magenta scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"
+            ></span>
+
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+              <span class="font-mono text-[11px] font-bold tracking-widest text-electric-magenta">
+                ID — {city.code}
+              </span>
+              <svg
+                class="w-3.5 h-3.5 text-neutral-400 dark:text-muted-gray group-hover:text-electric-magenta transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" />
+              </svg>
+            </div>
+
+            <div>
+              <span class="block font-display text-[28px] sm:text-[30px] text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors tracking-wide leading-none mb-1.5">
+                {city.name}
+              </span>
+              <div class="pt-2.5 mt-2.5 border-t border-dotted border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                <span class="text-neutral-400 dark:text-muted-gray truncate">{city.region}</span>
+                <span class="text-neutral-700 dark:text-neutral-200 shrink-0">
+                  {count > 0 ? (
+                    <>
+                      {count} <span data-i18n="quickExplore.showsShort">SHOW</span>
+                    </>
+                  ) : (
+                    <span data-i18n="quickExplore.checkSchedule">JADWAL</span>
+                  )}
+                </span>
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <!-- Row 2: Full-Width Genre Quick-Jump Rail + Instant Artist Search -->
+    <div
+      data-animate="reveal"
+      class="delay-100 mt-6 pt-6 border-t border-neutral-200/80 dark:border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          data-i18n="quickExplore.genreLabel"
+          class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray mr-1 shrink-0"
+        >
+          PILIH GENRE:
+        </span>
+
+        {GENRE_STOPS.map((genre) => {
+          const count = genreCounts[genre] || 0;
+          return (
+            <a
+              href={`/events?genre=${encodeURIComponent(genre)}`}
+              class="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#161015] border border-neutral-200/90 dark:border-white/10 hover:border-electric-magenta hover:bg-electric-magenta text-xs font-semibold text-neutral-800 dark:text-soft-white hover:text-white transition-all duration-200 active:scale-95"
+            >
+              <span>{genre}</span>
+              {count > 0 && (
+                <span class="font-mono text-[10px] text-electric-magenta group-hover:text-white/90 font-bold">
+                  {count}
+                </span>
+              )}
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- Compact Zero-JS Artist/Concert Quick Search -->
+      <form
+        action="/events"
+        method="get"
+        class="relative w-full lg:w-72 shrink-0"
+      >
+        <input
+          type="search"
+          name="q"
+          data-i18n-placeholder="quickExplore.searchPlaceholder"
+          placeholder="Cari artis atau nama konser..."
+          aria-label="Cari artis atau nama konser"
+          class="w-full pl-4 pr-11 py-2.5 rounded-full bg-white dark:bg-[#161015] border border-neutral-200/90 dark:border-white/15 text-xs sm:text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all"
+        />
+        <button
+          type="submit"
+          aria-label="Cari konser"
+          class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-950 dark:bg-electric-magenta hover:bg-electric-magenta dark:hover:bg-[#E0599E] text-white flex items-center justify-center transition-colors"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m1.7-4.3a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

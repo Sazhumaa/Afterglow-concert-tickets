@@ -1,0 +1,135 @@
+---
+// Section 05: Quick FAQ — Beginner-Friendly Answers & Calm Visual Pause before App Promo / Final CTA
+// Pure native HTML <details>/<summary> (zero JS overhead, built-in keyboard accessibility).
+---
+
+<section
+  id="quick-faq"
+  class="relative w-full py-16 sm:py-20 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.05]"
+>
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+      <!-- Left Intro Spine (5 Cols) -->
+      <div class="lg:col-span-5">
+        <span
+          data-animate="reveal"
+          data-i18n="quickFaq.kicker"
+          class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1.5"
+        >
+          TANYA JAWAB SINGKAT
+        </span>
+        <h2
+          data-animate="reveal-mask"
+          data-i18n="quickFaq.title"
+          class="delay-100 font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+        >
+          BARU PERTAMA KALI DI AFTERGLOW?
+        </h2>
+        <p
+          data-animate="reveal"
+          data-i18n="quickFaq.subtitle"
+          class="delay-150 text-sm sm:text-base text-neutral-600 dark:text-muted-gray mt-3 leading-relaxed max-w-md"
+        >
+          Jawaban ringkas buat hal-hal yang paling sering ditanyakan penonton maupun penyelenggara baru.
+        </p>
+
+        <a
+          href="/faq"
+          class="group inline-flex items-center gap-2 mt-6 text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+        >
+          <span data-i18n="quickFaq.viewAll">Lihat Semua Panduan</span>
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Right Accordion Stack (7 Cols) -->
+      <div class="lg:col-span-7 space-y-3">
+        <!-- Q1 (Open by default) -->
+        <details open class="quick-faq-item group rounded-2xl bg-white dark:bg-[#140E13] border border-neutral-200/90 dark:border-white/[0.08] open:border-electric-magenta/40 transition-colors">
+          <summary class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 cursor-pointer list-none select-none">
+            <span data-i18n="quickFaq.q1" class="text-sm sm:text-[15px] font-bold text-neutral-950 dark:text-soft-white leading-snug">
+              Perlu daftar akun pakai password dulu nggak?
+            </span>
+            <span class="w-7 h-7 rounded-full bg-[#FAF7F9] dark:bg-white/[0.06] flex items-center justify-center text-neutral-600 dark:text-muted-gray group-open:bg-electric-magenta/10 group-open:text-electric-magenta transition-all shrink-0">
+              <svg class="w-3.5 h-3.5 transform group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-5 pb-5 sm:px-6 pt-0 text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            <p data-i18n="quickFaq.a1">
+              Tidak perlu. Cukup masukkan alamat email saat masuk, lalu ketik kode OTP 6-digit yang dikirim ke emailmu. Akun baru otomatis terdaftar dalam hitungan detik.
+            </p>
+          </div>
+        </details>
+
+        <!-- Q2 -->
+        <details class="quick-faq-item group rounded-2xl bg-white dark:bg-[#140E13] border border-neutral-200/90 dark:border-white/[0.08] open:border-electric-magenta/40 transition-colors">
+          <summary class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 cursor-pointer list-none select-none">
+            <span data-i18n="quickFaq.q2" class="text-sm sm:text-[15px] font-bold text-neutral-950 dark:text-soft-white leading-snug">
+              Tiket yang sudah dibayar dikirim ke mana?
+            </span>
+            <span class="w-7 h-7 rounded-full bg-[#FAF7F9] dark:bg-white/[0.06] flex items-center justify-center text-neutral-600 dark:text-muted-gray group-open:bg-electric-magenta/10 group-open:text-electric-magenta transition-all shrink-0">
+              <svg class="w-3.5 h-3.5 transform group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-5 pb-5 sm:px-6 pt-0 text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            <p data-i18n="quickFaq.a2">
+              E-tiket QR langsung muncul di halaman Tiket Saya begitu pembayaran lunas, dan salinan kuitansi serta tiket juga dikirim ke emailmu. Nggak perlu dicetak—cukup tunjukkan dari layar HP di pintu masuk.
+            </p>
+          </div>
+        </details>
+
+        <!-- Q3 -->
+        <details class="quick-faq-item group rounded-2xl bg-white dark:bg-[#140E13] border border-neutral-200/90 dark:border-white/[0.08] open:border-electric-magenta/40 transition-colors">
+          <summary class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 cursor-pointer list-none select-none">
+            <span data-i18n="quickFaq.q3" class="text-sm sm:text-[15px] font-bold text-neutral-950 dark:text-soft-white leading-snug">
+              Kalau telat bayar lewat 15 menit gimana?
+            </span>
+            <span class="w-7 h-7 rounded-full bg-[#FAF7F9] dark:bg-white/[0.06] flex items-center justify-center text-neutral-600 dark:text-muted-gray group-open:bg-electric-magenta/10 group-open:text-electric-magenta transition-all shrink-0">
+              <svg class="w-3.5 h-3.5 transform group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-5 pb-5 sm:px-6 pt-0 text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            <p data-i18n="quickFaq.a3">
+              Pesanan akan batal otomatis dan stok tiket dikembalikan supaya adil buat penonton lain. Kamu bisa langsung pesan ulang kapan saja selama kuota kategori masih tersedia.
+            </p>
+          </div>
+        </details>
+
+        <!-- Q4 -->
+        <details class="quick-faq-item group rounded-2xl bg-white dark:bg-[#140E13] border border-neutral-200/90 dark:border-white/[0.08] open:border-electric-magenta/40 transition-colors">
+          <summary class="flex items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 cursor-pointer list-none select-none">
+            <span data-i18n="quickFaq.q4" class="text-sm sm:text-[15px] font-bold text-neutral-950 dark:text-soft-white leading-snug">
+              Bisa buat jual tiket acara kampus atau gigs lokal?
+            </span>
+            <span class="w-7 h-7 rounded-full bg-[#FAF7F9] dark:bg-white/[0.06] flex items-center justify-center text-neutral-600 dark:text-muted-gray group-open:bg-electric-magenta/10 group-open:text-electric-magenta transition-all shrink-0">
+              <svg class="w-3.5 h-3.5 transform group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-5 pb-5 sm:px-6 pt-0 text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            <p data-i18n="quickFaq.a4">
+              Bisa banget. Mulai dari gigs indie, pensi kampus, sampai festival besar—cukup buka menu Buat Event, lengkapi data penyelenggara dan rekening pencairan, lalu mulai jual tiket setelah diverifikasi.
+            </p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .quick-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
