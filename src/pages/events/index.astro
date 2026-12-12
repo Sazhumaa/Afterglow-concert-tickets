@@ -346,7 +346,7 @@ function getEventStatus(event: BackendEvent) {
 
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
-  import { isAuthenticated } from '../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { CATEGORY_SEARCH_MAP, fetchEvents, toggleBookmark, type BackendEvent } from '../../lib/events';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { translate } from '../../scripts/i18n';
@@ -672,8 +672,7 @@ function getEventStatus(event: BackendEvent) {
       e.stopPropagation();
 
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-        else window.location.href = '/masuk';
+        redirectToLogin();
         return;
       }
 

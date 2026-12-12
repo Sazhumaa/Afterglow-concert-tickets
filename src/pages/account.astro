@@ -279,7 +279,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
 
 <script>
   import { api, resolveAssetUrl } from '../lib/api';
-  import { fetchCurrentUser, isAdmin, isAuthenticated, isOrganizer, USER_ROLES } from '../lib/auth';
+  import { fetchCurrentUser, isAdmin, isAuthenticated, isOrganizer, redirectToLogin, USER_ROLES } from '../lib/auth';
   import { toggleBookmark } from '../lib/events';
   import { escapeHtml, formatCountdown, formatDateIndo, formatRupiah } from '../lib/formatters';
   import { localizeApiError, translate } from '../scripts/i18n';
@@ -344,8 +344,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
     let cachedRefunds: any[] | null = null;
 
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     function setIdentityEditMode(open: boolean) {

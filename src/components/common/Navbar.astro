@@ -23,13 +23,6 @@ const pathname = Astro.url.pathname;
         Jelajahi Konser
       </a>
       <a 
-        href="/#about" 
-        data-i18n="nav.about"
-        class="min-w-[94px] text-center whitespace-nowrap text-sm tracking-wide text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200"
-      >
-        Tentang Kami
-      </a>
-      <a 
         href="/tickets" 
         data-i18n="nav.myTickets"
         class={`min-w-[80px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/tickets') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
@@ -94,15 +87,15 @@ const pathname = Astro.url.pathname;
 
       <!-- Auth Action: Sign In Button or User Dropdown -->
       <div id="nav-auth-wrapper" class="relative">
-        <!-- Sign In Button (Visible when logged out) -->
-        <button 
+        <!-- Sign In Link (Visible when logged out) -->
+        <a 
           id="nav-signin-btn" 
-          type="button" 
+          href="/masuk"
           data-i18n="nav.signIn"
-          class="min-w-[72px] text-center whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
+          class="inline-block min-w-[72px] text-center whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
         >
           Masuk
-        </button>
+        </a>
 
         <!-- User Dropdown (Visible when logged in) -->
         <div id="nav-user-menu" class="hidden relative">
@@ -256,9 +249,6 @@ const pathname = Astro.url.pathname;
     <a href="/events" data-i18n="nav.discoverEvents" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
       Jelajahi Konser
     </a>
-    <a href="/#about" data-i18n="nav.about" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
-      Tentang Kami
-    </a>
     <a href="/tickets" data-i18n="nav.myTickets" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
       Tiket Saya
     </a>
@@ -295,14 +285,14 @@ const pathname = Astro.url.pathname;
         Beli Tiket
       </a>
       <!-- Mobile Auth Action -->
-      <button 
+      <a 
         id="mobile-signin-btn" 
-        type="button" 
+        href="/masuk"
         data-i18n="nav.signIn"
         class="w-full text-center py-3.5 rounded-xl border border-neutral-300 dark:border-white/20 text-neutral-800 dark:text-soft-white font-medium text-base hover:bg-neutral-100 dark:hover:bg-white/5"
       >
         Masuk
-      </button>
+      </a>
 
       <div id="mobile-user-card" class="hidden p-4 rounded-xl bg-neutral-100 dark:bg-dark-plum border border-neutral-300 dark:border-white/10 flex flex-col gap-3">
         <div class="flex items-center gap-3">
@@ -348,7 +338,7 @@ const pathname = Astro.url.pathname;
 </style>
 
 <script>
-  import { fetchCurrentUser, getStoredUser, isAuthenticated, logout, USER_ROLES } from '../../lib/auth';
+  import { fetchCurrentUser, getLoginUrl, getStoredUser, isAuthenticated, logout, USER_ROLES } from '../../lib/auth';
   import { translate } from '../../scripts/i18n';
 
   let navbarDocListenerBound = false;
@@ -458,31 +448,27 @@ const pathname = Astro.url.pathname;
       });
     }
 
-    // Auth Modal Triggers
-    const navSigninBtn = document.getElementById('nav-signin-btn');
-    const mobileSigninBtn = document.getElementById('mobile-signin-btn');
+    // Dedicated Login Page Links (preserve ?next= return path)
+    const navSigninBtn = document.getElementById('nav-signin-btn') as HTMLAnchorElement | null;
+    const mobileSigninBtn = document.getElementById('mobile-signin-btn') as HTMLAnchorElement | null;
+    const loginHref = getLoginUrl();
 
-    if (navSigninBtn && navSigninBtn.dataset.navBound !== '1') {
-      navSigninBtn.dataset.navBound = '1';
-      navSigninBtn.addEventListener('click', () => {
-        if (typeof window.openAuthModal === 'function') {
-          window.openAuthModal();
-        }
-      });
+    if (navSigninBtn) {
+      navSigninBtn.href = loginHref;
     }
 
-    if (mobileSigninBtn && mobileSigninBtn.dataset.navBound !== '1') {
-      mobileSigninBtn.dataset.navBound = '1';
-      mobileSigninBtn.addEventListener('click', () => {
-        if (drawer) {
-          drawer.classList.add('hidden');
-          drawer.classList.remove('flex');
-          document.body.style.overflow = '';
-        }
-        if (typeof window.openAuthModal === 'function') {
-          window.openAuthModal();
-        }
-      });
+    if (mobileSigninBtn) {
+      mobileSigninBtn.href = loginHref;
+      if (mobileSigninBtn.dataset.navBound !== '1') {
+        mobileSigninBtn.dataset.navBound = '1';
+        mobileSigninBtn.addEventListener('click', () => {
+          if (drawer) {
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+            document.body.style.overflow = '';
+          }
+        });
+      }
     }
 
     // User Dropdown Popover

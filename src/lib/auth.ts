@@ -72,6 +72,38 @@ export function hasOrganizerAccess(): boolean {
   return role === USER_ROLES.ORGANIZER || role === USER_ROLES.ADMIN;
 }
 
+export function getSafeNextUrl(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.includes(':\\')) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    if (parsed.origin !== window.location.origin) return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+export function getLoginUrl(nextPath?: string): string {
+  if (typeof window === 'undefined') return '/masuk';
+  const rawTarget =
+    nextPath ??
+    `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  const safeTarget = getSafeNextUrl(rawTarget);
+  if (!safeTarget || safeTarget === '/' || safeTarget.startsWith('/masuk')) {
+    return '/masuk';
+  }
+  return `/masuk?next=${encodeURIComponent(safeTarget)}`;
+}
+
+export function redirectToLogin(nextPath?: string): void {
+  if (typeof window === 'undefined') return;
+  window.location.href = getLoginUrl(nextPath);
+}
+
 export function canScanGate(): boolean {
   const user = getStoredUser();
   if (!user) return false;

@@ -59,6 +59,36 @@ export interface RequestOptions extends RequestInit {
   token?: string;
   idempotencyKey?: string;
   skipAuthRefresh?: boolean;
+  timeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 15000;
+
+function generateRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const externalSignal = init.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
 }
 
 let refreshPromise: Promise<string | null> | null = null;
@@ -75,11 +105,11 @@ async function refreshAccessTokenSingleFlight(): Promise<string | null> {
 
   refreshPromise = (async () => {
     try {
-      const refreshRes = await fetch(`${getFetchBaseUrl()}/auth/refresh`, {
+      const refreshRes = await fetchWithTimeout(`${getFetchBaseUrl()}/auth/refresh`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Request-Id': generateRequestId() },
         body: JSON.stringify({ refresh_token: refreshToken }),
-      });
+      }, DEFAULT_TIMEOUT_MS);
 
       const refreshJson: ApiResponse = await refreshRes.json().catch(() => ({ success: false } as any));
 
@@ -108,13 +138,15 @@ async function refreshAccessTokenSingleFlight(): Promise<string | null> {
  * Low-level HTTP requester with automatic token refresh on 401
  */
 export async function request<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { token, idempotencyKey, skipAuthRefresh = false, ...fetchOpts } = options;
+  const { token, idempotencyKey, skipAuthRefresh = false, timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchOpts } = options;
 
   const url = endpoint.startsWith('http')
     ? endpoint
     : `${getFetchBaseUrl()}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
   const headers = new Headers(fetchOpts.headers || {});
+  const requestId = headers.get('X-Request-Id') || generateRequestId();
+  headers.set('X-Request-Id', requestId);
 
   // Set default Content-Type if body is not FormData
   if (!(fetchOpts.body instanceof FormData) && !headers.has('Content-Type')) {
@@ -132,18 +164,37 @@ export async function request<T = any>(endpoint: string, options: RequestOptions
     headers.set('Idempotency-Key', idempotencyKey);
   }
 
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let response: Response;
   try {
-    response = await fetch(url, {
-      ...fetchOpts,
-      headers,
-    });
+    response = await fetchWithTimeout(
+      url,
+      {
+        ...fetchOpts,
+        headers,
+      },
+      timeoutMs
+    );
   } catch (err: any) {
+    const isTimeout = err?.name === 'AbortError';
+    if (typeof window !== 'undefined') {
+      console.warn(`[API ${isTimeout ? 'TIMEOUT' : 'NETWORK_ERR'}] [req:${requestId.slice(0, 8)}] ${fetchOpts.method || 'GET'} ${endpoint}`, err?.message);
+    }
+    if (isTimeout) {
+      throw new ApiError(
+        408,
+        'REQUEST_TIMEOUT',
+        `Permintaan ke server melebihi batas waktu (${Math.round(timeoutMs / 1000)} detik). Silakan coba muat ulang.`,
+        err?.message,
+        requestId
+      );
+    }
     throw new ApiError(
       0,
       'NETWORK_ERROR',
       translate('common.networkError'),
-      err.message
+      err?.message,
+      requestId
     );
   }
 
@@ -157,15 +208,26 @@ export async function request<T = any>(endpoint: string, options: RequestOptions
 
     if (nextToken) {
       headers.set('Authorization', `Bearer ${nextToken}`);
-      const retryRes = await fetch(url, { ...fetchOpts, headers });
-      return parseResponse<T>(retryRes);
+      const retryRes = await fetchWithTimeout(url, { ...fetchOpts, headers }, timeoutMs);
+      return parseResponse<T>(retryRes, endpoint, requestId, startedAt);
     }
   }
 
-  return parseResponse<T>(response);
+  return parseResponse<T>(response, endpoint, requestId, startedAt);
 }
 
-async function parseResponse<T>(response: Response): Promise<T> {
+async function parseResponse<T>(
+  response: Response,
+  endpoint = '',
+  fallbackRequestId = '',
+  startedAt?: number
+): Promise<T> {
+  const serverRequestId = response.headers.get('X-Request-Id') || fallbackRequestId;
+  const elapsedMs =
+    startedAt !== undefined && typeof performance !== 'undefined'
+      ? Math.round(performance.now() - startedAt)
+      : undefined;
+
   const json: ApiResponse<T> = await response.json().catch(() => ({
     success: false,
     error_code: 'INVALID_JSON_RESPONSE',
@@ -175,7 +237,19 @@ async function parseResponse<T>(response: Response): Promise<T> {
   if (!response.ok || json.success === false) {
     const message = localizeApiError(json.message, 'common.errorGeneric');
     const errorCode = json.error_code || `HTTP_${response.status}`;
-    throw new ApiError(response.status, errorCode, message, json.details, json.request_id);
+    const finalReqId = json.request_id || serverRequestId;
+    if (typeof window !== 'undefined') {
+      console.warn(
+        `[API ${response.status}] [req:${String(finalReqId).slice(0, 8)}] ${endpoint} (${elapsedMs ?? '?'}ms) -> ${errorCode}: ${message}`
+      );
+    }
+    throw new ApiError(response.status, errorCode, message, json.details, finalReqId);
+  }
+
+  if (typeof window !== 'undefined' && elapsedMs !== undefined && elapsedMs >= 1500) {
+    console.warn(
+      `[API SLOW] [req:${String(serverRequestId).slice(0, 8)}] ${endpoint} took ${elapsedMs}ms (server: ${response.headers.get('X-Response-Time') || 'n/a'})`
+    );
   }
 
   return (json.data !== undefined ? json.data : (json as any)) as T;

@@ -258,7 +258,7 @@ import Footer from '../../components/landing/Footer.astro';
 
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
-  import { isAuthenticated } from '../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { generateQrSvg } from '../../lib/qr';
   import { escapeHtml, formatDateIndo, formatRupiah, getGoogleCalendarUrl, getGoogleMapsUrl } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
@@ -335,8 +335,7 @@ import Footer from '../../components/landing/Footer.astro';
     let isDisposed = false;
 
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     retryBtn?.addEventListener('click', () => loadTickets());

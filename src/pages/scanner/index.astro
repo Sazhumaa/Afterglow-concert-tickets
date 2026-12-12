@@ -465,7 +465,7 @@ import Footer from '../../components/landing/Footer.astro';
 
 <script>
   import { ApiError, api } from '../../lib/api';
-  import { hasOrganizerAccess, isAuthenticated } from '../../lib/auth';
+  import { hasOrganizerAccess, isAuthenticated, redirectToLogin } from '../../lib/auth';
   import {
     CameraScannerError,
     applyTorchConstraint,
@@ -630,8 +630,7 @@ import Footer from '../../components/landing/Footer.astro';
     const historyItems: Array<{ time: string; code: string; status: 'VALID' | 'INVALID'; note: string }> = [];
 
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     function loadShiftFromStorage() {
@@ -823,8 +822,7 @@ import Footer from '../../components/landing/Footer.astro';
 
     async function processScan(rawTicketInput: string) {
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-        else window.location.href = '/masuk';
+        redirectToLogin();
         return;
       }
 

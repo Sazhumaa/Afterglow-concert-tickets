@@ -233,7 +233,7 @@ import Footer from '../../../components/landing/Footer.astro';
 
 <script>
   import { api, ApiError } from '../../../lib/api';
-  import { isAuthenticated } from '../../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../../lib/auth';
   import { calculatePlatformFee } from '../../../lib/events';
   import { escapeHtml, formatRupiah, formatDateIndo, getGoogleCalendarUrl } from '../../../lib/formatters';
   import { generateQrSvg } from '../../../lib/qr';
@@ -337,8 +337,7 @@ import Footer from '../../../components/landing/Footer.astro';
     printBtn?.addEventListener('click', () => window.print());
     bundlePrintBtn?.addEventListener('click', () => window.print());
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     function showError(title: string, desc: string, needsAuth = false, showPayLink = false) {

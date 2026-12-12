@@ -959,7 +959,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
   import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import { api, ApiError } from '../../lib/api';
-  import { isAuthenticated } from '../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { calculatePlatformFee, toggleBookmark, validateVoucher } from '../../lib/events';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
@@ -1201,8 +1201,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
     bookmarkBtn?.addEventListener('click', async () => {
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-        else window.location.href = '/masuk';
+        redirectToLogin();
         return;
       }
       if (!eventId) return;
@@ -1394,8 +1393,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
     voucherBtn?.addEventListener('click', async () => {
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-        else window.location.href = '/masuk';
+        redirectToLogin();
         return;
       }
       const code = voucherInput?.value.trim().toUpperCase() || '';
@@ -1514,8 +1512,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     document.querySelectorAll<HTMLButtonElement>('[data-waitlist-btn]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (!isAuthenticated()) {
-          if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-          else window.location.href = '/masuk';
+          redirectToLogin();
           return;
         }
         const catId = Number(btn.dataset.catId || 0);
@@ -1573,8 +1570,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     checkoutBtn?.addEventListener('click', async () => {
       if (isPaused) return;
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-        else window.location.href = '/masuk';
+        redirectToLogin();
         return;
       }
 

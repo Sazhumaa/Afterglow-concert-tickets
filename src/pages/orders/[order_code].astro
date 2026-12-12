@@ -243,7 +243,7 @@ import Footer from '../../components/landing/Footer.astro';
 
 <script>
   import { api, ApiError, resolveAssetUrl } from '../../lib/api';
-  import { isAuthenticated } from '../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { calculatePlatformFee } from '../../lib/events';
   import { escapeHtml, formatCountdown, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
@@ -308,8 +308,7 @@ import Footer from '../../components/landing/Footer.astro';
     if (!orderCode) return () => {};
 
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     function showFeedback(text: string, isErr = false) {

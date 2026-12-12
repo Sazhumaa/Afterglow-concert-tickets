@@ -731,7 +731,7 @@ const adminNavGroups = [
 <script>
   import { API_BASE_URL, api, resolveAssetUrl } from '../../lib/api';
   import { renderDailyRevenueChartSvg } from '../../lib/charts';
-  import { getStoredUser, isAdmin, isAuthenticated, logout } from '../../lib/auth';
+  import { getStoredUser, isAdmin, isAuthenticated, logout, redirectToLogin } from '../../lib/auth';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
   import type { TranslationKey } from '../../i18n/translations';
@@ -790,8 +790,7 @@ const adminNavGroups = [
     const orgBankDetailsCache = new Map<number, any>();
 
     loginBtn?.addEventListener('click', () => {
-      if (typeof (window as any).openAuthModal === 'function') (window as any).openAuthModal();
-      else window.location.href = '/masuk';
+      redirectToLogin();
     });
 
     logoutBtn?.addEventListener('click', async () => {
