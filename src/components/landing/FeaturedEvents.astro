@@ -17,10 +17,13 @@ const featuredCards = featuredEvents.map((ev) => {
 const ssrSig = featuredCards
   .map((ev) => `${ev.id}:${ev.available_quota}:${ev.min_price}:${ev.poster_url || ''}`)
   .join('|');
+const minCardsPerGroup = 6;
+const repeatCount = featuredCards.length > 0 ? Math.max(1, Math.ceil(minCardsPerGroup / featuredCards.length)) : 0;
+const groupCards = repeatCount > 0 ? Array.from({ length: repeatCount }, () => featuredCards).flat() : [];
 ---
 
-<section id="events" class="relative w-full py-20 px-6 lg:px-16 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.04] overflow-hidden">
-  <div class="max-w-7xl mx-auto">
+<section id="events" class="relative w-full py-14 sm:py-16 px-6 lg:px-16 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.04] overflow-hidden">
+  <div class="max-w-6xl mx-auto">
     <!-- Clean Minimalist Header (DICE Style) -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
       <div>
@@ -85,14 +88,14 @@ const ssrSig = featuredCards
         class="flex gap-5 w-max select-none"
         style="will-change: transform; transform: translate3d(0, 0, 0);"
       >
-        <!-- 4 sets of featuredEvents ensure 100% infinite loop on any resolution up to 4K/UW -->
-        {[0, 1, 2, 3].map((setIndex) => (
+        <!-- 2 sets of featuredEvents for seamless infinite loop with 50% fewer DOM nodes -->
+        {[0, 1].map((setIndex) => (
           <div 
             class="flex gap-5 shrink-0 events-group" 
             data-group-index={setIndex}
             aria-hidden={setIndex > 0 ? "true" : undefined}
           >
-            {featuredCards.map((ev) => (
+            {groupCards.map((ev) => (
                 <a 
                   href={`/events/${ev.id}`}
                   data-event-id={ev.id}
@@ -181,7 +184,7 @@ const ssrSig = featuredCards
 
 <script>
   import { api } from '../../lib/api';
-  import { isAuthenticated } from '../../lib/auth';
+  import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { fetchEvents, toggleBookmark, type BackendEvent } from '../../lib/events';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
 
@@ -320,19 +323,29 @@ const ssrSig = featuredCards
       return val;
     }
 
-    function loop() {
-      if (isDisposed || !isInView || isDragging || isHovered || isReducedMotion) {
+    let lastFrameTime = 0;
+    const FRAME_MS = 33; // ~30fps cap for low CPU/GPU usage
+
+    function loop(now = 0) {
+      if (isDisposed || !isInView || isDragging || isHovered || isReducedMotion || document.hidden) {
         animId = null;
         return;
       }
-      currentX = normalizeX(currentX - speed);
+      if (lastFrameTime && now - lastFrameTime < FRAME_MS) {
+        animId = requestAnimationFrame(loop);
+        return;
+      }
+      const dtScale = lastFrameTime ? Math.min(2.5, (now - lastFrameTime) / 16.67) : 1;
+      lastFrameTime = now;
+      currentX = normalizeX(currentX - speed * dtScale);
       track!.style.transform = `translate3d(${currentX}px, 0, 0)`;
       animId = requestAnimationFrame(loop);
     }
 
     function syncMarqueeLoop() {
-      const shouldRun = !isDisposed && isInView && !isDragging && !isHovered && !isReducedMotion;
+      const shouldRun = !isDisposed && isInView && !isDragging && !isHovered && !isReducedMotion && !document.hidden;
       if (shouldRun && animId === null) {
+        lastFrameTime = 0;
         animId = requestAnimationFrame(loop);
       } else if (!shouldRun && animId !== null) {
         cancelAnimationFrame(animId);
@@ -418,11 +431,7 @@ const ssrSig = featuredCards
       e.stopPropagation();
 
       if (!isAuthenticated()) {
-        if (typeof (window as any).openAuthModal === 'function') {
-          (window as any).openAuthModal();
-        } else {
-          window.location.href = '/masuk';
-        }
+        redirectToLogin();
         return;
       }
 
@@ -473,10 +482,14 @@ const ssrSig = featuredCards
       if (nextSig === renderedSignature) return;
       renderedSignature = nextSig;
 
-      track.innerHTML = [0, 1, 2, 3]
+      const minPerGroup = 6;
+      const repeatCount = Math.max(1, Math.ceil(minPerGroup / events.length));
+      const groupEvents = Array.from({ length: repeatCount }, () => events).flat();
+
+      track.innerHTML = [0, 1]
         .map((setIndex) => {
           const hiddenAttr = setIndex > 0 ? 'aria-hidden="true"' : '';
-          return `<div class="flex gap-5 shrink-0 events-group" data-group-index="${setIndex}" ${hiddenAttr}>${events.map((ev) => buildCardMarkup(ev, setIndex)).join('')}</div>`;
+          return `<div class="flex gap-5 shrink-0 events-group" data-group-index="${setIndex}" ${hiddenAttr}>${groupEvents.map((ev) => buildCardMarkup(ev, setIndex)).join('')}</div>`;
         })
         .join('');
 

@@ -1,276 +1,383 @@
 ---
-// Section 06: How It Works (Open Editorial Pipeline — Zero Bulky Boxes)
+// Section 04 & 05: Distinct Two-Section How It Works (Clean Anti-Slop Edition, Zero JS)
+// Section 04 (Penonton): Clean Two-Tone Physical Concert Ticket (Main Pass + Perforated Dark Tear-Off Stub).
+// Section 05 (Organizer): Soft Plum Contrasting Band with Sticky Pitch + Crafted Numbered Vertical Step Track.
 ---
 
-<section id="how-it-works" class="relative w-full py-28 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.04] overflow-hidden">
-  <div class="max-w-7xl mx-auto">
-    
-    <!-- Section Header (Open Editorial) -->
-    <div class="mb-14 sm:mb-20">
-      <div data-animate="reveal" class="flex items-center gap-2.5 mb-1.5">
-        <span data-i18n="howItWorks.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
-          ALUR WAR TIKET
+<!-- ========================================================================= -->
+<!-- SECTION 04: UNTUK PENONTON — Clean Two-Tone Physical Concert Ticket       -->
+<!-- ========================================================================= -->
+<section
+  id="how-it-works"
+  class="relative w-full py-16 sm:py-20 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.05] overflow-hidden"
+>
+  <div class="max-w-6xl mx-auto">
+    <!-- Section Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 sm:mb-11">
+      <div>
+        <span
+          data-animate="reveal"
+          data-i18n="howItWorks.buyerKicker"
+          class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1.5"
+        >
+          CARA BELI TIKET • PENONTON
         </span>
-        <span class="text-neutral-400 dark:text-white/25 font-mono text-[11px]">•</span>
-        <span data-i18n="howItWorks.subtitleBeat" class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray">3 LANGKAH RINGKAS</span>
+        <h2
+          data-animate="reveal-mask"
+          data-i18n="howItWorks.buyerHeadline"
+          class="delay-100 font-display text-4xl sm:text-5xl lg:text-[54px] text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+        >
+          TIGA LANGKAH SAMPAI PANGGUNG.
+        </h2>
       </div>
-      <h2 
-        data-animate="reveal-mask" 
-        data-i18n="howItWorks.title"
-        class="delay-100 font-display text-5xl sm:text-7xl lg:text-8xl text-neutral-950 dark:text-soft-white tracking-wide leading-none"
+      <p
+        data-animate="reveal"
+        data-i18n="howItWorks.buyerLead"
+        class="delay-150 text-sm sm:text-base text-neutral-600 dark:text-muted-gray max-w-sm leading-relaxed"
       >
-        DARI REBUTAN KE BARIS DEPAN.
-      </h2>
-      <p 
-        data-animate="reveal" 
-        data-i18n="howItWorks.subtitle"
-        class="delay-200 text-sm sm:text-base text-neutral-700 dark:text-neutral-200 max-w-2xl mt-4 leading-relaxed font-medium"
-      >
-        Tanpa antre ribet—kunci posisi, bayar aman, lalu scan masuk.
+        Nggak perlu ribet bikin password atau cetak kertas. Ikuti alur tiketmu dari kiri ke kanan.
       </p>
     </div>
 
-    <!-- Continuous Pipeline Line on Top of Steps (Desktop) -->
-    <div data-animate="reveal-line" class="hidden lg:grid grid-cols-3 gap-12 mb-8 relative">
-      <div class="h-[2px] bg-gradient-to-r from-electric-magenta to-neutral-300 dark:to-white/20 relative">
-        <div class="absolute -top-1.5 left-0 w-3.5 h-3.5 rounded-full bg-electric-magenta shadow-magenta-glow"></div>
+    <!-- Physical Two-Piece Concert Ticket (Clean Main Pass + Perforated Dark Stub) -->
+    <div
+      data-animate="reveal"
+      class="delay-150 grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3 lg:gap-0"
+    >
+      <!-- MAIN TICKET BODY (9 Cols) -->
+      <div class="lg:col-span-9 rounded-3xl lg:rounded-r-none bg-white dark:bg-[#171016] border border-neutral-200 dark:border-white/10 lg:border-r-0 shadow-[0_14px_38px_rgba(18,12,17,0.05)] dark:shadow-none flex flex-col overflow-hidden">
+        <!-- Minimal Printed Ticket Header -->
+        <div class="px-6 sm:px-7 py-3.5 border-b border-neutral-200/80 dark:border-white/10 bg-[#FAF7F9]/60 dark:bg-white/[0.02] flex items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-neutral-500 dark:text-muted-gray">
+          <span class="font-bold text-neutral-950 dark:text-soft-white">AFTERGLOW PASS</span>
+          <span>NO. AG-2026-01</span>
+        </div>
+
+        <!-- 3 Clean Step Segments (Zero Cluttered Bottom Pills) -->
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-dashed divide-neutral-200 dark:divide-white/15">
+          <!-- Step 01 -->
+          <div class="group/step p-6 sm:p-8 flex flex-col justify-between hover:bg-[#FAF7F9]/60 dark:hover:bg-white/[0.02] transition-colors">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <span class="font-display text-5xl sm:text-[56px] leading-[0.85] text-neutral-950 dark:text-soft-white group-hover/step:text-electric-magenta transition-colors">
+                  01
+                </span>
+                <span
+                  data-i18n="howItWorks.step1Badge"
+                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-muted-gray pt-1"
+                >
+                  PILIH
+                </span>
+              </div>
+
+              <h3 data-i18n="howItWorks.step1Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
+                Cari Konser &amp; Kategori
+              </h3>
+              <p data-i18n="howItWorks.step1Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Pilih musisi favoritmu, cek jadwal kota, lalu tentukan kelas tiket yang masih tersedia.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="group/step p-6 sm:p-8 flex flex-col justify-between hover:bg-[#FAF7F9]/60 dark:hover:bg-white/[0.02] transition-colors">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <span class="font-display text-5xl sm:text-[56px] leading-[0.85] text-neutral-950 dark:text-soft-white group-hover/step:text-electric-magenta transition-colors">
+                  02
+                </span>
+                <span
+                  data-i18n="howItWorks.step2Badge"
+                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-muted-gray pt-1"
+                >
+                  BAYAR
+                </span>
+              </div>
+
+              <h3 data-i18n="howItWorks.step2Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
+                Masuk Email &amp; Bayar Cepat
+              </h3>
+              <p data-i18n="howItWorks.step2Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Login pakai 6-digit OTP email. Stok otomatis terkunci 15 menit saat kamu bayar via QRIS atau VA.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="group/step p-6 sm:p-8 flex flex-col justify-between hover:bg-[#FAF7F9]/60 dark:hover:bg-white/[0.02] transition-colors">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <span class="font-display text-5xl sm:text-[56px] leading-[0.85] text-neutral-950 dark:text-soft-white group-hover/step:text-electric-magenta transition-colors">
+                  03
+                </span>
+                <span
+                  data-i18n="howItWorks.step3Badge"
+                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 pt-1"
+                >
+                  MASUK
+                </span>
+              </div>
+
+              <h3 data-i18n="howItWorks.step3Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
+                Tunjukkan QR di Gate
+              </h3>
+              <p data-i18n="howItWorks.step3Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                E-tiket langsung tersimpan di menu Tiket Saya. Scan 1 detik di pintu venue, langsung masuk!
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="h-[2px] bg-gradient-to-r from-neutral-300 dark:from-white/20 via-electric-magenta to-neutral-300 dark:to-white/20 relative">
-        <div class="absolute -top-1.5 left-0 w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black border-2 border-electric-magenta"></div>
+
+      <!-- TEAR-OFF CONTRASTING DARK STUB (3 Cols) -->
+      <div class="group/stub lg:col-span-3 relative rounded-3xl lg:rounded-l-none bg-[#120C11] dark:bg-[#22131F] text-soft-white border border-neutral-900 dark:border-electric-magenta/30 lg:border-l-0 p-6 sm:p-7 flex flex-col justify-between shadow-[0_18px_40px_rgba(18,12,17,0.16)] dark:shadow-none transition-transform duration-300 lg:origin-bottom-left lg:hover:rotate-[1.2deg] lg:hover:translate-x-1">
+        <!-- True Perforated Punch Seam (Desktop Only) -->
+        <div
+          aria-hidden="true"
+          class="hidden lg:flex flex-col justify-between items-center absolute -left-[7px] inset-y-4 pointer-events-none z-10"
+        >
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+        </div>
+
+        <!-- Stub Top Content + Decorative Barcode -->
+        <div class="lg:pl-2">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span
+              data-i18n="howItWorks.stubKicker"
+              class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#EC62A9]"
+            >
+              ADMIT ONE
+            </span>
+            <span class="font-mono text-[10px] text-white/45">GATE 04</span>
+          </div>
+
+          <p
+            data-i18n="howItWorks.stubTitle"
+            class="font-display text-3xl sm:text-4xl text-white leading-[0.95] tracking-wide"
+          >
+            SIAP WAR TIKET?
+          </p>
+          <p
+            data-i18n="howItWorks.stubDesc"
+            class="text-xs text-[#C4B0BC] mt-2 leading-relaxed"
+          >
+            Lihat konser terdekat yang sedang buka penjualan sekarang.
+          </p>
+
+          <!-- Clean Concert Ticket Barcode Graphic -->
+          <div class="mt-5 pt-4 border-t border-white/10" aria-hidden="true">
+            <svg viewBox="0 0 180 26" class="w-full h-6 text-white/75" fill="currentColor" preserveAspectRatio="none">
+              <rect x="0" y="0" width="3" height="26" />
+              <rect x="6" y="0" width="1.5" height="26" />
+              <rect x="10" y="0" width="4" height="26" />
+              <rect x="17" y="0" width="2" height="26" />
+              <rect x="22" y="0" width="1.5" height="26" />
+              <rect x="27" y="0" width="5" height="26" />
+              <rect x="35" y="0" width="2" height="26" />
+              <rect x="40" y="0" width="3" height="26" />
+              <rect x="46" y="0" width="1.5" height="26" />
+              <rect x="51" y="0" width="4" height="26" />
+              <rect x="58" y="0" width="2" height="26" />
+              <rect x="64" y="0" width="1.5" height="26" />
+              <rect x="68" y="0" width="3.5" height="26" />
+              <rect x="75" y="0" width="2" height="26" />
+              <rect x="81" y="0" width="5" height="26" />
+              <rect x="89" y="0" width="1.5" height="26" />
+              <rect x="94" y="0" width="3" height="26" />
+              <rect x="100" y="0" width="2" height="26" />
+              <rect x="105" y="0" width="4" height="26" />
+              <rect x="112" y="0" width="1.5" height="26" />
+              <rect x="117" y="0" width="3" height="26" />
+              <rect x="123" y="0" width="5" height="26" />
+              <rect x="131" y="0" width="2" height="26" />
+              <rect x="136" y="0" width="1.5" height="26" />
+              <rect x="141" y="0" width="4" height="26" />
+              <rect x="148" y="0" width="2" height="26" />
+              <rect x="154" y="0" width="3.5" height="26" />
+              <rect x="161" y="0" width="1.5" height="26" />
+              <rect x="166" y="0" width="4" height="26" />
+              <rect x="173" y="0" width="2" height="26" />
+              <rect x="177" y="0" width="3" height="26" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Stub Action Button -->
+        <a
+          href="/events"
+          class="lg:ml-2 group/btn mt-5 inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-electric-magenta hover:bg-[#E0599E] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+        >
+          <span data-i18n="howItWorks.buyerCta">Cari Konser</span>
+          <svg class="w-4 h-4 transform group-hover/btn:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
       </div>
-      <div class="h-[2px] bg-gradient-to-r from-neutral-300 dark:from-white/20 to-electric-magenta relative">
-        <div class="absolute -top-1.5 left-0 w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black border-2 border-electric-magenta"></div>
-        <div class="absolute -top-1.5 right-0 w-3.5 h-3.5 rounded-full bg-electric-magenta shadow-magenta-glow"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECTION 05: UNTUK ORGANIZER — Soft Contrasting Band + Crafted Step Track  -->
+<!-- ========================================================================= -->
+<section
+  id="for-organizers"
+  class="relative w-full py-16 sm:py-20 px-6 lg:px-12 bg-[#F2EBF0] dark:bg-[#120C12] border-t border-neutral-200/80 dark:border-white/[0.06] overflow-hidden"
+>
+  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+    <!-- Left Editorial Pitch (5 Cols) -->
+    <div class="lg:col-span-5 lg:sticky lg:top-28">
+      <span
+        data-animate="reveal"
+        data-i18n="howItWorks.orgKicker"
+        class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1.5"
+      >
+        UNTUK ORGANIZER &amp; PROMOTOR
+      </span>
+      <h2
+        data-animate="reveal-mask"
+        data-i18n="howItWorks.orgHeadline"
+        class="delay-100 font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+      >
+        BIKIN GIGS ATAU KONSER? JUAL TIKETNYA DI SINI.
+      </h2>
+      <p
+        data-animate="reveal"
+        data-i18n="howItWorks.orgLead"
+        class="delay-150 text-sm sm:text-base text-neutral-600 dark:text-muted-gray mt-3.5 leading-relaxed"
+      >
+        Dari pensi kampus, gigs indie, sampai festival besar — semua alat jualan tiket dan scan pintu masuk sudah siap pakai dalam satu akun.
+      </p>
+
+      <div data-animate="reveal" class="delay-200 mt-6">
+        <a
+          href="/organizer"
+          class="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-neutral-950 text-white dark:bg-soft-white dark:text-void-black hover:bg-electric-magenta dark:hover:bg-electric-magenta dark:hover:text-white text-xs font-bold uppercase tracking-wider transition-colors"
+        >
+          <span data-i18n="howItWorks.orgCta">Daftar Jadi Organizer</span>
+          <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
+
+      <div
+        data-animate="reveal"
+        class="delay-225 mt-7 pt-5 border-t border-neutral-300/70 dark:border-white/10 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-neutral-600 dark:text-muted-gray"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <span class="text-electric-magenta font-bold">✓</span>
+          <span data-i18n="howItWorks.orgPerk1">Gratis daftar</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="text-electric-magenta font-bold">✓</span>
+          <span data-i18n="howItWorks.orgPerk2">Scanner HP bawaan</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
+          <span data-i18n="howItWorks.orgPerk3">Pencairan jelas</span>
+        </span>
       </div>
     </div>
 
-    <!-- 3 Open Editorial Columns (Divided by razor lines, ZERO bulky boxes) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-white/10 pt-4">
+    <!-- Right Crafted Numbered Vertical Step Track (7 Cols — Zero Dangling Line Overhang) -->
+    <div class="lg:col-span-7">
+      <ol class="space-y-0">
 
-      <!-- Column 1: DISCOVER -->
-      <div data-animate="reveal" class="pt-8 lg:pt-0 lg:pr-10 relative group flex flex-col justify-between">
-        <div>
-          <!-- Giant Ghost Number -->
-          <span class="ghost-number text-8xl sm:text-9xl font-display select-none pointer-events-none block mb-2 transition-all duration-500">
-            01
-          </span>
-
-          <span data-i18n="howItWorks.step1Phase" class="text-xs font-mono text-electric-magenta uppercase tracking-widest block font-bold mb-2">
-            LANGKAH 01
-          </span>
-
-          <h3 data-i18n="howItWorks.step1Title" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-4">
-            KUNCI POSISI PANGGUNG
-          </h3>
-
-          <p data-i18n="howItWorks.step1Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed mb-8">
-            Cek denah arena, bandingkan jarak Festival vs Tribun, lalu pilih kuotamu.
-          </p>
-
-          <!-- Minimalist Visual Blueprint (Interactive Zone Preview on Click) -->
-          <div class="p-4 rounded-2xl bg-white/80 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 space-y-2.5 shadow-sm dark:shadow-none group-hover:border-electric-magenta/50 transition-colors">
-            <div class="flex items-center justify-between text-[10px] font-mono text-neutral-500 dark:text-muted-gray">
-              <span class="text-electric-magenta font-bold flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-pulse"></span>
-                <span data-i18n="howItWorks.col1MapLabel">AREA PANGGUNG</span>
-              </span>
-              <span id="how-col1-view-label" data-i18n="howItWorks.col1ViewLabel">DEPAN PANGGUNG • ±5M</span>
+        <!-- Milestone 01 -->
+        <li data-animate="reveal" class="group/org flex gap-4 sm:gap-5">
+          <!-- Left Node + Clean Inter-Step Connector -->
+          <div class="flex flex-col items-center shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-white dark:bg-[#1A1118] border border-neutral-300/90 dark:border-white/15 group-hover/org:border-electric-magenta group-hover/org:bg-electric-magenta group-hover/org:text-white text-neutral-950 dark:text-soft-white flex items-center justify-center font-display text-2xl leading-none tracking-wide shadow-sm transition-all duration-200">
+              01
             </div>
-            <div id="how-zone-selector" class="grid grid-cols-3 gap-1.5 text-center font-mono text-[10px]">
-              <button
-                type="button"
-                data-zone-view="DEPAN PANGGUNG • ±5M"
-                data-i18n="howItWorks.col1Tier1"
-                class="how-zone-btn py-2 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-neutral-900 dark:text-white font-bold transition-all cursor-pointer active:scale-95"
-              >
-                FESTIVAL
-              </button>
-              <button
-                type="button"
-                data-zone-view="TRIBUN TENGAH • ±32M"
-                data-i18n="howItWorks.col1Tier2"
-                class="how-zone-btn py-2 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:border-electric-magenta/40 transition-all cursor-pointer active:scale-95"
-              >
-                TRIBUN 1
-              </button>
-              <button
-                type="button"
-                data-zone-view="ATAS TRIBUN • ±60M"
-                data-i18n="howItWorks.col1Tier3"
-                class="how-zone-btn py-2 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:border-electric-magenta/40 transition-all cursor-pointer active:scale-95"
-              >
-                TRIBUN 2
-              </button>
+            <div class="w-px flex-1 my-2 border-l-2 border-dashed border-electric-magenta/35 dark:border-electric-magenta/40 min-h-[28px]" aria-hidden="true"></div>
+          </div>
+
+          <!-- Right Milestone Card -->
+          <div class="flex-1 pb-5">
+            <div class="rounded-2xl bg-white dark:bg-[#150F14] border border-neutral-200/90 dark:border-white/10 group-hover/org:border-electric-magenta/45 p-5 sm:p-6 shadow-[0_4px_18px_rgba(18,12,17,0.03)] dark:shadow-none transition-colors duration-200">
+              <div class="flex items-center justify-between gap-3 mb-1.5">
+                <h3 data-i18n="howItWorks.orgStep1Title" class="text-sm sm:text-base font-bold text-neutral-950 dark:text-soft-white">
+                  Lengkapi Profil Penyelenggara
+                </h3>
+                <span data-i18n="howItWorks.orgStep1Tag" class="font-mono text-[11px] font-semibold text-electric-magenta shrink-0">
+                  ~2 Menit
+                </span>
+              </div>
+              <p data-i18n="howItWorks.orgStep1Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Buka halaman Organizer, isi nama acara atau komunitas dan rekening pencairan, lalu tunggu verifikasi singkat admin.
+              </p>
             </div>
           </div>
-        </div>
+        </li>
 
-        <div class="mt-8 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-muted-gray">
-          <span data-i18n="howItWorks.col1FootLeft">DENAH RESMI</span>
-          <span data-i18n="howItWorks.step1Tag" class="text-electric-magenta font-bold">LENGKAP & JELAS</span>
-        </div>
-      </div>
-
-      <!-- Column 2: SECURE & BOOK -->
-      <div data-animate="reveal" class="delay-150 pt-8 lg:pt-0 lg:px-10 relative group flex flex-col justify-between">
-        <div>
-          <!-- Giant Ghost Number -->
-          <span class="ghost-number text-8xl sm:text-9xl font-display select-none pointer-events-none block mb-2 transition-all duration-500">
-            02
-          </span>
-
-          <span data-i18n="howItWorks.step2Phase" class="text-xs font-mono text-electric-magenta uppercase tracking-widest block font-bold mb-2">
-            LANGKAH 02
-          </span>
-
-          <h3 data-i18n="howItWorks.step2Title" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-4">
-            KUOTA DIKUNCI 15 MENIT
-          </h3>
-
-          <p data-i18n="howItWorks.step2Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed mb-8">
-            Stok langsung diamankan atas namamu. Bayar tenang via QRIS, VA, atau kartu.
-          </p>
-
-          <!-- Minimalist Hold Timer (CSS-only hover bar, zero JS timer) -->
-          <div class="p-4 rounded-2xl bg-white/80 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 space-y-2 shadow-sm dark:shadow-none group-hover:border-electric-magenta/50 transition-colors">
-            <div class="flex items-center justify-between text-[10px] font-mono text-neutral-500 dark:text-muted-gray">
-              <span data-i18n="howItWorks.col2TimerLabel">WAKTU PEMBAYARAN</span>
-              <span class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span data-i18n="howItWorks.col2StatusLabel">TIKET TERSIMPAN</span>
-              </span>
+        <!-- Milestone 02 -->
+        <li data-animate="reveal" class="delay-100 group/org flex gap-4 sm:gap-5">
+          <!-- Left Node + Clean Inter-Step Connector -->
+          <div class="flex flex-col items-center shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-white dark:bg-[#1A1118] border border-neutral-300/90 dark:border-white/15 group-hover/org:border-electric-magenta group-hover/org:bg-electric-magenta group-hover/org:text-white text-neutral-950 dark:text-soft-white flex items-center justify-center font-display text-2xl leading-none tracking-wide shadow-sm transition-all duration-200">
+              02
             </div>
-            <div class="flex flex-col items-center justify-center py-1 gap-2">
-              <span class="font-mono text-3xl font-bold text-neutral-950 dark:text-soft-white tracking-widest">
-                15:00<span class="text-electric-magenta text-lg animate-pulse">.00</span>
-              </span>
-              <div class="w-full h-1 rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
-                <div class="h-full w-full bg-electric-magenta origin-left transition-transform duration-1000 ease-out group-hover:scale-x-75"></div>
+            <div class="w-px flex-1 my-2 border-l-2 border-dashed border-electric-magenta/35 dark:border-electric-magenta/40 min-h-[28px]" aria-hidden="true"></div>
+          </div>
+
+          <!-- Right Milestone Card -->
+          <div class="flex-1 pb-5">
+            <div class="rounded-2xl bg-white dark:bg-[#150F14] border border-neutral-200/90 dark:border-white/10 group-hover/org:border-electric-magenta/45 p-5 sm:p-6 shadow-[0_4px_18px_rgba(18,12,17,0.03)] dark:shadow-none transition-colors duration-200">
+              <div class="flex items-center justify-between gap-3 mb-1.5">
+                <h3 data-i18n="howItWorks.orgStep2Title" class="text-sm sm:text-base font-bold text-neutral-950 dark:text-soft-white">
+                  Pasang Poster, Jadwal &amp; Kuota Tiket
+                </h3>
+                <span data-i18n="howItWorks.orgStep2Tag" class="font-mono text-[11px] font-semibold text-electric-magenta shrink-0">
+                  Fleksibel
+                </span>
               </div>
-            </div>
-            <div class="flex items-center justify-between text-[9px] font-mono text-neutral-500 dark:text-muted-gray pt-1 border-t border-neutral-200 dark:border-white/10">
-              <span data-i18n="howItWorks.col2MethodLabel">PEMBAYARAN RESMI</span>
-              <span data-i18n="howItWorks.col2Methods" class="text-neutral-900 dark:text-white font-semibold">QRIS • TRANSFER • KARTU</span>
+              <p data-i18n="howItWorks.orgStep2Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Atur kategori tiket (Early Bird, Presale, VIP), harga, dan titik lokasi venue di peta, lalu ajukan untuk langsung tayang.
+              </p>
             </div>
           </div>
-        </div>
+        </li>
 
-        <div class="mt-8 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-muted-gray">
-          <span data-i18n="howItWorks.col2FootLeft">CHECKOUT AMAN</span>
-          <span data-i18n="howItWorks.step2Tag" class="text-emerald-600 dark:text-emerald-400 font-bold">BEBAS SEROBOT</span>
-        </div>
-      </div>
-
-      <!-- Column 3: EXPERIENCE -->
-      <div data-animate="reveal" class="delay-300 pt-8 lg:pt-0 lg:pl-10 relative group flex flex-col justify-between">
-        <div>
-          <!-- Giant Ghost Number -->
-          <span class="ghost-number text-8xl sm:text-9xl font-display select-none pointer-events-none block mb-2 transition-all duration-500">
-            03
-          </span>
-
-          <span data-i18n="howItWorks.step3Phase" class="text-xs font-mono text-electric-magenta uppercase tracking-widest block font-bold mb-2">
-            LANGKAH 03
-          </span>
-
-          <h3 data-i18n="howItWorks.step3Title" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors leading-none mb-4">
-            TAP QR, LANGSUNG MASUK
-          </h3>
-
-          <p data-i18n="howItWorks.step3Desc" class="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed mb-8">
-            Tiket tersimpan rapi di HP. Tunjukkan di gate, scan beres dalam 0,3 detik.
-          </p>
-
-          <!-- Minimalist Gate Scan (GPU translateY laser) -->
-          <div class="p-4 rounded-2xl bg-white/80 dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 space-y-2 shadow-sm dark:shadow-none group-hover:border-electric-magenta/50 transition-colors">
-            <div class="flex items-center justify-between text-[10px] font-mono text-neutral-500 dark:text-muted-gray">
-              <span data-i18n="howItWorks.col3PassLabel">TIKET MASUK</span>
-              <span data-i18n="howItWorks.col3ReadyLabel" class="text-electric-magenta font-bold">SIAP DIPAKAI</span>
-            </div>
-            <div class="flex items-center gap-3 py-1">
-              <div class="relative w-10 h-10 bg-white p-0.5 rounded-lg shrink-0 flex items-center justify-center border border-neutral-200 dark:border-none overflow-hidden">
-                <div class="grid grid-cols-3 gap-0.5 w-full h-full bg-black p-0.5 rounded">
-                  <div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div>
-                  <div class="bg-white"></div><div class="bg-black"></div><div class="bg-white"></div>
-                  <div class="bg-white"></div><div class="bg-white"></div><div class="bg-white"></div>
-                </div>
-                <div class="how-qr-laser pointer-events-none absolute left-0 right-0 top-1 h-0.5 bg-electric-magenta shadow-[0_0_8px_#D14D91]"></div>
-              </div>
-              <div class="font-mono text-[10px]">
-                <span data-i18n="howItWorks.col3GateName" class="text-neutral-900 dark:text-white font-bold block">PINTU MASUK RESMI</span>
-                <span data-i18n="howItWorks.col3GateAction" class="text-electric-magenta block">TUNJUKKAN DARI HP</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between text-[9px] font-mono text-neutral-500 dark:text-muted-gray pt-1 border-t border-neutral-200 dark:border-white/10">
-              <span data-i18n="howItWorks.col3PassType">TIKET DIGITAL</span>
-              <span data-i18n="howItWorks.col3PassStatus" class="text-neutral-900 dark:text-white font-semibold">LANGSUNG MASUK</span>
+        <!-- Milestone 03 (Final Node — Clean Finish, No Trailing Line) -->
+        <li data-animate="reveal" class="delay-150 group/org flex gap-4 sm:gap-5">
+          <!-- Left Final Node -->
+          <div class="flex flex-col items-center shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center shadow-sm transition-transform duration-200 group-hover/org:scale-105">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
             </div>
           </div>
-        </div>
 
-        <div class="mt-8 pt-4 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between text-xs font-mono text-neutral-500 dark:text-muted-gray">
-          <span data-i18n="howItWorks.col3FootLeft">PINTU MASUK</span>
-          <span data-i18n="howItWorks.step3Tag" class="text-electric-magenta font-bold">TINGGAL SCAN & MASUK</span>
-        </div>
-      </div>
+          <!-- Right Milestone Card -->
+          <div class="flex-1">
+            <div class="rounded-2xl bg-white dark:bg-[#150F14] border border-neutral-200/90 dark:border-white/10 group-hover/org:border-emerald-500/45 p-5 sm:p-6 shadow-[0_4px_18px_rgba(18,12,17,0.03)] dark:shadow-none transition-colors duration-200">
+              <div class="flex items-center justify-between gap-3 mb-1.5">
+                <h3 data-i18n="howItWorks.orgStep3Title" class="text-sm sm:text-base font-bold text-neutral-950 dark:text-soft-white">
+                  Scan di Hari-H &amp; Cairkan Dana
+                </h3>
+                <span data-i18n="howItWorks.orgStep3Tag" class="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                  Transparan
+                </span>
+              </div>
+              <p data-i18n="howItWorks.orgStep3Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Kru cukup pakai kamera HP lewat Gate Scanner bawaan. Setelah acara selesai, ajukan pencairan dana langsung ke rekening.
+              </p>
+            </div>
+          </div>
+        </li>
 
+      </ol>
     </div>
 
   </div>
 </section>
-
-<style>
-  html.dark .ghost-number {
-    -webkit-text-stroke: 1.5px rgba(248, 240, 245, 0.15);
-    color: transparent;
-  }
-  html.dark .group:hover .ghost-number {
-    -webkit-text-stroke: 1.5px rgba(209, 77, 145, 0.45);
-  }
-
-  html:not(.dark) .ghost-number {
-    -webkit-text-stroke: 1.5px rgba(20, 14, 19, 0.15);
-    color: transparent;
-  }
-  html:not(.dark) .group:hover .ghost-number {
-    -webkit-text-stroke: 1.5px rgba(209, 77, 145, 0.55);
-  }
-
-  @keyframes howLaserY {
-    0%, 100% { transform: translateY(0); opacity: 0.7; }
-    50% { transform: translateY(30px); opacity: 1; }
-  }
-
-  .how-qr-laser {
-    animation: howLaserY 2.1s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .how-qr-laser {
-      animation: none;
-    }
-  }
-</style>
-
-<script>
-  function initHowZoneSelector() {
-    const container = document.getElementById('how-zone-selector');
-    const viewLabel = document.getElementById('how-col1-view-label');
-    if (!container || container.dataset.zoneBound === '1') return;
-    container.dataset.zoneBound = '1';
-
-    container.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.how-zone-btn') as HTMLButtonElement | null;
-      if (!btn) return;
-      container.querySelectorAll<HTMLButtonElement>('.how-zone-btn').forEach((b) => {
-        b.className = 'how-zone-btn py-2 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:border-electric-magenta/40 transition-all cursor-pointer active:scale-95';
-      });
-      btn.className = 'how-zone-btn py-2 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-neutral-900 dark:text-white font-bold transition-all cursor-pointer active:scale-95';
-      if (viewLabel && btn.dataset.zoneView) {
-        viewLabel.textContent = btn.dataset.zoneView;
-      }
-    });
-  }
-
-  document.addEventListener('astro:page-load', initHowZoneSelector);
-</script>
