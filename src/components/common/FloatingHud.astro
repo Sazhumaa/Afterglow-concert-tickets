@@ -2,19 +2,19 @@
 // AFTERGLOW Floating Action HUD (Bottom-Right Rotating Circular Radar Badge)
 ---
 
-<!-- Bottom-Right Rotating Circular Radar Badge -->
+<!-- Bottom-Right Rotating Circular Radar Badge (Hidden on narrow mobile to prevent overlapping CTAs) -->
 <div
   data-element="floating-hud"
   transition:persist="floating-hud"
-  class="print:hidden fixed right-6 bottom-8 z-40 flex flex-col items-end gap-5 transition-all duration-500 pointer-events-none select-none [&.is-intersecting-footer]:translate-y-[-70px]"
+  class="hidden sm:flex print:hidden fixed right-4 bottom-5 md:right-6 md:bottom-6 z-40 flex-col items-end gap-5 transition-all duration-500 pointer-events-none select-none [&.is-intersecting-footer]:translate-y-[-70px]"
 >
   <a
     href="/events"
     aria-label="Discover All Live Concerts"
-    class="pointer-events-auto relative w-24 h-24 md:w-28 md:h-28 flex items-center justify-center group cursor-pointer"
+    class="pointer-events-auto relative w-20 h-20 lg:w-24 lg:h-24 flex items-center justify-center group cursor-pointer"
   >
-    <!-- Background Glass Disc -->
-    <div class="absolute inset-0 rounded-full bg-white/95 dark:bg-[#2A172B]/95 backdrop-blur-md border border-neutral-300/80 dark:border-electric-magenta/40 shadow-xl dark:shadow-[0_12px_30px_rgba(0,0,0,0.7),0_0_0_1px_rgba(209,77,145,0.2)] group-hover:border-electric-magenta group-hover:shadow-magenta-glow transition-all duration-500 group-hover:scale-105"></div>
+    <!-- Solid Translucent Disc (Zero backdrop-blur GPU overhead) -->
+    <div class="absolute inset-0 rounded-full bg-white/95 dark:bg-[#2A172B]/95 border border-neutral-300/80 dark:border-electric-magenta/40 shadow-xl dark:shadow-[0_12px_30px_rgba(0,0,0,0.7),0_0_0_1px_rgba(209,77,145,0.2)] group-hover:border-electric-magenta group-hover:shadow-magenta-glow transition-all duration-500 group-hover:scale-105"></div>
 
     <!-- Rotating SVG Circular Text -->
     <svg class="absolute inset-0 w-full h-full animate-spin-slow pointer-events-none" viewBox="0 0 100 100">

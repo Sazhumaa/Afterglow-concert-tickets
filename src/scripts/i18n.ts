@@ -60,46 +60,52 @@ export function applyLanguage(lang: Language, targetDoc: Document = document): v
   targetDoc.documentElement.lang = lang;
   targetDoc.documentElement.setAttribute('data-lang', lang);
 
+  const prevApplied = targetDoc.documentElement.getAttribute('data-applied-lang');
+  const needsDomWalk = lang === 'en' || prevApplied === 'en';
   const dict = translations[lang] || translations[DEFAULT_LANG];
 
-  // 1. Text content replacement
-  targetDoc.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n') as TranslationKey | null;
-    if (key && dict[key]) {
-      el.textContent = dict[key];
-    }
-  });
+  if (needsDomWalk) {
+    targetDoc.documentElement.setAttribute('data-applied-lang', lang);
 
-  // 2. HTML content replacement (for tags with line breaks <br /> or special styling)
-  targetDoc.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-html') as TranslationKey | null;
-    if (key && dict[key]) {
-      el.innerHTML = dict[key];
-    }
-  });
+    // 1. Text content replacement
+    targetDoc.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n') as TranslationKey | null;
+      if (key && dict[key]) {
+        el.textContent = dict[key];
+      }
+    });
 
-  // 3. Placeholder replacement
-  targetDoc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-placeholder') as TranslationKey | null;
-    if (key && dict[key]) {
-      el.placeholder = dict[key];
-    }
-  });
+    // 2. HTML content replacement (for tags with line breaks <br /> or special styling)
+    targetDoc.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html') as TranslationKey | null;
+      if (key && dict[key]) {
+        el.innerHTML = dict[key];
+      }
+    });
 
-  // 4. Aria label & title attribute replacement
-  targetDoc.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-aria') as TranslationKey | null;
-    if (key && dict[key]) {
-      el.setAttribute('aria-label', dict[key]);
-    }
-  });
+    // 3. Placeholder replacement
+    targetDoc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder') as TranslationKey | null;
+      if (key && dict[key]) {
+        el.placeholder = dict[key];
+      }
+    });
 
-  targetDoc.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-title') as TranslationKey | null;
-    if (key && dict[key]) {
-      el.setAttribute('title', dict[key]);
-    }
-  });
+    // 4. Aria label & title attribute replacement
+    targetDoc.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria') as TranslationKey | null;
+      if (key && dict[key]) {
+        el.setAttribute('aria-label', dict[key]);
+      }
+    });
+
+    targetDoc.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title') as TranslationKey | null;
+      if (key && dict[key]) {
+        el.setAttribute('title', dict[key]);
+      }
+    });
+  }
 
   // 5. Update Switcher Buttons UI state
   targetDoc.querySelectorAll<HTMLElement>('[data-lang-btn]').forEach((btn) => {

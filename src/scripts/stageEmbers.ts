@@ -25,8 +25,11 @@ export function initStageEmbers(): void {
   const canvas = document.getElementById('stage-embers-canvas') as HTMLCanvasElement | null;
   if (!canvas) return;
 
-  // Check reduced motion preference
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Disable on reduced motion, mobile/tablet, low-core CPUs, or Save-Data mode
+  const isSmallScreen = window.matchMedia('(max-width: 1023px)').matches;
+  const isLowCore = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+  const saveData = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isSmallScreen || isLowCore || saveData) {
     canvas.style.display = 'none';
     return;
   }
@@ -68,7 +71,7 @@ export function initStageEmbers(): void {
     'rgba(248, 240, 245, 0.4)',   // Soft White
   ];
 
-  const particleCount = window.innerWidth < 768 ? 20 : 38;
+  const particleCount = 18;
   const particles: Particle[] = [];
 
   for (let i = 0; i < particleCount; i++) {
@@ -87,19 +90,27 @@ export function initStageEmbers(): void {
   }
 
   let isTabVisible = !document.hidden;
+  let lastFrameTime = 0;
+  const FRAME_INTERVAL_MS = 50; // Cap at ~20fps to keep laptop CPU/GPU cool
 
-  const animate = () => {
+  const animate = (now = 0) => {
     if (!isTabVisible || !document.body.contains(canvas)) {
       animationFrameId = null;
       return;
     }
 
+    if (now - lastFrameTime < FRAME_INTERVAL_MS) {
+      animationFrameId = requestAnimationFrame(animate);
+      return;
+    }
+    lastFrameTime = now;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     particles.forEach((p) => {
-      p.y += p.speedY;
-      p.angle += p.wobbleSpeed;
-      p.x += Math.sin(p.angle) * 0.4;
+      p.y += p.speedY * 2.5;
+      p.angle += p.wobbleSpeed * 2.5;
+      p.x += Math.sin(p.angle) * 0.7;
 
       // Wrap around screen
       if (p.y < -10) {

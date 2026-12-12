@@ -2,7 +2,6 @@
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/common/Navbar.astro';
 import FloatingHud from '../components/common/FloatingHud.astro';
-import AuthModal from '../components/auth/AuthModal.astro';
 import ActiveOrderBanner from '../components/common/ActiveOrderBanner.astro';
 import '../styles/global.css';
 
@@ -10,12 +9,14 @@ interface Props {
   title?: string;
   description?: string;
   consoleMode?: boolean;
+  hideEmbers?: boolean;
 }
 
 const { 
   title = "AFTERGLOW — Cinematic Live Concert Ticketing Platform",
   description = "MUSIC FADES. MEMORIES DON'T. Discover headliners, secure authentic digital concert passes, and experience unforgettable live moments with zero latency.",
   consoleMode = false,
+  hideEmbers = false,
 } = Astro.props;
 ---
 
@@ -46,7 +47,7 @@ const {
                 { "href_matches": "/*" }
               ]
             },
-            "eagerness": "moderate"
+            "eagerness": "conservative"
           }
         ]
       }
@@ -86,12 +87,14 @@ const {
     <ClientRouter />
   </head>
   <body class="bg-[#FAF7F9] dark:bg-void-black text-neutral-900 dark:text-soft-white antialiased selection:bg-electric-magenta selection:text-white">
-    <!-- Ambient Concert Embers Canvas (Persisted Background) -->
-    <canvas 
-      id="stage-embers-canvas"
-      transition:persist="stage-embers"
-      class="print:hidden fixed inset-0 pointer-events-none z-0 opacity-20 dark:opacity-60 w-full h-full"
-    ></canvas>
+    <!-- Ambient Concert Embers Canvas (Desktop-only, throttled) -->
+    {!hideEmbers && (
+      <canvas 
+        id="stage-embers-canvas"
+        transition:persist="stage-embers"
+        class="hidden lg:block print:hidden fixed inset-0 pointer-events-none z-0 opacity-20 dark:opacity-50 w-full h-full"
+      ></canvas>
+    )}
 
     <!-- Global Persistent Navigation (hidden in dedicated consoleMode) -->
     {!consoleMode && <Navbar />}
@@ -106,9 +109,6 @@ const {
 
     <!-- Active Pending Order Recovery Banner (hidden in dedicated consoleMode) -->
     {!consoleMode && <ActiveOrderBanner />}
-
-    <!-- Global Passwordless Auth Modal -->
-    <AuthModal />
 
     <!-- Orbital Iris Shutter Page Transition Overlay (Persisted across ClientRouter swaps) -->
     <div
@@ -192,7 +192,6 @@ const {
       import '../scripts/scrollObserver';
       import '../scripts/stageEmbers';
       import '../scripts/hudObserver';
-      import '../scripts/lenisInit';
       import '../scripts/theme';
       import '../scripts/i18n';
       import '../scripts/pageTransition';
