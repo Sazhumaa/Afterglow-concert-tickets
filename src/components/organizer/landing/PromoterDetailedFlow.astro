@@ -1,0 +1,262 @@
+---
+// Section 03: Cara Pakai — Compact Single Header + Unified 4-Step Interactive Panel (Layperson & Scannable)
+---
+
+<section
+  id="studio-flow"
+  class="relative w-full py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.06]"
+>
+  <div class="max-w-6xl mx-auto">
+    <!-- Single Compact Header -->
+    <div class="mb-8 sm:mb-10">
+      <div data-animate="reveal" class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span
+          data-i18n="organizerLanding.flowEyebrow"
+          class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta"
+        >
+          CARA PAKAI
+        </span>
+        <span class="font-mono text-[11px] text-neutral-400 dark:text-muted-gray">•</span>
+        <span
+          data-i18n="organizerLanding.flowEyebrowMeta"
+          class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray"
+        >
+          4 LANGKAH RINGKAS
+        </span>
+      </div>
+      <h2
+        data-animate="reveal-mask"
+        data-i18n="organizerLanding.flowTitle"
+        class="delay-75 font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+      >
+        DARI DAFTAR SAMPAI DANA CAIR.
+      </h2>
+    </div>
+
+    <!-- Unified Interactive Stepper -->
+    <div
+      data-animate="reveal"
+      class="delay-100 rounded-3xl bg-white dark:bg-[#140E13] border border-neutral-200/90 dark:border-white/10 shadow-[0_18px_50px_-24px_rgba(18,12,17,0.12)] dark:shadow-none overflow-hidden"
+    >
+      <!-- Top Interactive 4-Step Tabs -->
+      <div
+        role="tablist"
+        aria-label="Langkah Cara Pakai Promotor"
+        class="grid grid-cols-2 lg:grid-cols-4 border-b border-neutral-200/90 dark:border-white/10 bg-[#FAF7F9]/70 dark:bg-white/[0.02]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-flow-step="0"
+          class="flow-step-tab group relative px-4 sm:px-5 py-4 text-left border-b-2 border-electric-magenta bg-white dark:bg-[#191118] transition-colors cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-2xl leading-none text-electric-magenta">01</span>
+            <span data-i18n="organizerLanding.flowStep1Time" class="font-mono text-[10px] font-semibold text-neutral-500 dark:text-muted-gray">~2 Menit</span>
+          </div>
+          <span data-i18n="organizerLanding.flowStep1Label" class="block mt-1.5 text-xs sm:text-sm font-bold text-neutral-950 dark:text-soft-white truncate">
+            Daftar &amp; Rekening
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-flow-step="1"
+          class="flow-step-tab group relative px-4 sm:px-5 py-4 text-left border-b-2 border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-2xl leading-none text-neutral-400 dark:text-muted-gray group-hover:text-electric-magenta transition-colors">02</span>
+            <span data-i18n="organizerLanding.flowStep2Time" class="font-mono text-[10px] font-semibold text-neutral-500 dark:text-muted-gray">Cepat</span>
+          </div>
+          <span data-i18n="organizerLanding.flowStep2Label" class="block mt-1.5 text-xs sm:text-sm font-bold text-neutral-700 dark:text-muted-gray group-hover:text-neutral-950 dark:group-hover:text-soft-white truncate">
+            Pasang Acara &amp; Tiket
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-flow-step="2"
+          class="flow-step-tab group relative px-4 sm:px-5 py-4 text-left border-b-2 border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-2xl leading-none text-neutral-400 dark:text-muted-gray group-hover:text-electric-magenta transition-colors">03</span>
+            <span data-i18n="organizerLanding.flowStep3Time" class="font-mono text-[10px] font-semibold text-neutral-500 dark:text-muted-gray">Langsung</span>
+          </div>
+          <span data-i18n="organizerLanding.flowStep3Label" class="block mt-1.5 text-xs sm:text-sm font-bold text-neutral-700 dark:text-muted-gray group-hover:text-neutral-950 dark:group-hover:text-soft-white truncate">
+            Pantau Penjualan
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-flow-step="3"
+          class="flow-step-tab group relative px-4 sm:px-5 py-4 text-left border-b-2 border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-2xl leading-none text-neutral-400 dark:text-muted-gray group-hover:text-electric-magenta transition-colors">04</span>
+            <span data-i18n="organizerLanding.flowStep4Time" class="font-mono text-[10px] font-semibold text-neutral-500 dark:text-muted-gray">Hari-H</span>
+          </div>
+          <span data-i18n="organizerLanding.flowStep4Label" class="block mt-1.5 text-xs sm:text-sm font-bold text-neutral-700 dark:text-muted-gray group-hover:text-neutral-950 dark:group-hover:text-soft-white truncate">
+            Scan Gate &amp; Cairkan
+          </span>
+        </button>
+      </div>
+
+      <!-- Unified Detail Body (Short & Scannable) -->
+      <div class="p-6 sm:p-8 lg:p-9">
+        <!-- PANEL 01 -->
+        <div data-flow-panel="0" class="flow-step-panel grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-7 space-y-3.5">
+            <p data-i18n="organizerLanding.flowStep1Summary" class="text-sm sm:text-base text-neutral-800 dark:text-soft-white leading-relaxed font-medium">
+              Masuk pakai kode OTP email tanpa password, isi nama penyelenggara dan rekening pencairan, lalu tunggu verifikasi singkat.
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-muted-gray">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep1Point1">Daftar cepat cukup pakai email aktif—nggak perlu ingat password.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep1Point2">Rekening resmi dicek dari awal supaya pencairan dana lancar.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/10 p-5 space-y-2.5 font-mono text-xs">
+            <div class="flex items-center justify-between text-[10px] text-muted-gray pb-2 border-b border-white/10">
+              <span>PENDAFTARAN CEPAT</span>
+              <span class="text-emerald-400 font-bold">SIAP</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 flex justify-between">
+              <span class="text-muted-gray">LOGIN EMAIL</span>
+              <span class="text-soft-white">KODE 6 DIGIT</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 flex justify-between">
+              <span class="text-muted-gray">REKENING</span>
+              <span class="text-[#FF77BC]">BCA ••••• 8821</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 02 -->
+        <div data-flow-panel="1" class="flow-step-panel hidden grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-7 space-y-3.5">
+            <p data-i18n="organizerLanding.flowStep2Summary" class="text-sm sm:text-base text-neutral-800 dark:text-soft-white leading-relaxed font-medium">
+              Unggah poster konser, tandai lokasi venue &amp; peta panggung, lalu atur harga kategori tiket, kuota undangan, dan kode promo.
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-muted-gray">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep2Point1">Pisahkan kuota tiket publik dengan tiket undangan/tamu VIP.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep2Point2">Ada daftar cek otomatis sebelum tayang supaya tidak ada data terlewat.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/10 p-5 space-y-3 font-mono text-xs">
+            <div class="flex items-center justify-between text-[10px] text-muted-gray pb-2 border-b border-white/10">
+              <span>CEK SEBELUM TAYANG</span>
+              <span class="text-emerald-400 font-bold">4 / 4 OK</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">✓ Lokasi &amp; Peta</div>
+              <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">✓ Poster Acara</div>
+              <div class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">✓ Kategori Tiket</div>
+              <div class="px-3 py-2 rounded-xl bg-electric-magenta/15 border border-electric-magenta/35 text-[#FF85C2]">✓ Kode Promo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 03 -->
+        <div data-flow-panel="2" class="flow-step-panel hidden grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-7 space-y-3.5">
+            <p data-i18n="organizerLanding.flowStep3Summary" class="text-sm sm:text-base text-neutral-800 dark:text-soft-white leading-relaxed font-medium">
+              Lihat grafik penjualan harian, daftar pembeli yang masuk, jeda penjualan kapan saja, dan unduh laporan Excel/CSV.
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-muted-gray">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep3Point1">Cari nama pembeli atau kode pesanan dalam hitungan detik.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep3Point2">Bisa jeda &amp; buka lagi penjualan kapan pun dibutuhkan.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/10 p-5 space-y-3 font-mono text-xs">
+            <div class="flex items-center justify-between text-[10px] text-muted-gray">
+              <span>PENJUALAN HARIAN</span>
+              <span class="text-[#FF77BC] font-bold">UNDUH EXCEL / CSV</span>
+            </div>
+            <svg viewBox="0 0 240 66" class="w-full h-16" aria-hidden="true">
+              <defs>
+                <linearGradient id="flowRevGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D14D91" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#D14D91" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M4,58 L40,50 L76,42 L112,45 L148,26 L186,28 L236,8 L236,64 L4,64 Z" fill="url(#flowRevGrad)" />
+              <path d="M4,58 L40,50 L76,42 L112,45 L148,26 L186,28 L236,8" fill="none" stroke="#D14D91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="236" cy="8" r="4" fill="#D14D91" />
+            </svg>
+            <div class="flex items-center justify-between text-[10px] text-muted-gray pt-1 border-t border-white/10">
+              <span>TIKET TERJUAL: <strong class="text-soft-white">1.420</strong></span>
+              <span class="text-emerald-400 font-bold">TERUS MASUK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 04 -->
+        <div data-flow-panel="3" class="flow-step-panel hidden grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-7 space-y-3.5">
+            <p data-i18n="organizerLanding.flowStep4Summary" class="text-sm sm:text-base text-neutral-800 dark:text-soft-white leading-relaxed font-medium">
+              Bagikan PIN pintu masuk ke HP kru untuk scan tiket penonton secara cepat, lalu ajukan pencairan dana setelah acara beres.
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-muted-gray">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep4Point1">Kru cukup pakai kamera HP sendiri—tanpa beli alat scan tambahan.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 text-electric-magenta font-mono font-bold">✓</span>
+                <span data-i18n="organizerLanding.flowStep4Point2">Pantau jumlah penonton yang sudah masuk per pintu secara live.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/10 p-5 space-y-3 font-mono text-xs">
+            <div class="flex items-center justify-between text-[10px] text-muted-gray pb-2 border-b border-white/10">
+              <span>PIN KRU GATE: <strong class="text-soft-white">AG-7492</strong></span>
+              <span class="text-emerald-400 font-bold">96% MASUK</span>
+            </div>
+            <div class="space-y-2 text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-muted-gray">PINTU A (VIP)</span>
+                <span class="text-soft-white tabular-nums">482 / 500</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[96%] rounded-full bg-electric-magenta"></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+              <span class="text-[10px] text-muted-gray">PENCAIRAN DANA</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">SIAP CAIR ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

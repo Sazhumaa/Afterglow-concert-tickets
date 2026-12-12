@@ -1,0 +1,277 @@
+---
+// Section 02: Fitur Utama — 3 Pain-Point Solvers with Layperson Sales Copy & Tactile Micro-Simulators
+---
+
+<section
+  id="studio-core"
+  class="relative w-full py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F4EEF2] dark:bg-[#110B10] overflow-hidden"
+>
+  <div class="max-w-6xl mx-auto">
+    <!-- Section Header -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10 sm:mb-12">
+      <div>
+        <div data-animate="reveal" class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span
+            data-i18n="organizerLanding.coreEyebrow"
+            class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta"
+          >
+            SOLUSI UTAMA
+          </span>
+          <span class="font-mono text-[11px] text-neutral-400 dark:text-muted-gray">•</span>
+          <span
+            data-i18n="organizerLanding.coreEyebrowMeta"
+            class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray"
+          >
+            3 MASALAH TERBESAR KONSER
+          </span>
+        </div>
+        <h2
+          data-animate="reveal-mask"
+          data-i18n="organizerLanding.coreTitle"
+          class="delay-75 font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+        >
+          BERESKAN TIGA BIANG DRAMA KONSER.
+        </h2>
+      </div>
+      <p
+        data-animate="reveal"
+        data-i18n="organizerLanding.coreLead"
+        class="delay-150 text-sm text-neutral-600 dark:text-muted-gray max-w-md leading-relaxed"
+      >
+        Fokus langsung pada tiga hal yang paling sering bikin penyelenggara pusing: tiket dobel saat war, antrean gate macet, dan pencairan dana yang ribet.
+      </p>
+    </div>
+
+    <!-- 3 Pain-Point Interactive Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- CARD 01: STOK AMAN SAAT WAR TIKET -->
+      <article
+        data-animate="reveal"
+        class="rounded-3xl bg-white dark:bg-[#171016] border border-neutral-200/90 dark:border-white/10 hover:border-electric-magenta/45 transition-colors flex flex-col justify-between overflow-hidden shadow-[0_12px_32px_-16px_rgba(18,12,17,0.08)] dark:shadow-none"
+      >
+        <div class="p-6 pb-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span data-i18n="organizerLanding.sol1Tag" class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
+              WAR TIKET &amp; ANTI-CALO
+            </span>
+            <span data-i18n="organizerLanding.sol1Num" class="font-display text-3xl leading-none text-neutral-300 dark:text-white/15">
+              01
+            </span>
+          </div>
+          <h3 data-i18n="organizerLanding.sol1Title" class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">
+            Stok Aman Saat War Tiket
+          </h3>
+          <p data-i18n="organizerLanding.sol1Desc" class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            Saat ribuan orang beli bersamaan, kuota langsung terkunci 15 menit. Nggak ada tiket dobel dan ada batas beli per akun untuk menahan calo.
+          </p>
+        </div>
+
+        <div class="px-5 pb-5">
+          <div class="rounded-2xl bg-[#FAF7F9] dark:bg-void-black/80 border border-neutral-200/80 dark:border-white/10 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="block font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-muted-gray">
+                  VIP PIT • SISA STOK
+                </span>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <strong id="sim-war-avail" class="font-mono text-lg font-bold text-neutral-950 dark:text-soft-white tabular-nums">120</strong>
+                  <span class="font-mono text-[11px] text-neutral-500 dark:text-muted-gray">/ 500</span>
+                </div>
+              </div>
+
+              <button
+                id="sim-war-trigger"
+                type="button"
+                data-i18n="organizerLanding.sol1SimBtn"
+                class="px-3 py-2 rounded-xl bg-electric-magenta text-white font-mono text-[10px] font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                Uji Lonjakan War
+              </button>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
+              <div id="sim-war-bar" class="h-full rounded-full bg-electric-magenta transition-all duration-500" style="width: 76%;"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5 font-mono text-[10px]">
+              <div class="px-2.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] border border-neutral-200/70 dark:border-white/[0.07] flex items-center justify-between">
+                <span data-i18n="organizerLanding.sol1SimQueueLabel" class="text-neutral-500 dark:text-muted-gray">TERKUNCI 15M</span>
+                <strong id="sim-war-locked" class="text-electric-magenta tabular-nums">14</strong>
+              </div>
+              <div class="px-2.5 py-2 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/20 flex items-center justify-between">
+                <span data-i18n="organizerLanding.sol1SimMetricLabel" class="text-emerald-700 dark:text-emerald-300">TIKET DOBEL</span>
+                <strong class="text-emerald-700 dark:text-emerald-300 tabular-nums">0</strong>
+              </div>
+            </div>
+
+            <p data-i18n="organizerLanding.sol1SimCapNote" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray leading-snug">
+              Maks 4 tiket/akun • Pisah tiket jual &amp; undangan
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 02: SCAN QR ANTI-PALSU & TANPA SINYAL -->
+      <article
+        data-animate="reveal"
+        class="delay-100 rounded-3xl bg-white dark:bg-[#171016] border border-neutral-200/90 dark:border-white/10 hover:border-electric-magenta/45 transition-colors flex flex-col justify-between overflow-hidden shadow-[0_12px_32px_-16px_rgba(18,12,17,0.08)] dark:shadow-none"
+      >
+        <div class="p-6 pb-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span data-i18n="organizerLanding.sol2Tag" class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
+              PINTU MASUK ANTI-MACET
+            </span>
+            <span data-i18n="organizerLanding.sol2Num" class="font-display text-3xl leading-none text-neutral-300 dark:text-white/15">
+              02
+            </span>
+          </div>
+          <h3 data-i18n="organizerLanding.sol2Title" class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">
+            Scan QR Anti-Palsu &amp; Tanpa Sinyal
+          </h3>
+          <p data-i18n="organizerLanding.sol2Desc" class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            Kode QR berubah tiap 30 detik jadi screenshot tidak bisa dipakai ulang. Sinyal di venue hilang? HP kru tetap lancar scan dan data tersimpan otomatis.
+          </p>
+        </div>
+
+        <div class="px-5 pb-5">
+          <div class="rounded-2xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/10 p-4 space-y-3">
+            <div class="grid grid-cols-3 gap-1.5 font-mono text-[10px]" role="tablist" aria-label="Simulasi Scan Tiket">
+              <button
+                type="button"
+                data-qr-mode="valid"
+                aria-selected="true"
+                data-i18n="organizerLanding.sol2ModeValid"
+                class="qr-mode-btn py-1.5 px-2 rounded-lg font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all cursor-pointer"
+              >
+                Valid
+              </button>
+              <button
+                type="button"
+                data-qr-mode="duplicate"
+                aria-selected="false"
+                data-i18n="organizerLanding.sol2ModeDup"
+                class="qr-mode-btn py-1.5 px-2 rounded-lg font-bold uppercase tracking-wider bg-white/5 text-muted-gray border border-white/10 hover:text-soft-white transition-all cursor-pointer"
+              >
+                Duplikat
+              </button>
+              <button
+                type="button"
+                data-qr-mode="offline"
+                aria-selected="false"
+                data-i18n="organizerLanding.sol2ModeOffline"
+                class="qr-mode-btn py-1.5 px-2 rounded-lg font-bold uppercase tracking-wider bg-white/5 text-muted-gray border border-white/10 hover:text-soft-white transition-all cursor-pointer"
+              >
+                Tanpa Sinyal
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3.5 pt-1">
+              <div class="relative w-16 h-16 rounded-xl bg-white p-1.5 shrink-0 overflow-hidden">
+                <svg viewBox="0 0 21 21" class="w-full h-full text-neutral-950" fill="currentColor" aria-hidden="true">
+                  <path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1.5 1.5h2v2h-2v-2z" />
+                  <path d="M14 0h7v7h-7V0zm1 1v5h5V1h-5zm1.5 1.5h2v2h-2v-2z" />
+                  <path d="M0 14h7v7H0v-7zm1 1v5h5v-5H1zm1.5 1.5h2v2h-2v-2z" />
+                  <rect x="9" y="1" width="1.5" height="1.5" />
+                  <rect x="11" y="3" width="1.5" height="1.5" />
+                  <rect x="9" y="6" width="2" height="1.5" />
+                  <rect x="1" y="9" width="2" height="1.5" />
+                  <rect x="5" y="9" width="2" height="1.5" />
+                  <rect x="9" y="9" width="2.5" height="2.5" />
+                  <rect x="14" y="9" width="2" height="1.5" />
+                  <rect x="18" y="9" width="2" height="1.5" />
+                  <rect x="9" y="14" width="2" height="1.5" />
+                  <rect x="13" y="13" width="2" height="2" />
+                  <rect x="17" y="14" width="2.5" height="1.5" />
+                  <rect x="10" y="18" width="2.5" height="1.5" />
+                  <rect x="15" y="17.5" width="2" height="2" />
+                  <rect x="18.5" y="18" width="2" height="2" />
+                </svg>
+                <div id="sim-qr-laser" class="promoter-qr-laser pointer-events-none absolute inset-x-1 top-1 h-0.5 bg-emerald-400"></div>
+              </div>
+
+              <div id="sim-qr-readout" class="min-w-0 flex-1 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 transition-colors">
+                <strong id="sim-qr-title" data-i18n="organizerLanding.sol2StatusValidTitle" class="block font-mono text-[10px] font-bold text-emerald-300 leading-tight">
+                  BOLEH MASUK • 0,4 DETIK
+                </strong>
+                <p id="sim-qr-desc" data-i18n="organizerLanding.sol2StatusValidDesc" class="text-[11px] text-soft-white/85 leading-snug mt-1">
+                  VIP Pit • Tiket asli &amp; langsung ditandai sudah masuk
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 03: LAPORAN JELAS & DANA CAIR AMAN -->
+      <article
+        data-animate="reveal"
+        class="delay-150 rounded-3xl bg-white dark:bg-[#171016] border border-neutral-200/90 dark:border-white/10 hover:border-electric-magenta/45 transition-colors flex flex-col justify-between overflow-hidden shadow-[0_12px_32px_-16px_rgba(18,12,17,0.08)] dark:shadow-none"
+      >
+        <div class="p-6 pb-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span data-i18n="organizerLanding.sol3Tag" class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
+              LAPORAN &amp; PENCAIRAN DANA
+            </span>
+            <span data-i18n="organizerLanding.sol3Num" class="font-display text-3xl leading-none text-neutral-300 dark:text-white/15">
+              03
+            </span>
+          </div>
+          <h3 data-i18n="organizerLanding.sol3Title" class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">
+            Laporan Jelas &amp; Dana Cair Aman
+          </h3>
+          <p data-i18n="organizerLanding.sol3Desc" class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+            Semua uang tiket tercatat otomatis per acara dan cair langsung ke rekening resmi setelah konser selesai, lengkap dengan pengaman ganti rekening.
+          </p>
+        </div>
+
+        <div class="px-5 pb-5">
+          <div class="rounded-2xl bg-[#FAF7F9] dark:bg-void-black/80 border border-neutral-200/80 dark:border-white/10 p-4 space-y-3">
+            <div class="grid grid-cols-4 gap-1" role="tablist" aria-label="Tahapan Pencairan Dana">
+              <button type="button" data-escrow-stage="0" data-i18n="organizerLanding.sol3Stage1" class="escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight bg-white dark:bg-white/[0.04] text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/10 transition-all cursor-pointer truncate">
+                Terjual
+              </button>
+              <button type="button" data-escrow-stage="1" data-i18n="organizerLanding.sol3Stage2" class="escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight bg-white dark:bg-white/[0.04] text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/10 transition-all cursor-pointer truncate">
+                Ditahan
+              </button>
+              <button type="button" data-escrow-stage="2" data-i18n="organizerLanding.sol3Stage3" class="escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight bg-white dark:bg-white/[0.04] text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/10 transition-all cursor-pointer truncate">
+                Selesai
+              </button>
+              <button type="button" data-escrow-stage="3" data-i18n="organizerLanding.sol3Stage4" class="escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight bg-emerald-600 text-white border border-emerald-600 transition-all cursor-pointer truncate">
+                Cair
+              </button>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
+              <div id="sim-escrow-progress" class="h-full rounded-full bg-gradient-to-r from-electric-magenta to-emerald-500 transition-all duration-300" style="width: 100%;"></div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white dark:bg-[#1A1118] border border-neutral-200/80 dark:border-white/10 min-h-[62px] flex items-center">
+              <p id="sim-escrow-info" data-i18n="organizerLanding.sol3Stage4Info" class="text-[11px] text-neutral-700 dark:text-soft-white/90 leading-relaxed">
+                Dana bersih cair langsung ke rekening terdaftar (H+1 di Pro Studio &amp; Festival).
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes promoterLaserScan {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(52px); opacity: 1; }
+  }
+
+  .promoter-qr-laser {
+    animation: promoterLaserScan 2.2s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .promoter-qr-laser {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,387 @@
+---
+// Section 04: Promotor Subscription Pricing (ADR-008)
+// 3-Tier Hybrid Subscription (Starter / Pro Studio / Festival) + Monthly/Yearly Toggle + Interactive Plan Recommender.
+---
+
+<section
+  id="studio-pricing"
+  class="relative w-full py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-[#F4EEF2] dark:bg-[#110B10] border-t border-neutral-200/80 dark:border-white/[0.06] overflow-hidden"
+>
+  <div class="max-w-6xl mx-auto space-y-10">
+
+    <!-- Top Header + Billing Cycle Toggle -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="space-y-2.5 max-w-xl">
+        <div data-animate="reveal" class="flex flex-wrap items-center gap-2">
+          <span
+            data-i18n="organizerLanding.pricingEyebrow"
+            class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta"
+          >
+            PAKET LANGGANAN PROMOTOR
+          </span>
+          <span class="font-mono text-[11px] text-neutral-400 dark:text-muted-gray">•</span>
+          <span
+            data-i18n="organizerLanding.pricingEyebrowMeta"
+            class="font-mono text-[11px] font-bold uppercase tracking-widest text-neutral-500 dark:text-muted-gray"
+          >
+            PILIH SESUAI SKALA ACARA
+          </span>
+        </div>
+
+        <h2
+          data-animate="reveal-mask"
+          data-i18n="organizerLanding.pricingTitle"
+          class="delay-75 font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]"
+        >
+          PAKET JELAS. MAKIN BESAR, MAKIN HEMAT.
+        </h2>
+
+        <p
+          data-animate="reveal"
+          data-i18n="organizerLanding.pricingLead"
+          class="delay-150 text-sm text-neutral-600 dark:text-muted-gray leading-relaxed"
+        >
+          Pilih paket langganan sesuai kebutuhan tim. Semakin tinggi paket, semakin kecil potongan biaya transaksi per tiket.
+        </p>
+      </div>
+
+      <!-- Monthly / Yearly Switcher -->
+      <div
+        data-animate="reveal"
+        class="delay-150 inline-flex items-center p-1 rounded-2xl bg-white dark:bg-[#1A1118] border border-neutral-200/90 dark:border-white/10 self-start lg:self-end shadow-sm dark:shadow-none"
+        role="group"
+        aria-label="Periode Langganan"
+      >
+        <button
+          type="button"
+          data-billing-cycle="monthly"
+          aria-pressed="true"
+          data-i18n="organizerLanding.billingMonthly"
+          class="billing-cycle-btn px-4 py-2 rounded-xl font-mono text-xs font-bold uppercase tracking-wider bg-neutral-950 text-white dark:bg-electric-magenta dark:text-white transition-all cursor-pointer"
+        >
+          Bulanan
+        </button>
+        <button
+          type="button"
+          data-billing-cycle="yearly"
+          aria-pressed="false"
+          class="billing-cycle-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
+        >
+          <span data-i18n="organizerLanding.billingYearly">Tahunan</span>
+          <span
+            data-i18n="organizerLanding.billingSaveTag"
+            class="px-1.5 py-0.5 rounded-md bg-electric-magenta/15 text-electric-magenta text-[10px] font-bold"
+          >
+            Hemat 20%
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3 Subscription Plan Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+
+      <!-- TIER 1: STARTER -->
+      <article
+        data-animate="reveal"
+        data-plan-card="starter"
+        class="plan-card rounded-3xl bg-white dark:bg-[#171016] border border-neutral-200/90 dark:border-white/10 p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_12px_32px_-16px_rgba(18,12,17,0.08)] dark:shadow-none"
+      >
+        <div class="space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 data-i18n="organizerLanding.tier1Name" class="font-display text-3xl tracking-wide text-neutral-950 dark:text-soft-white leading-none">
+                STARTER
+              </h3>
+              <p data-i18n="organizerLanding.tier1Sub" class="text-xs text-neutral-600 dark:text-muted-gray mt-1.5 leading-snug">
+                Pensi kampus, gigs indie &amp; acara komunitas
+              </p>
+            </div>
+            <span
+              data-plan-rec-tag="starter"
+              data-i18n="organizerLanding.recommendedBadge"
+              class="hidden px-2 py-0.5 rounded-md bg-electric-magenta/15 text-electric-magenta font-mono text-[9px] font-bold uppercase tracking-wider shrink-0"
+            >
+              COCOK UNTUK SKALAMU
+            </span>
+          </div>
+
+          <!-- Price Block -->
+          <div class="pb-4 border-b border-neutral-200/80 dark:border-white/10">
+            <div class="flex items-baseline gap-1.5">
+              <strong
+                data-plan-price="starter"
+                data-monthly="Rp 149.000"
+                data-yearly="Rp 119.000"
+                class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white leading-none tabular-nums"
+              >
+                Rp 149.000
+              </strong>
+              <span data-i18n="organizerLanding.perMonth" class="font-mono text-xs text-neutral-500 dark:text-muted-gray">/ bulan</span>
+            </div>
+            <span data-billing-note class="block font-mono text-[10px] text-neutral-500 dark:text-muted-gray mt-1.5">
+              Bayar fleksibel tiap bulan
+            </span>
+          </div>
+
+          <!-- Transaction Fee Callout -->
+          <div class="px-3.5 py-2.5 rounded-xl bg-[#FAF7F9] dark:bg-white/[0.04] border border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-2 font-mono">
+            <strong data-i18n="organizerLanding.tier1Fee" class="text-lg font-bold text-electric-magenta">5%</strong>
+            <span data-i18n="organizerLanding.feePerTicketSuffix" class="text-[11px] text-neutral-600 dark:text-muted-gray">biaya layanan / tiket</span>
+          </div>
+
+          <!-- Feature List -->
+          <ul class="space-y-2.5 text-xs sm:text-[13px] text-neutral-700 dark:text-soft-white/90">
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier1Feat1">Maks 2 acara aktif / bulan (hingga 1.000 tiket/acara)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier1Feat2">Maks 2 HP kru scan pintu masuk (online)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier1Feat3">Stok aman saat war + QR berubah tiap 30 detik</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier1Feat4">Kategori tiket dasar &amp; batas beli per akun</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-neutral-400 dark:text-muted-gray font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier1Feat5">Pencairan dana H+3 setelah acara selesai</span>
+            </li>
+          </ul>
+        </div>
+
+        <button
+          type="button"
+          data-org-login-trigger
+          data-i18n="organizerLanding.tier1Cta"
+          class="w-full py-3.5 px-5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-950 dark:bg-white/[0.06] dark:hover:bg-white/15 dark:border-white/15 dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+        >
+          Mulai Paket Starter
+        </button>
+      </article>
+
+      <!-- TIER 2: PRO STUDIO (HIGHLIGHTED / MOST POPULAR) -->
+      <article
+        data-animate="reveal"
+        data-plan-card="pro"
+        class="delay-100 plan-card relative rounded-3xl bg-[#110B10] text-soft-white border-2 border-electric-magenta p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_24px_64px_-20px_rgba(209,77,145,0.35)] overflow-hidden"
+      >
+        <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 w-56 h-56 rounded-full bg-electric-magenta/25 blur-[75px]"></div>
+
+        <div class="relative z-10 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span
+                data-i18n="organizerLanding.popularBadge"
+                class="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF77BC] mb-1.5"
+              >
+                PALING POPULER
+              </span>
+              <h3 data-i18n="organizerLanding.tier2Name" class="font-display text-3xl tracking-wide text-white leading-none">
+                PRO STUDIO
+              </h3>
+              <p data-i18n="organizerLanding.tier2Sub" class="text-xs text-[#C8B7C2] mt-1.5 leading-snug">
+                EO aktif &amp; promotor konser skala menengah
+              </p>
+            </div>
+            <span
+              data-plan-rec-tag="pro"
+              data-i18n="organizerLanding.recommendedBadge"
+              class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-[9px] font-bold uppercase tracking-wider shrink-0"
+            >
+              COCOK UNTUK SKALAMU
+            </span>
+          </div>
+
+          <!-- Price Block -->
+          <div class="pb-4 border-b border-white/10">
+            <div class="flex items-baseline gap-1.5">
+              <strong
+                data-plan-price="pro"
+                data-monthly="Rp 499.000"
+                data-yearly="Rp 399.000"
+                class="font-display text-4xl sm:text-5xl text-white leading-none tabular-nums"
+              >
+                Rp 499.000
+              </strong>
+              <span data-i18n="organizerLanding.perMonth" class="font-mono text-xs text-[#B7A2B0]">/ bulan</span>
+            </div>
+            <span data-billing-note class="block font-mono text-[10px] text-[#B7A2B0] mt-1.5">
+              Bayar fleksibel tiap bulan
+            </span>
+          </div>
+
+          <!-- Transaction Fee Callout -->
+          <div class="px-3.5 py-2.5 rounded-xl bg-electric-magenta/15 border border-electric-magenta/40 flex items-center justify-between gap-2 font-mono">
+            <strong data-i18n="organizerLanding.tier2Fee" class="text-lg font-bold text-[#FF77BC]">3,5%</strong>
+            <span data-i18n="organizerLanding.feePerTicketSuffix" class="text-[11px] text-soft-white/90">biaya layanan / tiket</span>
+          </div>
+
+          <!-- Feature List -->
+          <ul class="space-y-2.5 text-xs sm:text-[13px] text-soft-white/90">
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF77BC] font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier2Feat1">Maks 10 acara aktif / bulan (hingga 10.000 tiket/acara)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF77BC] font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier2Feat2">Hingga 10 HP kru scan (termasuk mode tanpa sinyal)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF77BC] font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier2Feat3">Peta zona panggung interaktif + voucher promo &amp; undangan VIP</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF77BC] font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier2Feat4">Daftar tunggu otomatis saat sold out + unduh laporan CSV</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-400 font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier2Feat5">Pencairan dana cepat H+1 setelah acara selesai</span>
+            </li>
+          </ul>
+        </div>
+
+        <button
+          type="button"
+          data-org-login-trigger
+          class="relative z-10 w-full py-3.5 px-5 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:brightness-110 hover:shadow-magenta-glow active:scale-[0.98] transition-all cursor-pointer inline-flex items-center justify-center gap-2"
+        >
+          <span data-i18n="organizerLanding.tier2Cta">Pilih Pro Studio</span>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </article>
+
+      <!-- TIER 3: FESTIVAL -->
+      <article
+        data-animate="reveal"
+        data-plan-card="festival"
+        class="delay-150 plan-card rounded-3xl bg-white dark:bg-[#171016] border border-neutral-200/90 dark:border-white/10 p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all shadow-[0_12px_32px_-16px_rgba(18,12,17,0.08)] dark:shadow-none"
+      >
+        <div class="space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 data-i18n="organizerLanding.tier3Name" class="font-display text-3xl tracking-wide text-neutral-950 dark:text-soft-white leading-none">
+                FESTIVAL
+              </h3>
+              <p data-i18n="organizerLanding.tier3Sub" class="text-xs text-neutral-600 dark:text-muted-gray mt-1.5 leading-snug">
+                Konser stadion, tur multi-kota &amp; festival besar
+              </p>
+            </div>
+            <span
+              data-plan-rec-tag="festival"
+              data-i18n="organizerLanding.recommendedBadge"
+              class="hidden px-2 py-0.5 rounded-md bg-electric-magenta/15 text-electric-magenta font-mono text-[9px] font-bold uppercase tracking-wider shrink-0"
+            >
+              COCOK UNTUK SKALAMU
+            </span>
+          </div>
+
+          <!-- Price Block -->
+          <div class="pb-4 border-b border-neutral-200/80 dark:border-white/10">
+            <div class="flex items-baseline gap-1.5">
+              <strong
+                data-plan-price="festival"
+                data-monthly="Rp 1.499.000"
+                data-yearly="Rp 1.199.000"
+                class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white leading-none tabular-nums"
+              >
+                Rp 1.499.000
+              </strong>
+              <span data-i18n="organizerLanding.perMonth" class="font-mono text-xs text-neutral-500 dark:text-muted-gray">/ bulan</span>
+            </div>
+            <span data-billing-note class="block font-mono text-[10px] text-neutral-500 dark:text-muted-gray mt-1.5">
+              Bayar fleksibel tiap bulan
+            </span>
+          </div>
+
+          <!-- Transaction Fee Callout -->
+          <div class="px-3.5 py-2.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/25 flex items-center justify-between gap-2 font-mono">
+            <strong data-i18n="organizerLanding.tier3Fee" class="text-lg font-bold text-emerald-700 dark:text-emerald-400">2%</strong>
+            <span data-i18n="organizerLanding.feePerTicketSuffix" class="text-[11px] text-neutral-600 dark:text-muted-gray">biaya layanan / tiket</span>
+          </div>
+
+          <!-- Feature List -->
+          <ul class="space-y-2.5 text-xs sm:text-[13px] text-neutral-700 dark:text-soft-white/90">
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier3Feat1">Acara tanpa batas • kapasitas 25.000+ tiket (Stadion)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier3Feat2">HP kru scan tanpa batas + pantau antrean multi-pintu offline</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier3Feat3">Semua fitur Pro Studio + review tayang jalur prioritas</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-electric-magenta font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier3Feat4">Pendampingan tim khusus saat war tiket &amp; hari-H konser</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-600 dark:text-emerald-400 font-mono font-bold mt-0.5">✓</span>
+              <span data-i18n="organizerLanding.tier3Feat5">Pencairan dana H+1 Prioritas / jadwal fleksibel</span>
+            </li>
+          </ul>
+        </div>
+
+        <button
+          type="button"
+          data-org-login-trigger
+          data-i18n="organizerLanding.tier3Cta"
+          class="w-full py-3.5 px-5 rounded-xl bg-neutral-950 hover:bg-electric-magenta text-white dark:bg-soft-white dark:text-void-black dark:hover:bg-electric-magenta dark:hover:text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+        >
+          Daftar Paket Festival
+        </button>
+      </article>
+
+    </div>
+
+    <!-- Interactive Plan Recommender Bar (Compact Living Sales Assistant) -->
+    <div
+      data-animate="reveal"
+      class="delay-200 rounded-3xl bg-[#110B10] text-soft-white border border-neutral-900 dark:border-white/15 p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+    >
+      <div class="lg:col-span-5 space-y-2.5">
+        <span data-i18n="organizerLanding.recTag" class="inline-block font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF77BC]">
+          BANTU PILIH PAKET
+        </span>
+        <div class="flex items-baseline justify-between gap-3">
+          <label for="plan-rec-slider" data-i18n="organizerLanding.recQuestion" class="text-xs sm:text-sm font-semibold text-white">
+            Rencana jual berapa tiket di konser berikutnya?
+          </label>
+          <strong id="plan-rec-tickets" class="font-mono text-base font-bold text-[#FF77BC] tabular-nums shrink-0">
+            3.000 tiket
+          </strong>
+        </div>
+        <input
+          id="plan-rec-slider"
+          type="range"
+          min="200"
+          max="20000"
+          step="100"
+          value="3000"
+          class="w-full h-2 rounded-full bg-white/15 appearance-none cursor-pointer accent-[#D14D91]"
+        />
+      </div>
+
+      <div class="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-6 space-y-1.5">
+        <p id="plan-rec-message" class="text-sm sm:text-[15px] font-semibold text-white leading-snug">
+          Paling untung: PRO STUDIO — hemat ~Rp 15.750.000 dari selisih biaya layanan + dapat scan tanpa sinyal &amp; cair H+1.
+        </p>
+        <p data-i18n="organizerLanding.recAssumpNote" class="font-mono text-[11px] text-[#B7A2B0] leading-relaxed">
+          Estimasi penghematan pakai asumsi rata-rata tiket Rp 350.000 • Biaya layanan dapat dibebankan ke pembeli.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>

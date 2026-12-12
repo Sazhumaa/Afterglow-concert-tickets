@@ -1,0 +1,97 @@
+---
+// Section 05: Final Organizer CTA — Cinematic Stage Spotlight Closer
+// Cursor-tracked CSS custom property spotlight (zero bloat), razor-sharp contrast in Light & Dark mode.
+---
+
+<section
+  id="studio-cta"
+  class="relative w-full py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#0E090D] text-soft-white overflow-hidden border-t border-white/10"
+>
+  <!-- Ambient Spotlight Layer (Cursor-tracked via CSS variables) -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[340px] rounded-full bg-electric-magenta/20 blur-[130px]"></div>
+    <div
+      id="promoter-cta-spotlight"
+      class="hidden lg:block absolute inset-0 transition-opacity duration-500"
+      style="background: radial-gradient(circle 420px at var(--prom-spot-x, 50%) var(--prom-spot-y, 50%), rgba(209,77,145,0.26) 0%, rgba(112,38,79,0.12) 45%, transparent 75%);"
+    ></div>
+  </div>
+
+  <div class="relative z-10 max-w-3xl mx-auto text-center space-y-5">
+    <!-- Plain Editorial Eyebrow -->
+    <div data-animate="reveal" class="inline-flex items-center gap-2">
+      <span
+        data-i18n="organizerLanding.ctaEyebrow"
+        class="font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta"
+      >
+        SIAP GELAR KONSER?
+      </span>
+      <span class="font-mono text-[11px] text-white/40">•</span>
+      <span
+        data-i18n="organizerLanding.ctaEyebrowMeta"
+        class="font-mono text-[11px] font-bold uppercase tracking-widest text-white/75"
+      >
+        PROSES CEPAT
+      </span>
+    </div>
+
+    <!-- Display Headline -->
+    <h2
+      data-animate="reveal-mask"
+      class="delay-75 font-display text-4xl sm:text-6xl lg:text-[68px] text-white leading-[0.94] tracking-wide uppercase"
+    >
+      <span data-i18n="organizerLanding.ctaTitle1" class="block">LAMPU PANGGUNG SIAP.</span>
+      <span
+        data-i18n="organizerLanding.ctaTitle2"
+        class="block text-transparent bg-clip-text bg-gradient-to-r from-white via-[#EC62A9] to-white"
+      >
+        BUKA PENJUALANMU SEKARANG.
+      </span>
+    </h2>
+
+    <p
+      data-animate="reveal"
+      data-i18n="organizerLanding.ctaDesc"
+      class="delay-150 text-sm sm:text-base text-[#D4C4CE] max-w-xl mx-auto leading-relaxed"
+    >
+      Daftar cepat pakai email, pilih paket sesuai skala acaramu, dan mulai jual tiket konser resmi tanpa ribet.
+    </p>
+
+    <!-- Action Buttons -->
+    <div
+      data-animate="reveal"
+      class="delay-200 pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5"
+    >
+      <button
+        type="button"
+        data-org-login-trigger
+        class="group relative w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-widest hover:brightness-110 hover:shadow-magenta-glow active:scale-[0.98] transition-all cursor-pointer overflow-hidden"
+      >
+        <span data-i18n="organizerLanding.ctaPrimaryBtn">Daftar Jadi Promotor</span>
+        <svg class="w-4 h-4 shrink-0 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+
+      <a
+        href="/"
+        data-i18n="organizerLanding.ctaSecondaryBtn"
+        class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-all"
+      >
+        Kembali ke Beranda
+      </a>
+    </div>
+
+    <!-- Compact Trust Strip -->
+    <div
+      data-animate="reveal"
+      class="delay-225 pt-7 mt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-white/70"
+    >
+      <span data-i18n="organizerLanding.ctaFoot1">DAFTAR CEPAT PAKAI EMAIL</span>
+      <span class="hidden sm:inline text-white/30">•</span>
+      <span data-i18n="organizerLanding.ctaFoot2">VERIFIKASI RESMI</span>
+      <span class="hidden sm:inline text-white/30">•</span>
+      <span data-i18n="organizerLanding.ctaFoot3" class="text-emerald-300">PENCAIRAN MULAI H+1</span>
+    </div>
+  </div>
+</section>

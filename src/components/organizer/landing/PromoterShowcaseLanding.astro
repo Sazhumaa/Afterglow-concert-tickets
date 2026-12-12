@@ -1,0 +1,546 @@
+---
+// Orchestrator: Simplified 5-Section Promotor Studio Sales Sub-Page (F-019 / ADR-007)
+// Renders inside #org-auth-guard on /organizer when visitor is unauthenticated.
+import PromoterSubpageHeader from './PromoterSubpageHeader.astro';
+import PromoterHeroStage from './PromoterHeroStage.astro';
+import PromoterCoreSolutions from './PromoterCoreSolutions.astro';
+import PromoterDetailedFlow from './PromoterDetailedFlow.astro';
+import PromoterPricingCalculator from './PromoterPricingCalculator.astro';
+import PromoterFinalCta from './PromoterFinalCta.astro';
+import Footer from '../../landing/Footer.astro';
+---
+
+<div id="promoter-showcase-root" class="relative w-full min-h-screen flex flex-col">
+  <PromoterSubpageHeader />
+
+  <div class="flex-1 w-full">
+    <PromoterHeroStage />
+    <PromoterCoreSolutions />
+    <PromoterDetailedFlow />
+    <PromoterPricingCalculator />
+    <PromoterFinalCta />
+  </div>
+
+  <Footer />
+</div>
+
+<script>
+  import { formatRupiah } from '../../../lib/formatters';
+  import { getStoredLanguage, translate } from '../../../scripts/i18n';
+
+  let cleanupCallbacks: Array<() => void> = [];
+
+  function teardownPromoterShowcase() {
+    cleanupCallbacks.forEach((fn) => {
+      try {
+        fn();
+      } catch {}
+    });
+    cleanupCallbacks = [];
+  }
+
+  function initPromoterShowcase() {
+    teardownPromoterShowcase();
+
+    const root = document.getElementById('promoter-showcase-root');
+    if (!root) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ------------------------------------------------------------------
+    // 1. Sticky Scroll Progress Bar + Active Section Highlight
+    // ------------------------------------------------------------------
+    const progressEl = document.getElementById('promoter-scroll-progress');
+    const subnavLinks = root.querySelectorAll<HTMLAnchorElement>('[data-subnav-link]');
+    let scrollRaf: number | null = null;
+
+    const updateScrollUi = () => {
+      scrollRaf = null;
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+
+      let activeId = '';
+      const offset = window.scrollY + 180;
+      subnavLinks.forEach((link) => {
+        const id = link.dataset.subnavLink;
+        if (!id) return;
+        const sec = document.getElementById(id);
+        if (sec && sec.offsetTop <= offset) {
+          activeId = id;
+        }
+      });
+
+      subnavLinks.forEach((link) => {
+        const isActive = link.dataset.subnavLink === activeId;
+        link.classList.toggle('text-electric-magenta', isActive);
+        link.classList.toggle('dark:text-electric-magenta', isActive);
+        link.classList.toggle('text-neutral-600', !isActive);
+        link.classList.toggle('dark:text-muted-gray', !isActive);
+      });
+    };
+
+    const onScroll = () => {
+      if (scrollRaf === null) {
+        scrollRaf = requestAnimationFrame(updateScrollUi);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateScrollUi();
+    cleanupCallbacks.push(() => {
+      window.removeEventListener('scroll', onScroll);
+      if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
+    });
+
+    // ------------------------------------------------------------------
+    // 2. Hero Live Telemetry Heartbeat (30s TOTP Ring + Atomic Lock Pulse)
+    //    Gated by IntersectionObserver so CPU cost is 0 when offscreen.
+    // ------------------------------------------------------------------
+    const telCard = document.getElementById('hero-telemetry-card');
+    const totpRing = document.getElementById('hero-totp-ring');
+    const totpSecEl = document.getElementById('hero-totp-sec');
+    const totpCodeEl = document.getElementById('hero-tel-totp-code');
+    const lockCountEl = document.getElementById('hero-tel-lock-count');
+    const stockBarEl = document.getElementById('hero-tel-stock-bar');
+    const stockPctEl = document.getElementById('hero-tel-stock-pct');
+
+    const RING_CIRC = 125.66;
+    let totpRemaining = 26;
+    let telPct = 74;
+    let telInterval: number | null = null;
+    const totpPool = ['AG-942-817', 'AG-508-341', 'AG-714-296', 'AG-389-652'];
+    let totpIdx = 0;
+
+    const tickHeroTelemetry = () => {
+      totpRemaining -= 1;
+      if (totpRemaining <= 0) {
+        totpRemaining = 30;
+        totpIdx = (totpIdx + 1) % totpPool.length;
+        if (totpCodeEl) totpCodeEl.textContent = totpPool[totpIdx];
+      }
+      if (totpSecEl) totpSecEl.textContent = `${totpRemaining}s`;
+      if (totpRing) {
+        const offset = RING_CIRC * (1 - totpRemaining / 30);
+        totpRing.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      }
+
+      if (totpRemaining % 3 === 0) {
+        const delta = Math.random() > 0.3 ? 1 : -1;
+        telPct = Math.min(92, Math.max(66, telPct + delta));
+        const locks = 38 + Math.floor((telPct - 60) * 0.9);
+        const lockLabel = getStoredLanguage() === 'en' ? 'HELD SAFELY' : 'ANTREAN AMAN';
+        if (lockCountEl) lockCountEl.textContent = `${locks} ${lockLabel}`;
+        if (stockBarEl) stockBarEl.style.width = `${telPct}%`;
+        if (stockPctEl) stockPctEl.textContent = `${telPct}%`;
+      }
+    };
+
+    const startHeroTimer = () => {
+      if (prefersReducedMotion || telInterval !== null) return;
+      telInterval = window.setInterval(tickHeroTelemetry, 1000);
+    };
+    const stopHeroTimer = () => {
+      if (telInterval !== null) {
+        clearInterval(telInterval);
+        telInterval = null;
+      }
+    };
+
+    if (telCard && !prefersReducedMotion) {
+      const telObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) startHeroTimer();
+            else stopHeroTimer();
+          });
+        },
+        { threshold: 0.1 }
+      );
+      telObserver.observe(telCard);
+      cleanupCallbacks.push(() => {
+        telObserver.disconnect();
+        stopHeroTimer();
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 3. Core Solution 01: Atomic War Surge Simulator
+    // ------------------------------------------------------------------
+    const warBtn = document.getElementById('sim-war-trigger') as HTMLButtonElement | null;
+    const warAvailEl = document.getElementById('sim-war-avail');
+    const warLockedEl = document.getElementById('sim-war-locked');
+    const warBarEl = document.getElementById('sim-war-bar');
+
+    let warAvail = 120;
+    let warLocked = 14;
+    let warBurstTimer: number | null = null;
+
+    const renderWarSim = () => {
+      if (warAvailEl) warAvailEl.textContent = String(warAvail);
+      if (warLockedEl) warLockedEl.textContent = String(warLocked);
+      if (warBarEl) {
+        const usedPct = Math.min(98, Math.round(((500 - warAvail) / 500) * 100));
+        warBarEl.style.width = `${usedPct}%`;
+      }
+    };
+
+    const onWarSimClick = () => {
+      if (!warBtn || warBurstTimer !== null) return;
+      if (warAvail <= 16) {
+        warAvail = 120;
+        warLocked = 14;
+      }
+      warBtn.disabled = true;
+      warBtn.textContent = translate('organizerLanding.sol1SimRunning');
+
+      let step = 0;
+      warBurstTimer = window.setInterval(() => {
+        step += 1;
+        const take = Math.min(warAvail - 4, 6 + Math.floor(Math.random() * 5));
+        warAvail = Math.max(4, warAvail - take);
+        warLocked = Math.min(64, warLocked + take);
+        renderWarSim();
+
+        if (step >= 4) {
+          if (warBurstTimer !== null) {
+            clearInterval(warBurstTimer);
+            warBurstTimer = null;
+          }
+          warBtn.disabled = false;
+          warBtn.textContent = translate('organizerLanding.sol1SimBtn');
+        }
+      }, 220);
+    };
+
+    warBtn?.addEventListener('click', onWarSimClick);
+    cleanupCallbacks.push(() => {
+      warBtn?.removeEventListener('click', onWarSimClick);
+      if (warBurstTimer !== null) clearInterval(warBurstTimer);
+    });
+
+    // ------------------------------------------------------------------
+    // 4. Core Solution 02: Interactive QR TOTP & Offline Mode Tester
+    // ------------------------------------------------------------------
+    const qrModeBtns = root.querySelectorAll<HTMLButtonElement>('.qr-mode-btn');
+    const qrLaser = document.getElementById('sim-qr-laser');
+    const qrReadout = document.getElementById('sim-qr-readout');
+    const qrTitle = document.getElementById('sim-qr-title');
+    const qrDesc = document.getElementById('sim-qr-desc');
+
+    type QrMode = 'valid' | 'duplicate' | 'offline';
+    let currentQrMode: QrMode = 'valid';
+
+    const applyQrMode = (mode: QrMode) => {
+      currentQrMode = mode;
+
+      qrModeBtns.forEach((btn) => {
+        const m = btn.dataset.qrMode as QrMode;
+        const active = m === mode;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = 'qr-mode-btn py-1.5 px-2 rounded-lg font-bold uppercase tracking-wider border transition-all cursor-pointer';
+        if (active && m === 'valid') {
+          btn.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/40');
+        } else if (active && m === 'duplicate') {
+          btn.classList.add('bg-red-500/20', 'text-red-300', 'border-red-500/45');
+        } else if (active && m === 'offline') {
+          btn.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/45');
+        } else {
+          btn.classList.add('bg-white/5', 'text-muted-gray', 'border-white/10', 'hover:text-soft-white');
+        }
+      });
+
+      if (qrLaser) {
+        qrLaser.className = 'promoter-qr-laser pointer-events-none absolute inset-x-1 top-1 h-0.5';
+        if (mode === 'valid') qrLaser.classList.add('bg-emerald-400');
+        if (mode === 'duplicate') qrLaser.classList.add('bg-red-400');
+        if (mode === 'offline') qrLaser.classList.add('bg-amber-400');
+      }
+
+      if (qrReadout && qrTitle && qrDesc) {
+        qrReadout.className = 'min-w-0 flex-1 p-2.5 rounded-xl border transition-colors';
+        qrTitle.className = 'block font-mono text-[10px] font-bold leading-tight';
+
+        if (mode === 'valid') {
+          qrReadout.classList.add('bg-emerald-500/15', 'border-emerald-500/35');
+          qrTitle.classList.add('text-emerald-300');
+          qrTitle.textContent = translate('organizerLanding.sol2StatusValidTitle');
+          qrDesc.textContent = translate('organizerLanding.sol2StatusValidDesc');
+        } else if (mode === 'duplicate') {
+          qrReadout.classList.add('bg-red-500/15', 'border-red-500/35');
+          qrTitle.classList.add('text-red-300');
+          qrTitle.textContent = translate('organizerLanding.sol2StatusDupTitle');
+          qrDesc.textContent = translate('organizerLanding.sol2StatusDupDesc');
+        } else {
+          qrReadout.classList.add('bg-amber-500/15', 'border-amber-500/35');
+          qrTitle.classList.add('text-amber-300');
+          qrTitle.textContent = translate('organizerLanding.sol2StatusOfflineTitle');
+          qrDesc.textContent = translate('organizerLanding.sol2StatusOfflineDesc');
+        }
+      }
+    };
+
+    qrModeBtns.forEach((btn) => {
+      const handler = () => applyQrMode((btn.dataset.qrMode as QrMode) || 'valid');
+      btn.addEventListener('click', handler);
+      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
+    });
+
+    // ------------------------------------------------------------------
+    // 5. Core Solution 03: Interactive 4-Stage Escrow Track
+    // ------------------------------------------------------------------
+    const escrowBtns = root.querySelectorAll<HTMLButtonElement>('.escrow-stage-btn');
+    const escrowProgress = document.getElementById('sim-escrow-progress');
+    const escrowInfo = document.getElementById('sim-escrow-info');
+    let activeEscrowStage = 3;
+
+    const escrowKeys = [
+      'organizerLanding.sol3Stage1Info',
+      'organizerLanding.sol3Stage2Info',
+      'organizerLanding.sol3Stage3Info',
+      'organizerLanding.sol3Stage4Info',
+    ] as const;
+
+    const applyEscrowStage = (stage: number) => {
+      activeEscrowStage = stage;
+      escrowBtns.forEach((btn) => {
+        const idx = Number(btn.dataset.escrowStage || 0);
+        const isCurrent = idx === stage;
+        btn.className = 'escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight border transition-all cursor-pointer truncate';
+        if (isCurrent) {
+          if (idx === 3) {
+            btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+          } else {
+            btn.classList.add('bg-electric-magenta', 'text-white', 'border-electric-magenta');
+          }
+        } else {
+          btn.classList.add('bg-white', 'dark:bg-white/[0.04]', 'text-neutral-600', 'dark:text-muted-gray', 'border-neutral-200', 'dark:border-white/10');
+        }
+      });
+
+      if (escrowProgress) {
+        escrowProgress.style.width = `${(stage + 1) * 25}%`;
+      }
+      if (escrowInfo) {
+        escrowInfo.textContent = translate(escrowKeys[stage] || escrowKeys[3]);
+      }
+    };
+
+    escrowBtns.forEach((btn) => {
+      const handler = () => applyEscrowStage(Number(btn.dataset.escrowStage || 0));
+      btn.addEventListener('click', handler);
+      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
+    });
+
+    // ------------------------------------------------------------------
+    // 6. Section 03: Unified 4-Step Interactive Flow Stepper
+    // ------------------------------------------------------------------
+    const flowTabs = root.querySelectorAll<HTMLButtonElement>('.flow-step-tab');
+    const flowPanels = root.querySelectorAll<HTMLElement>('.flow-step-panel');
+
+    const activateFlowStep = (idx: number) => {
+      flowTabs.forEach((tab) => {
+        const isCurrent = Number(tab.dataset.flowStep) === idx;
+        tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        tab.classList.toggle('border-electric-magenta', isCurrent);
+        tab.classList.toggle('bg-white', isCurrent);
+        tab.classList.toggle('dark:bg-[#191118]', isCurrent);
+        tab.classList.toggle('border-transparent', !isCurrent);
+
+        const numEl = tab.querySelector('span.font-display');
+        const labelEl = tab.querySelector('span.block');
+        if (numEl) {
+          numEl.classList.toggle('text-electric-magenta', isCurrent);
+          numEl.classList.toggle('text-neutral-400', !isCurrent);
+          numEl.classList.toggle('dark:text-muted-gray', !isCurrent);
+        }
+        if (labelEl) {
+          labelEl.classList.toggle('text-neutral-950', isCurrent);
+          labelEl.classList.toggle('dark:text-soft-white', isCurrent);
+          labelEl.classList.toggle('text-neutral-700', !isCurrent);
+          labelEl.classList.toggle('dark:text-muted-gray', !isCurrent);
+        }
+      });
+
+      flowPanels.forEach((panel) => {
+        const match = Number(panel.dataset.flowPanel) === idx;
+        panel.classList.toggle('hidden', !match);
+        panel.classList.toggle('grid', match);
+      });
+    };
+
+    flowTabs.forEach((tab) => {
+      const handler = () => activateFlowStep(Number(tab.dataset.flowStep || 0));
+      tab.addEventListener('click', handler);
+      cleanupCallbacks.push(() => tab.removeEventListener('click', handler));
+    });
+
+    // ------------------------------------------------------------------
+    // 7. Section 04: Subscription Billing Toggle & Interactive Plan Recommender
+    // ------------------------------------------------------------------
+    const billingBtns = root.querySelectorAll<HTMLButtonElement>('.billing-cycle-btn');
+    const priceEls = root.querySelectorAll<HTMLElement>('[data-plan-price]');
+    const billingNoteEls = root.querySelectorAll<HTMLElement>('[data-billing-note]');
+    const recSlider = document.getElementById('plan-rec-slider') as HTMLInputElement | null;
+    const recTicketsEl = document.getElementById('plan-rec-tickets');
+    const recMessageEl = document.getElementById('plan-rec-message');
+    const planCards = root.querySelectorAll<HTMLElement>('[data-plan-card]');
+    const planRecTags = root.querySelectorAll<HTMLElement>('[data-plan-rec-tag]');
+
+    let billingCycle: 'monthly' | 'yearly' = 'monthly';
+
+    const applyBillingCycle = (cycle: 'monthly' | 'yearly') => {
+      billingCycle = cycle;
+      billingBtns.forEach((btn) => {
+        const active = btn.dataset.billingCycle === cycle;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('bg-neutral-950', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('dark:bg-electric-magenta', active);
+        btn.classList.toggle('text-neutral-600', !active);
+        btn.classList.toggle('dark:text-muted-gray', !active);
+      });
+
+      priceEls.forEach((el) => {
+        const val = cycle === 'yearly' ? el.dataset.yearly : el.dataset.monthly;
+        if (val) el.textContent = val;
+      });
+
+      const noteKey = cycle === 'yearly' ? 'organizerLanding.billedYearlyNote' : 'organizerLanding.billedMonthlyNote';
+      billingNoteEls.forEach((el) => {
+        el.textContent = translate(noteKey);
+      });
+    };
+
+    const updatePlanRecommender = () => {
+      const tickets = Number(recSlider?.value || 3000);
+      const locale = getStoredLanguage() === 'en' ? 'en-US' : 'id-ID';
+      const ticketWord = getStoredLanguage() === 'en' ? 'tickets' : 'tiket';
+      if (recTicketsEl) {
+        recTicketsEl.textContent = `${tickets.toLocaleString(locale)} ${ticketWord}`;
+      }
+
+      const avgPrice = 350000;
+      let recommended: 'starter' | 'pro' | 'festival' = 'pro';
+      let msg = '';
+
+      if (tickets <= 1000) {
+        recommended = 'starter';
+        msg = translate('organizerLanding.recResultStarter');
+      } else if (tickets <= 8000) {
+        recommended = 'pro';
+        const savings = Math.round(tickets * avgPrice * 0.015);
+        msg = translate('organizerLanding.recResultPro', { save: formatRupiah(savings) });
+      } else {
+        recommended = 'festival';
+        const savings = Math.round(tickets * avgPrice * 0.015);
+        msg = translate('organizerLanding.recResultFest', { save: formatRupiah(savings) });
+      }
+
+      if (recMessageEl) recMessageEl.textContent = msg;
+
+      planCards.forEach((card) => {
+        const match = card.dataset.planCard === recommended;
+        card.classList.toggle('ring-2', match);
+        card.classList.toggle('ring-electric-magenta', match);
+        card.classList.toggle('ring-offset-2', match);
+        card.classList.toggle('ring-offset-[#F4EEF2]', match);
+        card.classList.toggle('dark:ring-offset-[#110B10]', match);
+      });
+
+      planRecTags.forEach((tag) => {
+        tag.classList.toggle('hidden', tag.dataset.planRecTag !== recommended);
+      });
+    };
+
+    billingBtns.forEach((btn) => {
+      const handler = () => applyBillingCycle((btn.dataset.billingCycle as 'monthly' | 'yearly') || 'monthly');
+      btn.addEventListener('click', handler);
+      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
+    });
+
+    recSlider?.addEventListener('input', updatePlanRecommender);
+    cleanupCallbacks.push(() => recSlider?.removeEventListener('input', updatePlanRecommender));
+
+    applyBillingCycle('monthly');
+    updatePlanRecommender();
+
+    // ------------------------------------------------------------------
+    // 8. Section 05: Final CTA Cursor-Tracked Stage Spotlight (Lerp)
+    // ------------------------------------------------------------------
+    const ctaSection = document.getElementById('studio-cta');
+    const ctaSpot = document.getElementById('promoter-cta-spotlight');
+    let spotRaf: number | null = null;
+
+    if (ctaSection && ctaSpot && !prefersReducedMotion) {
+      let targetX = 50;
+      let targetY = 50;
+      let curX = 50;
+      let curY = 50;
+
+      const stepSpotlight = () => {
+        curX += (targetX - curX) * 0.14;
+        curY += (targetY - curY) * 0.14;
+        ctaSpot.style.setProperty('--prom-spot-x', `${curX.toFixed(1)}%`);
+        ctaSpot.style.setProperty('--prom-spot-y', `${curY.toFixed(1)}%`);
+
+        if (Math.abs(targetX - curX) < 0.08 && Math.abs(targetY - curY) < 0.08) {
+          spotRaf = null;
+          return;
+        }
+        spotRaf = requestAnimationFrame(stepSpotlight);
+      };
+
+      const scheduleSpot = () => {
+        if (spotRaf === null) spotRaf = requestAnimationFrame(stepSpotlight);
+      };
+
+      const onMove = (e: MouseEvent) => {
+        const rect = ctaSection.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width) * 100;
+        targetY = ((e.clientY - rect.top) / rect.height) * 100;
+        scheduleSpot();
+      };
+      const onLeave = () => {
+        targetX = 50;
+        targetY = 50;
+        scheduleSpot();
+      };
+
+      ctaSection.addEventListener('mousemove', onMove);
+      ctaSection.addEventListener('mouseleave', onLeave);
+      cleanupCallbacks.push(() => {
+        ctaSection.removeEventListener('mousemove', onMove);
+        ctaSection.removeEventListener('mouseleave', onLeave);
+        if (spotRaf !== null) cancelAnimationFrame(spotRaf);
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 9. Re-sync dynamic interactive text on language toggle (ID <-> EN)
+    // ------------------------------------------------------------------
+    const onLangChange = () => {
+      applyQrMode(currentQrMode);
+      applyEscrowStage(activeEscrowStage);
+      applyBillingCycle(billingCycle);
+      updatePlanRecommender();
+      if (warBtn && !warBtn.disabled) {
+        warBtn.textContent = translate('organizerLanding.sol1SimBtn');
+      }
+      if (lockCountEl) {
+        const locks = 38 + Math.floor((telPct - 60) * 0.9);
+        const lockLabel = getStoredLanguage() === 'en' ? 'HELD SAFELY' : 'ANTREAN AMAN';
+        lockCountEl.textContent = `${locks} ${lockLabel}`;
+      }
+    };
+    window.addEventListener('afterglow:langchange', onLangChange);
+    cleanupCallbacks.push(() => window.removeEventListener('afterglow:langchange', onLangChange));
+  }
+
+  document.addEventListener('astro:before-swap', teardownPromoterShowcase);
+  document.addEventListener('astro:page-load', initPromoterShowcase);
+</script>

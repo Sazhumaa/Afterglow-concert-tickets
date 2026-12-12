@@ -1,0 +1,141 @@
+---
+// Sticky Backstage Sub-Page Header (for Unauthenticated Promotor Sales Sub-Page)
+// Includes anchor navigation, ID/EN switcher, Dark/Light toggle, Home link, Login CTA & 2px scroll bar.
+---
+
+<header
+  id="promoter-subpage-header"
+  class="sticky top-0 z-40 w-full bg-[#FAF7F9]/90 dark:bg-void-black/90 backdrop-blur-xl border-b border-neutral-200/80 dark:border-white/[0.08]"
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+    <!-- Brand -->
+    <a href="/" class="flex items-center gap-2.5 group shrink-0">
+      <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
+        AG
+      </span>
+      <div class="leading-none">
+        <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider block leading-none">
+          AFTERGLOW
+        </span>
+        <span
+          data-i18n="organizerPage.brandSubtitle"
+          class="text-[10px] text-electric-magenta font-mono font-bold uppercase tracking-widest block mt-0.5"
+        >
+          Promotor Studio
+        </span>
+      </div>
+    </a>
+
+    <!-- Section Anchors (Desktop) -->
+    <nav aria-label="Promotor Studio Sections" class="hidden lg:flex items-center gap-6">
+      <a
+        href="#studio-core"
+        data-subnav-link="studio-core"
+        data-i18n="organizerLanding.navCore"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+      >
+        Solusi
+      </a>
+      <a
+        href="#studio-flow"
+        data-subnav-link="studio-flow"
+        data-i18n="organizerLanding.navFlow"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+      >
+        Cara Pakai
+      </a>
+      <a
+        href="#studio-pricing"
+        data-subnav-link="studio-pricing"
+        data-i18n="organizerLanding.navPricing"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+      >
+        Paket &amp; Harga
+      </a>
+      <a
+        href="#studio-cta"
+        data-subnav-link="studio-cta"
+        data-i18n="organizerLanding.navStart"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+      >
+        Mulai
+      </a>
+    </nav>
+
+    <!-- Right Controls: ID/EN + Theme + Home + Login CTA -->
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <!-- Language Switcher (auto-wired by global i18n.ts via [data-lang-btn]) -->
+      <div
+        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-white/5 text-xs font-mono font-bold"
+        role="group"
+        aria-label="Pilih Bahasa / Select Language"
+      >
+        <button
+          type="button"
+          data-lang-btn="id"
+          class="px-2 py-0.5 rounded-full transition-all duration-200 text-[10px] uppercase font-bold bg-electric-magenta text-white shadow-sm cursor-pointer"
+          aria-pressed="true"
+        >
+          ID
+        </button>
+        <button
+          type="button"
+          data-lang-btn="en"
+          class="px-2 py-0.5 rounded-full transition-all duration-200 text-[10px] uppercase font-bold text-neutral-500 dark:text-muted-gray hover:text-neutral-900 dark:hover:text-soft-white cursor-pointer"
+          aria-pressed="false"
+        >
+          EN
+        </button>
+      </div>
+
+      <!-- Dark/Light Theme Toggle (auto-wired by global theme.ts via [data-theme-toggle]) -->
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle Dark / Light Mode"
+        title="Toggle Dark / Light Mode"
+        class="w-9 h-9 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all cursor-pointer"
+      >
+        <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+        </svg>
+        <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <!-- Back to Home -->
+      <a
+        href="/"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/10 border border-neutral-200 dark:border-white/10 text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white transition-all"
+      >
+        <svg class="w-3.5 h-3.5 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span data-i18n="organizerPage.backHomeBtn">Kembali ke Beranda</span>
+      </a>
+
+      <!-- Primary Studio Login CTA -->
+      <button
+        type="button"
+        data-org-login-trigger
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-electric-magenta text-white font-bold text-[11px] uppercase tracking-wider hover:brightness-110 hover:shadow-magenta-glow active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+      >
+        <span data-i18n="organizerLanding.navEnterBtn">Masuk Studio</span>
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Razor-thin 2px Scroll Progress Bar -->
+  <div aria-hidden="true" class="w-full h-[2px] bg-transparent overflow-hidden">
+    <div
+      id="promoter-scroll-progress"
+      class="h-full w-full bg-gradient-to-r from-deep-magenta via-electric-magenta to-[#FF85C2] origin-left"
+      style="transform: scaleX(0); will-change: transform;"
+    ></div>
+  </div>
+</header>
