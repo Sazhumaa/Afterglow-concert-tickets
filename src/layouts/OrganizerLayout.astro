@@ -71,8 +71,14 @@ const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id =
     <!-- Auth & Onboarding Container (Centered for non-verified authenticated states) -->
     <div id="org-gatekeeper-container" class="relative min-h-[calc(100svh-5rem)] w-full flex flex-col justify-between items-center py-6 sm:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/15 blur-[140px]"></div>
-        <div class="absolute bottom-0 right-1/4 w-[420px] h-[320px] rounded-full bg-deep-magenta/10 dark:bg-deep-magenta/20 blur-[130px]"></div>
+        <div
+          class="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full opacity-90"
+          style="background: radial-gradient(ellipse at center, color-mix(in srgb, #d14d91 18%, transparent) 0%, transparent 70%);"
+        ></div>
+        <div
+          class="absolute bottom-0 right-1/4 w-[420px] h-[320px] rounded-full opacity-90"
+          style="background: radial-gradient(ellipse at center, color-mix(in srgb, #8e245c 18%, transparent) 0%, transparent 70%);"
+        ></div>
         <div class="ghost-text absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[18vw] leading-none whitespace-nowrap opacity-60 dark:opacity-70">
           PROMOTER STUDIO
         </div>
@@ -254,7 +260,7 @@ const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id =
     <!-- STATE C: VERIFIED ORGANIZER STUDIO WORKSPACE -->
     <div id="org-studio-workspace" class="hidden min-h-screen flex-col md:flex-row">
       <!-- Left Command Sidebar -->
-      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
         <div class="space-y-4 md:space-y-6">
           <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
             <a href="/" class="flex items-center gap-2.5 group min-w-0">
@@ -379,7 +385,7 @@ const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id =
 
       <!-- Main Ultra-Wide Console Column -->
       <div class="flex-1 min-w-0 flex flex-col">
-        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
+        <header class="sticky top-0 z-20 bg-white/92 dark:bg-void-black/92 backdrop-blur-md border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div>

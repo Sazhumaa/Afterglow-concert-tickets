@@ -14,6 +14,7 @@ export interface DailyChartOptions {
   emptyText?: string;
   valueFormat?: 'currency' | 'count';
   heightClass?: string;
+  svgHeight?: number;
   compactLegend?: boolean;
   showTrendLine?: boolean;
 }
@@ -163,7 +164,7 @@ export function renderDailyRevenueChartSvg(
   const gradId = `ag-bar-grad-${++chartGradientCounter}`;
   const peakGradId = `ag-bar-peak-${chartGradientCounter}`;
   const width = 760;
-  const height = 264;
+  const height = Math.max(220, Math.round(options.svgHeight || 264));
   const padTop = 30;
   const padBottom = 34;
   const padLeft = 56;
@@ -309,22 +310,24 @@ export function renderDailyRevenueChartSvg(
     ${legend}
     <div class="studio-chart-host">
       <div class="studio-chart-tooltip" data-floating-tip hidden></div>
-      <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[460px] ${options.heightClass || 'h-[248px]'} overflow-visible" role="img" aria-label="${escapeHtml(options.primaryLabel)}">
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${primaryHex}" stop-opacity="0.92" />
-            <stop offset="100%" stop-color="${primaryHex}" stop-opacity="0.34" />
-          </linearGradient>
-          <linearGradient id="${peakGradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${primaryLightHex}" stop-opacity="1" />
-            <stop offset="100%" stop-color="${primaryDeepHex}" stop-opacity="0.72" />
-          </linearGradient>
-        </defs>
-        ${gridLines}
-        ${avgLine}
-        ${barEls}
-        ${trendEl}
-      </svg>
+      <div class="studio-chart-scroll">
+        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[460px] ${options.heightClass || 'h-[264px]'}" role="img" aria-label="${escapeHtml(options.primaryLabel)}">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${primaryHex}" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="${primaryHex}" stop-opacity="0.34" />
+            </linearGradient>
+            <linearGradient id="${peakGradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${primaryLightHex}" stop-opacity="1" />
+              <stop offset="100%" stop-color="${primaryDeepHex}" stop-opacity="0.72" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${avgLine}
+          ${barEls}
+          ${trendEl}
+        </svg>
+      </div>
     </div>
     ${emptyOverlay}
   `;
@@ -346,10 +349,17 @@ export function bindInteractiveChartTooltips(container: HTMLElement | null): voi
   host.querySelectorAll<SVGGElement>('g[data-chart-tip]').forEach((g) => {
     const show = () => {
       const text = g.dataset.chartTip || '';
-      const pctX = Math.min(82, Math.max(18, Number(g.dataset.barX || 50)));
       tip.textContent = text;
-      tip.style.left = `${pctX}%`;
       tip.hidden = false;
+
+      // Pixel-clamp inside host so the tooltip never triggers horizontal overflow/scrollbars
+      const hostRect = host.getBoundingClientRect();
+      const gRect = g.getBoundingClientRect();
+      const desiredX = gRect.left - hostRect.left + gRect.width / 2;
+      const halfW = tip.offsetWidth / 2;
+      const pad = 6;
+      const clampedX = Math.max(halfW + pad, Math.min(Math.max(halfW + pad, hostRect.width - halfW - pad), desiredX));
+      tip.style.left = `${clampedX.toFixed(1)}px`;
     };
     g.addEventListener('pointerenter', show);
     g.addEventListener('click', show);
@@ -357,12 +367,24 @@ export function bindInteractiveChartTooltips(container: HTMLElement | null): voi
   host.addEventListener('pointerleave', hide);
 }
 
+function formatDonutCenter(val: number, mode: 'currency' | 'count' = 'currency'): string {
+  const num = Math.max(0, Number(val || 0));
+  if (mode === 'count') {
+    return num >= 1000 ? `${(num / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}k` : String(Math.round(num));
+  }
+  if (num === 0) return 'Rp 0';
+  if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}M`;
+  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}jt`;
+  if (num >= 1_000) return `${Math.round(num / 1_000)}rb`;
+  return `Rp ${Math.round(num)}`;
+}
+
 /**
- * Render an interactive SVG Donut chart paired with a clean ranked legend (zero external deps).
+ * Render a sleek, precision SVG Donut chart with live spotlight readout and flat hairline rows (zero external deps).
  */
 export function renderDonutBreakdown(
   items: DonutItem[],
-  options: { emptyText?: string; valueFormat?: 'currency' | 'count'; centerLabel?: string } = {}
+  options: { emptyText?: string; valueFormat?: 'currency' | 'count'; centerLabel?: string; centerKicker?: string } = {}
 ): string {
   const valid = Array.isArray(items) ? items.filter((x) => Math.max(0, Number(x.value || 0)) > 0) : [];
   if (valid.length === 0) {
@@ -371,14 +393,20 @@ export function renderDonutBreakdown(
 
   const mode = options.valueFormat || 'currency';
   const total = valid.reduce((s, x) => s + Math.max(0, Number(x.value || 0)), 0);
-  const fmtCompact = (v: number) => (mode === 'count' ? String(Math.round(v)) : formatCompactAxis(v, 'currency'));
+  const maxVal = Math.max(1, ...valid.map((x) => Math.max(0, Number(x.value || 0))));
+  const fmtCompact = (v: number) => formatDonutCenter(v, mode);
   const fmtFull = (v: number) => (mode === 'count' ? `${v}` : formatRupiah(v));
 
-  const size = 156;
-  const stroke = 20;
-  const r = (size - stroke) / 2;
+  const topItem = valid.reduce((best, cur) => (Number(cur.value || 0) > Number(best.value || 0) ? cur : best), valid[0]);
+  const topVal = Math.max(0, Number(topItem.value || 0));
+  const topPct = Math.round((topVal / total) * 100);
+  const topSub = topItem.sublabel || (topItem.count ? `${topItem.count} order` : `${topPct}%`);
+
+  const size = 108;
+  const stroke = 12;
+  const r = (size - 15) / 2;
   const c = 2 * Math.PI * r;
-  const gap = valid.length > 1 ? 3 : 0;
+  const gap = valid.length > 1 ? 2.4 : 0;
 
   let offset = 0;
   const slices = valid
@@ -386,6 +414,7 @@ export function renderDonutBreakdown(
       const val = Math.max(0, Number(item.value || 0));
       const frac = val / total;
       const segLen = Math.max(2, frac * c - gap);
+      const startOffset = offset + gap / 2;
       const pct = Math.round(frac * 100);
       const el = `<circle
         class="studio-donut__slice"
@@ -397,7 +426,7 @@ export function renderDonutBreakdown(
         stroke="${item.color}"
         stroke-width="${stroke}"
         stroke-dasharray="${segLen.toFixed(2)} ${(c - segLen).toFixed(2)}"
-        stroke-dashoffset="${(-offset).toFixed(2)}"
+        stroke-dashoffset="${(-startOffset).toFixed(2)}"
         stroke-linecap="butt"
         transform="rotate(-90 ${size / 2} ${size / 2})"
       ><title>${escapeHtml(`${item.label}: ${fmtFull(val)} (${pct}%)`)}</title></circle>`;
@@ -406,6 +435,7 @@ export function renderDonutBreakdown(
     })
     .join('');
 
+  const defaultCenterKicker = options.centerKicker || (mode === 'count' ? 'TOTAL' : 'TOTAL NET');
   const defaultCenterMain = fmtCompact(total);
   const defaultCenterSub = options.centerLabel || `${valid.length} kanal`;
 
@@ -413,66 +443,97 @@ export function renderDonutBreakdown(
     .map((item, idx) => {
       const val = Math.max(0, Number(item.value || 0));
       const pct = Math.round((val / total) * 100);
+      const relW = Math.max(6, Math.round((val / maxVal) * 100));
+      const detailText = item.sublabel || (item.count ? `${item.count} order` : '');
+      const countText = item.count ? `${item.count} order` : '';
       return `
         <button
           type="button"
           class="studio-donut__row"
           data-donut-idx="${idx}"
           data-donut-label="${escapeHtml(item.label)}"
-          data-donut-value="${escapeHtml(fmtCompact(val))}"
-          data-donut-meta="${escapeHtml(`${pct}%`)}"
+          data-donut-color="${escapeHtml(item.color)}"
+          data-donut-full="${escapeHtml(fmtFull(val))}"
+          data-donut-pct="${pct}%"
+          data-donut-sub="${escapeHtml(detailText || `${pct}% dari total`)}"
+          style="--ch-color:${item.color};"
         >
           <span class="studio-donut__dot" style="background:${item.color};"></span>
-          <span class="studio-donut__name">
-            <strong>${escapeHtml(item.label)}</strong>
-            ${item.sublabel ? `<small>${escapeHtml(item.sublabel)}</small>` : ''}
-          </span>
-          <span class="studio-donut__val">
-            <strong>${escapeHtml(fmtFull(val))}</strong>
-            <small>${pct}%</small>
-          </span>
+          <strong class="studio-donut__label">${escapeHtml(item.label)}</strong>
+          <span class="studio-donut__count">${escapeHtml(countText)}</span>
+          <strong class="studio-donut__amount">${escapeHtml(fmtFull(val))}</strong>
+          <span class="studio-donut__pct">${pct}%</span>
+          <span class="studio-donut__meter" aria-hidden="true"><i style="width:${relW}%;background:${item.color};"></i></span>
         </button>
       `;
     })
     .join('');
 
   return `
-    <div class="studio-donut" data-default-main="${escapeHtml(defaultCenterMain)}" data-default-sub="${escapeHtml(defaultCenterSub)}">
-      <div class="studio-donut__ring">
-        <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${escapeHtml(defaultCenterSub)}">
-          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--rule)" stroke-width="${stroke}" stroke-opacity="0.5" />
-          ${slices}
-        </svg>
-        <div class="studio-donut__center">
-          <strong data-donut-main>${escapeHtml(defaultCenterMain)}</strong>
-          <span data-donut-sub>${escapeHtml(defaultCenterSub)}</span>
+    <div
+      class="studio-donut"
+      data-default-spot-kicker="DOMINAN"
+      data-default-spot-label="${escapeHtml(topItem.label)}"
+      data-default-spot-color="${escapeHtml(topItem.color)}"
+      data-default-spot-val="${escapeHtml(fmtFull(topVal))}"
+      data-default-spot-pct="${topPct}%"
+      data-default-spot-sub="${escapeHtml(topSub)}"
+    >
+      <div class="studio-donut__hero">
+        <div class="studio-donut__ring">
+          <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${escapeHtml(defaultCenterSub)}">
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-alt)" stroke-width="${stroke}" />
+            ${slices}
+          </svg>
+          <div class="studio-donut__center">
+            <em>${escapeHtml(defaultCenterKicker)}</em>
+            <strong>${escapeHtml(defaultCenterMain)}</strong>
+            <span>${escapeHtml(defaultCenterSub)}</span>
+          </div>
+        </div>
+
+        <div class="studio-donut__spot" style="--spot-color:${escapeHtml(topItem.color)};">
+          <span class="studio-donut__spot-kicker"><i data-spot-dot style="background:${escapeHtml(topItem.color)};"></i><em data-spot-kicker>DOMINAN</em></span>
+          <strong class="studio-donut__spot-label" data-spot-label>${escapeHtml(topItem.label)}</strong>
+          <div class="studio-donut__spot-num">
+            <strong data-spot-val>${escapeHtml(fmtFull(topVal))}</strong>
+            <span data-spot-pct>${topPct}%</span>
+          </div>
+          <small class="studio-donut__spot-sub" data-spot-sub>${escapeHtml(topSub)}</small>
         </div>
       </div>
+
       <div class="studio-donut__legend">${legendRows}</div>
     </div>
   `;
 }
 
 /**
- * Bind interactive highlight + center readout updates on any container rendered by renderDonutBreakdown.
+ * Bind interactive highlight + live spotlight readout on any container rendered by renderDonutBreakdown.
  */
 export function bindInteractiveDonut(container: HTMLElement | null): void {
   if (!container) return;
   const root = container.querySelector<HTMLElement>('.studio-donut');
   if (!root) return;
-  const mainEl = root.querySelector<HTMLElement>('[data-donut-main]');
-  const subEl = root.querySelector<HTMLElement>('[data-donut-sub]');
+  const spotKicker = root.querySelector<HTMLElement>('[data-spot-kicker]');
+  const spotDot = root.querySelector<HTMLElement>('[data-spot-dot]');
+  const spotLabel = root.querySelector<HTMLElement>('[data-spot-label]');
+  const spotVal = root.querySelector<HTMLElement>('[data-spot-val]');
+  const spotPct = root.querySelector<HTMLElement>('[data-spot-pct]');
+  const spotSub = root.querySelector<HTMLElement>('[data-spot-sub]');
   const rows = root.querySelectorAll<HTMLElement>('.studio-donut__row');
   const slices = root.querySelectorAll<SVGElement>('.studio-donut__slice');
-  const defMain = root.dataset.defaultMain || '';
-  const defSub = root.dataset.defaultSub || '';
 
   const reset = () => {
     root.classList.remove('has-active');
     rows.forEach((r) => r.classList.remove('is-active'));
     slices.forEach((s) => s.classList.remove('is-active'));
-    if (mainEl) mainEl.textContent = defMain;
-    if (subEl) subEl.textContent = defSub;
+    if (spotKicker) spotKicker.textContent = root.dataset.defaultSpotKicker || 'DOMINAN';
+    if (spotDot) spotDot.style.background = root.dataset.defaultSpotColor || 'var(--accent)';
+    if (spotLabel) spotLabel.textContent = root.dataset.defaultSpotLabel || '';
+    if (spotVal) spotVal.textContent = root.dataset.defaultSpotVal || '';
+    if (spotPct) spotPct.textContent = root.dataset.defaultSpotPct || '';
+    if (spotSub) spotSub.textContent = root.dataset.defaultSpotSub || '';
   };
 
   const activate = (idx: string) => {
@@ -481,8 +542,12 @@ export function bindInteractiveDonut(container: HTMLElement | null): void {
     root.classList.add('has-active');
     rows.forEach((r) => r.classList.toggle('is-active', r.dataset.donutIdx === idx));
     slices.forEach((s) => s.classList.toggle('is-active', s.dataset.donutIdx === idx));
-    if (mainEl) mainEl.textContent = row.dataset.donutValue || defMain;
-    if (subEl) subEl.textContent = `${row.dataset.donutLabel || ''} · ${row.dataset.donutMeta || ''}`.trim();
+    if (spotKicker) spotKicker.textContent = 'KANAL DIPILIH';
+    if (spotDot) spotDot.style.background = row.dataset.donutColor || 'var(--accent)';
+    if (spotLabel) spotLabel.textContent = row.dataset.donutLabel || '';
+    if (spotVal) spotVal.textContent = row.dataset.donutFull || '';
+    if (spotPct) spotPct.textContent = row.dataset.donutPct || '';
+    if (spotSub) spotSub.textContent = row.dataset.donutSub || '';
   };
 
   rows.forEach((r) => {
@@ -495,10 +560,13 @@ export function bindInteractiveDonut(container: HTMLElement | null): void {
     s.addEventListener('click', () => activate(s.dataset.donutIdx || ''));
   });
   root.addEventListener('pointerleave', reset);
+  root.addEventListener('focusout', (e) => {
+    if (!root.contains(e.relatedTarget as Node | null)) reset();
+  });
 }
 
 /**
- * Render a single proportional stacked distribution bar + compact 2x2 legend grid for Checkout Status.
+ * Render a single crisp segmented bar + flat hairline-divided summary strip for Checkout Status.
  */
 export function renderSegmentedStatusBar(
   items: SegmentedStatusItem[],
@@ -526,16 +594,19 @@ export function renderSegmentedStatusBar(
             <i style="background:${x.color};"></i>
             ${escapeHtml(x.label)}
           </span>
-          <span class="studio-seg-stat__val"><strong>${x.value}</strong> · ${pct}%</span>
+          <div class="studio-seg-stat__meta">
+            <strong>${x.value}</strong>
+            <span>${pct}%</span>
+          </div>
         </div>
       `;
     })
     .join('');
 
   return `
-    <div class="space-y-3">
-      <div class="studio-stacked-bar studio-stacked-bar--seg" style="height:12px;">${barSegments}</div>
-      <div class="studio-seg-grid">${legendGrid}</div>
+    <div class="space-y-3.5">
+      <div class="studio-stacked-bar studio-stacked-bar--seg">${barSegments}</div>
+      <div class="studio-seg-grid" data-count="${valid.length}">${legendGrid}</div>
     </div>
   `;
 }
@@ -591,53 +662,286 @@ export function renderHorizontalBreakdown(
 }
 
 export interface EventCompareBarItem {
+  eventId?: number;
   name: string;
+  status?: string;
+  posterUrl?: string;
   net: number;
   fee: number;
   discount: number;
+  sold?: number;
+  capacity?: number;
+  isSelected?: boolean;
 }
 
+const SHARE_PALETTE = ['#d14d91', '#7c3aed', '#0891b2', '#059669', '#d97706', '#ec4899', '#6366f1', '#14b8a6'];
+
 /**
- * Stacked horizontal comparison chart: Net Promotor vs Platform Fee vs Voucher Discount per concert.
+ * Clean, hairline concert revenue leaderboard featuring:
+ * - Single-line aggregate financial summary (no duplicate Total Net box)
+ * - 100% proportional portfolio share ribbon color-matched 1:1 with each row bar
+ * - Flat hairline-divided rows (no nested box clutter, no broken stacked pill gaps)
+ * - Keyboard/pointer synced hover highlight & anchored breakdown popover
  */
 export function renderEventRevenueComparison(
   items: EventCompareBarItem[],
   emptyText = 'Belum ada data omzet konser.'
 ): string {
-  const active = items.filter((x) => x.net > 0 || x.fee > 0 || x.discount > 0);
+  const active = [...items]
+    .filter((x) => x.net > 0 || x.fee > 0 || x.discount > 0)
+    .sort((a, b) => b.net - a.net || (b.fee + b.discount) - (a.fee + a.discount));
+  const inactiveCount = Math.max(0, items.length - active.length);
+
   if (active.length === 0) {
     return `<p class="text-xs text-neutral-500 dark:text-muted-gray py-6 text-center">${escapeHtml(emptyText)}</p>`;
   }
-  const maxGross = Math.max(1, ...active.map((x) => x.net + x.fee + x.discount));
+
+  const rawTotalNet = active.reduce((s, x) => s + Math.max(0, x.net), 0);
+  const totalNet = Math.max(1, rawTotalNet);
+  const totalDisc = active.reduce((s, x) => s + Math.max(0, x.discount), 0);
+  const totalFee = active.reduce((s, x) => s + Math.max(0, x.fee), 0);
+  const totalGross = rawTotalNet + totalDisc;
+  const maxNet = Math.max(1, ...active.map((x) => Math.max(0, x.net)));
+
+  const topActive = active.slice(0, 8);
+  const extraActiveCount = Math.max(0, active.length - topActive.length);
+  const ribbonTotal = Math.max(1, topActive.reduce((s, x) => s + Math.max(0, x.net), 0));
+  const ribbonSegs = topActive
+    .map((ev, idx) => {
+      const pct = (Math.max(0, ev.net) / ribbonTotal) * 100;
+      const shareStr = pct.toFixed(1).replace('.', ',');
+      const color = SHARE_PALETTE[idx % SHARE_PALETTE.length];
+      return `<button
+        type="button"
+        class="ev-cmp-ribbon__seg"
+        data-ribbon-idx="${idx}"
+        ${ev.eventId ? `data-cmp-ev="${ev.eventId}"` : ''}
+        style="width:${pct.toFixed(2)}%;background:${color};"
+        aria-label="${escapeHtml(`${ev.name} — ${shareStr}%`)}"
+        title="${escapeHtml(`#${idx + 1} ${ev.name}: ${formatRupiah(ev.net)} (${shareStr}%)`)}"
+      ></button>`;
+    })
+    .join('');
+
+  const footerParts: string[] = [];
+  if (extraActiveCount > 0) footerParts.push(`+${extraActiveCount} konser aktif lainnya`);
+  if (inactiveCount > 0) {
+    footerParts.push(`+${inactiveCount} konser belum mencatat transaksi lunas (Draft, Menunggu Review, Ditolak, atau Dibatalkan)`);
+  }
 
   return `
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--subtle);">
-        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:2px;background:#d14d91;display:inline-block;"></i>Net Promotor</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:2px;background:#f59e0b;display:inline-block;"></i>Fee Platform</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:9px;height:9px;border-radius:2px;background:#06b6d4;display:inline-block;"></i>Diskon Voucher</span>
+    <div class="ev-cmp-wrap" data-ev-cmp-root>
+      <div class="ev-cmp-meta-strip">
+        <div class="ev-cmp-meta-item">
+          <span>Gross Tiket</span>
+          <strong>${escapeHtml(formatRupiah(totalGross))}</strong>
+        </div>
+        <div class="ev-cmp-meta-item">
+          <span>Diskon Voucher</span>
+          <strong class="${totalDisc > 0 ? 'is-disc' : 'is-zero'}">${totalDisc > 0 ? `−${escapeHtml(formatRupiah(totalDisc))}` : 'Rp 0'}</strong>
+        </div>
+        <div class="ev-cmp-meta-item">
+          <span>Fee (Pembeli)</span>
+          <strong class="${totalFee > 0 ? 'is-fee' : 'is-zero'}">${totalFee > 0 ? `+${escapeHtml(formatRupiah(totalFee))}` : 'Rp 0'}</strong>
+        </div>
       </div>
-      ${active
-        .slice(0, 8)
-        .map((ev) => {
-          const netW = ((ev.net / maxGross) * 100).toFixed(1);
-          const feeW = ((ev.fee / maxGross) * 100).toFixed(1);
-          const discW = ((ev.discount / maxGross) * 100).toFixed(1);
-          return `
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;margin-bottom:4px;">
-                <strong style="color:var(--ink);overflow-wrap:anywhere;">${escapeHtml(ev.name)}</strong>
-                <span style="white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--subtle);">${escapeHtml(formatRupiah(ev.net))}</span>
-              </div>
-              <div class="studio-stacked-bar" style="height:10px;" title="${escapeHtml(`${ev.name} • Net: ${formatRupiah(ev.net)} • Fee: ${formatRupiah(ev.fee)} • Diskon: ${formatRupiah(ev.discount)}`)}">
-                ${ev.net > 0 ? `<i style="width:${netW}%;background:#d14d91;"></i>` : ''}
-                ${ev.fee > 0 ? `<i style="width:${feeW}%;background:#f59e0b;"></i>` : ''}
-                ${ev.discount > 0 ? `<i style="width:${discW}%;background:#06b6d4;"></i>` : ''}
-              </div>
-            </div>
-          `;
-        })
-        .join('')}
+
+      <div class="ev-cmp-ribbon-box">
+        <div class="ev-cmp-ribbon-head">
+          <span>Distribusi porsi net · ${active.length} konser</span>
+          <span class="ev-cmp-ribbon-hint" data-ribbon-readout>Hover segmen atau baris untuk rincian</span>
+        </div>
+        <div class="ev-cmp-ribbon" role="group" aria-label="Distribusi porsi omzet bersih per konser">${ribbonSegs}</div>
+      </div>
+
+      <div class="ev-cmp-stage">
+        <div class="ev-cmp-popover" data-ev-cmp-tip hidden></div>
+        <div class="ev-cmp-cols-head" aria-hidden="true">
+          <span>Konser</span>
+          <span>Kontribusi Net</span>
+          <span class="is-right">Net Promotor</span>
+          <span class="is-right">Porsi</span>
+        </div>
+        <div class="ev-cmp-list">
+          ${topActive
+            .map((ev, idx) => {
+              const netVal = Math.max(0, ev.net);
+              const discVal = Math.max(0, ev.discount);
+              const feeVal = Math.max(0, ev.fee);
+              const grossVal = netVal + discVal;
+              const sold = Math.max(0, Number(ev.sold || 0));
+              const cap = Math.max(0, Number(ev.capacity || 0));
+              const occPct = cap > 0 ? Math.min(100, Math.round((sold / cap) * 100)) : 0;
+              const avgPerTicket = sold > 0 ? Math.round(netVal / sold) : 0;
+
+              const barW = netVal > 0 ? Math.max(1.5, (netVal / maxNet) * 100) : 0;
+              const shareNum = (netVal / totalNet) * 100;
+              const sharePct = shareNum.toFixed(1).replace('.', ',');
+              const seriesColor = SHARE_PALETTE[idx % SHARE_PALETTE.length];
+
+              const initials = String(ev.name || 'EV')
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0] || '')
+                .join('')
+                .toUpperCase();
+              const posterHtml = ev.posterUrl
+                ? `<img src="${escapeHtml(ev.posterUrl)}" alt="${escapeHtml(ev.name)}" loading="lazy" onerror="this.remove()" />`
+                : '';
+
+              const isTop = idx === 0;
+              const clickableAttr = ev.eventId
+                ? `data-cmp-ev="${ev.eventId}" role="button" tabindex="0" aria-pressed="${ev.isSelected ? 'true' : 'false'}"`
+                : '';
+              const cls = `ev-cmp-row${ev.eventId ? ' is-clickable' : ''}${ev.isSelected ? ' is-selected' : ''}`;
+              const quotaText = cap > 0 ? `${sold}/${cap} terjual (${occPct}%)` : sold > 0 ? `${sold} terjual` : '';
+              const subMetaParts = [
+                grossVal > 0 ? `Gross ${formatRupiah(grossVal)}` : '',
+                discVal > 0 ? `Disk −${formatRupiah(discVal)}` : '',
+                feeVal > 0 ? `Fee +${formatRupiah(feeVal)}` : '',
+              ].filter(Boolean);
+
+              return `
+                <div
+                  class="${cls}"
+                  data-row-idx="${idx}"
+                  style="--series-color:${seriesColor};"
+                  data-tip-name="${escapeHtml(ev.name)}"
+                  data-tip-rank="#${idx + 1}"
+                  data-tip-color="${seriesColor}"
+                  data-tip-gross="${escapeHtml(formatRupiah(grossVal))}"
+                  data-tip-disc="${escapeHtml(discVal > 0 ? `−${formatRupiah(discVal)}` : 'Rp 0')}"
+                  data-tip-net="${escapeHtml(formatRupiah(netVal))}"
+                  data-tip-fee="${escapeHtml(feeVal > 0 ? `+${formatRupiah(feeVal)}` : 'Rp 0')}"
+                  data-tip-avg="${escapeHtml(avgPerTicket > 0 ? formatRupiah(avgPerTicket) : '—')}"
+                  data-tip-quota="${escapeHtml(quotaText || '—')}"
+                  data-tip-share="${sharePct}%"
+                  ${clickableAttr}
+                >
+                  <div class="ev-cmp-label">
+                    <span class="ev-cmp-rank${isTop ? ' is-top' : ''}">${idx + 1}</span>
+                    <div class="ev-cmp-poster">
+                      <span>${escapeHtml(initials)}</span>
+                      ${posterHtml}
+                    </div>
+                    <div class="ev-cmp-name-box">
+                      <strong title="${escapeHtml(ev.name)}">${escapeHtml(ev.name)}</strong>
+                      <small>${escapeHtml([ev.status || '', quotaText].filter(Boolean).join(' · '))}</small>
+                    </div>
+                  </div>
+
+                  <div class="ev-cmp-bar-col">
+                    <div class="ev-cmp-track" style="--bar-delay:${idx * 45}ms;">
+                      ${barW > 0 ? `<i class="ev-cmp-seg" style="width:${barW.toFixed(2)}%;background:${seriesColor};"></i>` : ''}
+                    </div>
+                    ${subMetaParts.length > 0 ? `<div class="ev-cmp-bar-meta">${escapeHtml(subMetaParts.join(' · '))}</div>` : ''}
+                  </div>
+
+                  <div class="ev-cmp-val">
+                    <strong>${escapeHtml(formatRupiah(netVal))}</strong>
+                  </div>
+
+                  <div class="ev-cmp-share">
+                    <i style="background:${seriesColor};" aria-hidden="true"></i>
+                    <span>${sharePct}%</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      ${
+        footerParts.length > 0
+          ? `<div class="ev-cmp-foot">
+              <span>${escapeHtml(footerParts.join(' · '))}.</span>
+              <button type="button" class="ev-cmp-foot-btn" data-show-all-recon>Lihat semua di rekonsiliasi ↓</button>
+            </div>`
+          : ''
+      }
     </div>
   `;
+}
+
+/**
+ * Bind synced hover/focus highlight between portfolio share ribbon and leaderboard rows,
+ * plus crisp floating financial breakdown popover (zero dependencies).
+ */
+export function bindInteractiveEventComparison(container: HTMLElement | null): void {
+  if (!container) return;
+  const root = container.querySelector<HTMLElement>('[data-ev-cmp-root]');
+  if (!root) return;
+
+  const readout = root.querySelector<HTMLElement>('[data-ribbon-readout]');
+  const defaultReadout = readout?.textContent || '';
+  const popover = root.querySelector<HTMLElement>('[data-ev-cmp-tip]');
+  const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-row-idx]'));
+  const segs = Array.from(root.querySelectorAll<HTMLElement>('[data-ribbon-idx]'));
+
+  const reset = () => {
+    root.classList.remove('has-focus');
+    rows.forEach((r) => r.classList.remove('is-hovered'));
+    segs.forEach((s) => s.classList.remove('is-hovered'));
+    if (readout) {
+      readout.textContent = defaultReadout;
+      readout.classList.remove('is-active');
+    }
+    if (popover) popover.hidden = true;
+  };
+
+  const activate = (idx: string, showPopover: boolean) => {
+    const row = rows.find((r) => r.dataset.rowIdx === idx);
+    if (!row) return;
+    root.classList.add('has-focus');
+    rows.forEach((r) => r.classList.toggle('is-hovered', r.dataset.rowIdx === idx));
+    segs.forEach((s) => s.classList.toggle('is-hovered', s.dataset.ribbonIdx === idx));
+    if (readout) {
+      readout.textContent = `${row.dataset.tipRank || ''} ${row.dataset.tipName || ''} · ${row.dataset.tipShare || ''} (${row.dataset.tipNet || ''})`;
+      readout.classList.add('is-active');
+    }
+    if (popover && showPopover) {
+      const swatch = row.dataset.tipColor || '#d14d91';
+      popover.innerHTML = `
+        <div class="ev-cmp-pop__head">
+          <strong><i style="background:${escapeHtml(swatch)};"></i>${escapeHtml(row.dataset.tipRank || '')} ${escapeHtml(row.dataset.tipName || '')}</strong>
+          <span>${escapeHtml(row.dataset.tipShare || '')} porsi</span>
+        </div>
+        <div class="ev-cmp-pop__grid">
+          <div><span>Gross Tiket</span><strong>${escapeHtml(row.dataset.tipGross || '—')}</strong></div>
+          <div><span>Diskon Voucher</span><strong class="is-disc">${escapeHtml(row.dataset.tipDisc || 'Rp 0')}</strong></div>
+          <div><span>Net Promotor</span><strong class="is-net">${escapeHtml(row.dataset.tipNet || '—')}</strong></div>
+          <div><span>Fee (Pembeli)</span><strong class="is-fee">${escapeHtml(row.dataset.tipFee || 'Rp 0')}</strong></div>
+          <div><span>Tiket Terjual</span><strong>${escapeHtml(row.dataset.tipQuota || '—')}</strong></div>
+          <div><span>Rata-rata / Tiket</span><strong>${escapeHtml(row.dataset.tipAvg || '—')}</strong></div>
+        </div>
+      `;
+      popover.hidden = false;
+      const stageRect = popover.parentElement?.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      if (stageRect) {
+        const popH = popover.offsetHeight || 116;
+        const relTop = rowRect.top - stageRect.top;
+        const preferAbove = relTop > popH + 10;
+        popover.style.top = preferAbove ? `${relTop - popH - 6}px` : `${relTop + rowRect.height + 6}px`;
+      }
+    } else if (popover) {
+      popover.hidden = true;
+    }
+  };
+
+  rows.forEach((r) => {
+    const idx = r.dataset.rowIdx || '';
+    r.addEventListener('pointerenter', () => activate(idx, true));
+    r.addEventListener('focus', () => activate(idx, true));
+  });
+  segs.forEach((s) => {
+    const idx = s.dataset.ribbonIdx || '';
+    s.addEventListener('pointerenter', () => activate(idx, false));
+    s.addEventListener('focus', () => activate(idx, false));
+  });
+  root.addEventListener('pointerleave', reset);
+  root.addEventListener('focusout', (e) => {
+    if (!root.contains(e.relatedTarget as Node | null)) reset();
+  });
 }
