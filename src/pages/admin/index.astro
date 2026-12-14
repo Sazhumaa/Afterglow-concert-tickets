@@ -714,12 +714,28 @@ const adminNavGroups = [
         <p id="adm-reason-desc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1"></p>
       </div>
       <form id="adm-reason-form" class="space-y-4">
-        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="250" required data-i18n-placeholder="adminPage.reasonModal.placeholder" placeholder="Masukkan alasan resmi minimal 5 karakter..." class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
+        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="200" required data-i18n-placeholder="adminPage.reasonModal.placeholder" placeholder="Masukkan alasan resmi minimal 5 karakter..." class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
+        <p id="adm-reason-char-hint" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray text-right">0 / 200</p>
         <div class="flex gap-3">
           <button type="button" id="adm-reason-cancel" data-i18n="adminPage.reasonModal.cancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal</button>
           <button type="submit" id="adm-reason-confirm" data-i18n="adminPage.reasonModal.confirm" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white">Konfirmasi</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ADMIN EVENT INSPECTION MODAL (Full Moderation Preview) -->
+  <div id="admin-event-inspect-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/65 dark:bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-neutral-200 dark:border-white/10 shrink-0">
+        <div class="min-w-0">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta block">Inspeksi Moderasi Event</span>
+          <h3 id="adm-inspect-title" class="text-lg font-bold text-neutral-950 dark:text-soft-white truncate">Memuat detail event...</h3>
+        </div>
+        <button type="button" id="adm-inspect-close" aria-label="Tutup" class="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white hover:bg-neutral-200 dark:hover:bg-white/20 flex items-center justify-center font-bold shrink-0">×</button>
+      </div>
+      <div id="adm-inspect-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs"></div>
+      <div id="adm-inspect-footer" class="px-6 py-4 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-end gap-2 shrink-0 bg-neutral-50/70 dark:bg-void-black/40"></div>
     </div>
   </div>
 </RootLayout>
@@ -812,10 +828,22 @@ const adminNavGroups = [
       }, 5000);
     }
 
-    function openReasonPrompt(title: string, desc: string, onConfirm: (reason: string) => Promise<void>) {
+    const reasonCharHint = document.getElementById('adm-reason-char-hint');
+    function syncReasonCount() {
+      if (reasonCharHint && reasonInput) {
+        reasonCharHint.textContent = `${reasonInput.value.length} / ${reasonInput.maxLength || 200}`;
+      }
+    }
+    reasonInput?.addEventListener('input', syncReasonCount);
+
+    function openReasonPrompt(title: string, desc: string, onConfirm: (reason: string) => Promise<void>, maxLen = 200) {
       if (reasonTitle) reasonTitle.textContent = title;
       if (reasonDesc) reasonDesc.textContent = desc;
-      if (reasonInput) reasonInput.value = '';
+      if (reasonInput) {
+        reasonInput.maxLength = maxLen;
+        reasonInput.value = '';
+      }
+      syncReasonCount();
       pendingReasonHandler = onConfirm;
       reasonModal?.classList.remove('hidden');
       reasonModal?.classList.add('flex');
@@ -1151,7 +1179,7 @@ const adminNavGroups = [
                 <button type="button" data-org-detail="${o.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">
                   ${escapeHtml(translate('adminPage.orgs.viewDetail'))}
                 </button>
-                ${o.verification_status !== 'verified' ? `
+                ${o.verification_status === 'pending' ? `
                   <button type="button" data-org-approve="${o.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                     ${escapeHtml(translate('adminPage.orgs.approve'))}
                   </button>
@@ -1239,7 +1267,8 @@ const adminNavGroups = [
             } catch (err: any) {
               showToast(localizeApiError(err?.message, 'adminPage.orgs.rejectError'), true);
             }
-          }
+          },
+          100
         );
       }
     });
@@ -1252,9 +1281,10 @@ const adminNavGroups = [
         listEl,
         list,
         (ev, spanClass) => {
-          const canApprove = ev.status === 'pending' || ev.status === 'draft';
+          const canApprove = ev.status === 'pending';
           const canSettle = ev.status === 'selesai' && !ev.escrow_settled_at;
           const canCancel = ev.status === 'published' || ev.status === 'ongoing';
+          const isPublicStatus = ['published', 'ongoing', 'selesai', 'dibatalkan'].includes(ev.status);
 
           return `
             <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
@@ -1273,7 +1303,8 @@ const adminNavGroups = [
                 </div>
               </div>
               <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
-                <a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">${escapeHtml(translate('adminPage.events.preview'))}</a>
+                <button type="button" data-ev-inspect="${ev.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">Inspeksi Detail</button>
+                ${isPublicStatus ? `<a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/15 text-neutral-700 dark:text-soft-white hover:border-electric-magenta text-xs font-semibold transition-colors">${escapeHtml(translate('adminPage.events.preview'))}</a>` : ''}
                 ${canApprove ? `
                   <button type="button" data-ev-publish="${ev.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.publish'))}</button>
                   <button type="button" data-ev-reject="${ev.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.reject'))}</button>
@@ -1305,9 +1336,166 @@ const adminNavGroups = [
       }
     }
 
+    const inspectModal = document.getElementById('admin-event-inspect-modal');
+    const inspectTitle = document.getElementById('adm-inspect-title');
+    const inspectBody = document.getElementById('adm-inspect-body');
+    const inspectFooter = document.getElementById('adm-inspect-footer');
+    const inspectClose = document.getElementById('adm-inspect-close');
+
+    function closeEventInspect() {
+      inspectModal?.classList.add('hidden');
+      inspectModal?.classList.remove('flex');
+    }
+    inspectClose?.addEventListener('click', closeEventInspect);
+    inspectModal?.addEventListener('click', (e) => {
+      if (e.target === inspectModal) closeEventInspect();
+    });
+
+    function toArraySafe(val: any): any[] {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    async function openEventInspectModal(eventId: number) {
+      if (!inspectModal || !inspectTitle || !inspectBody || !inspectFooter) return;
+      inspectModal.classList.remove('hidden');
+      inspectModal.classList.add('flex');
+      inspectTitle.textContent = `Event #${eventId}`;
+      inspectBody.innerHTML = `<p class="font-mono text-xs text-neutral-500 dark:text-muted-gray">Memuat data lengkap event dari server...</p>`;
+      inspectFooter.innerHTML = '';
+
+      try {
+        const d = await api.get<any>(`/events/${eventId}`);
+        inspectTitle.textContent = `#${d.id} — ${d.nama_event}`;
+        const cats = Array.isArray(d.categories) ? d.categories : [];
+        const lineup = toArraySafe(d.lineup);
+        const rundown = toArraySafe(d.rundown);
+        const facilities = toArraySafe(d.facilities);
+        const rules = toArraySafe(d.rules);
+
+        inspectBody.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <img src="${escapeHtml(resolveAssetUrl(d.poster_url))}" alt="${escapeHtml(d.nama_event)}" class="w-full aspect-[4/3] object-cover rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-void-black" />
+            <div class="md:col-span-2 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-electric-magenta/15 text-electric-magenta">${escapeHtml(fmtAdminStatus(d.status))}</span>
+                <span class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(d.organization_name || `Org #${d.organizer_id}`)}</span>
+                ${d.is_paused ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">PAUSED</span>` : ''}
+              </div>
+              <p class="text-sm font-semibold text-neutral-950 dark:text-soft-white">${escapeHtml(d.artis || '-')}</p>
+              <p class="text-neutral-600 dark:text-muted-gray leading-relaxed">${escapeHtml(d.deskripsi || 'Tidak ada deskripsi.')}</p>
+              <div class="grid grid-cols-2 gap-2 pt-2 font-mono text-[11px]">
+                <div><span class="text-neutral-500 dark:text-muted-gray block">Jadwal</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(formatDateIndo(d.tanggal_mulai))}</strong></div>
+                <div><span class="text-neutral-500 dark:text-muted-gray block">Genre / Kota</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(d.genre || '-')} • ${escapeHtml(d.kota || '-')}</strong></div>
+                <div><span class="text-neutral-500 dark:text-muted-gray block">Kapasitas Venue</span><strong class="text-neutral-900 dark:text-soft-white">${Number(d.kapasitas_venue || 0).toLocaleString('id-ID')}</strong></div>
+                <div><span class="text-neutral-500 dark:text-muted-gray block">Preset Peta / Koordinat</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(d.venue_layout_preset || '-')} (${d.lat ?? '-'}, ${d.lng ?? '-'})</strong></div>
+              </div>
+              <p class="font-mono text-[11px] text-neutral-600 dark:text-muted-gray">${escapeHtml(d.alamat || '-')}</p>
+              ${d.rejection_reason ? `<div class="p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300"><strong>Catatan Penolakan / Pembatalan:</strong> ${escapeHtml(d.rejection_reason)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-electric-magenta">Kategori Tiket (${cats.length})</h4>
+            ${cats.length === 0 ? `<p class="text-red-600 dark:text-red-300 font-mono">Belum ada kategori tiket — event tidak bisa dipublikasikan sebelum memiliki minimal 1 kategori.</p>` : `
+              <div class="overflow-x-auto rounded-xl border border-neutral-200 dark:border-white/10">
+                <table class="w-full text-left font-mono text-[11px]">
+                  <thead class="bg-neutral-50 dark:bg-white/5 text-neutral-500 dark:text-muted-gray">
+                    <tr><th class="p-2.5">Kategori</th><th class="p-2.5">Harga</th><th class="p-2.5">Terjual / Hold / Total</th><th class="p-2.5">Zona</th><th class="p-2.5">Status Window</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-neutral-200 dark:divide-white/5">
+                    ${cats.map((c: any) => `
+                      <tr>
+                        <td class="p-2.5 font-semibold text-neutral-900 dark:text-soft-white">${escapeHtml(c.nama_kategori)}</td>
+                        <td class="p-2.5">${escapeHtml(formatRupiah(c.harga))}</td>
+                        <td class="p-2.5">${Number(c.kuota_terjual || 0)} / ${Number(c.kuota_hold || 0)} / ${Number(c.kuota_total || 0)}</td>
+                        <td class="p-2.5">${escapeHtml(c.zone_code || '-')}</td>
+                        <td class="p-2.5 uppercase">${escapeHtml(c.sale_state || 'on_sale')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1.5">
+              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Lineup (${lineup.length})</h4>
+              ${lineup.length ? lineup.map((l: any) => `<p class="text-neutral-800 dark:text-soft-white"><strong>${escapeHtml(l.name || l)}</strong> ${l.role ? `• ${escapeHtml(l.role)}` : ''} ${l.time ? `<span class="text-neutral-500">(${escapeHtml(l.time)})</span>` : ''}</p>`).join('') : `<p class="text-neutral-500">Belum diisi.</p>`}
+            </div>
+            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1.5">
+              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Rundown (${rundown.length})</h4>
+              ${rundown.length ? rundown.map((r: any) => `<p class="text-neutral-800 dark:text-soft-white"><span class="font-mono text-electric-magenta">${escapeHtml(r.time || '-')}</span> — <strong>${escapeHtml(r.title || '-')}</strong></p>`).join('') : `<p class="text-neutral-500">Belum diisi.</p>`}
+            </div>
+            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1">
+              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Fasilitas (${facilities.length})</h4>
+              <p class="text-neutral-700 dark:text-muted-gray">${facilities.length ? facilities.map((f: any) => escapeHtml(String(f))).join(' • ') : 'Belum diisi.'}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1">
+              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Aturan (${rules.length})</h4>
+              ${rules.length ? `<ul class="list-disc pl-4 space-y-0.5 text-neutral-700 dark:text-muted-gray">${rules.map((r: any) => `<li>${escapeHtml(String(r))}</li>`).join('')}</ul>` : `<p class="text-neutral-500">Belum diisi.</p>`}
+            </div>
+          </div>
+        `;
+
+        const canApprove = d.status === 'pending';
+        inspectFooter.innerHTML = `
+          <button type="button" id="adm-inspect-close-footer" class="px-4 py-2 rounded-xl bg-neutral-200 dark:bg-white/10 text-neutral-800 dark:text-soft-white text-xs font-semibold">Tutup</button>
+          ${canApprove ? `
+            <button type="button" id="adm-inspect-reject" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Tolak Event</button>
+            <button type="button" id="adm-inspect-publish" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold" ${cats.length === 0 ? 'disabled title="Event belum memiliki kategori tiket"' : ''}>Setujui & Tayangkan</button>
+          ` : ''}
+        `;
+        document.getElementById('adm-inspect-close-footer')?.addEventListener('click', closeEventInspect);
+        document.getElementById('adm-inspect-publish')?.addEventListener('click', async () => {
+          try {
+            await api.patch(`/update/verification-event/${d.id}`, { status: 'published' });
+            showToast(translate('adminPage.events.publishedToast', { id: d.id }));
+            closeEventInspect();
+            await loadEvents();
+          } catch (err: any) {
+            showToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
+          }
+        });
+        document.getElementById('adm-inspect-reject')?.addEventListener('click', () => {
+          openReasonPrompt(
+            translate('adminPage.events.rejectPromptTitle', { id: d.id }),
+            translate('adminPage.events.rejectPromptDesc'),
+            async (reason) => {
+              try {
+                await api.patch(`/update/verification-event/${d.id}`, { status: 'rejected', rejection_reason: reason });
+                showToast(translate('adminPage.events.rejectedToast', { id: d.id }));
+                closeEventInspect();
+                await loadEvents();
+              } catch (err: any) {
+                showToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
+              }
+            },
+            200
+          );
+        });
+      } catch (err: any) {
+        inspectBody.innerHTML = `<div class="p-4 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 font-mono">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</div>`;
+      }
+    }
+
     evFilter?.addEventListener('change', loadEvents);
     document.getElementById('adm-events-list')?.addEventListener('click', async (e) => {
       const target = e.target as HTMLElement;
+      const inspectBtn = target.closest('[data-ev-inspect]') as HTMLButtonElement | null;
+      if (inspectBtn) {
+        await openEventInspectModal(Number(inspectBtn.dataset.evInspect));
+        return;
+      }
       const pubBtn = target.closest('[data-ev-publish]') as HTMLButtonElement | null;
       if (pubBtn) {
         const id = Number(pubBtn.dataset.evPublish);

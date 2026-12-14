@@ -499,12 +499,20 @@ import Footer from '../../components/landing/Footer.astro';
     }
   }
 
+  let sharedAudioCtx: AudioContext | null = null;
+
   function playBeep(success: boolean) {
     if (!isAudioEnabled()) return;
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        void sharedAudioCtx.resume().catch(() => {});
+      }
+      const ctx = sharedAudioCtx;
       const t0 = ctx.currentTime;
       const playTone = (freq: number, type: OscillatorType, start: number, dur: number) => {
         const osc = ctx.createOscillator();
@@ -879,8 +887,12 @@ import Footer from '../../components/landing/Footer.astro';
             ? 'scannerPage.offlineNotFound'
             : outcome.reason === 'already_used'
             ? 'scannerPage.offlineDoubleScan'
+            : outcome.reason === 'cancelled'
+            ? 'scannerPage.invalidFallback'
             : 'scannerPage.offlineInvalidToken';
-        const desc = translate(reasonKey as any, { id: evId });
+        const desc = outcome.reason === 'cancelled'
+          ? 'Tiket dibatalkan atau sudah di-refund dan tidak berlaku untuk masuk.'
+          : translate(reasonKey as any, { id: evId });
         showScanResult(false, {
           title:
             outcome.reason === 'already_used'
@@ -952,7 +964,7 @@ import Footer from '../../components/landing/Footer.astro';
         if (submitBtn) submitBtn.disabled = false;
         codeInput.value = '';
         if (secretInput && parsed.secret) secretInput.value = '';
-        codeInput.focus();
+        if (!isScanning) codeInput.focus();
       }
     }
 
@@ -1554,18 +1566,40 @@ import Footer from '../../components/landing/Footer.astro';
             scanned_at_client,
           })),
         });
-        await saveOfflineQueue(evId, []);
+        const resultsList: any[] = Array.isArray(res.results) ? res.results : [];
+        const syncedCodes = new Set(
+          resultsList
+            .filter((r) => ['synced_valid', 'already_used'].includes(String(r?.outcome || '').toLowerCase()))
+            .map((r) => String(r?.ticket_code || '').toUpperCase())
+        );
+        const failedResults = resultsList.filter(
+          (r) => !['synced_valid', 'already_used'].includes(String(r?.outcome || '').toLowerCase())
+        );
+        const remainingQueue =
+          resultsList.length > 0
+            ? queue.filter((q) => !syncedCodes.has(String(q.ticket_code || '').toUpperCase()))
+            : [];
+        await saveOfflineQueue(evId, remainingQueue);
         await refreshOfflineHud();
         loadAttendance();
         if (offlineFeedback) {
-          offlineFeedback.textContent = translate('scannerPage.offlineSyncedSummary', {
+          const summary = translate('scannerPage.offlineSyncedSummary', {
             synced: res.synced_count || 0,
             dup: res.duplicate_count || 0,
             rej: res.rejected_count || 0,
           });
+          const failNote =
+            failedResults.length > 0
+              ? ` • ${failedResults.length} perlu dicek (${failedResults.slice(0, 3).map((r) => `${r.ticket_code}: ${r.message || r.outcome}`).join(', ')})`
+              : '';
+          offlineFeedback.textContent = summary + failNote;
           offlineFeedback.classList.remove('hidden');
         }
-      } catch {
+      } catch (err: any) {
+        if (offlineFeedback) {
+          offlineFeedback.textContent = localizeApiError(err?.message, 'scannerPage.invalidFallback');
+          offlineFeedback.classList.remove('hidden');
+        }
       } finally {
         if (syncBtn) {
           syncBtn.disabled = false;

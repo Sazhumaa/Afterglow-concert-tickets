@@ -39,7 +39,7 @@ const isCategoryBuyable = (c: any) =>
   Number(c.kuota_tersedia || 0) > 0 && c.sale_state !== 'upcoming' && c.sale_state !== 'ended';
 const firstAvailableIdx = categories.findIndex(isCategoryBuyable);
 const mappedCategories = categories.map((cat, idx) => {
-  const saleState = cat.sale_state || 'active';
+  const saleState = cat.sale_state || 'on_sale';
   const isUpcoming = saleState === 'upcoming';
   const isEnded = saleState === 'ended';
   const isCatSoldOut = Boolean(!cat.kuota_tersedia || Number(cat.kuota_tersedia) <= 0);
@@ -60,6 +60,9 @@ const mapsUrl = event ? getGoogleMapsUrl(event.alamat, event.lat, event.lng) : '
 const calendarUrl = event ? getGoogleCalendarUrl(event) : '#';
 const isSoldOut = Boolean(event && (event.is_sold_out || Number(event.available_quota) <= 0));
 const isPaused = Boolean(event?.is_paused);
+const isClosedEvent = Boolean(event && ['dibatalkan', 'selesai', 'draft', 'pending', 'rejected'].includes(event.status));
+const isAllEnded = Boolean(mappedCategories.length > 0 && mappedCategories.every((c) => c.isEnded));
+const isCheckoutBlocked = isSoldOut || isPaused || isClosedEvent || isAllEnded || mappedCategories.length === 0;
 const occupancyPct = event ? Math.min(100, Math.max(0, Number(event.occupancy_percent ?? 0))) : 0;
 const venueCapacity = event ? Number(event.kapasitas_venue ?? event.total_quota ?? 0) : 0;
 const hasCoords = Boolean(
@@ -151,7 +154,15 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             </nav>
 
             <div class="flex items-center gap-2.5">
-              {isSoldOut ? (
+              {event.status === 'dibatalkan' ? (
+                <span class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-red-600 text-white border border-red-400">
+                  DIBATALKAN
+                </span>
+              ) : event.status === 'selesai' || isAllEnded ? (
+                <span class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-700 text-soft-white border border-white/15">
+                  PENJUALAN SELESAI
+                </span>
+              ) : isSoldOut ? (
                 <span data-i18n="eventDetail.statusSoldOut" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
                   HABIS TERJUAL
                 </span>
@@ -604,7 +615,20 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           </span>
         </div>
 
-        {isPaused && (
+        {(isClosedEvent || isAllEnded) && (
+          <div class="mb-6 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35">
+            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-red-700 dark:text-red-300 block mb-1">
+              {event.status === 'dibatalkan' ? 'KONSER DIBATALKAN' : event.status === 'selesai' ? 'KONSER TELAH SELESAI' : isAllEnded ? 'SELURUH PERIODE PENJUALAN DITUTUP' : 'PENJUALAN BELUM DIBUKA'}
+            </span>
+            <p class="text-xs text-red-800 dark:text-red-200 leading-relaxed">
+              {event.status === 'dibatalkan'
+                ? (event.rejection_reason || 'Konser ini dibatalkan secara resmi. Pemesanan baru dinonaktifkan.')
+                : 'Penjualan tiket untuk konser ini sudah tidak menerima pemesanan baru.'}
+            </p>
+          </div>
+        )}
+
+        {isPaused && !isClosedEvent && (
           <div class="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
             <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
               PENJUALAN TIKET DIJEDA SEMENTARA
@@ -622,7 +646,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
             <div class="space-y-4" id="ticket-categories-list">
               {mappedCategories.map((cat) => {
-                const initialQty = cat.isDefaultSelected && !isPaused ? 1 : 0;
+                const initialQty = cat.isDefaultSelected && !isCheckoutBlocked ? 1 : 0;
                 const maxAllowed = Math.max(0, Math.min(cat.maxLimit, Number(cat.kuota_tersedia || 0)));
                 return (
                   <div
@@ -872,10 +896,18 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 id="checkout-trigger-btn"
                 type="button"
                 class="w-full py-4 px-8 rounded-2xl bg-electric-magenta text-white font-bold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-3 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
-                disabled={isSoldOut || isPaused || mappedCategories.length === 0}
+                disabled={isCheckoutBlocked}
               >
-                <span class="btn-text" data-i18n={isPaused ? 'eventDetail.ctaPaused' : 'eventDetail.ctaWar'}>
-                  {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'LANJUTKAN CHECKOUT'}
+                <span class="btn-text" data-i18n={isPaused && !isClosedEvent ? 'eventDetail.ctaPaused' : !isCheckoutBlocked ? 'eventDetail.ctaWar' : undefined}>
+                  {event.status === 'dibatalkan'
+                    ? 'KONSER DIBATALKAN'
+                    : event.status === 'selesai' || isAllEnded
+                    ? 'PENJUALAN BERAKHIR'
+                    : isPaused
+                    ? 'PENJUALAN DIJEDA SEMENTARA'
+                    : isSoldOut
+                    ? 'TIKET HABIS'
+                    : 'LANJUTKAN CHECKOUT'}
                 </span>
                 <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -1673,7 +1705,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       document.querySelectorAll<HTMLElement>('.category-card').forEach((card) => {
         const startRaw = card.dataset.salesStart || '';
         const endRaw = card.dataset.salesEnd || '';
-        const state = card.dataset.saleState || 'active';
+        const state = card.dataset.saleState || 'on_sale';
         const avail = Number(card.dataset.catAvailable || 0);
         const startMs = startRaw ? Date.parse(startRaw) : NaN;
         const endMs = endRaw ? Date.parse(endRaw) : NaN;
@@ -1686,7 +1718,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             if (clock) clock.textContent = formatPresaleCountdown(diff);
           } else {
             const hasEnded = !Number.isNaN(endMs) && now >= endMs;
-            card.dataset.saleState = hasEnded ? 'ended' : 'active';
+            card.dataset.saleState = hasEnded ? 'ended' : 'on_sale';
             if (banner) {
               if (hasEnded) {
                 banner.classList.add('hidden');
@@ -1711,7 +1743,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
               card.classList.add('border-neutral-200', 'dark:border-white/10');
             }
           }
-        } else if (state === 'active' && !Number.isNaN(endMs) && now >= endMs) {
+        } else if ((state === 'on_sale' || state === 'active') && !Number.isNaN(endMs) && now >= endMs) {
           card.dataset.saleState = 'ended';
           if (Number(card.dataset.catQty || 0) > 0) {
             card.dataset.catQty = '0';

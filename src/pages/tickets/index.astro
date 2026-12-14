@@ -620,7 +620,7 @@ import Footer from '../../components/landing/Footer.astro';
       const filtered = allTickets.filter((t) => {
         if (currentFilter === 'active') return t.status === 'active';
         if (currentFilter === 'used') return t.status === 'used';
-        return t.status === 'cancelled';
+        return t.status === 'cancelled' || t.status === 'refunded';
       });
 
       if (filtered.length === 0) {
@@ -648,11 +648,14 @@ import Footer from '../../components/landing/Footer.astro';
         .map((ticket) => {
           const isActive = ticket.status === 'active';
           const isUsed = ticket.status === 'used';
+          const isRefunded = ticket.status === 'refunded';
 
           const statusBadge = isActive
             ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40">${escapeHtml(translate('ticketsWallet.cardActive'))}</span>`
             : isUsed
             ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15">${escapeHtml(translate('ticketsWallet.cardUsed'))}</span>`
+            : isRefunded
+            ? `<a href="/account?tab=refunds" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 hover:underline">REFUNDED →</a>`
             : `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30">${escapeHtml(translate('ticketsWallet.cardCancelled'))}</span>`;
 
           const mapsUrl = getGoogleMapsUrl(ticket.alamat || '', ticket.lat, ticket.lng);
@@ -867,6 +870,13 @@ import Footer from '../../components/landing/Footer.astro';
           acceptBtn.disabled = false;
           acceptBtn.textContent = translate('ticketsWallet.transferAcceptBtn');
           if (errorMsg) errorMsg.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
+          let inlineErr = transfersInboxPanel?.querySelector('.transfer-inline-err') as HTMLElement | null;
+          if (!inlineErr && transfersInboxPanel) {
+            inlineErr = document.createElement('p');
+            inlineErr.className = 'transfer-inline-err p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300';
+            transfersInboxPanel.prepend(inlineErr);
+          }
+          if (inlineErr) inlineErr.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
         }
         return;
       }
@@ -879,8 +889,15 @@ import Footer from '../../components/landing/Footer.astro';
         try {
           await api.post(`/tickets/transfers/${id}/cancel`, {});
           await loadTickets();
-        } catch {
+        } catch (err: any) {
           cancelBtn.disabled = false;
+          let inlineErr = transfersInboxPanel?.querySelector('.transfer-inline-err') as HTMLElement | null;
+          if (!inlineErr && transfersInboxPanel) {
+            inlineErr = document.createElement('p');
+            inlineErr.className = 'transfer-inline-err p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300';
+            transfersInboxPanel.prepend(inlineErr);
+          }
+          if (inlineErr) inlineErr.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
         }
       }
     });

@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   vite: {
     optimizeDeps: {
-      include: ['maplibre-gl'],
+      include: ['maplibre-gl', 'qrcode-generator', 'jsqr'],
     },
   },
 });
