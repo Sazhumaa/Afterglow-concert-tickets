@@ -74,9 +74,8 @@ const organizerNavGroups = [
       <div class="relative z-10 w-full flex-1 flex flex-col justify-center items-center py-8 sm:py-12">
         <!-- Admin Notice (Role 3 cannot use Organizer roleGuard routes directly without Organizer profile) -->
         <div id="org-admin-notice" class="hidden w-full max-w-xl">
-          <div class="relative text-center py-12 sm:py-14 px-6 sm:px-10 rounded-3xl bg-white/95 dark:bg-dark-plum/85 border border-amber-300/80 dark:border-amber-500/35 shadow-[0_24px_70px_-24px_rgba(18,12,17,0.16)] dark:shadow-none backdrop-blur-2xl overflow-hidden">
-            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
-            <span data-i18n="organizerPage.adminBadge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-2">
+          <div class="studio-card relative text-center py-10 sm:py-12 px-6 sm:px-10 overflow-hidden" style="border-color: color-mix(in srgb, #f59e0b 45%, var(--rule));">
+            <span data-i18n="organizerPage.adminBadge" class="studio-eyebrow mb-2" style="color: var(--warn);">
               AKUN ADMIN PLATFORM
             </span>
             <h2 data-i18n="organizerPage.adminTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white leading-[0.96] mb-3">
@@ -86,10 +85,10 @@ const organizerNavGroups = [
               Untuk mereview promotor, mempublikasikan event, menyetujui payout, atau memproses refund massal, gunakan Admin Command Center.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-3">
-              <a href="/admin" data-i18n="organizerPage.adminCta" class="px-7 py-3.5 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+              <a href="/admin" data-i18n="organizerPage.adminCta" class="studio-btn studio-btn-primary">
                 Buka Admin Command Center →
               </a>
-              <a href="/" data-i18n="organizerPage.backHomeBtn" class="px-6 py-3.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+              <a href="/" data-i18n="organizerPage.backHomeBtn" class="studio-btn studio-btn-secondary">
                 Kembali ke Beranda
               </a>
             </div>
@@ -97,76 +96,76 @@ const organizerNavGroups = [
         </div>
 
         <!-- Loading -->
-        <div id="org-loading" class="animate-pulse w-full max-w-4xl">
-          <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-dark-plum/60 overflow-hidden">
-            <div class="lg:col-span-7 p-10 space-y-5">
-              <div class="h-3 w-36 rounded bg-neutral-200 dark:bg-white/10"></div>
-              <div class="h-12 w-3/4 rounded-xl bg-neutral-200 dark:bg-white/10"></div>
-              <div class="h-4 w-full rounded bg-neutral-200/80 dark:bg-white/10"></div>
-              <div class="h-4 w-2/3 rounded bg-neutral-200/80 dark:bg-white/10"></div>
+        <div id="org-loading" class="w-full max-w-4xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 studio-card overflow-hidden p-0">
+            <div class="lg:col-span-7 p-8 sm:p-10 space-y-5">
+              <div class="h-3 w-36 studio-skeleton"></div>
+              <div class="h-12 w-3/4 studio-skeleton"></div>
+              <div class="h-4 w-full studio-skeleton"></div>
+              <div class="h-4 w-2/3 studio-skeleton"></div>
               <div class="flex gap-3 pt-4">
-                <div class="h-11 w-44 rounded-xl bg-neutral-200 dark:bg-white/10"></div>
-                <div class="h-11 w-36 rounded-xl bg-neutral-200 dark:bg-white/10"></div>
+                <div class="h-10 w-40 studio-skeleton"></div>
+                <div class="h-10 w-32 studio-skeleton"></div>
               </div>
             </div>
-            <div class="lg:col-span-5 p-10 bg-neutral-100/70 dark:bg-void-black/60 space-y-4">
-              <div class="h-3 w-32 rounded bg-neutral-200 dark:bg-white/10"></div>
-              <div class="h-14 w-full rounded-xl bg-neutral-200/80 dark:bg-white/10"></div>
-              <div class="h-14 w-full rounded-xl bg-neutral-200/80 dark:bg-white/10"></div>
-              <div class="h-14 w-full rounded-xl bg-neutral-200/80 dark:bg-white/10"></div>
+            <div class="lg:col-span-5 p-8 sm:p-10 space-y-4" style="background: var(--studio-bg);">
+              <div class="h-3 w-32 studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
             </div>
           </div>
         </div>
 
         <!-- STATE A: NOT APPLIED YET -> ONBOARDING FORM -->
         <div id="org-apply-state" class="hidden w-full max-w-5xl">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div class="lg:col-span-5 space-y-6">
-              <span data-i18n="organizerPage.applyBadge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5 space-y-5">
+              <span data-i18n="organizerPage.applyBadge" class="studio-eyebrow">
                 JADI PROMOTOR RESMI
               </span>
               <h1 data-i18n="organizerPage.applyHeroTitle" class="font-display text-5xl sm:text-6xl text-neutral-950 dark:text-soft-white leading-none">
                 GELAR KONSER BESARMU DI SINI
               </h1>
               <p data-i18n="organizerPage.applyHeroDesc" class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
-                Tinggalkan sistem pencatatan manual. AFTERGLOW menyediakan atomic inventory anti-oversell, gate scanner anti-duplikasi, dan pencairan dana escrow H+1 transparan.
+                Tinggalkan pencatatan manual. AFTERGLOW mengunci kuota otomatis saat war tiket, menyediakan scan QR anti-screenshot di pintu masuk, dan mencairkan hasil tiket mulai H+1 pasca konser.
               </p>
-              <div class="space-y-3 text-xs font-mono">
-                <div class="p-4 rounded-2xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-                  <strong data-i18n="organizerPage.perkFeeTitle" class="text-neutral-950 dark:text-soft-white block mb-1">Biaya Platform Transparan 5%</strong>
-                  <span data-i18n="organizerPage.perkFeeDesc" class="text-neutral-600 dark:text-muted-gray">Ditanggung pada transaksi tiket. Dana tiket bersih masuk otomatis ke escrow organizer.</span>
+              <div class="space-y-3 text-xs">
+                <div class="studio-card">
+                  <strong data-i18n="organizerPage.perkFeeTitle" class="block mb-1 text-sm" style="color: var(--ink);">Biaya Platform Transparan 5%</strong>
+                  <span data-i18n="organizerPage.perkFeeDesc" style="color: var(--subtle);">Ditanggung pada transaksi tiket. Dana tiket bersih masuk otomatis ke escrow organizer.</span>
                 </div>
-                <div class="p-4 rounded-2xl bg-white dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-                  <strong data-i18n="organizerPage.perkAuditTitle" class="text-neutral-950 dark:text-soft-white block mb-1">Anti-Calo & Audit Trail Real-Time</strong>
-                  <span data-i18n="organizerPage.perkAuditDesc" class="text-neutral-600 dark:text-muted-gray">Pembatasan kuantitas per akun, CSPRNG QR secret, dan ekspor CSV penonton kapan saja.</span>
+                <div class="studio-card">
+                  <strong data-i18n="organizerPage.perkAuditTitle" class="block mb-1 text-sm" style="color: var(--ink);">Anti-Calo &amp; Laporan Real-Time</strong>
+                  <span data-i18n="organizerPage.perkAuditDesc" style="color: var(--subtle);">Batas beli per akun, QR dinamis anti-screenshot, dan ekspor CSV penonton kapan saja.</span>
                 </div>
               </div>
             </div>
 
-            <div class="lg:col-span-7 p-7 sm:p-9 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 shadow-xl dark:shadow-2xl">
-              <h2 data-i18n="organizerPage.applyFormTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-1">FORMULIR PENGAJUAN PROMOTOR</h2>
-              <p data-i18n="organizerPage.applyFormDesc" class="text-xs text-neutral-600 dark:text-muted-gray mb-6">Lengkapi nama organisasi promotor dan rekening bank resmi untuk pencairan hasil tiket.</p>
+            <div class="lg:col-span-7 studio-card p-6 sm:p-8">
+              <h2 data-i18n="organizerPage.applyFormTitle" class="text-xl font-extrabold tracking-tight mb-1" style="color: var(--ink);">FORMULIR PENGAJUAN PROMOTOR</h2>
+              <p data-i18n="organizerPage.applyFormDesc" class="text-xs mb-6" style="color: var(--subtle);">Lengkapi nama organisasi promotor dan rekening bank resmi untuk pencairan hasil tiket.</p>
 
               <form id="org-apply-form" class="space-y-4">
-                <div>
-                  <label for="apply-org-name" data-i18n="organizerPage.applyOrgLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Brand / Organisasi Promotor (5–50 karakter)</label>
-                  <input id="apply-org-name" type="text" minlength="5" maxlength="50" required placeholder="Contoh: Afterglow Live Promotions" data-i18n-placeholder="organizerPage.applyOrgPlaceholder" class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                <div class="studio-field">
+                  <label for="apply-org-name" data-i18n="organizerPage.applyOrgLabel">Nama Brand / Organisasi Promotor (5–50 karakter)</label>
+                  <input id="apply-org-name" type="text" minlength="5" maxlength="50" required placeholder="Contoh: Afterglow Live Promotions" data-i18n-placeholder="organizerPage.applyOrgPlaceholder" class="studio-input" />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label for="apply-bank-name" data-i18n="organizerPage.applyBankLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Bank Pencairan</label>
-                    <input id="apply-bank-name" type="text" minlength="2" maxlength="50" required placeholder="Bank Central Asia (BCA)" data-i18n-placeholder="organizerPage.applyBankPlaceholder" class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                  <div class="studio-field">
+                    <label for="apply-bank-name" data-i18n="organizerPage.applyBankLabel">Nama Bank Pencairan</label>
+                    <input id="apply-bank-name" type="text" minlength="2" maxlength="50" required placeholder="Bank Central Asia (BCA)" data-i18n-placeholder="organizerPage.applyBankPlaceholder" class="studio-input" />
                   </div>
-                  <div>
-                    <label for="apply-acc-number" data-i18n="organizerPage.applyAccLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nomor Rekening (Hanya Angka)</label>
-                    <input id="apply-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" required placeholder="1234567890" class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                  <div class="studio-field">
+                    <label for="apply-acc-number" data-i18n="organizerPage.applyAccLabel">Nomor Rekening (Hanya Angka)</label>
+                    <input id="apply-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" inputmode="numeric" required placeholder="1234567890" class="studio-input studio-mono" />
                   </div>
                 </div>
 
-                <div id="apply-feedback" class="hidden p-3.5 rounded-xl border text-xs font-mono"></div>
+                <div id="apply-feedback" class="hidden p-3.5 rounded-xl border text-xs"></div>
 
-                <button id="apply-submit-btn" data-i18n="organizerPage.applySubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+                <button id="apply-submit-btn" data-i18n="organizerPage.applySubmitBtn" type="submit" class="studio-btn studio-btn-primary w-full min-h-[42px]">
                   Ajukan Pendaftaran Promotor →
                 </button>
               </form>
@@ -175,45 +174,66 @@ const organizerNavGroups = [
         </div>
 
         <!-- STATE B: PENDING / REJECTED APPLICATION -->
-        <div id="org-status-state" class="hidden w-full max-w-2xl p-7 sm:p-9 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="org-status-state" class="hidden w-full max-w-2xl studio-card p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span id="status-pill-badge" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase"></span>
-              <h2 id="status-headline" class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-2"></h2>
+              <span id="status-pill-badge" class="studio-eyebrow"></span>
+              <h2 id="status-headline" class="text-2xl font-extrabold tracking-tight mt-1.5" style="color: var(--ink);"></h2>
             </div>
-            <button id="status-refresh-btn" data-i18n="organizerPage.statusRefreshBtn" type="button" class="px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent text-xs font-mono dark:text-soft-white">
+            <button id="status-refresh-btn" data-i18n="organizerPage.statusRefreshBtn" type="button" class="studio-btn studio-btn-secondary studio-btn-sm">
               Cek Status Terbaru
             </button>
           </div>
 
-          <div id="status-rejection-box" class="hidden p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300"></div>
+          <!-- 3-Step Pending Application Progress Tracker -->
+          <div id="status-pending-tracker" class="hidden space-y-2.5">
+            <div class="studio-timeline" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+              <div class="studio-timeline__step is-done">
+                <span class="studio-timeline__num">✓</span>
+                <span data-i18n="organizerPage.pendingStep1">Diajukan</span>
+              </div>
+              <div class="studio-timeline__step is-active">
+                <span class="studio-timeline__num">2</span>
+                <span data-i18n="organizerPage.pendingStep2">Ditinjau Admin</span>
+              </div>
+              <div class="studio-timeline__step">
+                <span class="studio-timeline__num">3</span>
+                <span data-i18n="organizerPage.pendingStep3">Studio Terbuka</span>
+              </div>
+            </div>
+            <p data-i18n="organizerPage.pendingSlaNote" class="text-xs" style="color: var(--subtle);">
+              Verifikasi biasanya diproses dalam 1×24 jam kerja. Data rekeningmu tetap tersimpan aman.
+            </p>
+          </div>
 
-          <div id="status-pending-info" class="hidden p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 space-y-2 text-xs font-mono">
-            <div class="flex justify-between"><span data-i18n="organizerPage.orgNameField" class="text-neutral-500 dark:text-muted-gray">Organisasi:</span><strong id="pending-org-name" class="text-neutral-950 dark:text-soft-white"></strong></div>
-            <div class="flex justify-between"><span data-i18n="organizerPage.bankField" class="text-neutral-500 dark:text-muted-gray">Bank:</span><strong id="pending-bank-name" class="text-neutral-950 dark:text-soft-white"></strong></div>
-            <div class="flex justify-between"><span data-i18n="organizerPage.accField" class="text-neutral-500 dark:text-muted-gray">No. Rekening:</span><strong id="pending-acc-num" class="text-neutral-950 dark:text-soft-white"></strong></div>
+          <div id="status-rejection-box" class="hidden p-4 rounded-xl text-xs font-semibold" style="background: var(--danger-bg); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);"></div>
+
+          <div id="status-pending-info" class="hidden studio-subcard space-y-2 text-xs">
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.orgNameField" style="color: var(--subtle);">Organisasi:</span><strong id="pending-org-name" style="color: var(--ink);"></strong></div>
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.bankField" style="color: var(--subtle);">Bank:</span><strong id="pending-bank-name" style="color: var(--ink);"></strong></div>
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.accField" style="color: var(--subtle);">No. Rekening:</span><strong id="pending-acc-num" class="studio-mono" style="color: var(--ink);"></strong></div>
           </div>
 
           <!-- Resubmit Form (Shown when rejected) -->
-          <form id="org-resubmit-form" class="hidden space-y-4 pt-2 border-t border-neutral-200 dark:border-white/10">
-            <p data-i18n="organizerPage.resubmitDesc" class="text-xs text-neutral-600 dark:text-muted-gray">Perbaiki data profil/rekening di bawah lalu kirim ulang ke tim verifikasi Admin.</p>
-            <div>
-              <label for="resubmit-org-name" data-i18n="organizerPage.resubmitOrgLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Organisasi</label>
-              <input id="resubmit-org-name" type="text" minlength="3" maxlength="50" required class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+          <form id="org-resubmit-form" class="hidden space-y-4 pt-3" style="border-top: 1px solid var(--rule);">
+            <p data-i18n="organizerPage.resubmitDesc" class="text-xs" style="color: var(--subtle);">Perbaiki data profil/rekening di bawah lalu kirim ulang ke tim verifikasi Admin.</p>
+            <div class="studio-field">
+              <label for="resubmit-org-name" data-i18n="organizerPage.resubmitOrgLabel">Nama Organisasi</label>
+              <input id="resubmit-org-name" type="text" minlength="3" maxlength="50" required class="studio-input" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="resubmit-bank-name" data-i18n="organizerPage.resubmitBankLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Bank</label>
-                <input id="resubmit-bank-name" type="text" minlength="2" maxlength="50" required class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+              <div class="studio-field">
+                <label for="resubmit-bank-name" data-i18n="organizerPage.resubmitBankLabel">Nama Bank</label>
+                <input id="resubmit-bank-name" type="text" minlength="2" maxlength="50" required class="studio-input" />
               </div>
-              <div>
-                <label for="resubmit-acc-number" data-i18n="organizerPage.resubmitAccLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nomor Rekening</label>
-                <input id="resubmit-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" required class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+              <div class="studio-field">
+                <label for="resubmit-acc-number" data-i18n="organizerPage.resubmitAccLabel">Nomor Rekening</label>
+                <input id="resubmit-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" inputmode="numeric" required class="studio-input studio-mono" />
               </div>
             </div>
-            <div id="resubmit-feedback" class="hidden p-3.5 rounded-xl border text-xs font-mono"></div>
-            <button id="resubmit-submit-btn" data-i18n="organizerPage.resubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-              Perbaiki & Ajukan Ulang →
+            <div id="resubmit-feedback" class="hidden p-3.5 rounded-xl border text-xs"></div>
+            <button id="resubmit-submit-btn" data-i18n="organizerPage.resubmitBtn" type="submit" class="studio-btn studio-btn-primary w-full min-h-[42px]">
+              Perbaiki &amp; Ajukan Ulang →
             </button>
           </form>
         </div>
@@ -1525,10 +1545,10 @@ const organizerNavGroups = [
         if (loadingEl) {
           loadingEl.classList.remove('hidden');
           loadingEl.innerHTML = `
-            <div class="max-w-lg mx-auto my-12 p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-red-300 dark:border-red-500/35 text-center space-y-4">
-              <p class="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-400 font-bold">Gagal Memuat Workspace</p>
-              <p class="text-sm text-neutral-700 dark:text-soft-white">${escapeHtml(localizeApiError(err?.message, 'organizerPage.profileCheckErr'))}</p>
-              <button type="button" id="org-bootstrap-retry-btn" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">Coba Lagi</button>
+            <div class="max-w-lg mx-auto my-12 studio-card p-8 text-center space-y-4" style="border-color: color-mix(in srgb, var(--danger) 40%, var(--rule));">
+              <p class="studio-eyebrow" style="color: var(--danger);">${escapeHtml(translate('organizerPage.bootstrapErrTitle'))}</p>
+              <p class="text-sm" style="color: var(--ink);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.profileCheckErr'))}</p>
+              <button type="button" id="org-bootstrap-retry-btn" class="studio-btn studio-btn-primary">${escapeHtml(translate('organizerPage.retryBtn'))}</button>
             </div>
           `;
           document.getElementById('org-bootstrap-retry-btn')?.addEventListener('click', () => void bootstrapOrganizer());
@@ -1545,10 +1565,12 @@ const organizerNavGroups = [
       const headline = document.getElementById('status-headline');
       const rejBox = document.getElementById('status-rejection-box');
       const pendingInfo = document.getElementById('status-pending-info');
+      const pendingTracker = document.getElementById('status-pending-tracker');
 
       if (profile.verification_status === 'rejected') {
         if (badge) {
-          badge.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-red-50 dark:bg-red-500/20 border border-red-200 dark:border-red-500/40 text-red-700 dark:text-red-300';
+          badge.className = 'studio-eyebrow';
+          badge.style.color = 'var(--danger)';
           badge.textContent = translate('organizerPage.statusRejectedBadge');
         }
         if (headline) headline.textContent = translate('organizerPage.statusRejectedHeadline');
@@ -1558,6 +1580,7 @@ const organizerNavGroups = [
           });
           rejBox.classList.remove('hidden');
         }
+        pendingTracker?.classList.add('hidden');
         pendingInfo?.classList.add('hidden');
         resubmitForm?.classList.remove('hidden');
         (document.getElementById('resubmit-org-name') as HTMLInputElement).value = profile.organization_name || '';
@@ -1565,19 +1588,23 @@ const organizerNavGroups = [
         (document.getElementById('resubmit-acc-number') as HTMLInputElement).value = profile.account_number || '';
       } else {
         if (badge) {
-          badge.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-50 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/40 text-amber-700 dark:text-amber-300';
+          badge.className = 'studio-eyebrow';
+          badge.style.color = 'var(--warn)';
           badge.textContent = translate('organizerPage.statusPendingBadge');
         }
         if (headline) headline.textContent = translate('organizerPage.statusPendingHeadline');
         rejBox?.classList.add('hidden');
         resubmitForm?.classList.add('hidden');
+        pendingTracker?.classList.remove('hidden');
         pendingInfo?.classList.remove('hidden');
         const pName = document.getElementById('pending-org-name');
         const pBank = document.getElementById('pending-bank-name');
         const pAcc = document.getElementById('pending-acc-num');
+        const rawAcc = String(profile.account_number || '');
+        const masked = rawAcc.length > 4 ? `•••• ${rawAcc.slice(-4)}` : rawAcc || '-';
         if (pName) pName.textContent = profile.organization_name || '-';
         if (pBank) pBank.textContent = profile.bank_account || '-';
-        if (pAcc) pAcc.textContent = profile.account_number || '-';
+        if (pAcc) pAcc.textContent = masked;
       }
     }
 
