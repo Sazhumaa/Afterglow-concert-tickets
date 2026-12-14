@@ -105,26 +105,23 @@ export const landingId = {
   'howItWorks.stubTitle': 'SIAP WAR TIKET?',
   'howItWorks.stubDesc': 'Lihat konser terdekat yang sedang buka penjualan sekarang.',
   'howItWorks.buyerCta': 'Cari Konser',
-  'howItWorks.orgKicker': 'UNTUK ORGANIZER & PROMOTOR',
-  'howItWorks.orgHeadline': 'BIKIN GIGS ATAU KONSER? JUAL TIKETNYA DI SINI.',
-  'howItWorks.orgLead':
-    'Dari pensi kampus, gigs indie, sampai festival besar — semua alat jualan tiket dan scan pintu masuk sudah siap pakai dalam satu akun.',
-  'howItWorks.orgCta': 'Daftar Jadi Organizer',
-  'howItWorks.orgPerk1': 'Gratis daftar',
-  'howItWorks.orgPerk2': 'Scanner HP bawaan',
-  'howItWorks.orgPerk3': 'Pencairan jelas',
-  'howItWorks.orgStep1Title': 'Lengkapi Profil Penyelenggara',
-  'howItWorks.orgStep1Tag': '~2 Menit',
-  'howItWorks.orgStep1Desc':
-    'Buka halaman Organizer, isi nama acara atau komunitas dan rekening pencairan, lalu tunggu verifikasi singkat admin.',
-  'howItWorks.orgStep2Title': 'Pasang Poster, Jadwal & Kuota Tiket',
-  'howItWorks.orgStep2Tag': 'Fleksibel',
-  'howItWorks.orgStep2Desc':
-    'Atur kategori tiket (Early Bird, Presale, VIP), harga, dan titik lokasi venue di peta, lalu ajukan untuk langsung tayang.',
-  'howItWorks.orgStep3Title': 'Scan di Hari-H & Cairkan Dana',
-  'howItWorks.orgStep3Tag': 'Transparan',
-  'howItWorks.orgStep3Desc':
-    'Kru cukup pakai kamera HP lewat Gate Scanner bawaan. Setelah acara selesai, ajukan pencairan dana langsung ke rekening.',
+  'howItWorks.orgKicker': 'Untuk organizer & promotor',
+  'howItWorks.orgHeadline': 'Di balik satu',
+  'howItWorks.orgSecondLine': 'malam',
+  'howItWorks.orgAccent': 'gigs.',
+  'howItWorks.orgLead': 'Kapan mulai jualan? Siapa yang pegang pintu? Intip cara Kolektif Atap nyiapin gigs pertama mereka.',
+  'howItWorks.orgJournalCaption': 'Riuh di Atap, 24 Mei ♡',
+  'howItWorks.orgCta': 'Daftar jadi organizer',
+  'howItWorks.orgJournalTitle': 'Catatan kru',
+  'howItWorks.orgJournalExample': 'Contoh acara',
+  'howItWorks.orgDate1': '2 Mei',
+  'howItWorks.orgEntry1': 'Profil Kolektif Atap masuk untuk verifikasi. Rekening buat pencairan juga sudah diisi.',
+  'howItWorks.orgDate2': '8 Mei',
+  'howItWorks.orgEntry2': 'Poster sudah jadi. Kami pasang jadwal, lokasi, dan 120 tiket seharga Rp75.000 per orang, lalu ajukan acaranya.',
+  'howItWorks.orgDate3': '21 Mei',
+  'howItWorks.orgEntry3': 'Ada yang nanya di DM, “Masih bisa beli buat berempat?” Cek dulu. Dari 120 tiket, 84 sudah laku. Masih ada 36!',
+  'howItWorks.orgDate4': '24 Mei',
+  'howItWorks.orgEntry4': 'Jam enam sore, kru mulai scan QR pakai HP di pintu masuk. Begitu acara beres, kami bisa ajukan pencairan.',
   'howItWorks.kicker': 'CARA PAKAI',
   'howItWorks.unifiedTitle': 'SIMPEL DARI AWAL SAMPAI VENUE.',
   'howItWorks.unifiedSubtitle':
@@ -224,7 +221,7 @@ export const landingId = {
   // Brand Statement / About
   'about.badge': 'TENTANG KAMI',
   'about.title': 'MANIFESTO PANGGUNG.',
-  'about.sacredStage': '/ TIKET RESMI',
+  'about.sacredStage': 'TIKET RESMI',
   'about.subtitle': 'PANGGUNG UNTUK PENONTON SEJATI • BUKAN LADANG SPEKULAN',
   'about.rfidActive': 'SISTEM GATE AKTIF',
   'about.dragHint': 'SERET UNTUK PUTAR 3D • KLIK UNTUK RESET POSISI',
@@ -247,7 +244,7 @@ export const landingId = {
   'about.backRule3Title': '03. SOLIDARITAS BARISAN DEPAN',
   'about.backRule3Desc': 'Saling rangkul di kerumunan. Yang jatuh dibantu berdiri, yang bernyanyi satu suara.',
   'about.backQuote': '"Dentuman suara panggung tidak pernah bohong. Hak konser adalah milik penonton sejati."',
-  'about.backQuoteAuthor': '— TIM AFTERGLOW & ALIANSI PROMOTOR INDEPENDEN // 2026',
+  'about.backQuoteAuthor': '— TIM AFTERGLOW & ALIANSI PROMOTOR INDEPENDEN • 2026',
   'about.scannerEngine': 'SISTEM SCANNER GATE',
   'about.verifiedPass': 'TIKET RESMI TERVERIFIKASI',
   'about.stubPass': 'STUB TIKET',
@@ -257,20 +254,20 @@ export const landingId = {
   'quickFaq.kicker': 'TANYA JAWAB SINGKAT',
   'quickFaq.title': 'BARU PERTAMA KALI DI AFTERGLOW?',
   'quickFaq.subtitle':
-    'Jawaban ringkas buat hal-hal yang paling sering ditanyakan penonton maupun penyelenggara baru.',
+    'Jawaban singkat seputar akun, tiket, dan cara jual tiket.',
   'quickFaq.viewAll': 'Lihat Semua Panduan',
   'quickFaq.q1': 'Perlu daftar akun pakai password dulu nggak?',
   'quickFaq.a1':
-    'Tidak perlu. Cukup masukkan alamat email saat masuk, lalu ketik kode OTP 6-digit yang dikirim ke emailmu. Akun baru otomatis terdaftar dalam hitungan detik.',
+    'Masukkan email, lalu ketik kode OTP 6 digit yang dikirim ke emailmu. Kalau ini pertama kalinya kamu masuk, akunmu otomatis dibuat.',
   'quickFaq.q2': 'Tiket yang sudah dibayar dikirim ke mana?',
   'quickFaq.a2':
-    'E-tiket QR langsung muncul di halaman Tiket Saya begitu pembayaran lunas, dan salinan kuitansi serta tiket juga dikirim ke emailmu. Nggak perlu dicetak—cukup tunjukkan dari layar HP di pintu masuk.',
+    'Setelah bayar, kode QR tersedia di Tiket Saya. Tiket dan kuitansi juga dikirim lewat email. Tunjukkan kode QR dari HP saat masuk.',
   'quickFaq.q3': 'Kalau telat bayar lewat 15 menit gimana?',
   'quickFaq.a3':
-    'Pesanan akan batal otomatis dan stok tiket dikembalikan supaya adil buat penonton lain. Kamu bisa langsung pesan ulang kapan saja selama kuota kategori masih tersedia.',
+    'Pesanan otomatis batal dan tiket kembali tersedia. Kamu bisa pesan ulang selama kuota masih ada.',
   'quickFaq.q4': 'Bisa buat jual tiket acara kampus atau gigs lokal?',
   'quickFaq.a4':
-    'Bisa banget. Mulai dari gigs indie, pensi kampus, sampai festival besar—cukup buka menu Buat Event, lengkapi data penyelenggara dan rekening pencairan, lalu mulai jual tiket setelah diverifikasi.',
+    'Bisa. Buka Buat Event, lengkapi data penyelenggara dan rekening pencairan, lalu mulai jual tiket setelah verifikasi.',
 
   // Quick Explore (City & Genre Jump)
   'quickExplore.kicker': 'JELAJAH CEPAT • KOTA & GENRE',
@@ -311,7 +308,7 @@ export const landingId = {
   'cta.subtitle': 'Jangan tunggu habis. Pilih konsernya dan beli tiketmu sekarang.',
   'cta.primaryBtn': 'CARI TIKET KONSER',
   'cta.secondaryBtn': 'BUAT EVENT',
-  'cta.stagesInfo': 'PANGGUNG: JKT // BDG // DPS // YOG',
+  'cta.stagesInfo': 'PANGGUNG: JKT • BDG • DPS • YOG',
   'cta.dynamicQrInfo': 'SCAN MASUK CEPAT',
   'cta.zeroBotInfo': '100% BEBAS CALO',
 
@@ -345,7 +342,7 @@ export const landingId = {
   'footer.rights': 'Hak cipta dilindungi undang-undang.',
 
   // Error & Info Pages (404, FAQ, Terms, Privacy)
-  'error404.badge': 'ERROR 404 // PANGGUNG KOSONG',
+  'error404.badge': 'PANGGUNG KOSONG',
   'error404.title': 'LAMPU PANGGUNG PADAM DI SINI',
   'error404.desc':
     'Tautan konser atau halaman yang kamu tuju sudah dipindahkan, berakhir, atau salah ketik. Tenang—panggung utama masih ramai dan tiket resmi menunggumu.',
@@ -420,7 +417,7 @@ export const landingId = {
   'pages.ticketsWallet': 'TIKET SAYA',
   'pages.ticketsHeader': 'TIKET KONSER SAYA',
   'pages.ticketsSub': 'Daftar tiket aktif yang siap kamu tunjukkan saat masuk konser.',
-  'pages.ticketsActive': 'TIKET AKTIF // SIAP SCAN',
+  'pages.ticketsActive': 'SIAP SCAN',
   'pages.ticketsOwner': 'Pemilik: Pemegang Tiket Terdaftar',
   'pages.ticketsAntiScreenshot': 'QR Code Dinamis Anti-Pemalsuan Aktif',
   'pages.organizerTitle': 'Jual Tiket Konser — AFTERGLOW Promoter',
@@ -539,26 +536,23 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'howItWorks.stubTitle': 'READY FOR THE SHOW?',
   'howItWorks.stubDesc': 'Browse upcoming concerts with official tickets open right now.',
   'howItWorks.buyerCta': 'Explore Concerts',
-  'howItWorks.orgKicker': 'FOR ORGANIZERS & PROMOTERS',
-  'howItWorks.orgHeadline': 'HOSTING A GIG OR CONCERT? SELL TICKETS HERE.',
-  'howItWorks.orgLead':
-    'From campus nights and indie gigs to full-scale festivals — ticketing and gate check-in tools are ready in one account.',
-  'howItWorks.orgCta': 'Become an Organizer',
-  'howItWorks.orgPerk1': 'Free to join',
-  'howItWorks.orgPerk2': 'Built-in phone scanner',
-  'howItWorks.orgPerk3': 'Clear bank payouts',
-  'howItWorks.orgStep1Title': 'Complete Organizer Profile',
-  'howItWorks.orgStep1Tag': '~2 Mins',
-  'howItWorks.orgStep1Desc':
-    'Open the Organizer page, enter your community or promoter details and payout bank account for quick verification.',
-  'howItWorks.orgStep2Title': 'Add Poster, Schedule & Quotas',
-  'howItWorks.orgStep2Tag': 'Flexible',
-  'howItWorks.orgStep2Desc':
-    'Configure ticket tiers (Early Bird, Presale, VIP), pricing, and venue map pin, then submit to go live.',
-  'howItWorks.orgStep3Title': 'Scan on Show Day & Withdraw',
-  'howItWorks.orgStep3Tag': 'Transparent',
-  'howItWorks.orgStep3Desc':
-    'Crew simply use their phone camera with the built-in Gate Scanner. Request payout straight to your bank once finished.',
+  'howItWorks.orgKicker': 'For organizers & promoters',
+  'howItWorks.orgHeadline': 'Behind the',
+  'howItWorks.orgSecondLine': 'first',
+  'howItWorks.orgAccent': 'gig.',
+  'howItWorks.orgLead': 'When do tickets go on sale? Who’s on the door? See how Kolektif Atap put on their first gig.',
+  'howItWorks.orgJournalCaption': 'Riuh di Atap, May 24 ♡',
+  'howItWorks.orgCta': 'Become an organizer',
+  'howItWorks.orgJournalTitle': 'Crew notes',
+  'howItWorks.orgJournalExample': 'Sample event',
+  'howItWorks.orgDate1': 'May 2',
+  'howItWorks.orgEntry1': 'We sent in Kolektif Atap’s profile for verification and added our bank details for payouts.',
+  'howItWorks.orgDate2': 'May 8',
+  'howItWorks.orgEntry2': 'The poster is ready. We added the date and venue, set up 120 tickets at Rp75,000 each, then submitted the show for review.',
+  'howItWorks.orgDate3': 'May 21',
+  'howItWorks.orgEntry3': 'Someone sent us a DM. “Can I still get four tickets?” We checked. We’ve sold 84 out of 120. That leaves 36!',
+  'howItWorks.orgDate4': 'May 24',
+  'howItWorks.orgEntry4': 'At 6 pm, the crew started scanning QR codes at the door with their phones. Once the gig wraps up, we can request a payout.',
   'howItWorks.kicker': 'HOW IT WORKS',
   'howItWorks.unifiedTitle': 'SIMPLE FROM DISCOVERY TO GATE.',
   'howItWorks.unifiedSubtitle':
@@ -658,7 +652,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   // Brand Statement / About
   'about.badge': 'ABOUT US',
   'about.title': 'STAGE MANIFESTO.',
-  'about.sacredStage': '/ OFFICIAL TICKETS',
+  'about.sacredStage': 'OFFICIAL TICKETS',
   'about.subtitle': 'BUILT FOR REAL FANS • NOT SCALPER BOTS',
   'about.rfidActive': 'RFID PROTOCOL ACTIVE',
   'about.dragHint': 'DRAG TO ROTATE 3D • CLICK TO RESET',
@@ -681,7 +675,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'about.backRule3Title': '03. FRONT ROW SOLIDARITY',
   'about.backRule3Desc': 'Stand together in the crowd. Lift up those who trip, and scream every lyric as one.',
   'about.backQuote': '"The raw roar of the stage never lies. The concert belongs to those who live for music."',
-  'about.backQuoteAuthor': '— TEAM AFTERGLOW & INDEPENDENT PROMOTER ALLIANCE // 2026',
+  'about.backQuoteAuthor': '— TEAM AFTERGLOW & INDEPENDENT PROMOTER ALLIANCE • 2026',
   'about.scannerEngine': 'GATE SCANNER ENGINE',
   'about.verifiedPass': 'ACTIVE VERIFIED PASS',
   'about.stubPass': 'STUB PASS',
@@ -691,20 +685,20 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'quickFaq.kicker': 'QUICK ANSWERS',
   'quickFaq.title': 'NEW TO AFTERGLOW?',
   'quickFaq.subtitle':
-    'Straightforward answers to the most common questions from first-time concertgoers and event organizers.',
+    'Quick answers about signing in, getting tickets, and selling them.',
   'quickFaq.viewAll': 'View Full Guide',
   'quickFaq.q1': 'Do I need to create a password to sign up?',
   'quickFaq.a1':
-    'No password needed. Just enter your email when signing in and type the 6-digit OTP code sent to your inbox. New accounts are created automatically in seconds.',
+    'Enter your email and the six digit code sent to your inbox. An account is created automatically the first time you sign in.',
   'quickFaq.q2': 'Where do my tickets go after payment?',
   'quickFaq.a2':
-    'Your QR e-ticket unlocks immediately inside My Tickets once paid, with a receipt and copy sent to your email. No printing needed—just show your phone at the gate.',
-  'quickFaq.q3': 'What happens if I miss the 15-minute payment timer?',
+    'After payment, find your QR code in My Tickets. Your ticket and receipt also arrive by email. Show your QR code on your phone at the gate.',
+  'quickFaq.q3': 'What happens if I miss the payment window of 15 minutes?',
   'quickFaq.a3':
-    'The unpaid reservation cancels automatically and releases seats back for other fans. You can place a fresh order anytime while tickets remain available.',
+    'Unpaid orders expire automatically and the tickets become available again. You can order again while tickets are available.',
   'quickFaq.q4': 'Can I sell tickets for campus shows or local gigs?',
   'quickFaq.a4':
-    'Absolutely. From indie gigs and campus nights to major festivals—open Host Event, complete your organizer profile and payout bank details, and publish once verified.',
+    'Yes. Open Host Event, complete your organizer profile and payout details, and start selling after verification.',
 
   // Quick Explore (City & Genre Jump)
   'quickExplore.kicker': 'QUICK JUMP • CITIES & GENRES',
@@ -745,7 +739,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'cta.subtitle': "Don't wait until it's sold out. Pick your concert and grab your tickets now.",
   'cta.primaryBtn': 'FIND CONCERT TICKETS',
   'cta.secondaryBtn': 'HOST AN EVENT',
-  'cta.stagesInfo': 'STAGES: JKT // BDG // DPS // YOG',
+  'cta.stagesInfo': 'STAGES: JKT • BDG • DPS • YOG',
   'cta.dynamicQrInfo': 'FAST GATE ENTRY',
   'cta.zeroBotInfo': '100% NO SCALPERS',
 
@@ -779,7 +773,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'footer.rights': 'All rights reserved.',
 
   // Error & Info Pages (404, FAQ, Terms, Privacy)
-  'error404.badge': 'ERROR 404 // EMPTY STAGE',
+  'error404.badge': 'EMPTY STAGE',
   'error404.title': 'THE STAGE LIGHTS WENT OUT HERE',
   'error404.desc':
     'This concert link or page has moved, ended, or has a typo. No worries—the main stage is still loud and official passes await.',
@@ -854,7 +848,7 @@ export const landingEn: Record<keyof typeof landingId, string> = {
   'pages.ticketsWallet': 'MY TICKETS',
   'pages.ticketsHeader': 'MY CONCERT TICKETS',
   'pages.ticketsSub': 'Active tickets ready to show at the concert entrance.',
-  'pages.ticketsActive': 'ACTIVE PASS // READY TO SCAN',
+  'pages.ticketsActive': 'READY TO SCAN',
   'pages.ticketsOwner': 'Owner: Registered Pass Holder',
   'pages.ticketsAntiScreenshot': 'Dynamic Anti-Screenshot Pass Enabled',
   'pages.organizerTitle': 'Sell Concert Tickets — AFTERGLOW Promoter',

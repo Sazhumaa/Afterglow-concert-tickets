@@ -85,7 +85,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           data-err-status={loadErrorStatus !== 404 ? String(loadErrorStatus) : undefined}
           class="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta border border-electric-magenta/30"
         >
-          {loadErrorStatus === 404 ? 'ERROR 404 // EVENT HILANG' : `STATUS ${loadErrorStatus} // KONEKSI`}
+          {loadErrorStatus === 404 ? 'EVENT HILANG' : `STATUS ${loadErrorStatus}`}
         </span>
         <h1
           data-i18n={loadErrorStatus === 404 ? 'eventDetail.err404Title' : 'eventDetail.errFailTitle'}
@@ -216,7 +216,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <div class="lg:col-span-8 space-y-5">
               <div class="flex flex-wrap items-center gap-2">
                 <span data-i18n="eventsPage.detailBadge" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase">
-                  KONSER MUSIK LIVE // RESMI
+                  KONSER MUSIK RESMI
                 </span>
                 {event.genre && (
                   <span class="px-2 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta text-[10px] font-mono font-bold uppercase">
@@ -875,7 +875,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                 disabled={isSoldOut || isPaused || mappedCategories.length === 0}
               >
                 <span class="btn-text" data-i18n={isPaused ? 'eventDetail.ctaPaused' : 'eventDetail.ctaWar'}>
-                  {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'WAR TIKET SEKARANG // LANJUTKAN CHECKOUT'}
+                  {isPaused ? 'PENJUALAN DIJEDA SEMENTARA' : 'LANJUTKAN CHECKOUT'}
                 </span>
                 <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

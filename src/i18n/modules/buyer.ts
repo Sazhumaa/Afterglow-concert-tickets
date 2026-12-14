@@ -1,6 +1,6 @@
 export const buyerId = {
   // Public Organizer Profile (/organizers/[id])
-  'organizerPublic.err404Tag': 'ERROR 404 // PROMOTOR TIDAK DITEMUKAN',
+  'organizerPublic.err404Tag': 'PROMOTOR TIDAK DITEMUKAN',
   'organizerPublic.statusTag': 'STATUS {{status}}',
   'organizerPublic.err404Title': 'PROMOTOR BELUM TERDAFTAR',
   'organizerPublic.errFailTitle': 'GAGAL MEMUAT PROMOTOR',
@@ -49,8 +49,8 @@ export const buyerId = {
   'eventsCatalog.resetFilter': 'Reset Semua Filter',
 
   // Event Detail & War Arena (/events/[id])
-  'eventDetail.err404Tag': 'ERROR 404 // EVENT HILANG',
-  'eventDetail.errConnTag': 'STATUS {{status}} // KONEKSI',
+  'eventDetail.err404Tag': 'EVENT HILANG',
+  'eventDetail.errConnTag': 'STATUS {{status}}',
   'eventDetail.err404Title': 'KONSER TIDAK DITEMUKAN',
   'eventDetail.errFailTitle': 'GAGAL MEMUAT KONSER',
   'eventDetail.backCatalog': 'Kembali ke Katalog Konser',
@@ -115,7 +115,7 @@ export const buyerId = {
   'eventDetail.conflictCancel': 'Batalkan Order Sebelumnya',
   'eventDetail.cancelling': 'Membatalkan...',
   'eventDetail.ctaPaused': 'PENJUALAN DIJEDA SEMENTARA',
-  'eventDetail.ctaWar': 'WAR TIKET SEKARANG // LANJUTKAN CHECKOUT',
+  'eventDetail.ctaWar': 'LANJUTKAN CHECKOUT',
   'eventDetail.lineupEyebrow': 'SUSUNAN PENGISI ACARA',
   'eventDetail.lineupTitle': 'LINEUP MUSISI PANGGUNG',
   'eventDetail.timeTba': 'Waktu TBA',
@@ -158,7 +158,7 @@ export const buyerId = {
   'orderCheckout.closedRefundedTitle': 'TRANSAKSI TELAH DI-REFUND',
   'orderCheckout.closedRefundedDesc':
     'Dana pembelian tiket telah masuk dalam proses pengembalian dana.',
-  'orderCheckout.closedLateTitle': 'PEMBAYARAN TERLAMBAT // ANTREAN REFUND',
+  'orderCheckout.closedLateTitle': 'ANTREAN REFUND',
   'orderCheckout.closedLateDesc':
     'Waktu reservasi sudah habis saat pembayaran tiba di Xendit. Kuota dilepas dan dana otomatis dijadwalkan untuk refund.',
   'orderCheckout.lateBoxTitle': 'Perlindungan Dana Pembeli (Path B)',
@@ -204,7 +204,7 @@ export const buyerId = {
   'orderReceipt.finishPay': 'Selesaikan Pembayaran',
   'orderReceipt.loginBtn': 'Masuk Ke Akun',
   'orderReceipt.viewOrders': 'Lihat Riwayat Order',
-  'orderReceipt.statusPaid': 'LUNAS // PAID',
+  'orderReceipt.statusPaid': 'LUNAS',
   'orderReceipt.statusRefunded': 'REFUNDED',
   'orderReceipt.metaOrderCode': 'KODE ORDER:',
   'orderReceipt.metaPaidDate': 'TANGGAL LUNAS:',
@@ -258,7 +258,7 @@ export const buyerId = {
   'ticketsWallet.emptyDescDefault':
     'Kamu belum memiliki tiket pada kategori ini. Jelajahi jadwal konser dan amankan tiket resmimu!',
   'ticketsWallet.exploreCta': 'JELAJAHI JADWAL KONSER',
-  'ticketsWallet.modalTag': 'E-BOARDING PASS // DYNAMIC TOTP 30S',
+  'ticketsWallet.modalTag': 'E-BOARDING PASS',
   'ticketsWallet.modalLoading': 'Mengambil token QR dinamis terenkripsi dari server...',
   'ticketsWallet.copyPayload': 'Salin Payload QR',
   'ticketsWallet.totpBadge': 'ANTI-SCREENSHOT AKTIF',
@@ -280,8 +280,8 @@ export const buyerId = {
   'ticketsWallet.renameSave': 'Simpan Nama',
   'ticketsWallet.renameSaving': 'Menyimpan...',
   'ticketsWallet.renameErr': 'Gagal memperbarui nama pemegang tiket.',
-  'ticketsWallet.passActive': 'AKTIF // SIAP GATE',
-  'ticketsWallet.passUsed': 'CHECKED IN // TERPAKAI',
+  'ticketsWallet.passActive': 'SIAP GATE',
+  'ticketsWallet.passUsed': 'TERPAKAI',
   'ticketsWallet.passCancelled': 'DIBATALKAN',
   'ticketsWallet.schedulePrefix': 'Jadwal: {{date}}',
   'ticketsWallet.venuePrefix': 'Venue: {{venue}}',
@@ -298,7 +298,7 @@ export const buyerId = {
   'ticketsWallet.emptyActiveTitle': 'BELUM ADA TIKET KONSER AKTIF',
   'ticketsWallet.emptyActiveDesc':
     'Kamu belum memiliki tiket konser aktif. Jelajahi katalog konser dan menangkan war tiket musisi favoritmu!',
-  'ticketsWallet.cardActive': 'TIKET AKTIF // SIAP MASUK',
+  'ticketsWallet.cardActive': 'SIAP MASUK',
   'ticketsWallet.cardUsed': 'SUDAH DIGUNAKAN',
   'ticketsWallet.cardCancelled': 'DIBATALKAN',
   'ticketsWallet.holderLabel': 'Pemegang:',
@@ -450,13 +450,13 @@ export const buyerId = {
   'accountPage.tabRefunds': 'Status Refund',
   'accountPage.profileHeading': 'PENGATURAN IDENTITAS AKUN',
 
-  'eventsPage.badge': 'KATALOG RESMI // JADWAL TUR',
+  'eventsPage.badge': 'JADWAL TUR',
   'eventsPage.title': 'JADWAL & TIKET KONSER',
   'eventsPage.subtitle': 'Amankan tiket konser resmi dari promotor terpercaya. Tanpa calo, transaksi transparan, dan garansi masuk venue 100%.',
   'eventsPage.searchPlaceholder': 'Cari artis, konser, atau kota...',
   'eventsPage.mapsBtn': 'Rute Google Maps',
   'eventsPage.calBtn': 'Simpan Kalender',
-  'eventsPage.detailBadge': 'KONSER MUSIK LIVE // RESMI',
+  'eventsPage.detailBadge': 'KONSER MUSIK RESMI',
 
   'receiptPage.subtitle': 'PLATFORM TIKET KONSER RESMI BERLISENSI',
   'receiptPage.statusLabel': 'STATUS TRANSAKSI',
@@ -470,7 +470,7 @@ export const buyerId = {
   'ordersPage.openReceipt': 'Buka Kuitansi Resmi →',
   'ordersPage.resendBtn': 'Kirim Ulang E-Ticket',
 
-  'ticketsPage.badge': 'DOMPET DIGITAL // PASS RESMI',
+  'ticketsPage.badge': 'PASS RESMI',
   'ticketsPage.title': 'TIKET KONSER SAYA',
   'ticketsPage.subtitle': 'Buka Boarding Pass QR resmi dan tunjukkan ke kru pemindai di pintu gerbang venue konser.',
   'ticketsPage.tabActive': 'Siap Masuk',
@@ -481,7 +481,7 @@ export const buyerId = {
 
 export const buyerEn: Record<keyof typeof buyerId, string> = {
   // Public Organizer Profile (/organizers/[id])
-  'organizerPublic.err404Tag': 'ERROR 404 // PROMOTER NOT FOUND',
+  'organizerPublic.err404Tag': 'PROMOTER NOT FOUND',
   'organizerPublic.statusTag': 'STATUS {{status}}',
   'organizerPublic.err404Title': 'PROMOTER NOT REGISTERED',
   'organizerPublic.errFailTitle': 'FAILED TO LOAD PROMOTER',
@@ -530,8 +530,8 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'eventsCatalog.resetFilter': 'Reset All Filters',
 
   // Event Detail & War Arena (/events/[id])
-  'eventDetail.err404Tag': 'ERROR 404 // EVENT MISSING',
-  'eventDetail.errConnTag': 'STATUS {{status}} // CONNECTION',
+  'eventDetail.err404Tag': 'EVENT MISSING',
+  'eventDetail.errConnTag': 'STATUS {{status}}',
   'eventDetail.err404Title': 'CONCERT NOT FOUND',
   'eventDetail.errFailTitle': 'FAILED TO LOAD CONCERT',
   'eventDetail.backCatalog': 'Back to Concert Catalog',
@@ -596,7 +596,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'eventDetail.conflictCancel': 'Cancel Previous Order',
   'eventDetail.cancelling': 'Cancelling...',
   'eventDetail.ctaPaused': 'SALES TEMPORARILY PAUSED',
-  'eventDetail.ctaWar': 'JOIN TICKET WAR // PROCEED TO CHECKOUT',
+  'eventDetail.ctaWar': 'PROCEED TO CHECKOUT',
   'eventDetail.lineupEyebrow': 'PERFORMER LINEUP',
   'eventDetail.lineupTitle': 'STAGE LINEUP',
   'eventDetail.timeTba': 'Time TBA',
@@ -639,7 +639,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'orderCheckout.closedRefundedTitle': 'TRANSACTION REFUNDED',
   'orderCheckout.closedRefundedDesc':
     'Funds for this ticket purchase have entered the platform refund process.',
-  'orderCheckout.closedLateTitle': 'LATE PAYMENT // REFUND QUEUE',
+  'orderCheckout.closedLateTitle': 'REFUND QUEUE',
   'orderCheckout.closedLateDesc':
     'The reservation window expired before payment arrived at Xendit. Quota was released and funds are queued for refund.',
   'orderCheckout.lateBoxTitle': 'Buyer Funds Protection (Path B)',
@@ -685,7 +685,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'orderReceipt.finishPay': 'Complete Payment',
   'orderReceipt.loginBtn': 'Sign In to Account',
   'orderReceipt.viewOrders': 'View Order History',
-  'orderReceipt.statusPaid': 'PAID // SETTLED',
+  'orderReceipt.statusPaid': 'PAID',
   'orderReceipt.statusRefunded': 'REFUNDED',
   'orderReceipt.metaOrderCode': 'ORDER CODE:',
   'orderReceipt.metaPaidDate': 'PAID AT:',
@@ -739,7 +739,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'ticketsWallet.emptyDescDefault':
     'You have no tickets in this category yet. Browse upcoming concerts and secure your official pass!',
   'ticketsWallet.exploreCta': 'EXPLORE CONCERTS',
-  'ticketsWallet.modalTag': 'E-BOARDING PASS // DYNAMIC TOTP 30S',
+  'ticketsWallet.modalTag': 'E-BOARDING PASS',
   'ticketsWallet.modalLoading': 'Fetching encrypted dynamic QR token from server...',
   'ticketsWallet.copyPayload': 'Copy QR Payload',
   'ticketsWallet.totpBadge': 'ANTI-SCREENSHOT LIVE',
@@ -761,8 +761,8 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'ticketsWallet.renameSave': 'Save Name',
   'ticketsWallet.renameSaving': 'Saving...',
   'ticketsWallet.renameErr': 'Failed to update ticket holder name.',
-  'ticketsWallet.passActive': 'ACTIVE // GATE READY',
-  'ticketsWallet.passUsed': 'CHECKED IN // USED',
+  'ticketsWallet.passActive': 'GATE READY',
+  'ticketsWallet.passUsed': 'USED',
   'ticketsWallet.passCancelled': 'CANCELLED',
   'ticketsWallet.schedulePrefix': 'Schedule: {{date}}',
   'ticketsWallet.venuePrefix': 'Venue: {{venue}}',
@@ -778,7 +778,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'ticketsWallet.emptyActiveTitle': 'NO ACTIVE CONCERT TICKETS',
   'ticketsWallet.emptyActiveDesc':
     'You do not have any active concert tickets yet. Explore the lineup and win your ticket war!',
-  'ticketsWallet.cardActive': 'ACTIVE TICKET // READY FOR ENTRY',
+  'ticketsWallet.cardActive': 'READY FOR ENTRY',
   'ticketsWallet.cardUsed': 'ALREADY SCANNED',
   'ticketsWallet.cardCancelled': 'CANCELLED',
   'ticketsWallet.holderLabel': 'Holder:',
@@ -930,7 +930,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'accountPage.tabRefunds': 'Refund Status',
   'accountPage.profileHeading': 'ACCOUNT IDENTITY SETTINGS',
 
-  'eventsPage.badge': 'OFFICIAL CATALOG // TOUR DATES',
+  'eventsPage.badge': 'TOUR DATES',
   'eventsPage.title': 'CONCERT SCHEDULE & TICKETS',
   'eventsPage.subtitle': 'Lock in official concert tickets straight from verified promoters. Zero scalpers, transparent pricing, and 100% guaranteed gate entry.',
   'eventsPage.searchPlaceholder': 'Search artist, concert, or city...',
@@ -950,7 +950,7 @@ export const buyerEn: Record<keyof typeof buyerId, string> = {
   'ordersPage.openReceipt': 'Open Official Receipt →',
   'ordersPage.resendBtn': 'Resend E-Ticket',
 
-  'ticketsPage.badge': 'DIGITAL WALLET // OFFICIAL PASS',
+  'ticketsPage.badge': 'OFFICIAL PASS',
   'ticketsPage.title': 'MY CONCERT TICKETS',
   'ticketsPage.subtitle': 'Open your official QR Boarding Pass and present it to the gate crew at the concert venue.',
   'ticketsPage.tabActive': 'Ready for Gate',

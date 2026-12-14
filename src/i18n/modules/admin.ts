@@ -16,7 +16,7 @@ export const adminId = {
   'adminPage.logoutTitle': 'Keluar Sesi Admin',
   'adminPage.operatorPrefix': 'OPERATOR: {{email}}',
 
-  'adminPage.guard.eyebrow': 'RESTRICTED // ADMIN PLATFORM ONLY',
+  'adminPage.guard.eyebrow': 'KHUSUS ADMIN PLATFORM',
   'adminPage.guard.loginTitle': 'AKSES KHUSUS ADMINISTRATOR',
   'adminPage.guard.loginDesc': 'Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol operasional AFTERGLOW.',
   'adminPage.guard.deniedTitle': 'AKSES DITOLAK (BUKAN ADMIN)',
@@ -353,7 +353,7 @@ export const adminEn: Record<keyof typeof adminId, string> = {
   'adminPage.logoutTitle': 'End Admin Session',
   'adminPage.operatorPrefix': 'OPERATOR: {{email}}',
 
-  'adminPage.guard.eyebrow': 'RESTRICTED // PLATFORM ADMIN ONLY',
+  'adminPage.guard.eyebrow': 'PLATFORM ADMIN ONLY',
   'adminPage.guard.loginTitle': 'ADMINISTRATOR ACCESS ONLY',
   'adminPage.guard.loginDesc': 'Sign in with an official platform Administrator account to unlock the AFTERGLOW operational command center.',
   'adminPage.guard.deniedTitle': 'ACCESS DENIED (NOT AN ADMIN)',

@@ -74,7 +74,7 @@ const eventCards = events.map((ev) => ({
           data-i18n={errorStatus === 404 ? 'organizerPublic.err404Tag' : undefined}
           data-org-status-tag={errorStatus !== 404 ? String(errorStatus) : undefined}
         >
-          {errorStatus === 404 ? 'ERROR 404 // PROMOTOR TIDAK DITEMUKAN' : `STATUS ${errorStatus}`}
+          {errorStatus === 404 ? 'PROMOTOR TIDAK DITEMUKAN' : `STATUS ${errorStatus}`}
         </span>
         <h1
           data-i18n={errorStatus === 404 ? 'organizerPublic.err404Title' : 'organizerPublic.errFailTitle'}
