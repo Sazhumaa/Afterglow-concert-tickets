@@ -725,53 +725,146 @@ const organizerNavGroups = [
       </section>
 
       <!-- TAB 3: SALES REPORT (LAPORAN PENJUALAN) -->
-      <section id="org-panel-sales" class="org-panel hidden space-y-6">
-        <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="organizerPage.ordersTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">MONITOR TRANSAKSI PEMBELI</span>
-              <h2 data-i18n="organizerPage.ordersTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">DAFTAR ORDER TIKET MASUK</h2>
+      <section id="org-panel-sales" class="org-panel hidden studio-panel-stack">
+        <div class="studio-section-head">
+          <div>
+            <span class="studio-eyebrow" data-i18n="organizerPage.ordersTag">MONITOR TRANSAKSI PEMBELI</span>
+            <h2 data-i18n="organizerPage.salesTitle">Laporan Penjualan</h2>
+            <p data-i18n="organizerPage.salesDesc">Analitik lengkap tren harian, channel pembayaran, rekonsiliasi per konser, dan rincian order.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="studio-seg" id="sales-period-toggle" role="group" aria-label="Rentang grafik penjualan">
+              {[7, 14, 30].map((d) => (
+                <button type="button" value={d} aria-pressed={d === 14} data-i18n={`organizerPage.period${d}`}>{d} hari</button>
+              ))}
             </div>
-            <form id="org-orders-filter-form" class="flex flex-wrap items-center gap-2">
-              <select id="org-orders-event-filter" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-                <option value="" data-i18n="organizerPage.ordersAllEvents">Semua Konser</option>
-              </select>
-              <select id="org-orders-status-filter" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-                <option value="" data-i18n="organizerPage.ordersAllStatuses">Semua Status</option>
-                <option value="paid" data-i18n="organizerPage.ordersPaidOption">Paid (Lunas)</option>
-                <option value="pending">Pending</option>
-                <option value="expired">Expired</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="refunded">Refunded</option>
-              </select>
-              <input id="org-orders-search" type="text" placeholder="Cari kode / pembeli..." data-i18n-placeholder="organizerPage.ordersSearchPlaceholder" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-              <button type="submit" data-i18n="organizerPage.ordersFilterBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">Filter</button>
-            </form>
+            <button id="sales-export-csv-btn" type="button" class="studio-btn studio-btn-primary" data-i18n="organizerPage.salesExportBtn">
+              Ekspor Penjualan (.CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- 6-KPI Full Financial Strip -->
+        <div id="sales-kpi-grid" class="sales-kpi-grid"></div>
+
+        <!-- Row A: Multi-Metric Daily Trend + Channel Mix & Checkout Funnel -->
+        <div class="sales-analytics-grid">
+          <article class="studio-card">
+            <div class="panel-heading" style="margin-bottom: 8px;">
+              <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
+              <div class="studio-seg" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
+                <button type="button" data-metric="revenue" aria-pressed="true" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</button>
+                <button type="button" data-metric="orders" aria-pressed="false" data-i18n="organizerPage.salesMetricOrders">Order Lunas</button>
+              </div>
+            </div>
+            <div id="sales-trend-summary" class="mb-2 text-xs" style="color: var(--subtle);"></div>
+            <div id="sales-trend-chart-wrap" style="overflow-x:auto;"></div>
+          </article>
+
+          <article class="studio-card space-y-4">
+            <div>
+              <h2 data-i18n="organizerPage.salesChannelTitle" style="margin-bottom: 8px;">Channel Pembayaran</h2>
+              <div id="sales-channel-wrap"></div>
+            </div>
+            <div style="border-top: 1px solid var(--rule); padding-top: 12px;">
+              <h2 data-i18n="organizerPage.salesFunnelTitle" style="margin-bottom: 8px;">Status Checkout</h2>
+              <div id="sales-funnel-wrap"></div>
+            </div>
+            <p id="sales-sample-note" class="text-[11px]" style="color: var(--subtle);"></p>
+          </article>
+        </div>
+
+        <!-- Row B: Per-Concert Stacked Comparison + Full Reconciliation Table -->
+        <div class="sales-analytics-grid" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);">
+          <article class="studio-card">
+            <h2 data-i18n="organizerPage.salesCompareTitle" style="margin-bottom: 12px;">Perbandingan Omzet per Konser</h2>
+            <div id="sales-compare-wrap"></div>
+          </article>
+          <article class="studio-card" style="padding: 0; overflow: hidden;">
+            <div class="px-4 py-3" style="border-bottom: 1px solid var(--rule);">
+              <h2 data-i18n="organizerPage.salesReconTitle">Rekonsiliasi Penuh per Konser</h2>
+            </div>
+            <div class="studio-table-wrap">
+              <table class="studio-table">
+                <thead>
+                  <tr>
+                    <th>Konser</th>
+                    <th class="studio-num">Terjual</th>
+                    <th class="studio-num">Gross</th>
+                    <th class="studio-num">Diskon</th>
+                    <th class="studio-num">Fee</th>
+                    <th class="studio-num">Net</th>
+                    <th class="studio-num">Siap Tarik</th>
+                  </tr>
+                </thead>
+                <tbody id="sales-recon-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row C: Detailed Order Ledger -->
+        <div class="studio-card" style="padding: 0; overflow: hidden;">
+          <div class="p-4 space-y-3" style="border-bottom: 1px solid var(--rule);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 data-i18n="organizerPage.salesLedgerTitle">Rincian Transaksi (Order Ledger)</h2>
+                <span class="text-[11px]" style="color: var(--subtle);" data-i18n="organizerPage.salesRowClickHint">Klik baris untuk detail pembayaran</span>
+              </div>
+              <form id="org-orders-filter-form" class="flex flex-wrap items-center gap-2">
+                <select id="org-orders-event-filter" class="studio-select" style="width:auto;min-width:180px;">
+                  <option value="" data-i18n="organizerPage.ordersAllEvents">Semua Konser</option>
+                </select>
+                <select id="org-orders-status-filter" class="studio-select" style="width:auto;min-width:140px;">
+                  <option value="" data-i18n="organizerPage.ordersAllStatuses">Semua Status</option>
+                  <option value="paid" data-i18n="organizerPage.ordersPaidOption">Paid (Lunas)</option>
+                  <option value="pending">Pending</option>
+                  <option value="expired">Expired</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+                <input id="org-orders-search" type="search" placeholder="Cari kode / pembeli..." data-i18n-placeholder="organizerPage.ordersSearchPlaceholder" class="studio-input" style="max-width:220px;" />
+                <button type="button" id="org-orders-reset-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.evResetFilter">Reset Filter</button>
+              </form>
+            </div>
+            <div class="studio-underline-tabs" id="sales-status-chips" role="group" aria-label="Status order">
+              {[
+                { val: '', label: 'Semua' },
+                { val: 'paid', label: 'Lunas' },
+                { val: 'pending', label: 'Pending' },
+                { val: 'expired', label: 'Expired' },
+                { val: 'cancelled', label: 'Dibatalkan' },
+                { val: 'refunded', label: 'Refunded' },
+              ].map((s) => (
+                <button type="button" data-order-status={s.val} aria-pressed={s.val === ''}>{s.label}</button>
+              ))}
+            </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs font-mono">
+          <div class="studio-table-wrap">
+            <table class="studio-table">
               <thead>
-                <tr class="text-left text-neutral-500 dark:text-muted-gray border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="organizerPage.ordersColCode" class="pb-3">KODE ORDER & ITEM</th>
-                  <th data-i18n="organizerPage.ordersColEvent" class="pb-3">KONSER</th>
-                  <th data-i18n="organizerPage.ordersColBuyer" class="pb-3">PEMBELI</th>
-                  <th data-i18n="organizerPage.ordersColChannel" class="pb-3">CHANNEL</th>
-                  <th data-i18n="organizerPage.ordersColNet" class="pb-3 text-right">NET PROMOTOR</th>
-                  <th data-i18n="organizerPage.ordersColStatus" class="pb-3 text-right">STATUS</th>
+                <tr>
+                  <th data-i18n="organizerPage.ordersColCode">KODE ORDER &amp; ITEM</th>
+                  <th data-i18n="organizerPage.ordersColEvent">KONSER</th>
+                  <th data-i18n="organizerPage.ordersColBuyer">PEMBELI</th>
+                  <th data-i18n="organizerPage.ordersColChannel">CHANNEL</th>
+                  <th class="studio-num">Gross / Diskon / Fee</th>
+                  <th data-i18n="organizerPage.ordersColNet" class="studio-num">NET PROMOTOR</th>
+                  <th data-i18n="organizerPage.ordersColStatus" class="studio-num">STATUS</th>
                 </tr>
               </thead>
-              <tbody id="org-orders-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
+              <tbody id="org-orders-tbody"></tbody>
             </table>
           </div>
 
-          <div id="org-orders-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs font-mono">
-            <span id="org-orders-page-info" class="text-neutral-500 dark:text-muted-gray">Halaman 1</span>
+          <div id="org-orders-pagination" class="flex flex-wrap items-center justify-between gap-3 p-4 text-xs" style="border-top: 1px solid var(--rule);">
+            <span id="org-orders-page-info" style="color: var(--subtle);">Halaman 1</span>
             <div class="flex items-center gap-2">
-              <button id="org-orders-prev-btn" data-i18n="organizerPage.ordersPrevBtn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="org-orders-prev-btn" data-i18n="organizerPage.ordersPrevBtn" type="button" disabled class="studio-btn studio-btn-secondary studio-btn-sm">
                 ← Sebelumnya
               </button>
-              <button id="org-orders-next-btn" data-i18n="organizerPage.ordersNextBtn" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
+              <button id="org-orders-next-btn" data-i18n="organizerPage.ordersNextBtn" type="button" disabled class="studio-btn studio-btn-secondary studio-btn-sm">
                 Berikutnya →
               </button>
             </div>
@@ -2745,20 +2838,235 @@ const organizerNavGroups = [
       }
     });
 
-    // TAB 3: ORGANIZER ORDERS MONITOR
-    async function loadOrganizerOrdersTab(_preferredEventId?: number) {
-      if (ordersEventFilter && ordersEventFilter.options.length <= 1) {
-        try {
-          const evs = myEvents.length > 0 ? myEvents : await api.get<any[]>('/events');
-          if (isDisposed) return;
-          if (Array.isArray(evs)) {
-            myEvents = evs;
+    // TAB 3: LAPORAN PENJUALAN (Detailed Analytics + Reconciliation + Order Ledger)
+    let salesDays = 14;
+    let salesMetric: 'revenue' | 'orders' = 'revenue';
+    const salesPeriodBtns = document.querySelectorAll<HTMLButtonElement>('#sales-period-toggle button');
+    const salesMetricBtns = document.querySelectorAll<HTMLButtonElement>('#sales-metric-toggle button');
+    const salesKpiGrid = document.getElementById('sales-kpi-grid');
+    const salesTrendWrap = document.getElementById('sales-trend-chart-wrap');
+    const salesTrendSummary = document.getElementById('sales-trend-summary');
+    const salesTrendTitle = document.getElementById('sales-trend-title');
+    const salesChannelWrap = document.getElementById('sales-channel-wrap');
+    const salesFunnelWrap = document.getElementById('sales-funnel-wrap');
+    const salesSampleNote = document.getElementById('sales-sample-note');
+    const salesCompareWrap = document.getElementById('sales-compare-wrap');
+    const salesReconTbody = document.getElementById('sales-recon-tbody');
+    const salesStatusChips = document.querySelectorAll<HTMLButtonElement>('#sales-status-chips button');
+
+    function paintSalesAnalytics(dash: any, ordersList: any[]) {
+      const financials: any[] = Array.isArray(dash?.event_financials) ? dash.event_financials : [];
+      const selectedEvId = Number(ordersEventFilter?.value || 0);
+      const scopedFins = selectedEvId ? financials.filter((ef) => Number(ef.event_id) === selectedEvId) : financials;
+      const gross = scopedFins.reduce((s, ef) => s + Number(ef.gross_sales || 0), 0);
+      const discount = scopedFins.reduce((s, ef) => s + Number(ef.discounts_total || 0), 0);
+      const fee = scopedFins.reduce((s, ef) => s + Number(ef.platform_fee || 0), 0);
+      const net = scopedFins.reduce((s, ef) => s + Number(ef.net_revenue || 0), 0);
+
+      const paidOrders = ordersList.filter((o) => String(o.status).toLowerCase() === 'paid');
+      const aov = paidOrders.length > 0 ? Math.round(paidOrders.reduce((s, o) => s + Number(o.total_amount || o.final_amount || 0), 0) / paidOrders.length) : 0;
+      const convPct = ordersList.length > 0 ? Math.round((paidOrders.length / ordersList.length) * 100) : 0;
+      const discPct = gross > 0 ? Math.round((discount / gross) * 100) : 0;
+
+      if (salesKpiGrid) {
+        salesKpiGrid.innerHTML = [
+          { label: translate('organizerPage.salesKpiGross'), val: formatRupiah(gross), sub: `${scopedFins.length} konser` },
+          { label: translate('organizerPage.salesKpiDiscount'), val: formatRupiah(discount), sub: `${discPct}% dari gross` },
+          { label: translate('organizerPage.salesKpiFee'), val: formatRupiah(fee), sub: 'Platform fee' },
+          { label: translate('organizerPage.salesKpiNet'), val: formatRupiah(net), sub: 'Pendapatan bersih', accent: true },
+          { label: translate('organizerPage.salesKpiAov'), val: formatRupiah(aov), sub: `${paidOrders.length} lunas` },
+          { label: translate('organizerPage.salesKpiConv'), val: `${convPct}%`, sub: `${paidOrders.length}/${ordersList.length}` },
+        ]
+          .map(
+            (k) => `
+            <div class="studio-card metric ${k.accent ? 'balance' : ''}">
+              <span class="text-[11.5px] font-semibold" style="color:${k.accent ? '#f5d0e3' : 'var(--subtle)'};">${escapeHtml(k.label)}</span>
+              <strong style="font-size:clamp(16px,1.5vw,21px);">${escapeHtml(k.val)}</strong>
+              <span style="font-size:11px;color:${k.accent ? '#f0cede' : 'var(--subtle)'};">${escapeHtml(k.sub)}</span>
+            </div>`
+          )
+          .join('');
+      }
+
+      // Daily multi-metric trend chart
+      const series = Array.isArray(dash?.revenue_series) ? dash.revenue_series : [];
+      salesPeriodBtns.forEach((b) => {
+        b.setAttribute('aria-pressed', String(Number(b.value) === salesDays));
+        b.disabled = series.length > 0 && series.length < Number(b.value);
+      });
+      salesMetricBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === salesMetric)));
+      const sliced = series.slice(-salesDays);
+      const totalNetPeriod = sliced.reduce((s: number, d: any) => s + Number(d.net_revenue || 0), 0);
+      const totalOrdPeriod = sliced.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
+      if (salesTrendTitle) {
+        salesTrendTitle.textContent = salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue');
+      }
+      if (salesTrendSummary) {
+        salesTrendSummary.textContent = `${formatRupiah(totalNetPeriod)} · ${translate('organizerPage.revSummary', { orders: totalOrdPeriod })}`;
+      }
+      if (salesTrendWrap) {
+        salesTrendWrap.innerHTML = renderDailyRevenueChartSvg(
+          sliced.map((d: any) => ({
+            label: d.label || String(d.date || '').slice(5),
+            primary: salesMetric === 'orders' ? Number(d.orders_count || 0) : Number(d.net_revenue || 0),
+            count: Number(d.orders_count || 0),
+          })),
+          {
+            primaryLabel: salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue'),
+            valueFormat: salesMetric === 'orders' ? 'count' : 'currency',
+          }
+        );
+        bindInteractiveChartTooltips(salesTrendWrap);
+      }
+
+      // Payment channel mix & checkout funnel (honestly labeled from current loaded order page)
+      if (salesChannelWrap) {
+        const chMap = new Map<string, { amt: number; count: number }>();
+        paidOrders.forEach((o) => {
+          const key = String(o.payment_channel || o.payment_method || 'ONLINE').toUpperCase();
+          const cur = chMap.get(key) || { amt: 0, count: 0 };
+          cur.amt += Number(o.organizer_net || o.final_amount || 0);
+          cur.count += 1;
+          chMap.set(key, cur);
+        });
+        const colors = ['#d14d91', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'];
+        const chItems = Array.from(chMap.entries())
+          .sort((a, b) => b[1].amt - a[1].amt)
+          .slice(0, 5)
+          .map(([label, v], i) => ({
+            label,
+            value: v.amt,
+            sublabel: `${v.count} ${translate('common.chartOrdersUnit')}`,
+            color: colors[i % colors.length],
+          }));
+        salesChannelWrap.innerHTML = renderHorizontalBreakdown(chItems, { showPct: true, valueFormat: 'currency' });
+      }
+
+      if (salesFunnelWrap) {
+        const stCounts: Record<string, number> = { paid: 0, pending: 0, expired: 0, cancelled: 0, refunded: 0 };
+        ordersList.forEach((o) => {
+          const st = String(o.status || '').toLowerCase();
+          stCounts[st] = (stCounts[st] || 0) + 1;
+        });
+        const funnelItems = [
+          { label: 'Lunas (Paid)', value: stCounts.paid, color: '#10b981' },
+          { label: 'Pending', value: stCounts.pending, color: '#f59e0b' },
+          { label: 'Expired / Dibatalkan', value: stCounts.expired + stCounts.cancelled, color: '#94a3b8' },
+          { label: 'Refunded', value: stCounts.refunded, color: '#06b6d4' },
+        ].filter((x) => x.value > 0 || x.label === 'Lunas (Paid)');
+        salesFunnelWrap.innerHTML = renderHorizontalBreakdown(funnelItems, { showPct: true, valueFormat: 'count' });
+      }
+      if (salesSampleNote) {
+        salesSampleNote.textContent = translate('organizerPage.salesSampleNote', { count: ordersList.length });
+      }
+
+      // Per-concert revenue comparison & full reconciliation table
+      if (salesCompareWrap) {
+        salesCompareWrap.innerHTML = renderEventRevenueComparison(
+          scopedFins.map((ef) => ({
+            name: ef.nama_event,
+            net: Number(ef.net_revenue || 0),
+            fee: Number(ef.platform_fee || 0),
+            discount: Number(ef.discounts_total || 0),
+          }))
+        );
+      }
+      if (salesReconTbody) {
+        salesReconTbody.innerHTML =
+          scopedFins.length === 0
+            ? `<tr><td colspan="7" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+            : scopedFins
+                .map(
+                  (ef) => `
+                  <tr class="is-clickable" data-recon-ev="${ef.event_id}">
+                    <td>
+                      <strong class="block" style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
+                      <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                    </td>
+                    <td class="studio-num">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
+                    <td class="studio-num">${escapeHtml(formatRupiah(ef.gross_sales || 0))}</td>
+                    <td class="studio-num" style="color:var(--info);">${escapeHtml(formatRupiah(ef.discounts_total || 0))}</td>
+                    <td class="studio-num" style="color:var(--warn);">${escapeHtml(formatRupiah(ef.platform_fee || 0))}</td>
+                    <td class="studio-num font-bold">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
+                    <td class="studio-num font-bold" style="color:var(--ok);">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
+                  </tr>
+                `
+                )
+                .join('');
+      }
+    }
+
+    salesPeriodBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        salesDays = Number(b.value) || 14;
+        if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+      })
+    );
+    salesMetricBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        salesMetric = b.dataset.metric === 'orders' ? 'orders' : 'revenue';
+        if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+      })
+    );
+    salesReconTbody?.addEventListener('click', (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-recon-ev]');
+      if (row && ordersEventFilter) {
+        ordersEventFilter.value = row.dataset.reconEv || '';
+        orgOrdersOffset = 0;
+        void loadOrganizerOrders();
+      }
+    });
+
+    document.getElementById('sales-export-csv-btn')?.addEventListener('click', async () => {
+      let evId = Number(ordersEventFilter?.value || 0);
+      if (!evId) {
+        if (myEvents.length === 0) {
+          showStudioToast(translate('organizerPage.gateNoEventsOpt'), 'warn');
+          return;
+        }
+        const picked = await pickEventForExportDialog({
+          title: translate('organizerPage.salesExportBtn'),
+          description: translate('organizerPage.salesExportPickPrompt'),
+          events: myEvents.map((ev) => ({ id: Number(ev.id), name: String(ev.nama_event) })),
+          confirmLabel: translate('organizerPage.salesExportBtn'),
+          cancelLabel: translate('organizerPage.dialogCancel'),
+        });
+        if (!picked) return;
+        evId = picked;
+      }
+      const btn = document.getElementById('sales-export-csv-btn') as HTMLButtonElement | null;
+      if (btn) btn.disabled = true;
+      try {
+        await api.downloadBlob(`/organizer/events/${evId}/export-csv?type=sales`, `sales-event-${evId}.csv`);
+        showStudioToast('Laporan penjualan (.CSV) berhasil diunduh.', 'ok');
+      } catch (err: any) {
+        showStudioToast(localizeApiError(err?.message, 'organizerPage.gateExportSalesErr'), 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    async function loadOrganizerOrdersTab(preferredEventId?: number) {
+      try {
+        const [evRes, dashRes] = await Promise.allSettled([
+          myEvents.length > 0 ? Promise.resolve(myEvents) : api.get<any[]>('/events'),
+          cachedDashboard ? Promise.resolve(cachedDashboard) : api.get<any>('/organizer/dashboard?days=30'),
+        ]);
+        if (isDisposed) return;
+        if (evRes.status === 'fulfilled' && Array.isArray(evRes.value)) {
+          myEvents = evRes.value;
+          if (ordersEventFilter) {
+            const prev = preferredEventId ? String(preferredEventId) : ordersEventFilter.value;
             ordersEventFilter.innerHTML =
               `<option value="">${escapeHtml(translate('organizerPage.ordersAllEvents'))}</option>` +
-              evs.map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)}</option>`).join('');
+              myEvents.map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)}</option>`).join('');
+            if (prev) ordersEventFilter.value = prev;
           }
-        } catch {}
-      }
+        }
+        if (dashRes.status === 'fulfilled' && dashRes.value) {
+          cachedDashboard = dashRes.value;
+        }
+      } catch {}
       await loadOrganizerOrders();
     }
 
