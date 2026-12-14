@@ -501,6 +501,10 @@ const organizerNavGroups = [
           <div class="sale-actions">
             <strong data-stock></strong>
             <div>
+              <button type="button" data-sale-orders>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4"/></svg>
+                <span data-i18n="organizerPage.quickOrders">Laporan</span>
+              </button>
               <button type="button" data-copy>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H4q-1 0-1 1v10q0 1 1 1h1"/></svg>
                 <span aria-live="polite">Salin tautan</span>
@@ -513,6 +517,8 @@ const organizerNavGroups = [
           </div>
         </article>
         <div id="org-kpi-grid"></div>
+        <!-- Occupancy Target & Critical Watchlist Strip (populated by JS) -->
+        <article id="org-pacing-card" class="studio-card" style="margin-bottom: var(--gap);" hidden></article>
         <div class="overview-row">
           <article class="studio-card">
             <div class="panel-heading">
@@ -525,15 +531,31 @@ const organizerNavGroups = [
             </div>
             <div id="org-revenue-summary" aria-live="polite"></div>
             <div id="org-revenue-chart-wrap">
-              <p data-i18n="organizerPage.revLoading">Memuat grafik pendapatan...</p>
+              <div class="h-44 studio-skeleton"></div>
             </div>
           </article>
+          <article class="studio-card" id="org-action-center-card">
+            <div class="panel-heading">
+              <h2 data-i18n="organizerPage.actionCenterTitle">Perlu Tindakan</h2>
+              <span id="org-action-count" class="studio-status-tag">0</span>
+            </div>
+            <div id="org-action-center" class="studio-action-list"></div>
+          </article>
+        </div>
+        <div class="overview-triple">
           <article class="studio-card recent-card">
             <div class="panel-heading">
               <h2 data-i18n="organizerPage.recentTitle">Konser terbaru</h2>
               <button type="button" id="goto-events-tab-btn" data-i18n="organizerPage.finTableCta">Kelola konser &rarr;</button>
             </div>
             <ul id="org-recent-events"></ul>
+          </article>
+          <article class="studio-card">
+            <div class="panel-heading">
+              <h2 data-i18n="organizerPage.liveFeedTitle">Aktivitas Terkini</h2>
+              <button type="button" id="goto-sales-from-feed-btn" class="text-xs font-bold" style="color: var(--accent);" data-i18n="organizerPage.tabOrders">Laporan Penjualan</button>
+            </div>
+            <div id="org-live-feed" class="studio-feed-list"></div>
           </article>
         </div>
         <article class="studio-card finances">
@@ -548,6 +570,7 @@ const organizerNavGroups = [
                   <th data-i18n="organizerPage.finColPending" class="pb-3 text-right">Dana tertahan</th>
                   <th data-i18n="organizerPage.finColReady" class="pb-3 text-right">Siap ditarik</th>
                   <th data-i18n="organizerPage.finColWithdrawn" class="pb-3 text-right">Sudah ditarik</th>
+                  <th class="pb-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="org-event-financials-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
@@ -1634,7 +1657,8 @@ const organizerNavGroups = [
     }
 
     tabBtns.forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab || 'overview')));
-    document.getElementById('goto-events-tab-btn')?.addEventListener('click', () => activateTab('events'));
+    document.getElementById('goto-events-tab-btn')?.addEventListener('click', () => navigateStudioTab('events'));
+    document.getElementById('goto-sales-from-feed-btn')?.addEventListener('click', () => navigateStudioTab('sales'));
 
     const gatekeeperContainer = document.getElementById('org-gatekeeper-container');
 
@@ -1843,6 +1867,7 @@ const organizerNavGroups = [
         primary: Number(day.net_revenue || 0),
         count: Number(day.orders_count || 0)
       })), { primaryLabel: translate('organizerPage.revChartLabel') });
+      bindInteractiveChartTooltips(revenueChartWrap);
     }
 
     const sale = document.querySelector<HTMLElement>('#studio-sale')!;
@@ -1850,21 +1875,23 @@ const organizerNavGroups = [
     const saleLink = sale.querySelector<HTMLAnchorElement>('[data-event]')!;
     const copyButton = sale.querySelector<HTMLButtonElement>('[data-copy]')!;
     const copyLabel = copyButton.querySelector('span')!;
+    const saleOrdersBtn = sale.querySelector<HTMLButtonElement>('[data-sale-orders]');
     let copyTimer: number;
     let selectedEvent: number | undefined;
 
+    saleOrdersBtn?.addEventListener('click', () => {
+      if (selectedEvent) navigateStudioTab('sales', { eventId: selectedEvent });
+      else navigateStudioTab('sales');
+    });
+
     copyButton.onclick = async () => {
-      const url = saleLink.href;
-      try {
-        await navigator.clipboard.writeText(url);
-        if (url !== saleLink.href) return;
+      const ok = await copyToClipboard(saleLink.href, translate('organizerPage.copiedEvent'));
+      if (ok) {
         copyLabel.textContent = translate('organizerPage.copiedEvent');
         window.clearTimeout(copyTimer);
         copyTimer = window.setTimeout(() => {
           copyLabel.textContent = translate('organizerPage.copyEvent');
         }, 2000);
-      } catch {
-        window.prompt(translate('organizerPage.manualCopy'), url);
       }
     };
 
@@ -1940,11 +1967,43 @@ const organizerNavGroups = [
       };
       const totalPaidNetRevenue = financials.reduce((sum: number, ef: any) => sum + Number(ef.net_revenue || 0), 0);
       const displayRevenue = totalPaidNetRevenue > 0 ? totalPaidNetRevenue : Number(f.total_revenue || 0);
+      const totalFee = Number(f.platform_fee || financials.reduce((sum: number, ef: any) => sum + Number(ef.platform_fee || 0), 0));
+      const tkSold = Number(tk.total_tickets_sold || 0);
+      const tkAtt = Number(tk.total_tickets_attended || 0);
+      const checkinPct = tkSold > 0 ? Math.round((tkAtt / tkSold) * 100) : 0;
+
       kpiGrid.innerHTML = [
-        { icon: icons.gross, label: translate('organizerPage.kpiGross'), val: formatRupiah(displayRevenue), sub: `Settled: ${formatRupiah(f.total_revenue || 0)} • Escrow: ${formatRupiah(f.pending_balance || 0)}` },
-        { icon: icons.balance, label: translate('organizerPage.kpiWithdrawable'), val: formatRupiah(f.withdrawable_balance || 0), sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }), highlight: true },
-        { icon: icons.concerts, label: translate('organizerPage.kpiEvents'), val: `${Number(ev.total_events || 0)}`, sub: translate('organizerPage.kpiEventsSub', { published: Number(ev.published_events || 0), completed: Number(ev.completed_events || 0) }) },
-        { icon: icons.tickets, label: translate('organizerPage.kpiTickets'), val: `${Number(tk.total_tickets_sold || 0)}`, sub: translate('organizerPage.kpiTicketsSub', { attended: Number(tk.total_tickets_attended || 0) }) },
+        {
+          icon: icons.gross,
+          label: translate('organizerPage.kpiGross'),
+          val: formatRupiah(displayRevenue),
+          sub: `${translate('organizerPage.kpiGrossSub', { fee: formatRupiah(totalFee) })} · ${translate('organizerPage.kpiSettledShort', { amount: formatRupiah(f.total_revenue || 0) })}`,
+        },
+        {
+          icon: icons.balance,
+          label: translate('organizerPage.kpiWithdrawable'),
+          val: formatRupiah(f.withdrawable_balance || 0),
+          sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }),
+          highlight: true,
+        },
+        {
+          icon: icons.concerts,
+          label: translate('organizerPage.kpiEvents'),
+          val: `${Number(ev.total_events || 0)}`,
+          sub: translate('organizerPage.kpiOngoingSub', {
+            published: Number(ev.published_events || 0),
+            ongoing: Number(ev.ongoing_events || 0),
+            completed: Number(ev.completed_events || 0),
+          }),
+        },
+        {
+          icon: icons.tickets,
+          label: translate('organizerPage.kpiTickets'),
+          val: `${tkSold}`,
+          sub: tkSold > 0
+            ? translate('organizerPage.kpiCheckinRate', { attended: tkAtt, pct: checkinPct })
+            : translate('organizerPage.kpiTicketsSub', { attended: tkAtt }),
+        },
       ]
         .map(
           (k) => `
@@ -1966,20 +2025,33 @@ const organizerNavGroups = [
       if (eventFinancialsTbody) {
         eventFinancialsTbody.innerHTML =
           financials.length === 0
-            ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray ">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+            ? `<tr><td colspan="7" class="py-8 text-center" style="color: var(--subtle);">
+                <p class="mb-3">${escapeHtml(translate('organizerPage.finEmpty'))}</p>
+                <button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
+              </td></tr>`
             : financials
                 .map(
                   (ef: any) => `
                 <tr>
                   <td class="py-3">
-                    <span class="font-bold text-neutral-950 dark:text-soft-white block">${escapeHtml(ef.nama_event)}</span>
+                    <button type="button" data-open-ev-modal="${ef.event_id}" class="font-bold text-left hover:underline block" style="color: var(--ink);">${escapeHtml(ef.nama_event)}</button>
                     <span class="text-[11px] ${ef.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(fmtEvStatus(ef.status))} • ${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
                   </td>
-                  <td class="py-3 text-right text-neutral-950 dark:text-soft-white">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
-                  <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
+                  <td class="py-3 text-right" style="color: var(--ink);">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
+                  <td class="py-3 text-right">
+                    <strong class="block" style="color: var(--ink);">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</strong>
+                    <span class="text-[11px]" style="color: var(--subtle);">Gross ${escapeHtml(formatRupiah(ef.gross_sales || 0))} · Fee ${escapeHtml(formatRupiah(ef.platform_fee || 0))}</span>
+                  </td>
                   <td class="py-3 text-right text-amber-600 dark:text-amber-300">${escapeHtml(formatRupiah(ef.unsettled_net || 0))}</td>
                   <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
-                  <td class="py-3 text-right text-neutral-600 dark:text-muted-gray">${escapeHtml(formatRupiah(ef.payout_used || 0))}</td>
+                  <td class="py-3 text-right" style="color: var(--subtle);">${escapeHtml(formatRupiah(ef.payout_used || 0))}</td>
+                  <td class="py-3 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-jump-tab="sales" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-ghost studio-btn-sm">${escapeHtml(translate('organizerPage.quickOrders'))}</button>
+                      <button type="button" data-jump-tab="gate" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-ghost studio-btn-sm">${escapeHtml(translate('organizerPage.quickGate'))}</button>
+                      ${ef.is_payout_eligible && Number(ef.payout_available || 0) >= 50000 ? `<button type="button" data-jump-tab="finance" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.quickWithdraw'))}</button>` : ''}
+                    </div>
+                  </td>
                 </tr>
               `
                 )
@@ -1991,23 +2063,47 @@ const organizerNavGroups = [
         ? recents.map((event: any) => {
             const sold = Number(event.total_sold || 0);
             const capacity = Number(event.total_capacity || event.kapasitas_venue || 0);
+            const pct = capacity > 0 ? Math.min(100, Math.round((sold / capacity) * 100)) : 0;
             const status = fmtEvStatus(event.status);
-            return `<li>
+            return `<li style="cursor:pointer;" data-open-ev-modal="${event.id}">
               <div><strong>${escapeHtml(event.nama_event)}</strong>
                 <span class="event-state" data-state="${escapeHtml(String(event.status).toLowerCase())}">${escapeHtml(status)}</span>
               </div>
               <div><time>${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</time>
-                <span>${sold} / ${capacity} ${escapeHtml(translate('organizerPage.ticketUnit'))}</span>
+                <span>${sold} / ${capacity} ${escapeHtml(translate('organizerPage.ticketUnit'))} · ${pct}%</span>
               </div>
               <progress aria-label="${escapeHtml(event.nama_event)}" value="${sold}" max="${Math.max(1, capacity)}"></progress>
             </li>`;
           }).join('')
-        : `<li>${escapeHtml(translate('organizerPage.recEmpty'))}</li>`;
+        : `<li class="py-4 text-center"><p class="mb-2">${escapeHtml(translate('organizerPage.recEmpty'))}</p><button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button></li>`;
     }
+
+    document.getElementById('org-panel-overview')?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const openBtn = target.closest<HTMLElement>('[data-open-ev-modal]');
+      if (openBtn) {
+        void openEventModal(Number(openBtn.dataset.openEvModal));
+        return;
+      }
+      const createBtn = target.closest<HTMLElement>('[data-empty-create-ev]');
+      if (createBtn) {
+        void openEventModal(null);
+        return;
+      }
+      const jumpBtn = target.closest<HTMLElement>('[data-jump-tab]');
+      if (jumpBtn) {
+        navigateStudioTab(jumpBtn.dataset.jumpTab || 'overview', {
+          eventId: Number(jumpBtn.dataset.jumpEv || 0) || undefined,
+        });
+      }
+    });
 
     // TAB 1: OVERVIEW
     async function loadOverview() {
       if (!kpiGrid || !recentList) return;
+      kpiGrid.innerHTML = Array.from({ length: 4 })
+        .map(() => `<div class="studio-card metric"><div class="h-4 w-24 studio-skeleton"></div><div class="h-7 w-32 studio-skeleton mt-2"></div><div class="h-3 w-36 studio-skeleton mt-2"></div></div>`)
+        .join('');
       try {
         const dash = await api.get<any>('/organizer/dashboard?days=30');
         if (isDisposed) return;
@@ -2020,7 +2116,11 @@ const organizerNavGroups = [
         revenueChartWrap?.replaceChildren();
         recentList.replaceChildren();
         eventFinancialsTbody?.replaceChildren();
-        kpiGrid.innerHTML = `<div class="col-span-full p-5 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'organizerPage.dashErr'))}</div>`;
+        kpiGrid.innerHTML = `<div class="col-span-full studio-card p-5 text-xs flex flex-wrap items-center justify-between gap-3" style="color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--rule));">
+          <span>${escapeHtml(localizeApiError(err?.message, 'organizerPage.dashErr'))}</span>
+          <button type="button" id="org-dash-retry-btn" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.retryBtn'))}</button>
+        </div>`;
+        document.getElementById('org-dash-retry-btn')?.addEventListener('click', () => void loadOverview());
       }
     }
 
