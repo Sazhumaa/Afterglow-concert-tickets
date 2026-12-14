@@ -3,6 +3,7 @@ export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 import EventStudioWizard from '../../components/organizer/EventStudioWizard.astro';
+import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <OrganizerLayout
@@ -15,14 +16,23 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
 <div class="studio-card" style="padding: 0; overflow: visible;">
   <div class="px-4 pt-3 pb-0">
     <div class="studio-underline-tabs" id="org-events-status-filters" role="tablist" aria-label="Filter status konser">
-      {['', 'draft', 'pending', 'published', 'ongoing', 'selesai', 'rejected', 'dibatalkan'].map((st) => (
+      {[
+        { st: '', label: 'Semua' },
+        { st: 'draft', label: 'Draft' },
+        { st: 'pending', label: 'Menunggu Review' },
+        { st: 'published', label: 'Terbit' },
+        { st: 'ongoing', label: 'Berjalan' },
+        { st: 'selesai', label: 'Selesai' },
+        { st: 'rejected', label: 'Ditolak' },
+        { st: 'dibatalkan', label: 'Dibatalkan' },
+      ].map(({ st, label }) => (
         <button
           type="button"
           data-status={st}
           aria-pressed={st === ''}
           class="org-ev-filter"
         >
-          <span data-i18n={st === '' ? 'organizerPage.filterAll' : `organizerPage.evStatus.${st}`}>{st === '' ? 'Semua' : st}</span>
+          <span data-i18n={st === '' ? 'organizerPage.filterAll' : `organizerPage.evStatus.${st}`}>{label}</span>
           <span data-count>0</span>
         </button>
       ))}
@@ -52,7 +62,7 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
   </div>
 </div>
 
-<div id="org-events-list" class="ev-list-wrap"></div>
+<div id="org-events-list" class="ev-list-wrap" set:html={buildEventsSkeleton('list', 4)}></div>
       </section>
   <EventStudioWizard slot="modals" />
 </OrganizerLayout>
@@ -79,6 +89,7 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
     showStudioToast,
   } from '../../lib/studioDialogs';
   import { renderMiniZoneMapSvg } from '../../lib/studioZoneSvg';
+  import { buildEventsSkeleton } from '../../lib/studioSkeletons';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initEventsPage() {
@@ -98,6 +109,7 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
   let evViewMode: 'list' | 'grid' = (localStorage.getItem('afterglow_org_ev_view') === 'grid' ? 'grid' : 'list');
   const expandedSnapshots = new Map<number, any>();
   const openSnapshotIds = new Set<number>();
+  const expandedNoteIds = new Set<number>();
 
   const evSearchInput = document.getElementById('org-events-search') as HTMLInputElement | null;
   const evSortSelect = document.getElementById('org-events-sort') as HTMLSelectElement | null;
@@ -245,32 +257,66 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
         ].filter(Boolean);
         const posterHtml = ev.poster_url
           ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" loading="lazy" onerror="this.remove();" />`
-          : `<span>${escapeHtml(translate('organizerPage.evNoPoster'))}</span>`;
+          : '';
+        const posterInitials = String(ev.nama_event || 'AG')
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w: string) => w[0] || '')
+          .join('')
+          .toUpperCase();
         const isSnapOpen = openSnapshotIds.has(Number(ev.id));
         const snapDetail = expandedSnapshots.get(Number(ev.id));
+        const rawNote = String(ev.rejection_reason || '').trim();
+        const isNoteExpanded = expandedNoteIds.has(Number(ev.id));
+        const isLongNote = rawNote.length > 68;
+        const gridMetaLine = [formatDateIndo(ev.tanggal_mulai, { showTime: false }), ev.kota || '', ev.genre || ''].filter(Boolean).join(' · ');
+        const fullAddressTitle = `${formatDateIndo(ev.tanggal_mulai)} · ${ev.alamat || '-'}`;
+        const overlayBadgeCls =
+          st === 'published' || st === 'ongoing' || st === 'selesai'
+            ? 'is-ok'
+            : st === 'pending'
+            ? 'is-warn'
+            : st === 'rejected' || st === 'dibatalkan'
+            ? 'is-danger'
+            : '';
 
         return `
           <article class="ev-clean-card" data-ev-card="${ev.id}">
             <div class="ev-clean-row">
-              <div class="ev-poster-frame">${posterHtml}</div>
-              <div class="min-w-0">
+              <div class="ev-poster-frame">
+                <span class="ev-poster-fallback">${escapeHtml(posterInitials)}</span>
+                ${posterHtml}
+                <div class="ev-poster-overlay">
+                  <div class="ev-poster-badges">
+                    <span class="ev-ov-badge ${overlayBadgeCls}"><i></i>${escapeHtml(fmtEvStatus(st))}</span>
+                    ${ev.is_paused ? `<span class="ev-ov-badge is-warn">DIJEDA</span>` : ''}
+                  </div>
+                  <span class="ev-ov-id">#${ev.id}</span>
+                </div>
+              </div>
+              <div class="ev-body-col min-w-0">
                 <div class="ev-meta-line">
                   <span class="studio-dot-meta" data-state="${escapeHtml(st)}"><i></i>${escapeHtml(fmtEvStatus(st))}</span>
                   ${ev.is_paused ? `<span class="studio-status-tag studio-status-tag--warn">${escapeHtml(translate('organizerPage.salesPausedBadge'))}</span>` : ''}
                   ${ev.escrow_settled_at ? `<span class="studio-status-tag studio-status-tag--ok">${escapeHtml(translate('organizerPage.escrowSettled'))}</span>` : ''}
                   ${metaParts.map((m) => `<span>·</span><span>${escapeHtml(m)}</span>`).join('')}
                 </div>
-                <button type="button" data-manage-ev="${ev.id}" class="ev-title-btn">${escapeHtml(ev.nama_event)}</button>
-                <div class="ev-sub-line">${escapeHtml(formatDateIndo(ev.tanggal_mulai))} · ${escapeHtml(ev.alamat || '-')}</div>
-                ${ev.rejection_reason ? `<p class="text-xs font-semibold mt-1" style="color:var(--danger);">${escapeHtml(translate('organizerPage.adminNotePrefix', { reason: ev.rejection_reason }))}</p>` : ''}
+                <button type="button" data-manage-ev="${ev.id}" class="ev-title-btn" title="${escapeHtml(ev.nama_event)}">${escapeHtml(ev.nama_event)}</button>
+                <div class="ev-sub-line ev-sub-list">${escapeHtml(fullAddressTitle)}</div>
+                <div class="ev-sub-line ev-sub-grid" title="${escapeHtml(fullAddressTitle)}">${escapeHtml(gridMetaLine)}</div>
+                ${rawNote ? `
+                  <div class="ev-note-wrap">
+                    <p class="ev-note-text${isNoteExpanded ? '' : ' is-clamped'}">${escapeHtml(translate('organizerPage.adminNotePrefix', { reason: rawNote }))}</p>
+                    ${isLongNote ? `<button type="button" class="ev-note-toggle" data-toggle-note="${ev.id}">${isNoteExpanded ? 'Ringkas' : 'Lihat selengkapnya'}</button>` : ''}
+                  </div>
+                ` : ''}
               </div>
               <div class="ev-quota-col">
-                <div style="display:flex;justify-content:space-between;gap:6px;">
-                  <strong style="color:var(--ink);">${sold.toLocaleString('id-ID')} / ${total.toLocaleString('id-ID')}</strong>
-                  <span style="color:var(--subtle);">${pct}%</span>
+                <div class="ev-quota-top">
+                  <span><strong style="color:var(--ink);">${sold.toLocaleString('id-ID')}</strong><span style="color:var(--subtle);"> / ${total.toLocaleString('id-ID')} · ${pct}%</span></span>
+                  <strong class="ev-price-inline">${escapeHtml(formatRupiah(ev.min_price || 0))}</strong>
                 </div>
-                <div class="studio-progress"><i class="${barState}" style="width:${pct}%;"></i></div>
-                <span style="font-size:11.5px;color:var(--subtle);">Mulai <strong style="color:var(--ink);">${escapeHtml(formatRupiah(ev.min_price || 0))}</strong></span>
+                <div class="studio-progress" style="height:4px;"><i class="${barState}" style="width:${pct}%;"></i></div>
               </div>
               <div class="ev-actions-col">
                 <button type="button" data-manage-ev="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">
@@ -278,7 +324,7 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
                 </button>
                 ${canSubmit ? `<button type="button" data-submit-ev="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Ajukan</button>` : ''}
                 ${canCancel ? `<button type="button" data-ev-goto-gate="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Gate</button>` : ''}
-                <details class="studio-menu">
+                <details class="studio-menu ev-menu-end">
                   <summary class="studio-btn studio-btn-secondary studio-btn-sm" aria-label="${escapeHtml(translate('organizerPage.evMoreActions'))}">⋯</summary>
                   <div class="studio-menu__panel">
                     <button type="button" data-toggle-snap="${ev.id}">${escapeHtml(translate('organizerPage.evSnapshotBtn'))}</button>
@@ -307,9 +353,8 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
 
   async function loadOrganizerEvents() {
     if (!eventsListEl) return;
-    eventsListEl.innerHTML = Array.from({ length: 3 })
-      .map(() => `<div class="studio-card" style="padding:16px;display:flex;gap:16px;align-items:center;"><div class="w-28 h-[70px] studio-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-36 studio-skeleton"></div><div class="h-5 w-2/3 studio-skeleton"></div><div class="h-3 w-1/2 studio-skeleton"></div></div></div>`)
-      .join('');
+    syncEventViewButtons();
+    eventsListEl.innerHTML = buildEventsSkeleton(evViewMode, evViewMode === 'grid' ? 6 : 4);
     try {
       // Fetch all organizer events once for accurate live counts per status tab
       const list = await api.get<any[]>('/events');
@@ -476,6 +521,15 @@ import EventStudioWizard from '../../components/organizer/EventStudioWizard.astr
           paintEventsList();
         }
       }
+      return;
+    }
+
+    const noteToggleBtn = target.closest('[data-toggle-note]') as HTMLButtonElement | null;
+    if (noteToggleBtn) {
+      const id = Number(noteToggleBtn.dataset.toggleNote);
+      if (expandedNoteIds.has(id)) expandedNoteIds.delete(id);
+      else expandedNoteIds.add(id);
+      paintEventsList();
       return;
     }
 

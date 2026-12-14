@@ -2,6 +2,17 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import {
+  buildBarChartSkeleton,
+  buildDonutSkeleton,
+  buildEventCompareSkeleton,
+  buildFunnelSkeleton,
+  buildInsightsStripSkeleton,
+  buildKpiSkeletons,
+  buildOrderRowsSkeleton,
+  buildReconTableRowsSkeleton,
+  buildTrendSummarySkeleton,
+} from '../../lib/studioSkeletons';
 ---
 
 <OrganizerLayout
@@ -29,7 +40,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 </div>
 
 <!-- 6-KPI Full Financial Strip -->
-<div id="sales-kpi-grid" class="sales-kpi-grid"></div>
+<div id="sales-kpi-grid" class="sales-kpi-grid" set:html={buildKpiSkeletons(6, { highlightIndex: 3, compact: true })}></div>
 
 <!-- Row A: Multi-Metric Daily Trend + Channel Mix & Checkout Funnel -->
 <div class="sales-analytics-grid">
@@ -37,57 +48,76 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     <div class="panel-heading" style="margin-bottom: 0; align-items: flex-start;">
       <div>
         <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
-        <div id="sales-trend-summary" class="mt-1"></div>
+        <div id="sales-trend-summary" class="mt-1" set:html={buildTrendSummarySkeleton()}></div>
       </div>
       <div class="studio-seg shrink-0" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
         <button type="button" data-metric="revenue" aria-pressed="true" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</button>
         <button type="button" data-metric="orders" aria-pressed="false" data-i18n="organizerPage.salesMetricOrders">Order Lunas</button>
       </div>
     </div>
-    <div id="sales-trend-chart-wrap" class="flex-1 flex flex-col justify-center" style="overflow-x:auto;"></div>
-    <div id="sales-trend-insights" class="sales-insights-strip"></div>
+    <div id="sales-trend-chart-wrap" class="flex-1 flex flex-col min-w-0" set:html={buildBarChartSkeleton(12, 268)}></div>
+    <div id="sales-trend-insights" class="sales-insights-strip" set:html={buildInsightsStripSkeleton()}></div>
   </article>
 
-  <article class="studio-card flex flex-col justify-between gap-5">
-    <div class="space-y-3">
+  <article class="studio-card flex flex-col justify-between gap-4">
+    <div class="space-y-2.5">
       <div class="flex items-baseline justify-between gap-2">
         <h2 data-i18n="organizerPage.salesChannelTitle">Channel Pembayaran</h2>
         <span id="sales-channel-count" class="text-[11px] font-medium" style="color: var(--subtle);"></span>
       </div>
-      <div id="sales-channel-wrap"></div>
+      <div id="sales-channel-wrap" set:html={buildDonutSkeleton(5)}></div>
     </div>
-    <div class="space-y-2.5" style="border-top: 1px solid var(--rule); padding-top: 14px;">
-      <h2 data-i18n="organizerPage.salesFunnelTitle">Status Checkout</h2>
-      <div id="sales-funnel-wrap"></div>
-      <p id="sales-sample-note" class="text-[11px] pt-1" style="color: var(--subtle);"></p>
+    <div class="space-y-2.5" style="border-top: 1px solid var(--rule); padding-top: 12px;">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 data-i18n="organizerPage.salesFunnelTitle">Status Checkout</h2>
+        <span id="sales-funnel-rate" class="studio-mono text-[11px] font-bold" style="color: var(--ok);"></span>
+      </div>
+      <div id="sales-funnel-wrap" set:html={buildFunnelSkeleton()}></div>
+      <p id="sales-sample-note" class="text-[11px] pt-0.5" style="color: var(--subtle);"></p>
     </div>
   </article>
 </div>
 
-<!-- Row B: Per-Concert Stacked Comparison + Full Reconciliation Table -->
-<div class="sales-analytics-grid" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);">
-  <article class="studio-card">
-    <h2 data-i18n="organizerPage.salesCompareTitle" style="margin-bottom: 12px;">Perbandingan Omzet per Konser</h2>
-    <div id="sales-compare-wrap"></div>
+<!-- Row B: Balanced Full-Width Concert Revenue Ranking + Reconciliation Table -->
+<div class="sales-row-stack">
+  <article class="studio-card" style="padding: 20px;">
+    <div class="panel-heading" style="margin-bottom: 14px; align-items: flex-start;">
+      <div>
+        <h2 data-i18n="organizerPage.salesCompareTitle">Perbandingan Omzet per Konser</h2>
+        <p id="sales-compare-subtitle" class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Peringkat kontribusi omzet bersih dari konser yang sudah mencatat transaksi lunas.</p>
+      </div>
+      <div id="sales-compare-total" class="text-right shrink-0"></div>
+    </div>
+    <div id="sales-compare-wrap" set:html={buildEventCompareSkeleton(4)}></div>
   </article>
-  <article class="studio-card" style="padding: 0; overflow: hidden;">
-    <div class="px-4 py-3" style="border-bottom: 1px solid var(--rule);">
-      <h2 data-i18n="organizerPage.salesReconTitle">Rekonsiliasi Penuh per Konser</h2>
+
+  <article id="sales-recon-card" class="studio-card" style="padding: 0; overflow: hidden;">
+    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+      <div>
+        <h2 data-i18n="organizerPage.salesReconTitle">Rekonsiliasi Penuh per Konser</h2>
+        <p class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Klik baris konser untuk memfilter rincian transaksi di bawah. Fee platform dibayar pembeli di atas harga tiket.</p>
+      </div>
+      <div class="studio-seg shrink-0" id="sales-recon-filter" role="group" aria-label="Filter baris rekonsiliasi">
+        <button type="button" data-recon-mode="active" aria-pressed="true">Ada Transaksi</button>
+        <button type="button" data-recon-mode="all" aria-pressed="false">Semua Konser</button>
+      </div>
     </div>
     <div class="studio-table-wrap">
-      <table class="studio-table">
+      <table class="studio-table sales-recon-table">
         <thead>
           <tr>
+            <th class="studio-num-col">No</th>
             <th>Konser</th>
             <th class="studio-num">Terjual</th>
             <th class="studio-num">Gross</th>
             <th class="studio-num">Diskon</th>
-            <th class="studio-num">Fee</th>
-            <th class="studio-num">Net</th>
+            <th class="studio-num" title="Biaya platform 5% dibayar oleh pembeli di atas harga tiket">Fee (Pembeli)</th>
+            <th class="studio-num">Net Promotor</th>
             <th class="studio-num">Siap Tarik</th>
           </tr>
         </thead>
-        <tbody id="sales-recon-tbody"></tbody>
+        <tbody id="sales-recon-tbody" set:html={buildReconTableRowsSkeleton(5)}></tbody>
+        <tfoot id="sales-recon-tfoot"></tfoot>
       </table>
     </div>
   </article>
@@ -135,6 +165,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     <table class="studio-table">
       <thead>
         <tr>
+          <th class="studio-num-col">No</th>
           <th data-i18n="organizerPage.ordersColCode">KODE ORDER &amp; ITEM</th>
           <th data-i18n="organizerPage.ordersColEvent">KONSER</th>
           <th data-i18n="organizerPage.ordersColBuyer">PEMBELI</th>
@@ -144,7 +175,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
           <th data-i18n="organizerPage.ordersColStatus" class="studio-num">STATUS</th>
         </tr>
       </thead>
-      <tbody id="org-orders-tbody"></tbody>
+      <tbody id="org-orders-tbody" set:html={buildOrderRowsSkeleton(6)}></tbody>
     </table>
   </div>
 
@@ -164,10 +195,11 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 </OrganizerLayout>
 
 <script>
-  import { api } from '../../lib/api';
+  import { api, resolveAssetUrl } from '../../lib/api';
   import {
     bindInteractiveChartTooltips,
     bindInteractiveDonut,
+    bindInteractiveEventComparison,
     formatPaymentChannelLabel,
     renderDailyRevenueChartSvg,
     renderDonutBreakdown,
@@ -180,9 +212,21 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     mountOrganizerShell,
     openStudioDrawer,
     registerOrganizerPage,
+    renderRowNumBadge,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
   import { copyToClipboard, pickEventForExportDialog, showStudioToast } from '../../lib/studioDialogs';
+  import {
+    buildBarChartSkeleton,
+    buildDonutSkeleton,
+    buildEventCompareSkeleton,
+    buildFunnelSkeleton,
+    buildInsightsStripSkeleton,
+    buildKpiSkeletons,
+    buildOrderRowsSkeleton,
+    buildReconTableRowsSkeleton,
+    buildTrendSummarySkeleton,
+  } from '../../lib/studioSkeletons';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initSalesPage() {
@@ -213,10 +257,16 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
   const salesChannelWrap = document.getElementById('sales-channel-wrap');
   const salesChannelCount = document.getElementById('sales-channel-count');
   const salesFunnelWrap = document.getElementById('sales-funnel-wrap');
+  const salesFunnelRate = document.getElementById('sales-funnel-rate');
   const salesSampleNote = document.getElementById('sales-sample-note');
   const salesCompareWrap = document.getElementById('sales-compare-wrap');
+  const salesCompareSubtitle = document.getElementById('sales-compare-subtitle');
+  const salesCompareTotal = document.getElementById('sales-compare-total');
   const salesReconTbody = document.getElementById('sales-recon-tbody');
+  const salesReconTfoot = document.getElementById('sales-recon-tfoot');
+  const salesReconFilterBtns = document.querySelectorAll<HTMLButtonElement>('#sales-recon-filter button');
   const salesStatusChips = document.querySelectorAll<HTMLButtonElement>('#sales-status-chips button');
+  let reconMode: 'active' | 'all' = 'active';
 
   function paintSalesAnalytics(dash: any, ordersList: any[]) {
     const financials: any[] = Array.isArray(dash?.event_financials) ? dash.event_financials : [];
@@ -234,20 +284,58 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 
     if (salesKpiGrid) {
       salesKpiGrid.innerHTML = [
-        { label: translate('organizerPage.salesKpiGross'), val: formatRupiah(gross), sub: `${scopedFins.length} konser` },
-        { label: translate('organizerPage.salesKpiDiscount'), val: formatRupiah(discount), sub: `${discPct}% dari gross` },
-        { label: translate('organizerPage.salesKpiFee'), val: formatRupiah(fee), sub: 'Platform fee' },
-        { label: translate('organizerPage.salesKpiNet'), val: formatRupiah(net), sub: 'Pendapatan bersih', accent: true },
-        { label: translate('organizerPage.salesKpiAov'), val: formatRupiah(aov), sub: `${paidOrders.length} lunas` },
-        { label: translate('organizerPage.salesKpiConv'), val: `${convPct}%`, sub: `${paidOrders.length}/${ordersList.length}` },
+        {
+          tag: 'GROSS', accent: '#475569', tagInk: '#fff', metaInk: 'var(--subtle)',
+          label: translate('organizerPage.salesKpiGross'), val: formatRupiah(gross),
+          sub: `${scopedFins.length} konser`, meta: 'OMZET',
+          icon: 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M8 10h8 M8 14h6',
+        },
+        {
+          tag: 'DISC', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)',
+          label: translate('organizerPage.salesKpiDiscount'), val: formatRupiah(discount),
+          sub: 'Potongan promo', meta: `${discPct}%`,
+          icon: 'M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z M7 7h.01',
+        },
+        {
+          tag: 'FEE', accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)',
+          label: translate('organizerPage.salesKpiFee'), val: formatRupiah(fee),
+          sub: 'Dibayar pembeli', meta: '5%',
+          icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4',
+        },
+        {
+          tag: 'NET', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', hero: true,
+          label: translate('organizerPage.salesKpiNet'), val: formatRupiah(net),
+          sub: 'Pendapatan bersih', meta: 'BERSIH',
+          icon: 'M22 7 13.5 15.5 8.5 10.5 2 17 M16 7h6v6',
+        },
+        {
+          tag: 'AOV', accent: '#7c3aed', tagInk: '#fff', metaInk: '#7c3aed',
+          label: translate('organizerPage.salesKpiAov'), val: formatRupiah(aov),
+          sub: `${paidOrders.length} lunas`, meta: 'AVG',
+          icon: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18 M16 10a4 4 0 0 1-8 0',
+        },
+        {
+          tag: 'CONV', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)',
+          label: translate('organizerPage.salesKpiConv'), val: `${convPct}%`,
+          sub: `${paidOrders.length}/${ordersList.length} order`, meta: 'RATIO',
+          icon: 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01',
+        },
       ]
         .map(
           (k) => `
-          <div class="studio-card metric ${k.accent ? 'balance' : ''}">
-            <span class="text-[11.5px] font-semibold" style="color:${k.accent ? '#f5d0e3' : 'var(--subtle)'};">${escapeHtml(k.label)}</span>
-            <strong style="font-size:clamp(16px,1.5vw,21px);">${escapeHtml(k.val)}</strong>
-            <span style="font-size:11px;color:${k.accent ? '#f0cede' : 'var(--subtle)'};">${escapeHtml(k.sub)}</span>
-          </div>`
+          <article class="studio-stat-de is-compact${k.hero ? ' is-hero' : ''}" style="--st-accent:${k.accent};--st-tag-ink:${k.tagInk};--st-meta-ink:${k.metaInk};">
+            <div class="studio-stat-de__glow" aria-hidden="true"></div>
+            <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k.icon}"/></svg>
+            <div class="studio-stat-de__top">
+              <span class="studio-stat-de__tag">${k.tag}</span>
+              <span class="studio-stat-de__label">${escapeHtml(k.label)}</span>
+            </div>
+            <strong class="studio-stat-de__val">${escapeHtml(k.val)}</strong>
+            <div class="studio-stat-de__foot">
+              <span>${escapeHtml(k.sub)}</span>
+              <em class="studio-stat-de__meta">${escapeHtml(k.meta)}</em>
+            </div>
+          </article>`
         )
         .join('');
     }
@@ -285,7 +373,8 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         {
           primaryLabel: salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue'),
           valueFormat: salesMetric === 'orders' ? 'count' : 'currency',
-          heightClass: 'h-[268px]',
+          svgHeight: 360,
+          heightClass: 'h-auto max-h-[296px]',
         }
       );
       bindInteractiveChartTooltips(salesTrendWrap);
@@ -326,22 +415,38 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         cur.count += 1;
         chMap.set(key, cur);
       });
-      const colors = ['#d14d91', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'];
+      const colors = ['#c83780', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#64748b'];
       const sortedChannels = Array.from(chMap.entries()).sort((a, b) => b[1].amt - a[1].amt);
-      const chItems = sortedChannels
-        .slice(0, 5)
-        .map(([rawKey, v], i) => ({
+      const topChannels = sortedChannels.length > 5 ? sortedChannels.slice(0, 4) : sortedChannels.slice(0, 5);
+      const restChannels = sortedChannels.length > 5 ? sortedChannels.slice(4) : [];
+      const chItems = topChannels.map(([rawKey, v], i) => {
+        const avg = v.count > 0 ? Math.round(v.amt / v.count) : 0;
+        return {
           label: formatPaymentChannelLabel(rawKey),
           value: v.amt,
           count: v.count,
-          sublabel: `${v.count} ${translate('common.chartOrdersUnit')}`,
+          sublabel: `${v.count} ${translate('common.chartOrdersUnit')} · avg ${formatRupiah(avg)}`,
           color: colors[i % colors.length],
-        }));
+        };
+      });
+      if (restChannels.length > 0) {
+        const restAmt = restChannels.reduce((s, [, v]) => s + v.amt, 0);
+        const restCount = restChannels.reduce((s, [, v]) => s + v.count, 0);
+        const restAvg = restCount > 0 ? Math.round(restAmt / restCount) : 0;
+        chItems.push({
+          label: `Lainnya (${restChannels.length})`,
+          value: restAmt,
+          count: restCount,
+          sublabel: `${restCount} ${translate('common.chartOrdersUnit')} · avg ${formatRupiah(restAvg)}`,
+          color: colors[5],
+        });
+      }
       if (salesChannelCount) {
-        salesChannelCount.textContent = chItems.length > 0 ? `${chItems.length} kanal aktif` : '';
+        salesChannelCount.textContent = sortedChannels.length > 0 ? `${sortedChannels.length} kanal aktif` : '';
       }
       salesChannelWrap.innerHTML = renderDonutBreakdown(chItems, {
         valueFormat: 'currency',
+        centerKicker: 'TOTAL NET',
         centerLabel: `${paidOrders.length} ${translate('common.chartOrdersUnit')} lunas`,
       });
       bindInteractiveDonut(salesChannelWrap);
@@ -360,44 +465,144 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         { label: 'Refunded', value: stCounts.refunded, color: '#06b6d4' },
       ];
       salesFunnelWrap.innerHTML = renderSegmentedStatusBar(funnelItems);
+      if (salesFunnelRate) {
+        salesFunnelRate.textContent = ordersList.length > 0 ? `${convPct}% konversi lunas` : '';
+      }
     }
     if (salesSampleNote) {
       salesSampleNote.textContent = translate('organizerPage.salesSampleNote', { count: ordersList.length });
     }
 
     // Per-concert revenue comparison & full reconciliation table
+    const sortedFins = [...scopedFins].sort((a, b) => {
+      const netDiff = Number(b.net_revenue || 0) - Number(a.net_revenue || 0);
+      if (netDiff !== 0) return netDiff;
+      return Number(b.sold_tickets || 0) - Number(a.sold_tickets || 0);
+    });
+    const activeFins = sortedFins.filter(
+      (ef) => Number(ef.net_revenue || 0) > 0 || Number(ef.gross_sales || 0) > 0 || Number(ef.sold_tickets || 0) > 0
+    );
+
+    if (salesCompareSubtitle) {
+      salesCompareSubtitle.textContent =
+        activeFins.length > 0
+          ? `Peringkat kontribusi omzet bersih dari ${activeFins.length} konser dengan transaksi lunas. Klik baris untuk memfilter order.`
+          : 'Belum ada konser dengan transaksi lunas pada filter ini.';
+    }
+    if (salesCompareTotal) {
+      const totalNetAll = activeFins.reduce((s, ef) => s + Number(ef.net_revenue || 0), 0);
+      salesCompareTotal.innerHTML =
+        activeFins.length > 0
+          ? `<span class="text-[10.5px] font-semibold uppercase tracking-wider block" style="color:var(--subtle);">Total Net</span>
+             <strong class="studio-mono text-[17px] font-extrabold leading-tight" style="color:var(--ink);font-variant-numeric:tabular-nums;">${escapeHtml(formatRupiah(totalNetAll))}</strong>`
+          : '';
+    }
     if (salesCompareWrap) {
+      const posterById = new Map<number, string>();
+      myEvents.forEach((ev: any) => {
+        if (ev?.id && ev?.poster_url) posterById.set(Number(ev.id), resolveAssetUrl(ev.poster_url));
+      });
       salesCompareWrap.innerHTML = renderEventRevenueComparison(
-        scopedFins.map((ef) => ({
+        sortedFins.map((ef) => ({
+          eventId: Number(ef.event_id),
           name: ef.nama_event,
+          status: fmtEvStatus(ef.status),
+          posterUrl: posterById.get(Number(ef.event_id)) || '',
           net: Number(ef.net_revenue || 0),
           fee: Number(ef.platform_fee || 0),
           discount: Number(ef.discounts_total || 0),
+          sold: Number(ef.sold_tickets || 0),
+          capacity: Number(ef.total_capacity || 0),
+          isSelected: selectedEvId > 0 && Number(ef.event_id) === selectedEvId,
         }))
       );
+      bindInteractiveEventComparison(salesCompareWrap);
     }
+
+    const displayReconMode = activeFins.length === 0 ? 'all' : reconMode;
+    salesReconFilterBtns.forEach((b) => {
+      const mode = b.dataset.reconMode === 'all' ? 'all' : 'active';
+      b.setAttribute('aria-pressed', String(mode === displayReconMode));
+      b.textContent = mode === 'all' ? `Semua (${sortedFins.length})` : `Ada Transaksi (${activeFins.length})`;
+    });
+    const reconRows = displayReconMode === 'active' ? activeFins : sortedFins;
+
+    const reconTagClass = (status: string) => {
+      const s = String(status || '').toLowerCase();
+      if (s === 'selesai' || s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
+      if (s === 'pending') return 'studio-status-tag--warn';
+      if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+      return '';
+    };
+    const moneyCell = (val: number, colorStyle = '') =>
+      val > 0
+        ? `<span${colorStyle ? ` style="color:${colorStyle};"` : ''}>${escapeHtml(formatRupiah(val))}</span>`
+        : `<span class="studio-zero">—</span>`;
+
     if (salesReconTbody) {
       salesReconTbody.innerHTML =
-        scopedFins.length === 0
-          ? `<tr><td colspan="7" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
-          : scopedFins
-              .map(
-                (ef) => `
-                <tr class="is-clickable" data-recon-ev="${ef.event_id}">
+        reconRows.length === 0
+          ? `<tr><td colspan="8" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+          : reconRows
+              .map((ef, idx) => {
+                const sold = Number(ef.sold_tickets || 0);
+                const cap = Number(ef.total_capacity || 0);
+                const pct = cap > 0 ? Math.min(100, Math.round((sold / cap) * 100)) : 0;
+                const grossVal = Number(ef.gross_sales || 0);
+                const discVal = Number(ef.discounts_total || 0);
+                const feeVal = Number(ef.platform_fee || 0);
+                const netVal = Number(ef.net_revenue || 0);
+                const availVal = Number(ef.payout_available || 0);
+                const isZero = netVal <= 0 && grossVal <= 0 && sold <= 0;
+                const isSelected = selectedEvId > 0 && Number(ef.event_id) === selectedEvId;
+                return `
+                <tr class="is-clickable${isZero ? ' is-zero' : ''}${isSelected ? ' is-selected' : ''}" data-recon-ev="${ef.event_id}">
+                  <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
                   <td>
-                    <strong class="block" style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
-                    <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <strong style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
+                      <span class="studio-status-tag ${reconTagClass(ef.status)}">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                    </div>
                   </td>
-                  <td class="studio-num">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
-                  <td class="studio-num">${escapeHtml(formatRupiah(ef.gross_sales || 0))}</td>
-                  <td class="studio-num" style="color:var(--info);">${escapeHtml(formatRupiah(ef.discounts_total || 0))}</td>
-                  <td class="studio-num" style="color:var(--warn);">${escapeHtml(formatRupiah(ef.platform_fee || 0))}</td>
-                  <td class="studio-num font-bold">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
-                  <td class="studio-num font-bold" style="color:var(--ok);">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
+                  <td class="studio-num">
+                    <span class="block font-semibold" style="color:var(--ink);">${sold.toLocaleString('id-ID')} <span class="font-normal" style="color:var(--subtle);">/ ${cap.toLocaleString('id-ID')}</span></span>
+                    <div class="studio-progress" style="height:4px;margin-top:5px;min-width:76px;margin-left:auto;">
+                      <i class="${pct >= 100 ? 'is-full' : pct >= 80 ? 'is-almost' : ''}" style="width:${pct}%;"></i>
+                    </div>
+                  </td>
+                  <td class="studio-num">${moneyCell(grossVal)}</td>
+                  <td class="studio-num">${moneyCell(discVal, 'var(--info)')}</td>
+                  <td class="studio-num">${moneyCell(feeVal, 'var(--warn)')}</td>
+                  <td class="studio-num font-bold">${netVal > 0 ? escapeHtml(formatRupiah(netVal)) : '<span class="studio-zero">—</span>'}</td>
+                  <td class="studio-num font-bold">${availVal > 0 ? `<span style="color:var(--ok);">${escapeHtml(formatRupiah(availVal))}</span>` : '<span class="studio-zero">—</span>'}</td>
                 </tr>
-              `
-              )
+              `;
+              })
               .join('');
+    }
+    if (salesReconTfoot) {
+      if (reconRows.length === 0) {
+        salesReconTfoot.innerHTML = '';
+      } else {
+        const totSold = reconRows.reduce((s, ef) => s + Number(ef.sold_tickets || 0), 0);
+        const totCap = reconRows.reduce((s, ef) => s + Number(ef.total_capacity || 0), 0);
+        const totGross = reconRows.reduce((s, ef) => s + Number(ef.gross_sales || 0), 0);
+        const totDisc = reconRows.reduce((s, ef) => s + Number(ef.discounts_total || 0), 0);
+        const totFee = reconRows.reduce((s, ef) => s + Number(ef.platform_fee || 0), 0);
+        const totNet = reconRows.reduce((s, ef) => s + Number(ef.net_revenue || 0), 0);
+        const totAvail = reconRows.reduce((s, ef) => s + Number(ef.payout_available || 0), 0);
+        salesReconTfoot.innerHTML = `
+          <tr>
+            <td colspan="2">TOTAL (${reconRows.length} konser)</td>
+            <td class="studio-num">${totSold.toLocaleString('id-ID')} <span class="font-normal" style="color:var(--subtle);">/ ${totCap.toLocaleString('id-ID')}</span></td>
+            <td class="studio-num">${escapeHtml(formatRupiah(totGross))}</td>
+            <td class="studio-num">${totDisc > 0 ? `<span style="color:var(--info);">${escapeHtml(formatRupiah(totDisc))}</span>` : '<span class="studio-zero">—</span>'}</td>
+            <td class="studio-num">${totFee > 0 ? `<span style="color:var(--warn);">${escapeHtml(formatRupiah(totFee))}</span>` : '<span class="studio-zero">—</span>'}</td>
+            <td class="studio-num">${escapeHtml(formatRupiah(totNet))}</td>
+            <td class="studio-num">${totAvail > 0 ? `<span style="color:var(--ok);">${escapeHtml(formatRupiah(totAvail))}</span>` : '<span class="studio-zero">—</span>'}</td>
+          </tr>
+        `;
+      }
     }
   }
 
@@ -413,13 +618,41 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
       if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
     })
   );
+  const filterByConcert = (evId: string) => {
+    if (!ordersEventFilter) return;
+    ordersEventFilter.value = ordersEventFilter.value === evId ? '' : evId;
+    orgOrdersOffset = 0;
+    orgOrdersSubPage = 0;
+    void loadOrganizerOrders();
+  };
+  salesReconFilterBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      reconMode = b.dataset.reconMode === 'all' ? 'all' : 'active';
+      if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+    })
+  );
+  salesCompareWrap?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-show-all-recon]')) {
+      reconMode = 'all';
+      if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+      document.getElementById('sales-recon-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const row = target.closest<HTMLElement>('[data-cmp-ev]');
+    if (row?.dataset.cmpEv) filterByConcert(row.dataset.cmpEv);
+  });
+  salesCompareWrap?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[data-cmp-ev]');
+    if (row?.dataset.cmpEv) {
+      e.preventDefault();
+      filterByConcert(row.dataset.cmpEv);
+    }
+  });
   salesReconTbody?.addEventListener('click', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLElement>('[data-recon-ev]');
-    if (row && ordersEventFilter) {
-      ordersEventFilter.value = row.dataset.reconEv || '';
-      orgOrdersOffset = 0;
-      void loadOrganizerOrders();
-    }
+    if (row?.dataset.reconEv) filterByConcert(row.dataset.reconEv);
   });
 
   document.getElementById('sales-export-csv-btn')?.addEventListener('click', async () => {
@@ -451,7 +684,22 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     }
   });
 
+  function paintSalesSkeletons() {
+    if (salesKpiGrid) salesKpiGrid.innerHTML = buildKpiSkeletons(6, { highlightIndex: 3, compact: true });
+    if (salesTrendSummary) salesTrendSummary.innerHTML = buildTrendSummarySkeleton();
+    if (salesTrendWrap) salesTrendWrap.innerHTML = buildBarChartSkeleton(12, 268);
+    if (salesTrendInsights) salesTrendInsights.innerHTML = buildInsightsStripSkeleton();
+    if (salesChannelWrap) salesChannelWrap.innerHTML = buildDonutSkeleton(4);
+    if (salesChannelCount) salesChannelCount.textContent = '';
+    if (salesFunnelWrap) salesFunnelWrap.innerHTML = buildFunnelSkeleton();
+    if (salesCompareWrap) salesCompareWrap.innerHTML = buildEventCompareSkeleton(4);
+    if (salesCompareTotal) salesCompareTotal.innerHTML = '';
+    if (salesReconTbody) salesReconTbody.innerHTML = buildReconTableRowsSkeleton(5);
+    if (salesReconTfoot) salesReconTfoot.innerHTML = '';
+  }
+
   async function loadOrganizerOrdersTab(preferredEventId?: number) {
+    if (!cachedDashboard) paintSalesSkeletons();
     try {
       const [evRes, dashRes] = await Promise.allSettled([
         myEvents.length > 0 ? Promise.resolve(myEvents) : api.get<any[]>('/events'),
@@ -476,7 +724,9 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
   }
 
   let orgOrdersOffset = 0;
-  const ORG_ORDERS_LIMIT = 50;
+  let orgOrdersSubPage = 0;
+  const ORG_ORDERS_LIMIT = 50; // Fetch buffer for accurate channel/funnel analytics
+  const ORDERS_PAGE_SIZE = 15; // Optimal displayed rows per page
 
   function openOrderDetailDrawer(order: any) {
     const st = String(order.status || '').toLowerCase();
@@ -507,8 +757,9 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
           <span class="studio-eyebrow">Rincian Pembayaran</span>
           <div class="flex justify-between"><span style="color:var(--subtle);">Subtotal Tiket</span><strong class="studio-mono">${escapeHtml(formatRupiah(order.total_amount || 0))}</strong></div>
           <div class="flex justify-between"><span style="color:var(--subtle);">Diskon ${order.kode_voucher ? `(${escapeHtml(order.kode_voucher)})` : ''}</span><strong class="studio-mono" style="color:var(--info);">-${escapeHtml(formatRupiah(order.diskon_amount || 0))}</strong></div>
-          <div class="flex justify-between"><span style="color:var(--subtle);">Biaya Platform</span><strong class="studio-mono" style="color:var(--warn);">-${escapeHtml(formatRupiah(order.platform_fee || 0))}</strong></div>
           <div class="flex justify-between pt-2" style="border-top:1px solid var(--rule);"><strong style="color:var(--ink);">Net Promotor</strong><strong class="studio-mono text-sm" style="color:var(--ok);">${escapeHtml(formatRupiah(order.organizer_net || 0))}</strong></div>
+          <div class="flex justify-between pt-1"><span style="color:var(--subtle);">Fee Platform (Dibayar Pembeli)</span><strong class="studio-mono" style="color:var(--warn);">+${escapeHtml(formatRupiah(order.platform_fee || 0))}</strong></div>
+          <div class="flex justify-between"><span style="color:var(--subtle);">Total Dibayar Pembeli</span><strong class="studio-mono">${escapeHtml(formatRupiah(order.final_amount || 0))}</strong></div>
         </div>
         <div class="studio-subcard space-y-1.5 text-xs">
           <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Channel</span><strong>${escapeHtml((order.payment_channel || order.payment_method || 'ONLINE').toUpperCase())}</strong></div>
@@ -535,25 +786,37 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     const prevBtn = document.getElementById('org-orders-prev-btn') as HTMLButtonElement | null;
     const nextBtn = document.getElementById('org-orders-next-btn') as HTMLButtonElement | null;
     const pageInfo = document.getElementById('org-orders-page-info');
-    const currentPage = Math.floor(orgOrdersOffset / ORG_ORDERS_LIMIT) + 1;
-    const isLast = list.length < ORG_ORDERS_LIMIT;
+    const totalSubPages = Math.max(1, Math.ceil(list.length / ORDERS_PAGE_SIZE));
+    if (orgOrdersSubPage >= totalSubPages) orgOrdersSubPage = totalSubPages - 1;
+    const startIdx = orgOrdersSubPage * ORDERS_PAGE_SIZE;
+    const visibleList = list.slice(startIdx, startIdx + ORDERS_PAGE_SIZE);
+    const globalPage = Math.floor((orgOrdersOffset + startIdx) / ORDERS_PAGE_SIZE) + 1;
+    const hasMoreInBuffer = startIdx + ORDERS_PAGE_SIZE < list.length;
+    const hasMoreRemote = list.length === ORG_ORDERS_LIMIT;
+    const isLast = !hasMoreInBuffer && !hasMoreRemote;
     if (pageInfo) {
-      pageInfo.textContent = isLast
-        ? translate('organizerPage.salesPageLast', { page: currentPage, count: list.length })
-        : translate('organizerPage.salesPageLoaded', { page: currentPage, count: list.length });
+      if (list.length === 0) {
+        pageInfo.textContent = '0 order';
+      } else {
+        const fromNum = orgOrdersOffset + startIdx + 1;
+        const toNum = orgOrdersOffset + startIdx + visibleList.length;
+        pageInfo.textContent = `Menampilkan ${fromNum}–${toNum} · Halaman ${globalPage}${isLast ? ' (terakhir)' : ''}`;
+      }
     }
-    if (prevBtn) prevBtn.disabled = orgOrdersOffset <= 0;
+    if (prevBtn) prevBtn.disabled = orgOrdersOffset <= 0 && orgOrdersSubPage <= 0;
     if (nextBtn) nextBtn.disabled = isLast;
 
     if (list.length === 0) {
-      ordersTbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center" style="color:var(--subtle);">
+      ordersTbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center" style="color:var(--subtle);">
         <p class="mb-2">${escapeHtml(translate('organizerPage.ordersEmpty'))}</p>
         <button type="button" data-ord-empty-reset class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
       </td></tr>`;
       return;
     }
-    ordersTbody.innerHTML = list
-      .map((o: any, idx: number) => {
+    ordersTbody.innerHTML = visibleList
+      .map((o: any, localIdx: number) => {
+        const globalIdx = startIdx + localIdx;
+        const rowNum = orgOrdersOffset + globalIdx + 1;
         const st = String(o.status || '').toLowerCase();
         const stCls =
           st === 'paid'
@@ -565,9 +828,17 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
             : st === 'cancelled' || st === 'expired'
             ? 'studio-status-tag--danger'
             : '';
+        const netVal = Number(o.organizer_net || 0);
+        const discVal = Number(o.diskon_amount || 0);
+        const feeVal = Number(o.platform_fee || 0);
+        const subMeta = [
+          discVal > 0 ? `Disk ${formatRupiah(discVal)}` : '',
+          feeVal > 0 ? `Fee ${formatRupiah(feeVal)}` : '',
+        ].filter(Boolean).join(' · ');
 
         return `
-          <tr class="is-clickable" data-order-idx="${idx}">
+          <tr class="is-clickable" data-order-idx="${globalIdx}">
+            <td class="studio-num-col">${renderRowNumBadge(rowNum)}</td>
             <td>
               <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(o.order_code)}</strong>
               <span class="text-[11px] block" style="color:var(--subtle);">${escapeHtml(o.item_summary || '-')}</span>
@@ -584,10 +855,10 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
             </td>
             <td class="studio-num">
               <span class="block">${escapeHtml(formatRupiah(o.total_amount || o.final_amount || 0))}</span>
-              <span class="text-[11px]" style="color:var(--subtle);">Disk ${escapeHtml(formatRupiah(o.diskon_amount || 0))} · Fee ${escapeHtml(formatRupiah(o.platform_fee || 0))}</span>
+              ${subMeta ? `<span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(subMeta)}</span>` : ''}
             </td>
             <td class="studio-num">
-              <strong style="color:var(--ok);">${escapeHtml(formatRupiah(o.organizer_net || 0))}</strong>
+              ${netVal > 0 ? `<strong style="color:var(--ok);">${escapeHtml(formatRupiah(netVal))}</strong>` : '<span class="studio-zero">—</span>'}
             </td>
             <td class="studio-num">
               <span class="studio-status-tag ${stCls}">${escapeHtml(st.toUpperCase())}</span>
@@ -609,9 +880,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     if (status) params.set('status', status);
     if (q) params.set('q', q);
 
-    ordersTbody.innerHTML = Array.from({ length: 6 })
-      .map(() => `<tr><td colspan="7"><div class="h-8 studio-skeleton"></div></td></tr>`)
-      .join('');
+    ordersTbody.innerHTML = buildOrderRowsSkeleton(6);
     try {
       const rows = await api.get<any[]>(`/organizer/orders?${params.toString()}`);
       if (ctx.isDisposed()) return;
@@ -620,7 +889,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
       paintOrganizerOrders(list);
     } catch (err: any) {
       cachedOrdersList = null;
-      ordersTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.ordersErr'))}</td></tr>`;
+      ordersTbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.ordersErr'))}</td></tr>`;
     }
   }
 
@@ -631,6 +900,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
       if (ordersStatusFilter) ordersStatusFilter.value = '';
       if (ordersSearchInput) ordersSearchInput.value = '';
       orgOrdersOffset = 0;
+      orgOrdersSubPage = 0;
       void loadOrganizerOrders();
       return;
     }
@@ -645,6 +915,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     btn.addEventListener('click', () => {
       if (ordersStatusFilter) ordersStatusFilter.value = btn.dataset.orderStatus || '';
       orgOrdersOffset = 0;
+      orgOrdersSubPage = 0;
       void loadOrganizerOrders();
     })
   );
@@ -654,6 +925,7 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     window.clearTimeout(ordSearchTimer);
     ordSearchTimer = window.setTimeout(() => {
       orgOrdersOffset = 0;
+      orgOrdersSubPage = 0;
       void loadOrganizerOrders();
     }, 300);
   });
@@ -663,31 +935,50 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
     if (ordersStatusFilter) ordersStatusFilter.value = '';
     if (ordersSearchInput) ordersSearchInput.value = '';
     orgOrdersOffset = 0;
+    orgOrdersSubPage = 0;
     void loadOrganizerOrders();
   });
 
   ordersFilterForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     orgOrdersOffset = 0;
+    orgOrdersSubPage = 0;
     loadOrganizerOrders();
   });
   ordersEventFilter?.addEventListener('change', () => {
     orgOrdersOffset = 0;
+    orgOrdersSubPage = 0;
     loadOrganizerOrders();
   });
   ordersStatusFilter?.addEventListener('change', () => {
     orgOrdersOffset = 0;
+    orgOrdersSubPage = 0;
     loadOrganizerOrders();
   });
   document.getElementById('org-orders-prev-btn')?.addEventListener('click', () => {
+    if (orgOrdersSubPage > 0) {
+      orgOrdersSubPage -= 1;
+      if (cachedOrdersList) paintOrganizerOrders(cachedOrdersList);
+      return;
+    }
     if (orgOrdersOffset >= ORG_ORDERS_LIMIT) {
       orgOrdersOffset -= ORG_ORDERS_LIMIT;
+      orgOrdersSubPage = Math.max(0, Math.ceil(ORG_ORDERS_LIMIT / ORDERS_PAGE_SIZE) - 1);
       loadOrganizerOrders();
     }
   });
   document.getElementById('org-orders-next-btn')?.addEventListener('click', () => {
-    orgOrdersOffset += ORG_ORDERS_LIMIT;
-    loadOrganizerOrders();
+    const listLen = cachedOrdersList?.length || 0;
+    if ((orgOrdersSubPage + 1) * ORDERS_PAGE_SIZE < listLen) {
+      orgOrdersSubPage += 1;
+      if (cachedOrdersList) paintOrganizerOrders(cachedOrdersList);
+      return;
+    }
+    if (listLen === ORG_ORDERS_LIMIT) {
+      orgOrdersOffset += ORG_ORDERS_LIMIT;
+      orgOrdersSubPage = 0;
+      loadOrganizerOrders();
+    }
   });
 
 

@@ -3,6 +3,15 @@ export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 import PromoterShowcaseLanding from '../../components/organizer/landing/PromoterShowcaseLanding.astro';
+import {
+  buildActionListSkeleton,
+  buildBarChartSkeleton,
+  buildEventFinRowsSkeleton,
+  buildFeedSkeleton,
+  buildKpiSkeletons,
+  buildRecentEventsSkeleton,
+  buildTrendSummarySkeleton,
+} from '../../lib/studioSkeletons';
 
 const rawTab = Astro.url.searchParams.get('tab');
 if (rawTab && rawTab !== 'overview') {
@@ -70,7 +79,7 @@ if (rawTab && rawTab !== 'overview') {
     </div>
   </div>
 </article>
-<div id="org-kpi-grid"></div>
+<div id="org-kpi-grid" set:html={buildKpiSkeletons(4, { highlightIndex: 1 })}></div>
 <!-- Occupancy Target & Critical Watchlist Strip (populated by JS) -->
 <article id="org-pacing-card" class="studio-card" style="margin-bottom: var(--gap);" hidden></article>
 <div class="overview-row">
@@ -83,51 +92,63 @@ if (rawTab && rawTab !== 'overview') {
         ))}
       </div>
     </div>
-    <div id="org-revenue-summary" aria-live="polite"></div>
-    <div id="org-revenue-chart-wrap">
-      <div class="h-44 studio-skeleton"></div>
-    </div>
+    <div id="org-revenue-summary" aria-live="polite" set:html={buildTrendSummarySkeleton()}></div>
+    <div id="org-revenue-chart-wrap" set:html={buildBarChartSkeleton(12, 210)}></div>
   </article>
   <article class="studio-card" id="org-action-center-card">
     <div class="panel-heading">
       <h2 data-i18n="organizerPage.actionCenterTitle">Perlu Tindakan</h2>
       <span id="org-action-count" class="studio-status-tag">0</span>
     </div>
-    <div id="org-action-center" class="studio-action-list"></div>
+    <div id="org-action-center" class="studio-action-list" set:html={buildActionListSkeleton(3)}></div>
   </article>
 </div>
 <div class="overview-triple">
-  <article class="studio-card recent-card">
+  <article class="studio-card overview-list-card recent-card">
     <div class="panel-heading">
-      <h2 data-i18n="organizerPage.recentTitle">Konser terbaru</h2>
-      <button type="button" id="goto-events-tab-btn" data-i18n="organizerPage.finTableCta">Kelola konser &rarr;</button>
+      <h2 data-i18n="organizerPage.recentTitle">Konser Terdekat</h2>
+      <button type="button" id="goto-events-tab-btn" class="studio-card-link" data-i18n="organizerPage.finTableCta">Kelola konser &rarr;</button>
     </div>
-    <ul id="org-recent-events"></ul>
+    <ul id="org-recent-events" class="overview-list" set:html={buildRecentEventsSkeleton(5)}></ul>
   </article>
-  <article class="studio-card">
+  <article class="studio-card overview-list-card">
     <div class="panel-heading">
       <h2 data-i18n="organizerPage.liveFeedTitle">Aktivitas Terkini</h2>
-      <button type="button" id="goto-sales-from-feed-btn" class="text-xs font-bold" style="color: var(--accent);" data-i18n="organizerPage.tabOrders">Laporan Penjualan</button>
+      <button type="button" id="goto-sales-from-feed-btn" class="studio-card-link">
+        <span data-i18n="organizerPage.tabOrders">Laporan Penjualan</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
     </div>
-    <div id="org-live-feed" class="studio-feed-list"></div>
+    <div id="org-live-feed" class="studio-feed-list overview-list" set:html={buildFeedSkeleton(5)}></div>
   </article>
 </div>
-<article class="studio-card finances">
-  <h2 data-i18n="organizerPage.finTableTitle">Keuangan per konser</h2>
-  <div class="overflow-x-auto">
-    <table class="w-full text-xs">
+<article class="studio-card finances" style="padding: 0; overflow: hidden;">
+  <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+    <div>
+      <h2 style="margin: 0;" data-i18n="organizerPage.finTableTitle">Keuangan per konser</h2>
+      <p id="org-fin-subtitle" class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Diurutkan dari omzet bersih tertinggi. Angka nol diredupkan agar fokus ke saldo aktif.</p>
+    </div>
+    <div class="studio-seg shrink-0" id="org-fin-filter" role="group" aria-label="Filter baris keuangan konser">
+      <button type="button" data-fin-mode="active" aria-pressed="true">Ada Transaksi</button>
+      <button type="button" data-fin-mode="all" aria-pressed="false">Semua Konser</button>
+    </div>
+  </div>
+  <div class="studio-table-wrap">
+    <table class="studio-table">
       <thead>
-        <tr class="text-left text-neutral-500 dark:text-muted-gray font-mono border-b border-neutral-200 dark:border-white/10">
-          <th data-i18n="organizerPage.finColEvent" class="pb-3">Konser &amp; status</th>
-          <th data-i18n="organizerPage.finColSold" class="pb-3 text-right">Terjual / kuota</th>
-          <th data-i18n="organizerPage.finColNet" class="pb-3 text-right">Pendapatan bersih</th>
-          <th data-i18n="organizerPage.finColPending" class="pb-3 text-right">Dana tertahan</th>
-          <th data-i18n="organizerPage.finColReady" class="pb-3 text-right">Siap ditarik</th>
-          <th data-i18n="organizerPage.finColWithdrawn" class="pb-3 text-right">Sudah ditarik</th>
-          <th class="pb-3 text-right">Aksi</th>
+        <tr>
+          <th class="studio-num-col">No</th>
+          <th data-i18n="organizerPage.finColEvent">Konser &amp; status</th>
+          <th data-i18n="organizerPage.finColSold" class="studio-num">Terjual</th>
+          <th data-i18n="organizerPage.finColNet" class="studio-num">Pendapatan bersih</th>
+          <th data-i18n="organizerPage.finColPending" class="studio-num">Dana tertahan</th>
+          <th data-i18n="organizerPage.finColReady" class="studio-num">Siap ditarik</th>
+          <th data-i18n="organizerPage.finColWithdrawn" class="studio-num">Sudah ditarik</th>
+          <th class="studio-actions-col">Aksi</th>
         </tr>
       </thead>
-      <tbody id="org-event-financials-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
+      <tbody id="org-event-financials-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
+      <tfoot id="org-event-financials-tfoot"></tfoot>
     </table>
   </div>
 </article>
@@ -136,17 +157,27 @@ if (rawTab && rawTab !== 'overview') {
 
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
-  import { bindInteractiveChartTooltips, renderDailyRevenueChartSvg } from '../../lib/charts';
+  import { bindInteractiveChartTooltips, formatPaymentChannelLabel, renderDailyRevenueChartSvg } from '../../lib/charts';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import {
     fmtEvStatus,
     mountOrganizerShell,
     navigateStudioRoute,
     registerOrganizerPage,
+    renderRowNumBadge,
     setStudioBadge,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
   import { copyToClipboard } from '../../lib/studioDialogs';
+  import {
+    buildActionListSkeleton,
+    buildBarChartSkeleton,
+    buildEventFinRowsSkeleton,
+    buildFeedSkeleton,
+    buildKpiSkeletons,
+    buildRecentEventsSkeleton,
+    buildTrendSummarySkeleton,
+  } from '../../lib/studioSkeletons';
   import { getStoredLanguage, localizeApiError, translate } from '../../scripts/i18n';
 
   function initOverviewPage() {
@@ -156,7 +187,10 @@ if (rawTab && rawTab !== 'overview') {
     const revenueSummaryEl = document.getElementById('org-revenue-summary');
     const revenueChartWrap = document.getElementById('org-revenue-chart-wrap');
     const eventFinancialsTbody = document.getElementById('org-event-financials-tbody');
+    const eventFinancialsTfoot = document.getElementById('org-event-financials-tfoot');
+    const finFilterBtns = document.querySelectorAll<HTMLButtonElement>('#org-fin-filter button');
     const recentList = document.getElementById('org-recent-events');
+    let finTableMode: 'active' | 'all' = 'active';
 
     let myEvents: any[] = [];
     let eventFinancialsMap = new Map<number, any>();
@@ -169,6 +203,12 @@ if (rawTab && rawTab !== 'overview') {
 
     document.getElementById('goto-events-tab-btn')?.addEventListener('click', () => navigateStudioRoute('events'));
     document.getElementById('goto-sales-from-feed-btn')?.addEventListener('click', () => navigateStudioRoute('sales'));
+    finFilterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        finTableMode = b.dataset.finMode === 'all' ? 'all' : 'active';
+        if (cachedDashboard) paintOverview(cachedDashboard);
+      })
+    );
 
   let revenueDays = 14;
   const periods = document.querySelectorAll<HTMLButtonElement>('#revenue-periods button');
@@ -298,21 +338,27 @@ if (rawTab && rawTab !== 'overview') {
     const tkAtt = Number(tk.total_tickets_attended || 0);
     const checkinPct = tkSold > 0 ? Math.round((tkAtt / tkSold) * 100) : 0;
 
+    const activeShowsCount = Number(ev.published_events || 0) + Number(ev.ongoing_events || 0);
     kpiGrid.innerHTML = [
       {
+        tag: 'NET', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)',
         icon: icons.gross,
         label: translate('organizerPage.kpiGross'),
         val: formatRupiah(displayRevenue),
         sub: `${translate('organizerPage.kpiGrossSub', { fee: formatRupiah(totalFee) })} · ${translate('organizerPage.kpiSettledShort', { amount: formatRupiah(f.total_revenue || 0) })}`,
+        meta: 'OMZET',
       },
       {
+        tag: 'READY', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec',
         icon: icons.balance,
         label: translate('organizerPage.kpiWithdrawable'),
         val: formatRupiah(f.withdrawable_balance || 0),
         sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }),
+        meta: 'H+1',
         highlight: true,
       },
       {
+        tag: 'SHOWS', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)',
         icon: icons.concerts,
         label: translate('organizerPage.kpiEvents'),
         val: `${Number(ev.total_events || 0)}`,
@@ -321,25 +367,33 @@ if (rawTab && rawTab !== 'overview') {
           ongoing: Number(ev.ongoing_events || 0),
           completed: Number(ev.completed_events || 0),
         }),
+        meta: `${activeShowsCount} aktif`,
       },
       {
+        tag: 'SOLD', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)',
         icon: icons.tickets,
         label: translate('organizerPage.kpiTickets'),
         val: `${tkSold}`,
         sub: tkSold > 0
           ? translate('organizerPage.kpiCheckinRate', { attended: tkAtt, pct: checkinPct })
           : translate('organizerPage.kpiTicketsSub', { attended: tkAtt }),
+        meta: tkSold > 0 ? `${checkinPct}% hadir` : '0%',
       },
     ]
       .map(
         (k) => `
-        <article class="studio-card metric ${k.highlight ? 'balance' : ''}">
-          <div class="metric-title">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${k.icon}"/></svg>
-            ${escapeHtml(k.label)}
+        <article class="studio-stat-de${k.highlight ? ' is-hero' : ''}" style="--st-accent:${k.accent};--st-tag-ink:${k.tagInk};--st-meta-ink:${k.metaInk};">
+          <div class="studio-stat-de__glow" aria-hidden="true"></div>
+          <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k.icon}"/></svg>
+          <div class="studio-stat-de__top">
+            <span class="studio-stat-de__tag">${k.tag}</span>
+            <span class="studio-stat-de__label">${escapeHtml(k.label)}</span>
           </div>
-          <strong>${escapeHtml(k.val)}</strong>
-          <span>${escapeHtml(k.sub)}</span>
+          <strong class="studio-stat-de__val">${escapeHtml(k.val)}</strong>
+          <div class="studio-stat-de__foot">
+            <span title="${escapeHtml(k.sub)}">${escapeHtml(k.sub)}</span>
+            <em class="studio-stat-de__meta">${escapeHtml(k.meta)}</em>
+          </div>
         </article>
       `
       )
@@ -348,61 +402,258 @@ if (rawTab && rawTab !== 'overview') {
     paintSales(financials);
     paintRevenue(series);
 
-    if (eventFinancialsTbody) {
+    const paintEventFinancialsTable = (financials: any[]) => {
+      if (!eventFinancialsTbody) return;
+      const sorted = [...financials].sort((a, b) => {
+        const netDiff = Number(b.net_revenue || 0) - Number(a.net_revenue || 0);
+        if (netDiff !== 0) return netDiff;
+        const availDiff = Number(b.payout_available || 0) - Number(a.payout_available || 0);
+        if (availDiff !== 0) return availDiff;
+        return Number(b.sold_tickets || 0) - Number(a.sold_tickets || 0);
+      });
+      const activeRows = sorted.filter(
+        (ef) => Number(ef.net_revenue || 0) > 0 || Number(ef.gross_sales || 0) > 0 || Number(ef.sold_tickets || 0) > 0
+      );
+      const displayMode = activeRows.length === 0 ? 'all' : finTableMode;
+      finFilterBtns.forEach((b) => {
+        const mode = b.dataset.finMode === 'all' ? 'all' : 'active';
+        b.setAttribute('aria-pressed', String(mode === displayMode));
+        b.textContent = mode === 'all' ? `Semua (${sorted.length})` : `Ada Transaksi (${activeRows.length})`;
+      });
+      const visible = displayMode === 'active' ? activeRows : sorted;
+
+      const evTagCls = (status: string) => {
+        const s = String(status || '').toLowerCase();
+        if (s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
+        if (s === 'pending') return 'studio-status-tag--warn';
+        if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+        return '';
+      };
+      const moneyCell = (val: number, colorStyle = '') =>
+        val > 0
+          ? `<span class="studio-mono"${colorStyle ? ` style="color:${colorStyle};"` : ''}>${escapeHtml(formatRupiah(val))}</span>`
+          : '<span class="studio-zero">—</span>';
+
       eventFinancialsTbody.innerHTML =
-        financials.length === 0
-          ? `<tr><td colspan="7" class="py-8 text-center" style="color: var(--subtle);">
+        visible.length === 0
+          ? `<tr><td colspan="8" class="py-8 text-center" style="color: var(--subtle);">
               <p class="mb-3">${escapeHtml(translate('organizerPage.finEmpty'))}</p>
               <button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
             </td></tr>`
-          : financials
-              .map(
-                (ef: any) => `
-              <tr>
-                <td class="py-3">
-                  <button type="button" data-open-ev-modal="${ef.event_id}" class="font-bold text-left hover:underline block" style="color: var(--ink);">${escapeHtml(ef.nama_event)}</button>
-                  <span class="text-[11px] ${ef.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(fmtEvStatus(ef.status))} • ${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
+          : visible
+              .map((ef: any, idx: number) => {
+                const sold = Number(ef.sold_tickets || 0);
+                const cap = Number(ef.total_capacity || 0);
+                const pct = cap > 0 ? Math.min(100, Math.round((sold / cap) * 100)) : 0;
+                const netVal = Number(ef.net_revenue || 0);
+                const grossVal = Number(ef.gross_sales || 0);
+                const feeVal = Number(ef.platform_fee || 0);
+                const holdVal = Number(ef.unsettled_net || 0);
+                const availVal = Number(ef.payout_available || 0);
+                const usedVal = Number(ef.payout_used || 0);
+                const isZero = netVal <= 0 && grossVal <= 0 && sold <= 0;
+                return `
+              <tr class="${isZero ? 'is-zero' : ''}">
+                <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
+                <td style="min-width:210px;">
+                  <button type="button" data-open-ev-modal="${ef.event_id}" class="font-semibold text-left hover:underline block" style="color: var(--ink);">${escapeHtml(ef.nama_event)}</button>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="studio-status-tag ${evTagCls(ef.status)}">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                    <span class="text-[11px]" style="color: var(--subtle);">${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
+                  </div>
                 </td>
-                <td class="py-3 text-right" style="color: var(--ink);">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
-                <td class="py-3 text-right">
-                  <strong class="block" style="color: var(--ink);">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</strong>
-                  <span class="text-[11px]" style="color: var(--subtle);">Gross ${escapeHtml(formatRupiah(ef.gross_sales || 0))} · Fee ${escapeHtml(formatRupiah(ef.platform_fee || 0))}</span>
+                <td class="studio-num">
+                  <span class="studio-mono font-semibold" style="color: var(--ink);">${sold.toLocaleString('id-ID')}<span class="font-normal" style="color: var(--subtle);">/${cap.toLocaleString('id-ID')}</span></span>
+                  <span class="block studio-mono text-[10.5px]" style="color: var(--subtle);">${pct}%</span>
                 </td>
-                <td class="py-3 text-right text-amber-600 dark:text-amber-300">${escapeHtml(formatRupiah(ef.unsettled_net || 0))}</td>
-                <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
-                <td class="py-3 text-right" style="color: var(--subtle);">${escapeHtml(formatRupiah(ef.payout_used || 0))}</td>
-                <td class="py-3 text-right">
+                <td class="studio-num">
+                  ${
+                    netVal > 0
+                      ? `<strong class="studio-mono block" style="color: var(--ink);">${escapeHtml(formatRupiah(netVal))}</strong>
+                         <span class="studio-mono text-[10.5px]" style="color: var(--subtle);">Gross ${escapeHtml(formatRupiah(grossVal))} · Fee ${escapeHtml(formatRupiah(feeVal))}</span>`
+                      : '<span class="studio-zero">—</span>'
+                  }
+                </td>
+                <td class="studio-num">${moneyCell(holdVal, 'var(--warn)')}</td>
+                <td class="studio-num font-bold">${moneyCell(availVal, 'var(--ok)')}</td>
+                <td class="studio-num">${moneyCell(usedVal)}</td>
+                <td class="studio-actions-col">
                   <div class="inline-flex items-center gap-1">
                     <button type="button" data-jump-tab="sales" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-ghost studio-btn-sm">${escapeHtml(translate('organizerPage.quickOrders'))}</button>
                     <button type="button" data-jump-tab="gate" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-ghost studio-btn-sm">${escapeHtml(translate('organizerPage.quickGate'))}</button>
-                    ${ef.is_payout_eligible && Number(ef.payout_available || 0) >= 50000 ? `<button type="button" data-jump-tab="finance" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.quickWithdraw'))}</button>` : ''}
+                    ${ef.is_payout_eligible && availVal >= 50000 ? `<button type="button" data-jump-tab="finance" data-jump-ev="${ef.event_id}" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.quickWithdraw'))}</button>` : ''}
                   </div>
                 </td>
               </tr>
-            `
-              )
+            `;
+              })
               .join('');
-    }
 
-    const recents = Array.isArray(dash.recent_events) ? dash.recent_events : [];
-    recentList.innerHTML = recents.length
-      ? recents.map((event: any) => {
+      if (eventFinancialsTfoot) {
+        if (visible.length === 0) {
+          eventFinancialsTfoot.innerHTML = '';
+        } else {
+          const sum = (key: string) => visible.reduce((s, ef) => s + Number(ef[key] || 0), 0);
+          const totHold = sum('unsettled_net');
+          const totAvail = sum('payout_available');
+          const totUsed = sum('payout_used');
+          eventFinancialsTfoot.innerHTML = `
+            <tr>
+              <td colspan="2">TOTAL (${visible.length} konser)</td>
+              <td class="studio-num studio-mono">${sum('sold_tickets').toLocaleString('id-ID')}<span class="font-normal" style="color: var(--subtle);">/${sum('total_capacity').toLocaleString('id-ID')}</span></td>
+              <td class="studio-num studio-mono">${escapeHtml(formatRupiah(sum('net_revenue')))}</td>
+              <td class="studio-num studio-mono">${totHold > 0 ? `<span style="color: var(--warn);">${escapeHtml(formatRupiah(totHold))}</span>` : '<span class="studio-zero">—</span>'}</td>
+              <td class="studio-num studio-mono">${totAvail > 0 ? `<span style="color: var(--ok);">${escapeHtml(formatRupiah(totAvail))}</span>` : '<span class="studio-zero">—</span>'}</td>
+              <td class="studio-num studio-mono">${totUsed > 0 ? escapeHtml(formatRupiah(totUsed)) : '<span class="studio-zero">—</span>'}</td>
+              <td></td>
+            </tr>
+          `;
+        }
+      }
+    };
+
+    paintEventFinancialsTable(financials);
+
+    const isEn = getStoredLanguage() === 'en';
+    const dayInJakarta = (ms: number) => Math.floor((ms + 7 * 3600000) / 86400000);
+    const todayWib = dayInJakarta(Date.now());
+    const todayYear = new Date(Date.now() + 7 * 3600000).getUTCFullYear();
+
+    // Source all organizer concerts (event_financials has full list; fallback to recent_events)
+    const sourceEvents: any[] = financials.length > 0
+      ? financials.map((ef: any) => ({
+          id: ef.event_id,
+          nama_event: ef.nama_event,
+          status: ef.status,
+          tanggal_mulai: ef.tanggal_mulai,
+          kota: ef.kota || '',
+          total_sold: Number(ef.sold_tickets || 0),
+          total_capacity: Number(ef.total_capacity || 0),
+        }))
+      : Array.isArray(dash.recent_events)
+      ? dash.recent_events
+      : [];
+
+    const sortedNearest = [...sourceEvents].sort((a: any, b: any) => {
+      const aMs = Date.parse(a.tanggal_mulai);
+      const bMs = Date.parse(b.tanggal_mulai);
+      const aValid = Number.isFinite(aMs);
+      const bValid = Number.isFinite(bMs);
+      if (!aValid && !bValid) return 0;
+      if (!aValid) return 1;
+      if (!bValid) return -1;
+      const aDiff = dayInJakarta(aMs) - todayWib;
+      const bDiff = dayInJakarta(bMs) - todayWib;
+      const aUpcoming = aDiff >= 0;
+      const bUpcoming = bDiff >= 0;
+      if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+      if (aUpcoming) return aDiff - bDiff || aMs - bMs;
+      return bMs - aMs;
+    });
+
+    const nearestEvents = sortedNearest.slice(0, 5);
+    const nextActiveId = nearestEvents.find((ev: any) => {
+      const st = String(ev.status || '').toLowerCase();
+      const ms = Date.parse(ev.tanggal_mulai);
+      return (st === 'published' || st === 'ongoing') && Number.isFinite(ms) && dayInJakarta(ms) >= todayWib;
+    })?.id;
+
+    const evStatusTagCls = (status: string) => {
+      const s = String(status || '').toLowerCase();
+      if (s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
+      if (s === 'pending') return 'studio-status-tag--warn';
+      if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+      return '';
+    };
+
+    const ticketStubOuterPath = 'M 8.5 0.5 H 35.5 A 8 8 0 0 1 43.5 8.5 V 13 A 3 3 0 0 0 43.5 19 V 35.5 A 8 8 0 0 1 35.5 43.5 H 8.5 A 8 8 0 0 1 0.5 35.5 V 19 A 3 3 0 0 0 0.5 13 V 8.5 A 8 8 0 0 1 8.5 0.5 Z';
+    const ticketStubBandPath = 'M 8.5 0.5 H 35.5 A 8 8 0 0 1 43.5 8.5 V 13 A 3 3 0 0 0 40.5 16 H 3.5 A 3 3 0 0 0 0.5 13 V 8.5 A 8 8 0 0 1 8.5 0.5 Z';
+    const localeTag = isEn ? 'en-US' : 'id-ID';
+    const monthFmt = new Intl.DateTimeFormat(localeTag, { month: 'short', timeZone: 'Asia/Jakarta' });
+    const weekdayFmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', timeZone: 'Asia/Jakarta' });
+
+    recentList.innerHTML = nearestEvents.length
+      ? nearestEvents.map((event: any) => {
           const sold = Number(event.total_sold || 0);
           const capacity = Number(event.total_capacity || event.kapasitas_venue || 0);
           const pct = capacity > 0 ? Math.min(100, Math.round((sold / capacity) * 100)) : 0;
+          const stRaw = String(event.status || '').toLowerCase();
           const status = fmtEvStatus(event.status);
-          return `<li style="cursor:pointer;" data-open-ev-modal="${event.id}">
-            <div><strong>${escapeHtml(event.nama_event)}</strong>
-              <span class="event-state" data-state="${escapeHtml(String(event.status).toLowerCase())}">${escapeHtml(status)}</span>
+          const tagCls = evStatusTagCls(event.status);
+          const barCls = pct >= 100 ? 'is-ok' : pct >= 85 ? 'is-almost' : '';
+
+          const evMs = Date.parse(event.tanggal_mulai);
+          const hasDate = Number.isFinite(evMs);
+          const evDate = hasDate ? new Date(evMs) : null;
+          const wibDate = hasDate ? new Date(evMs + 7 * 3600000) : null;
+          const dayStr = wibDate ? String(wibDate.getUTCDate()).padStart(2, '0') : '—';
+          const monStr = evDate ? monthFmt.format(evDate).replace('.', '').toUpperCase().slice(0, 3) : 'TBA';
+          const evYear = wibDate ? wibDate.getUTCFullYear() : todayYear;
+          const dayDiff = hasDate ? dayInJakarta(evMs) - todayWib : null;
+
+          let relLabel = '';
+          if (dayDiff === 0) relLabel = isEn ? 'Today' : 'Hari ini';
+          else if (dayDiff === 1) relLabel = isEn ? 'Tomorrow' : 'Besok';
+          else if (dayDiff !== null && dayDiff > 1) relLabel = isEn ? `In ${dayDiff}d` : `H-${dayDiff}`;
+          else if (dayDiff !== null && dayDiff < 0) relLabel = isEn ? `${Math.abs(dayDiff)}d ago` : `${Math.abs(dayDiff)} hari lalu`;
+
+          const kotaText = String(event.kota || '').trim();
+          const weekdayText = evDate ? weekdayFmt.format(evDate) : '';
+          const metaParts = [
+            relLabel,
+            evYear !== todayYear ? String(evYear) : weekdayText,
+            kotaText,
+          ].filter(Boolean);
+          const fullDateLabel = hasDate ? formatDateIndo(event.tanggal_mulai, { showTime: true }) : '-';
+
+          const stubTone =
+            event.id === nextActiveId
+              ? 'is-next'
+              : (stRaw === 'published' || stRaw === 'ongoing') && dayDiff !== null && dayDiff >= 0
+              ? 'is-active'
+              : stRaw === 'pending'
+              ? 'is-warn'
+              : stRaw === 'dibatalkan' || stRaw === 'rejected'
+              ? 'is-muted'
+              : '';
+
+          return `<li class="ov-row is-clickable" data-open-ev-modal="${event.id}" role="button" tabindex="0">
+            <div class="ov-date-stub ${stubTone}" title="${escapeHtml(fullDateLabel)}" aria-label="${escapeHtml(fullDateLabel)}">
+              <svg viewBox="0 0 44 44" aria-hidden="true">
+                <path class="ov-stub-body" d="${ticketStubOuterPath}" />
+                <path class="ov-stub-band" d="${ticketStubBandPath}" />
+                <line class="ov-stub-dash" x1="4.5" y1="16" x2="39.5" y2="16" />
+                <path class="ov-stub-border" d="${ticketStubOuterPath}" />
+              </svg>
+              <span class="ov-date-stub__mon">${escapeHtml(monStr)}</span>
+              <strong class="ov-date-stub__day">${escapeHtml(dayStr)}</strong>
             </div>
-            <div><time>${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</time>
-              <span>${sold} / ${capacity} ${escapeHtml(translate('organizerPage.ticketUnit'))} · ${pct}%</span>
+            <div class="ov-main">
+              <div class="ov-line-top">
+                <strong class="ov-title" title="${escapeHtml(event.nama_event)}">${escapeHtml(event.nama_event)}</strong>
+                <span class="studio-status-tag ${tagCls}">${escapeHtml(status)}</span>
+              </div>
+              <div class="ov-line-sub">
+                <time class="ov-meta" datetime="${escapeHtml(event.tanggal_mulai || '')}" title="${escapeHtml(fullDateLabel)}">${escapeHtml(metaParts.join(' · ') || '-')}</time>
+                <div class="ov-quota">
+                  <div class="studio-progress ov-mini-bar" aria-hidden="true"><i class="${barCls}" style="width:${pct}%;"></i></div>
+                  <span class="ov-quota-txt">${sold.toLocaleString('id-ID')}/${capacity.toLocaleString('id-ID')} · ${pct}%</span>
+                </div>
+              </div>
             </div>
-            <progress aria-label="${escapeHtml(event.nama_event)}" value="${sold}" max="${Math.max(1, capacity)}"></progress>
           </li>`;
         }).join('')
-      : `<li class="py-4 text-center"><p class="mb-2">${escapeHtml(translate('organizerPage.recEmpty'))}</p><button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button></li>`;
+      : `<li class="ov-empty"><p class="mb-2">${escapeHtml(translate('organizerPage.recEmpty'))}</p><button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button></li>`;
   }
+
+  document.getElementById('org-panel-overview')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const openEl = (e.target as HTMLElement).closest<HTMLElement>('[data-open-ev-modal]');
+    if (openEl && openEl.tagName !== 'BUTTON') {
+      e.preventDefault();
+      navigateStudioRoute('events', { editEventId: Number(openEl.dataset.openEvModal) });
+    }
+  });
 
   document.getElementById('org-panel-overview')?.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
@@ -588,48 +839,85 @@ if (rawTab && rawTab !== 'overview') {
               .join('');
     }
 
-    // 3. Live Activity Feed (recent orders + payouts)
+    // 3. Live Activity Feed (recent orders + payouts, capped at 5 to match Konser Terbaru)
     if (feedBox) {
-      const items: Array<{ ts: number; title: string; meta: string; amount: string; tag: string; tagCls: string }> = [];
+      const isEn = getStoredLanguage() === 'en';
+      const orderTagMap: Record<string, { label: string; cls: string; tone: string }> = {
+        paid: { label: isEn ? 'Paid' : 'Lunas', cls: 'studio-status-tag--ok', tone: 'is-ok' },
+        pending: { label: 'Pending', cls: 'studio-status-tag--warn', tone: 'is-warn' },
+        cancelled: { label: isEn ? 'Cancelled' : 'Dibatalkan', cls: '', tone: '' },
+        expired: { label: isEn ? 'Expired' : 'Kedaluwarsa', cls: '', tone: '' },
+        refunded: { label: isEn ? 'Refunded' : 'Refund', cls: 'studio-status-tag--info', tone: 'is-info' },
+      };
+      const payoutTagMap: Record<string, { label: string; cls: string; tone: string }> = {
+        completed: { label: isEn ? 'Completed' : 'Selesai', cls: 'studio-status-tag--ok', tone: 'is-ok' },
+        pending: { label: 'Pending', cls: 'studio-status-tag--warn', tone: 'is-warn' },
+        processing: { label: isEn ? 'Processing' : 'Diproses', cls: 'studio-status-tag--info', tone: 'is-info' },
+        failed: { label: isEn ? 'Failed' : 'Gagal', cls: 'studio-status-tag--danger', tone: 'is-danger' },
+        rejected: { label: isEn ? 'Rejected' : 'Ditolak', cls: 'studio-status-tag--danger', tone: 'is-danger' },
+      };
+      const orderIcon = 'M4 5h16v14H4zM8 9h8M8 13h5';
+      const payoutIcon = 'M7 17L17 7M9 7h8v8';
+      const fmtShortDate = (raw?: string) => {
+        if (!raw) return '';
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short' });
+      };
+
+      const items: Array<{ ts: number; title: string; meta: string; amount: string; tag: string; tagCls: string; iconPath: string; iconTone: string }> = [];
       orders.slice(0, 5).forEach((o: any) => {
         const st = String(o.status || '').toLowerCase();
+        const mapped = orderTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), cls: '', tone: '' };
+        const channel = formatPaymentChannelLabel(o.payment_channel || o.payment_method || 'ONLINE');
+        const dateShort = fmtShortDate(o.paid_at || o.created_at);
         items.push({
           ts: Date.parse(o.paid_at || o.created_at) || 0,
           title: `${o.order_code} · ${o.buyer_name || '-'}`,
-          meta: `${o.nama_event || '-'} • ${(o.payment_channel || o.payment_method || 'ONLINE').toUpperCase()}`,
+          meta: [o.nama_event || '-', channel, dateShort].filter(Boolean).join(' · '),
           amount: formatRupiah(o.organizer_net || o.final_amount || 0),
-          tag: st.toUpperCase(),
-          tagCls: st === 'paid' ? 'studio-status-tag--ok' : st === 'pending' ? 'studio-status-tag--warn' : st === 'refunded' ? 'studio-status-tag--info' : '',
+          tag: mapped.label,
+          tagCls: mapped.cls,
+          iconPath: orderIcon,
+          iconTone: mapped.tone,
         });
       });
       payouts.slice(0, 3).forEach((p: any) => {
         const st = String(p.status || '').toLowerCase();
+        const mapped = payoutTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), cls: 'studio-status-tag--warn', tone: 'is-warn' };
         items.push({
           ts: Date.parse(p.processed_at || p.created_at) || 0,
           title: `Payout #${p.id} · ${p.nama_event || `Event #${p.event_id}`}`,
           meta: formatDateIndo(p.created_at),
           amount: formatRupiah(p.amount || 0),
-          tag: st.toUpperCase(),
-          tagCls: st === 'completed' ? 'studio-status-tag--ok' : st === 'failed' ? 'studio-status-tag--danger' : 'studio-status-tag--warn',
+          tag: mapped.label,
+          tagCls: mapped.cls,
+          iconPath: payoutIcon,
+          iconTone: mapped.tone,
         });
       });
       items.sort((a, b) => b.ts - a.ts);
 
       feedBox.innerHTML =
         items.length === 0
-          ? `<p class="text-xs py-6 text-center" style="color: var(--subtle);">${escapeHtml(translate('organizerPage.liveFeedEmpty'))}</p>`
+          ? `<div class="ov-empty"><p>${escapeHtml(translate('organizerPage.liveFeedEmpty'))}</p></div>`
           : items
-              .slice(0, 6)
+              .slice(0, 5)
               .map(
                 (it) => `
-                <div class="studio-feed-item">
-                  <div class="min-w-0">
-                    <strong class="block truncate" style="color: var(--ink);">${escapeHtml(it.title)}</strong>
-                    <span class="block text-[11px] truncate" style="color: var(--subtle);">${escapeHtml(it.meta)}</span>
+                <div class="ov-row">
+                  <div class="ov-feed-icon ${it.iconTone}" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${it.iconPath}"/></svg>
                   </div>
-                  <div class="text-right shrink-0">
-                    <strong class="block" style="color: var(--ink);">${escapeHtml(it.amount)}</strong>
-                    <span class="studio-status-tag ${it.tagCls}">${escapeHtml(it.tag)}</span>
+                  <div class="ov-main">
+                    <div class="ov-line-top">
+                      <strong class="ov-title" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</strong>
+                      <strong class="ov-amount">${escapeHtml(it.amount)}</strong>
+                    </div>
+                    <div class="ov-line-sub">
+                      <span class="ov-meta" title="${escapeHtml(it.meta)}">${escapeHtml(it.meta)}</span>
+                      <span class="studio-status-tag ${it.tagCls}">${escapeHtml(it.tag)}</span>
+                    </div>
                   </div>
                 </div>
               `
@@ -641,9 +929,16 @@ if (rawTab && rawTab !== 'overview') {
   // TAB 1: OVERVIEW
   async function loadOverview() {
     if (!kpiGrid || !recentList) return;
-    kpiGrid.innerHTML = Array.from({ length: 4 })
-      .map(() => `<div class="studio-card metric"><div class="h-4 w-24 studio-skeleton"></div><div class="h-7 w-32 studio-skeleton mt-2"></div><div class="h-3 w-36 studio-skeleton mt-2"></div></div>`)
-      .join('');
+    kpiGrid.innerHTML = buildKpiSkeletons(4, { highlightIndex: 1 });
+    if (revenueSummaryEl) revenueSummaryEl.innerHTML = buildTrendSummarySkeleton();
+    if (revenueChartWrap) revenueChartWrap.innerHTML = buildBarChartSkeleton(12, 210);
+    const actionEl = document.getElementById('org-action-center');
+    if (actionEl) actionEl.innerHTML = buildActionListSkeleton(3);
+    recentList.innerHTML = buildRecentEventsSkeleton(5);
+    const feedEl = document.getElementById('org-live-feed');
+    if (feedEl) feedEl.innerHTML = buildFeedSkeleton(5);
+    if (eventFinancialsTbody) eventFinancialsTbody.innerHTML = buildEventFinRowsSkeleton(5);
+    if (eventFinancialsTfoot) eventFinancialsTfoot.innerHTML = '';
     try {
       const [dashRes, evRes, ordRes, payRes] = await Promise.allSettled([
         api.get<any>('/organizer/dashboard?days=30'),
