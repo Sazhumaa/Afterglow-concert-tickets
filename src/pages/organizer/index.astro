@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
+import Navbar from '../../components/common/Navbar.astro';
 import VenueMapPicker from '../../components/organizer/VenueMapPicker.astro';
 import PromoterShowcaseLanding from '../../components/organizer/landing/PromoterShowcaseLanding.astro';
 
@@ -46,7 +47,10 @@ const organizerNavGroups = [
   description="Kelola event konser, kuota kategori tiket, voucher promo, monitor gate scanner, dan pencairan dana escrow."
   consoleMode={true}
 >
-  <div class="relative min-h-screen w-full">
+  <div slot="navigation" id="org-site-navigation" class="h-20 print:hidden">
+    <Navbar />
+  </div>
+  <div class="relative w-full">
 
     <!-- Unauthenticated Promotor Studio 5-Section Sales Sub-Page (F-019 / ADR-007) -->
     <div id="org-auth-guard" class="hidden w-full">
@@ -54,7 +58,7 @@ const organizerNavGroups = [
     </div>
 
     <!-- Auth & Onboarding Container (Centered for non-verified authenticated states) -->
-    <div id="org-gatekeeper-container" class="relative min-h-screen w-full flex flex-col justify-between items-center py-6 sm:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div id="org-gatekeeper-container" class="relative min-h-[calc(100svh-5rem)] w-full flex flex-col justify-between items-center py-6 sm:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <!-- Ambient Concert Stage Atmosphere -->
       <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/15 blur-[140px]"></div>
@@ -64,32 +68,6 @@ const organizerNavGroups = [
         </div>
       </div>
 
-      <!-- Minimalist Backstage Top Header -->
-      <header class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2.5 group">
-          <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
-            AG
-          </span>
-          <div>
-            <div class="flex items-center gap-1.5">
-              <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
-            </div>
-            <span data-i18n="organizerPage.brandSubtitle" class="text-[10px] text-electric-magenta font-mono font-bold uppercase tracking-widest block">
-              Promotor Studio
-            </span>
-          </div>
-        </a>
-
-        <a
-          href="/"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/80 dark:bg-dark-plum/70 hover:bg-white dark:hover:bg-dark-plum border border-neutral-200 dark:border-white/10 text-xs font-mono font-semibold text-neutral-700 dark:text-soft-white backdrop-blur-md transition-all"
-        >
-          <svg class="w-3.5 h-3.5 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          <span data-i18n="organizerPage.backHomeBtn">Kembali ke Beranda</span>
-        </a>
-      </header>
 
       <!-- Centered Stage Gatekeeper Content -->
       <div class="relative z-10 w-full flex-1 flex flex-col justify-center items-center py-8 sm:py-12">
@@ -243,7 +221,7 @@ const organizerNavGroups = [
       <!-- Bottom Spacer for Visual Centering -->
       <div class="relative z-10 w-full max-w-5xl text-center">
         <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 dark:text-muted-gray/60">
-          AFTERGLOW LIVE ENGINE // PROMOTER INFRASTRUCTURE
+          AFTERGLOW PROMOTER STUDIO
         </span>
       </div>
     </div>
@@ -1232,7 +1210,7 @@ const organizerNavGroups = [
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { getStoredLanguage, localizeApiError, translate } from '../../scripts/i18n';
   import { initScrollObserver } from '../../scripts/scrollObserver';
-  import { mountVenueMapPicker } from '../../scripts/venueMapPicker';
+  import type { VenueMapPickerController } from '../../scripts/venueMapPicker';
 
   function fmtEvStatus(status?: string): string {
     const raw = String(status || '').toLowerCase();
@@ -1266,6 +1244,8 @@ const organizerNavGroups = [
   }
 
   function initOrganizerStudio() {
+    const siteNavigation = document.getElementById('org-site-navigation');
+    if (!siteNavigation) return;
     const authGuard = document.getElementById('org-auth-guard');
     const adminNotice = document.getElementById('org-admin-notice');
     const loadingEl = document.getElementById('org-loading');
@@ -1346,7 +1326,25 @@ const organizerNavGroups = [
     const posterUploadBtn = document.getElementById('ev-poster-upload-btn') as HTMLButtonElement | null;
     const evInfoForm = document.getElementById('ev-info-form') as HTMLFormElement | null;
     const evSubmitReviewBtn = document.getElementById('ev-submit-review-btn') as HTMLButtonElement | null;
-    const venueMap = mountVenueMapPicker();
+    let venueMap: VenueMapPickerController | null = null;
+    let venueMapPromise: Promise<VenueMapPickerController | null> | null = null;
+    function ensureVenueMap(): Promise<VenueMapPickerController | null> {
+      if (venueMap) return Promise.resolve(venueMap);
+      if (!venueMapPromise) {
+        venueMapPromise = import('../../scripts/venueMapPicker')
+          .then(({ mountVenueMapPicker }) => {
+            if (isDisposed) return null;
+            venueMap = mountVenueMapPicker();
+            return venueMap;
+          })
+          .catch((err) => {
+            console.warn('[AFTERGLOW] Gagal memuat VenueMapPicker:', err);
+            venueMapPromise = null;
+            return null;
+          });
+      }
+      return venueMapPromise;
+    }
     const evLineupRowsEl = document.getElementById('ev-lineup-rows');
     const evAddLineupBtn = document.getElementById('ev-add-lineup-btn');
     const evRundownRowsEl = document.getElementById('ev-rundown-rows');
@@ -1419,6 +1417,7 @@ const organizerNavGroups = [
     const gatekeeperContainer = document.getElementById('org-gatekeeper-container');
 
     function hideAllRootStates() {
+      siteNavigation?.removeAttribute('hidden');
       authGuard?.classList.add('hidden');
       adminNotice?.classList.add('hidden');
       loadingEl?.classList.add('hidden');
@@ -1429,7 +1428,9 @@ const organizerNavGroups = [
       if (gatekeeperContainer) gatekeeperContainer.classList.remove('hidden');
     }
 
+    let bootstrapVersion = 0;
     async function bootstrapOrganizer() {
+      const version = ++bootstrapVersion;
       if (!isAuthenticated()) {
         myProfile = null;
         hideAllRootStates();
@@ -1452,8 +1453,9 @@ const organizerNavGroups = [
       }
 
       try {
-        myProfile = await api.get('/organizer/me');
-        if (isDisposed) return;
+        const profile = await api.get('/organizer/me');
+        if (isDisposed || version !== bootstrapVersion) return;
+        myProfile = profile;
         loadingEl?.classList.add('hidden');
 
         if (!myProfile) {
@@ -1467,6 +1469,7 @@ const organizerNavGroups = [
           fetchCurrentUser().catch(() => {});
           hideAllRootStates();
           if (gatekeeperContainer) gatekeeperContainer.classList.add('hidden');
+          siteNavigation?.setAttribute('hidden', '');
           studioWorkspace?.classList.remove('hidden');
           studioWorkspace?.classList.add('flex');
           const titleEl = document.getElementById('studio-org-title');
@@ -1501,7 +1504,7 @@ const organizerNavGroups = [
           renderPendingOrRejectedState(myProfile);
         }
       } catch (err: any) {
-        if (isDisposed) return;
+        if (isDisposed || version !== bootstrapVersion) return;
         loadingEl?.classList.add('hidden');
         if (workspaceAlreadyOpen) return;
         hideAllRootStates();
@@ -2236,7 +2239,9 @@ const organizerNavGroups = [
       activeModalSubtab = subtab;
       evSubpanels.forEach((p) => p.classList.toggle('hidden', p.id !== `ev-subpanel-${subtab}`));
       syncWizardChrome();
-      if (subtab === 'info') venueMap.resize();
+      if (subtab === 'info' && evModal && !evModal.classList.contains('hidden')) {
+        void ensureVenueMap().then((m) => m?.resize());
+      }
       if (subtab === 'vouchers') applyDefaultVoucherDates();
       if (opts.scrollTop !== false && evModalScrollBody) {
         evModalScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2342,7 +2347,10 @@ const organizerNavGroups = [
         const d2 = new Date(d1.getTime() + 4 * 3600000);
         (document.getElementById('ev-f-start') as HTMLInputElement).value = toLocalInputValue(d1.toISOString());
         (document.getElementById('ev-f-end') as HTMLInputElement).value = toLocalInputValue(d2.toISOString());
-        venueMap.syncFromInput(false);
+        void ensureVenueMap().then((m) => {
+          m?.syncFromInput(false);
+          m?.resize();
+        });
         refreshLivePricePreviews();
         syncWizardChrome();
         return;
@@ -2351,7 +2359,7 @@ const organizerNavGroups = [
       if (evModalTitle) evModalTitle.textContent = translate('organizerPage.modalEditTitle', { id: evId });
       evModalSubtabs?.classList.remove('hidden');
       posterBox?.classList.remove('hidden');
-      venueMap.resize();
+      void ensureVenueMap().then((m) => m?.resize());
       await hydrateModalEventDetail(evId);
       refreshLivePricePreviews();
     }
@@ -2374,7 +2382,7 @@ const organizerNavGroups = [
         (document.getElementById('ev-f-kota') as HTMLInputElement).value = detail.kota || '';
         (document.getElementById('ev-f-alamat') as HTMLInputElement).value = detail.alamat || '';
         (document.getElementById('ev-f-lokasi') as HTMLInputElement).value = detail.lat && detail.lng ? `${detail.lat},${detail.lng}` : '-6.2186,106.8026';
-        venueMap.syncFromInput(true);
+        void ensureVenueMap().then((m) => m?.syncFromInput(true));
         (document.getElementById('ev-f-start') as HTMLInputElement).value = toLocalInputValue(detail.tanggal_mulai);
         (document.getElementById('ev-f-end') as HTMLInputElement).value = toLocalInputValue(detail.tanggal_selesai);
         (document.getElementById('ev-f-cap') as HTMLInputElement).value = String(detail.kapasitas_venue || 5000);
@@ -3271,7 +3279,7 @@ const organizerNavGroups = [
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
       document.removeEventListener('keydown', onEscClose);
-      venueMap.destroy();
+      venueMap?.destroy();
     };
   }
 

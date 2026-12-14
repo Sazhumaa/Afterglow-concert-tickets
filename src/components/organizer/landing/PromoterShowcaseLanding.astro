@@ -1,546 +1,174 @@
 ---
-// Orchestrator: Simplified 5-Section Promotor Studio Sales Sub-Page (F-019 / ADR-007)
-// Renders inside #org-auth-guard on /organizer when visitor is unauthenticated.
-import PromoterSubpageHeader from './PromoterSubpageHeader.astro';
-import PromoterHeroStage from './PromoterHeroStage.astro';
-import PromoterCoreSolutions from './PromoterCoreSolutions.astro';
-import PromoterDetailedFlow from './PromoterDetailedFlow.astro';
-import PromoterPricingCalculator from './PromoterPricingCalculator.astro';
-import PromoterFinalCta from './PromoterFinalCta.astro';
+import OrganizerHero from './OrganizerHero.astro';
 import Footer from '../../landing/Footer.astro';
+
+const plans = [
+  {name:'Open Mic', price:'Gratis', for:'Gigs komunitas', features:['Halaman event', 'Tiket digital & scan QR', 'Ringkasan penjualan']},
+  {name:'Headliner', price:'Rp149.000', for:'Konser dengan beberapa kelas tiket', features:['Kategori VIP & Early Bird', 'Kode promo khusus', 'Ekspor laporan penjualan']},
+  {name:'Festival', price:'Rp399.000', for:'Acara dengan banyak pintu masuk', features:['Akses kru per peran', 'Pemantauan tiap gate', 'Analitik jam kedatangan']}
+];
+const steps = [
+  ['Daftarkan penyelenggara', 'Lengkapi profil tim dan rekening pencairan untuk proses verifikasi.'],
+  ['Rilis event lo', 'Pasang poster, pilih lokasi dan tanggal, lalu atur harga dan kuota tiket. Ajukan event untuk ditinjau.'],
+  ['Pantau tiket yang terjual', 'Cek pesanan masuk dan sisa kuota sebelum membuka gelombang tiket berikutnya.'],
+  ['Buka pintu venue', 'Kru bisa memindai QR tiket lewat HP. Setelah acara selesai, ajukan pencairan dari studio.']
+];
 ---
+<div id="promoter-showcase-root">
 
-<div id="promoter-showcase-root" class="relative w-full min-h-screen flex flex-col">
-  <PromoterSubpageHeader />
+  <OrganizerHero />
+  <section id="studio-flow" class="wrap split">
+    <div>
+      <small><span data-i18n="showcase.how">CARA KERJA</span></small>
+      <h2><span data-i18n="showcase.from">Dari poster</span><br/><span data-i18n="showcase.until">sampai </span><em>showtime.</em></h2>
+      {steps.map(([title, copy], i) => (
+        <details name="flow" open={i===0}>
+          <summary><span>0{i+1}</span><span data-i18n={`showcase.step${i}`}>{title}</span></summary><p data-i18n={`showcase.copy${i}`}>{copy}</p>
+        </details>
+      ))}
+    </div>
+    <figure>
+      <img src="/riuh-preview.jpg" alt="Contoh visual konser Riuh"/>
+      <figcaption><div><small>BANDUNG</small><strong>Riuh di Atap</strong></div><div class="barcode"></div></figcaption>
+    </figure>
+  </section>
+  <section id="studio-pricing">
+    <div class="wrap">
+      <small><span data-i18n="showcase.pricing">PAKET PROMOTOR</span></small>
+      <h2><span data-i18n="showcase.choose">Pilih paket </span><em><span data-i18n="showcase.for">buat panggung lo.</span></em></h2>
+      <p><span data-i18n="showcase.priceDesc">Bandingkan fitur per event. Harga masih simulasi dan pilihan lo tidak dikenai biaya.</span></p>
+      <div class="cards">
+        {plans.map((plan,i)=>(
+          <article class:list={{locked:i>0}}>
+            <h3>{plan.name}</h3>
+            <p data-i18n={`showcase.audience${i}`}>{plan.for}</p>
+            <strong data-i18n={i===0?'showcase.free':undefined}>{plan.price}</strong> <sub>/ event</sub>
+            <button type="button" aria-pressed={i===0} data-name={plan.name}>{i===0?'Paket terpilih':'Coba '+plan.name}</button>
+            <h4 data-i18n={`showcase.includes${i}`}>{i?'Semua fitur '+plans[i-1].name+' ditambah':'Fitur dasar'}</h4>
+            <ul>{plan.features.map((feature,j)=><li data-i18n={`showcase.feature${i}_${j}`}>{feature}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <div role="status"></div>
+    </div>
+  </section>
+  <section class="wrap split" id="faq">
+    <div><small>FAQ</small><h2><span data-i18n="showcase.questions">Masih penasaran?</span></h2></div>
+    <div>
+      <details><summary data-i18n="showcase.faq0">Apa yang perlu gue siapin?</summary><p data-i18n="showcase.faq1">Siapkan identitas penyelenggara, rekening, poster, jadwal, lokasi, dan rincian tiket.</p></details>
+      <details><summary data-i18n="showcase.faq2">Bisa bikin beberapa harga tiket?</summary><p data-i18n="showcase.faq3">Dalam simulasi Headliner dan Festival, lo bisa atur harga dan kuota terpisah untuk tiap kategori.</p></details>
+      <details><summary data-i18n="showcase.faq4">Kapan fitur berbayar terbuka?</summary><p data-i18n="showcase.faq5">Paket berbayar belum tersedia. Pilihan di sini hanya menunjukkan fitur yang direncanakan untuk setiap paket.</p></details>
+    </div>
+  </section>
+  <section class="end" id="studio-cta"><h2><span data-i18n="showcase.ready">Siap buka </span><em><span data-i18n="showcase.doors">panggung?</span></em></h2><button type="button" class="cta" data-org-login-trigger><span data-i18n="organizerLanding.navEnterBtn">Masuk Studio</span> &#8599;</button></section>
 
-  <div class="flex-1 w-full">
-    <PromoterHeroStage />
-    <PromoterCoreSolutions />
-    <PromoterDetailedFlow />
-    <PromoterPricingCalculator />
-    <PromoterFinalCta />
-  </div>
-
-  <Footer />
+<Footer />
 </div>
-
 <script>
-  import { formatRupiah } from '../../../lib/formatters';
-  import { getStoredLanguage, translate } from '../../../scripts/i18n';
+  import { translate } from '../../../scripts/i18n';
 
-  let cleanupCallbacks: Array<() => void> = [];
-
-  function teardownPromoterShowcase() {
-    cleanupCallbacks.forEach((fn) => {
-      try {
-        fn();
-      } catch {}
-    });
-    cleanupCallbacks = [];
-  }
-
-  function initPromoterShowcase() {
-    teardownPromoterShowcase();
-
-    const root = document.getElementById('promoter-showcase-root');
+  function initPackages() {
+    const root = document.querySelector('#promoter-showcase-root .cards');
     if (!root) return;
+    const cards = Array.from(root.querySelectorAll('article'));
+    const status = root.parentElement?.querySelector('[role=status]');
+    const total = root.querySelectorAll('li').length;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // ------------------------------------------------------------------
-    // 1. Sticky Scroll Progress Bar + Active Section Highlight
-    // ------------------------------------------------------------------
-    const progressEl = document.getElementById('promoter-scroll-progress');
-    const subnavLinks = root.querySelectorAll<HTMLAnchorElement>('[data-subnav-link]');
-    let scrollRaf: number | null = null;
-
-    const updateScrollUi = () => {
-      scrollRaf = null;
-      const docEl = document.documentElement;
-      const maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      if (progressEl) {
-        progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      }
-
-      let activeId = '';
-      const offset = window.scrollY + 180;
-      subnavLinks.forEach((link) => {
-        const id = link.dataset.subnavLink;
-        if (!id) return;
-        const sec = document.getElementById(id);
-        if (sec && sec.offsetTop <= offset) {
-          activeId = id;
-        }
+    function selectPlan(index: number) {
+      let count = 0;
+      cards.forEach((card, i) => {
+        const button = card.querySelector('button')!;
+        const selected = index === i;
+        button.setAttribute('aria-pressed', String(selected));
+        button.textContent = selected ? translate('showcase.selected') : translate('showcase.tryPlan', { name: button.dataset.name ?? '' });
+        card.classList.toggle('locked', i > index);
+        card.querySelectorAll('li').forEach(item => {
+          if (i <= index) count++;
+          item.setAttribute('aria-label', translate(i > index ? 'showcase.locked' : 'showcase.unlocked') + ': ' + item.textContent);
+        });
       });
-
-      subnavLinks.forEach((link) => {
-        const isActive = link.dataset.subnavLink === activeId;
-        link.classList.toggle('text-electric-magenta', isActive);
-        link.classList.toggle('dark:text-electric-magenta', isActive);
-        link.classList.toggle('text-neutral-600', !isActive);
-        link.classList.toggle('dark:text-muted-gray', !isActive);
-      });
-    };
-
-    const onScroll = () => {
-      if (scrollRaf === null) {
-        scrollRaf = requestAnimationFrame(updateScrollUi);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    updateScrollUi();
-    cleanupCallbacks.push(() => {
-      window.removeEventListener('scroll', onScroll);
-      if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
-    });
-
-    // ------------------------------------------------------------------
-    // 2. Hero Live Telemetry Heartbeat (30s TOTP Ring + Atomic Lock Pulse)
-    //    Gated by IntersectionObserver so CPU cost is 0 when offscreen.
-    // ------------------------------------------------------------------
-    const telCard = document.getElementById('hero-telemetry-card');
-    const totpRing = document.getElementById('hero-totp-ring');
-    const totpSecEl = document.getElementById('hero-totp-sec');
-    const totpCodeEl = document.getElementById('hero-tel-totp-code');
-    const lockCountEl = document.getElementById('hero-tel-lock-count');
-    const stockBarEl = document.getElementById('hero-tel-stock-bar');
-    const stockPctEl = document.getElementById('hero-tel-stock-pct');
-
-    const RING_CIRC = 125.66;
-    let totpRemaining = 26;
-    let telPct = 74;
-    let telInterval: number | null = null;
-    const totpPool = ['AG-942-817', 'AG-508-341', 'AG-714-296', 'AG-389-652'];
-    let totpIdx = 0;
-
-    const tickHeroTelemetry = () => {
-      totpRemaining -= 1;
-      if (totpRemaining <= 0) {
-        totpRemaining = 30;
-        totpIdx = (totpIdx + 1) % totpPool.length;
-        if (totpCodeEl) totpCodeEl.textContent = totpPool[totpIdx];
-      }
-      if (totpSecEl) totpSecEl.textContent = `${totpRemaining}s`;
-      if (totpRing) {
-        const offset = RING_CIRC * (1 - totpRemaining / 30);
-        totpRing.setAttribute('stroke-dashoffset', offset.toFixed(2));
-      }
-
-      if (totpRemaining % 3 === 0) {
-        const delta = Math.random() > 0.3 ? 1 : -1;
-        telPct = Math.min(92, Math.max(66, telPct + delta));
-        const locks = 38 + Math.floor((telPct - 60) * 0.9);
-        const lockLabel = getStoredLanguage() === 'en' ? 'HELD SAFELY' : 'ANTREAN AMAN';
-        if (lockCountEl) lockCountEl.textContent = `${locks} ${lockLabel}`;
-        if (stockBarEl) stockBarEl.style.width = `${telPct}%`;
-        if (stockPctEl) stockPctEl.textContent = `${telPct}%`;
-      }
-    };
-
-    const startHeroTimer = () => {
-      if (prefersReducedMotion || telInterval !== null) return;
-      telInterval = window.setInterval(tickHeroTelemetry, 1000);
-    };
-    const stopHeroTimer = () => {
-      if (telInterval !== null) {
-        clearInterval(telInterval);
-        telInterval = null;
-      }
-    };
-
-    if (telCard && !prefersReducedMotion) {
-      const telObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) startHeroTimer();
-            else stopHeroTimer();
-          });
-        },
-        { threshold: 0.1 }
-      );
-      telObserver.observe(telCard);
-      cleanupCallbacks.push(() => {
-        telObserver.disconnect();
-        stopHeroTimer();
-      });
+      const name = cards[index].querySelector('h3')?.textContent;
+      if (status) status.textContent = translate('showcase.status', { name: name ?? '', count, total });
     }
 
-    // ------------------------------------------------------------------
-    // 3. Core Solution 01: Atomic War Surge Simulator
-    // ------------------------------------------------------------------
-    const warBtn = document.getElementById('sim-war-trigger') as HTMLButtonElement | null;
-    const warAvailEl = document.getElementById('sim-war-avail');
-    const warLockedEl = document.getElementById('sim-war-locked');
-    const warBarEl = document.getElementById('sim-war-bar');
-
-    let warAvail = 120;
-    let warLocked = 14;
-    let warBurstTimer: number | null = null;
-
-    const renderWarSim = () => {
-      if (warAvailEl) warAvailEl.textContent = String(warAvail);
-      if (warLockedEl) warLockedEl.textContent = String(warLocked);
-      if (warBarEl) {
-        const usedPct = Math.min(98, Math.round(((500 - warAvail) / 500) * 100));
-        warBarEl.style.width = `${usedPct}%`;
-      }
-    };
-
-    const onWarSimClick = () => {
-      if (!warBtn || warBurstTimer !== null) return;
-      if (warAvail <= 16) {
-        warAvail = 120;
-        warLocked = 14;
-      }
-      warBtn.disabled = true;
-      warBtn.textContent = translate('organizerLanding.sol1SimRunning');
-
-      let step = 0;
-      warBurstTimer = window.setInterval(() => {
-        step += 1;
-        const take = Math.min(warAvail - 4, 6 + Math.floor(Math.random() * 5));
-        warAvail = Math.max(4, warAvail - take);
-        warLocked = Math.min(64, warLocked + take);
-        renderWarSim();
-
-        if (step >= 4) {
-          if (warBurstTimer !== null) {
-            clearInterval(warBurstTimer);
-            warBurstTimer = null;
-          }
-          warBtn.disabled = false;
-          warBtn.textContent = translate('organizerLanding.sol1SimBtn');
-        }
-      }, 220);
-    };
-
-    warBtn?.addEventListener('click', onWarSimClick);
-    cleanupCallbacks.push(() => {
-      warBtn?.removeEventListener('click', onWarSimClick);
-      if (warBurstTimer !== null) clearInterval(warBurstTimer);
+    cards.forEach((card, i) => {
+      card.querySelector('button')!.onclick = () => selectPlan(i);
     });
-
-    // ------------------------------------------------------------------
-    // 4. Core Solution 02: Interactive QR TOTP & Offline Mode Tester
-    // ------------------------------------------------------------------
-    const qrModeBtns = root.querySelectorAll<HTMLButtonElement>('.qr-mode-btn');
-    const qrLaser = document.getElementById('sim-qr-laser');
-    const qrReadout = document.getElementById('sim-qr-readout');
-    const qrTitle = document.getElementById('sim-qr-title');
-    const qrDesc = document.getElementById('sim-qr-desc');
-
-    type QrMode = 'valid' | 'duplicate' | 'offline';
-    let currentQrMode: QrMode = 'valid';
-
-    const applyQrMode = (mode: QrMode) => {
-      currentQrMode = mode;
-
-      qrModeBtns.forEach((btn) => {
-        const m = btn.dataset.qrMode as QrMode;
-        const active = m === mode;
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        btn.className = 'qr-mode-btn py-1.5 px-2 rounded-lg font-bold uppercase tracking-wider border transition-all cursor-pointer';
-        if (active && m === 'valid') {
-          btn.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/40');
-        } else if (active && m === 'duplicate') {
-          btn.classList.add('bg-red-500/20', 'text-red-300', 'border-red-500/45');
-        } else if (active && m === 'offline') {
-          btn.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/45');
-        } else {
-          btn.classList.add('bg-white/5', 'text-muted-gray', 'border-white/10', 'hover:text-soft-white');
-        }
-      });
-
-      if (qrLaser) {
-        qrLaser.className = 'promoter-qr-laser pointer-events-none absolute inset-x-1 top-1 h-0.5';
-        if (mode === 'valid') qrLaser.classList.add('bg-emerald-400');
-        if (mode === 'duplicate') qrLaser.classList.add('bg-red-400');
-        if (mode === 'offline') qrLaser.classList.add('bg-amber-400');
-      }
-
-      if (qrReadout && qrTitle && qrDesc) {
-        qrReadout.className = 'min-w-0 flex-1 p-2.5 rounded-xl border transition-colors';
-        qrTitle.className = 'block font-mono text-[10px] font-bold leading-tight';
-
-        if (mode === 'valid') {
-          qrReadout.classList.add('bg-emerald-500/15', 'border-emerald-500/35');
-          qrTitle.classList.add('text-emerald-300');
-          qrTitle.textContent = translate('organizerLanding.sol2StatusValidTitle');
-          qrDesc.textContent = translate('organizerLanding.sol2StatusValidDesc');
-        } else if (mode === 'duplicate') {
-          qrReadout.classList.add('bg-red-500/15', 'border-red-500/35');
-          qrTitle.classList.add('text-red-300');
-          qrTitle.textContent = translate('organizerLanding.sol2StatusDupTitle');
-          qrDesc.textContent = translate('organizerLanding.sol2StatusDupDesc');
-        } else {
-          qrReadout.classList.add('bg-amber-500/15', 'border-amber-500/35');
-          qrTitle.classList.add('text-amber-300');
-          qrTitle.textContent = translate('organizerLanding.sol2StatusOfflineTitle');
-          qrDesc.textContent = translate('organizerLanding.sol2StatusOfflineDesc');
-        }
-      }
-    };
-
-    qrModeBtns.forEach((btn) => {
-      const handler = () => applyQrMode((btn.dataset.qrMode as QrMode) || 'valid');
-      btn.addEventListener('click', handler);
-      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
-    });
-
-    // ------------------------------------------------------------------
-    // 5. Core Solution 03: Interactive 4-Stage Escrow Track
-    // ------------------------------------------------------------------
-    const escrowBtns = root.querySelectorAll<HTMLButtonElement>('.escrow-stage-btn');
-    const escrowProgress = document.getElementById('sim-escrow-progress');
-    const escrowInfo = document.getElementById('sim-escrow-info');
-    let activeEscrowStage = 3;
-
-    const escrowKeys = [
-      'organizerLanding.sol3Stage1Info',
-      'organizerLanding.sol3Stage2Info',
-      'organizerLanding.sol3Stage3Info',
-      'organizerLanding.sol3Stage4Info',
-    ] as const;
-
-    const applyEscrowStage = (stage: number) => {
-      activeEscrowStage = stage;
-      escrowBtns.forEach((btn) => {
-        const idx = Number(btn.dataset.escrowStage || 0);
-        const isCurrent = idx === stage;
-        btn.className = 'escrow-stage-btn py-1.5 px-1 rounded-lg font-mono text-[9px] font-bold uppercase tracking-tight border transition-all cursor-pointer truncate';
-        if (isCurrent) {
-          if (idx === 3) {
-            btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
-          } else {
-            btn.classList.add('bg-electric-magenta', 'text-white', 'border-electric-magenta');
-          }
-        } else {
-          btn.classList.add('bg-white', 'dark:bg-white/[0.04]', 'text-neutral-600', 'dark:text-muted-gray', 'border-neutral-200', 'dark:border-white/10');
-        }
-      });
-
-      if (escrowProgress) {
-        escrowProgress.style.width = `${(stage + 1) * 25}%`;
-      }
-      if (escrowInfo) {
-        escrowInfo.textContent = translate(escrowKeys[stage] || escrowKeys[3]);
-      }
-    };
-
-    escrowBtns.forEach((btn) => {
-      const handler = () => applyEscrowStage(Number(btn.dataset.escrowStage || 0));
-      btn.addEventListener('click', handler);
-      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
-    });
-
-    // ------------------------------------------------------------------
-    // 6. Section 03: Unified 4-Step Interactive Flow Stepper
-    // ------------------------------------------------------------------
-    const flowTabs = root.querySelectorAll<HTMLButtonElement>('.flow-step-tab');
-    const flowPanels = root.querySelectorAll<HTMLElement>('.flow-step-panel');
-
-    const activateFlowStep = (idx: number) => {
-      flowTabs.forEach((tab) => {
-        const isCurrent = Number(tab.dataset.flowStep) === idx;
-        tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-        tab.classList.toggle('border-electric-magenta', isCurrent);
-        tab.classList.toggle('bg-white', isCurrent);
-        tab.classList.toggle('dark:bg-[#191118]', isCurrent);
-        tab.classList.toggle('border-transparent', !isCurrent);
-
-        const numEl = tab.querySelector('span.font-display');
-        const labelEl = tab.querySelector('span.block');
-        if (numEl) {
-          numEl.classList.toggle('text-electric-magenta', isCurrent);
-          numEl.classList.toggle('text-neutral-400', !isCurrent);
-          numEl.classList.toggle('dark:text-muted-gray', !isCurrent);
-        }
-        if (labelEl) {
-          labelEl.classList.toggle('text-neutral-950', isCurrent);
-          labelEl.classList.toggle('dark:text-soft-white', isCurrent);
-          labelEl.classList.toggle('text-neutral-700', !isCurrent);
-          labelEl.classList.toggle('dark:text-muted-gray', !isCurrent);
-        }
-      });
-
-      flowPanels.forEach((panel) => {
-        const match = Number(panel.dataset.flowPanel) === idx;
-        panel.classList.toggle('hidden', !match);
-        panel.classList.toggle('grid', match);
-      });
-    };
-
-    flowTabs.forEach((tab) => {
-      const handler = () => activateFlowStep(Number(tab.dataset.flowStep || 0));
-      tab.addEventListener('click', handler);
-      cleanupCallbacks.push(() => tab.removeEventListener('click', handler));
-    });
-
-    // ------------------------------------------------------------------
-    // 7. Section 04: Subscription Billing Toggle & Interactive Plan Recommender
-    // ------------------------------------------------------------------
-    const billingBtns = root.querySelectorAll<HTMLButtonElement>('.billing-cycle-btn');
-    const priceEls = root.querySelectorAll<HTMLElement>('[data-plan-price]');
-    const billingNoteEls = root.querySelectorAll<HTMLElement>('[data-billing-note]');
-    const recSlider = document.getElementById('plan-rec-slider') as HTMLInputElement | null;
-    const recTicketsEl = document.getElementById('plan-rec-tickets');
-    const recMessageEl = document.getElementById('plan-rec-message');
-    const planCards = root.querySelectorAll<HTMLElement>('[data-plan-card]');
-    const planRecTags = root.querySelectorAll<HTMLElement>('[data-plan-rec-tag]');
-
-    let billingCycle: 'monthly' | 'yearly' = 'monthly';
-
-    const applyBillingCycle = (cycle: 'monthly' | 'yearly') => {
-      billingCycle = cycle;
-      billingBtns.forEach((btn) => {
-        const active = btn.dataset.billingCycle === cycle;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.classList.toggle('bg-neutral-950', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('dark:bg-electric-magenta', active);
-        btn.classList.toggle('text-neutral-600', !active);
-        btn.classList.toggle('dark:text-muted-gray', !active);
-      });
-
-      priceEls.forEach((el) => {
-        const val = cycle === 'yearly' ? el.dataset.yearly : el.dataset.monthly;
-        if (val) el.textContent = val;
-      });
-
-      const noteKey = cycle === 'yearly' ? 'organizerLanding.billedYearlyNote' : 'organizerLanding.billedMonthlyNote';
-      billingNoteEls.forEach((el) => {
-        el.textContent = translate(noteKey);
-      });
-    };
-
-    const updatePlanRecommender = () => {
-      const tickets = Number(recSlider?.value || 3000);
-      const locale = getStoredLanguage() === 'en' ? 'en-US' : 'id-ID';
-      const ticketWord = getStoredLanguage() === 'en' ? 'tickets' : 'tiket';
-      if (recTicketsEl) {
-        recTicketsEl.textContent = `${tickets.toLocaleString(locale)} ${ticketWord}`;
-      }
-
-      const avgPrice = 350000;
-      let recommended: 'starter' | 'pro' | 'festival' = 'pro';
-      let msg = '';
-
-      if (tickets <= 1000) {
-        recommended = 'starter';
-        msg = translate('organizerLanding.recResultStarter');
-      } else if (tickets <= 8000) {
-        recommended = 'pro';
-        const savings = Math.round(tickets * avgPrice * 0.015);
-        msg = translate('organizerLanding.recResultPro', { save: formatRupiah(savings) });
-      } else {
-        recommended = 'festival';
-        const savings = Math.round(tickets * avgPrice * 0.015);
-        msg = translate('organizerLanding.recResultFest', { save: formatRupiah(savings) });
-      }
-
-      if (recMessageEl) recMessageEl.textContent = msg;
-
-      planCards.forEach((card) => {
-        const match = card.dataset.planCard === recommended;
-        card.classList.toggle('ring-2', match);
-        card.classList.toggle('ring-electric-magenta', match);
-        card.classList.toggle('ring-offset-2', match);
-        card.classList.toggle('ring-offset-[#F4EEF2]', match);
-        card.classList.toggle('dark:ring-offset-[#110B10]', match);
-      });
-
-      planRecTags.forEach((tag) => {
-        tag.classList.toggle('hidden', tag.dataset.planRecTag !== recommended);
-      });
-    };
-
-    billingBtns.forEach((btn) => {
-      const handler = () => applyBillingCycle((btn.dataset.billingCycle as 'monthly' | 'yearly') || 'monthly');
-      btn.addEventListener('click', handler);
-      cleanupCallbacks.push(() => btn.removeEventListener('click', handler));
-    });
-
-    recSlider?.addEventListener('input', updatePlanRecommender);
-    cleanupCallbacks.push(() => recSlider?.removeEventListener('input', updatePlanRecommender));
-
-    applyBillingCycle('monthly');
-    updatePlanRecommender();
-
-    // ------------------------------------------------------------------
-    // 8. Section 05: Final CTA Cursor-Tracked Stage Spotlight (Lerp)
-    // ------------------------------------------------------------------
-    const ctaSection = document.getElementById('studio-cta');
-    const ctaSpot = document.getElementById('promoter-cta-spotlight');
-    let spotRaf: number | null = null;
-
-    if (ctaSection && ctaSpot && !prefersReducedMotion) {
-      let targetX = 50;
-      let targetY = 50;
-      let curX = 50;
-      let curY = 50;
-
-      const stepSpotlight = () => {
-        curX += (targetX - curX) * 0.14;
-        curY += (targetY - curY) * 0.14;
-        ctaSpot.style.setProperty('--prom-spot-x', `${curX.toFixed(1)}%`);
-        ctaSpot.style.setProperty('--prom-spot-y', `${curY.toFixed(1)}%`);
-
-        if (Math.abs(targetX - curX) < 0.08 && Math.abs(targetY - curY) < 0.08) {
-          spotRaf = null;
-          return;
-        }
-        spotRaf = requestAnimationFrame(stepSpotlight);
-      };
-
-      const scheduleSpot = () => {
-        if (spotRaf === null) spotRaf = requestAnimationFrame(stepSpotlight);
-      };
-
-      const onMove = (e: MouseEvent) => {
-        const rect = ctaSection.getBoundingClientRect();
-        targetX = ((e.clientX - rect.left) / rect.width) * 100;
-        targetY = ((e.clientY - rect.top) / rect.height) * 100;
-        scheduleSpot();
-      };
-      const onLeave = () => {
-        targetX = 50;
-        targetY = 50;
-        scheduleSpot();
-      };
-
-      ctaSection.addEventListener('mousemove', onMove);
-      ctaSection.addEventListener('mouseleave', onLeave);
-      cleanupCallbacks.push(() => {
-        ctaSection.removeEventListener('mousemove', onMove);
-        ctaSection.removeEventListener('mouseleave', onLeave);
-        if (spotRaf !== null) cancelAnimationFrame(spotRaf);
-      });
-    }
-
-    // ------------------------------------------------------------------
-    // 9. Re-sync dynamic interactive text on language toggle (ID <-> EN)
-    // ------------------------------------------------------------------
-    const onLangChange = () => {
-      applyQrMode(currentQrMode);
-      applyEscrowStage(activeEscrowStage);
-      applyBillingCycle(billingCycle);
-      updatePlanRecommender();
-      if (warBtn && !warBtn.disabled) {
-        warBtn.textContent = translate('organizerLanding.sol1SimBtn');
-      }
-      if (lockCountEl) {
-        const locks = 38 + Math.floor((telPct - 60) * 0.9);
-        const lockLabel = getStoredLanguage() === 'en' ? 'HELD SAFELY' : 'ANTREAN AMAN';
-        lockCountEl.textContent = `${locks} ${lockLabel}`;
-      }
-    };
-    window.addEventListener('afterglow:langchange', onLangChange);
-    cleanupCallbacks.push(() => window.removeEventListener('afterglow:langchange', onLangChange));
+    const current = cards.findIndex(card => card.querySelector('[aria-pressed="true"]'));
+    selectPlan(Math.max(0, current));
   }
 
-  document.addEventListener('astro:before-swap', teardownPromoterShowcase);
-  document.addEventListener('astro:page-load', initPromoterShowcase);
+  initPackages();
+  document.addEventListener('astro:page-load', initPackages);
+  window.addEventListener('afterglow:langchange', initPackages);
 </script>
+<style>
+#promoter-showcase-root{overflow:clip;margin:0;background:#0b090b;color:#fff;--pink:#f065ac;font-size:15px}
+.wrap{width:min(88%,1160px);margin:auto}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:30px}
+h2,h3,figcaption strong{font:400 32px/.95 'Bebas Neue',Impact,sans-serif;margin:0}
+summary span:first-child,em,small,a:hover,li:before{color:var(--pink);font-style:normal}
+button{display:inline-flex;align-items:center;justify-content:center;gap:22px;border:1px solid #ffffff55;border-radius:4px;padding:13px 22px;font-weight:700;cursor:pointer}
+.cta,button[aria-pressed=true]{background:var(--pink);color:#180911;border-color:transparent}
+.cta:hover,button:hover{background:white;color:black}
+.end,figure{position:relative;isolation:isolate;overflow:hidden}
+.end:before{content:'';position:absolute;inset:0;background:url('/riuh-preview.jpg') center 60%/cover;filter:grayscale(1) contrast(1.3);z-index:-2}
+.end:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b090b 3%,#0b090be6 29%,transparent 78%),linear-gradient(transparent 60%,#0b090b),#ba14687a;z-index:-1}
+small,h4{font:600 12px 'JetBrains Mono',monospace;letter-spacing:1.4px}
+h2{font-size:clamp(48px,5.4vw,84px);margin:20px 0}
+p,li,sub{color:#cbbfc7;line-height:1.75}
+.cta span{color:inherit}
+section[id]{scroll-margin-top:5rem}
+.split,.cards{display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center}
+.split,#studio-pricing,.end{padding:96px 0}
+details{border-bottom:1px solid #ffffff30;padding:20px 0}
+summary{list-style:none;cursor:pointer;font-size:17px;font-weight:700}
+summary span:first-child{margin-right:18px}
+summary:after{content:'+';float:right}
+details[open] summary:after{content:'−'}
+details p{margin-top:12px}
+figure{transform:rotate(5deg);width:84%;margin:auto;background:#ed88b5;color:#190913;box-shadow:0 0 100px #d14d9133}
+figure img{width:100%;height:340px;object-fit:cover;filter:grayscale(1);mix-blend-mode:multiply}
+figure:before{content:'RIUH DI ATAP';position:absolute;top:5%;left:6%;font:clamp(50px,6vw,94px)/1 'Bebas Neue',Impact;color:white;z-index:1}
+figcaption{padding:24px;background:#f8f0e6;border-top:2px dashed #362931}
+figcaption small{color:inherit;display:block;margin-bottom:8px}
+.barcode{width:25%;height:55px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 9px,transparent 9px 12px)}
+#studio-pricing{background:radial-gradient(ellipse at top,#38172b,#140f13 75%)}
+.cards{grid-template-columns:repeat(3,1fr);gap:18px;margin:40px 0 24px;align-items:stretch}
+article{border:1px solid #ffffff25;border-radius:6px;position:relative;background:#181418;padding:clamp(18px,2vw,34px)}
+article:has([aria-pressed=true]){border-color:var(--pink);background:linear-gradient(150deg,#351927,#181418 75%);box-shadow:inset 0 2px var(--pink)}
+h3{font-size:44px}
+article p{min-height:52px;margin-top:8px;font-size:14px}
+article strong{font-size:clamp(24px,2.2vw,34px)}
+sub{bottom:0}
+article button{width:100%;margin:22px 0;border-radius:4px}
+h4{letter-spacing:0;color:#eadde5;margin:8px 0 16px}
+li{font-size:14px;margin:10px 0}
+li:before{content:'\2713';margin-right:12px}
+.locked li:before{content:'';display:inline-block;width:14px;height:14px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23b3a0ad' stroke-width='1.6'%3E%3Crect x='3' y='8' width='14' height='10' rx='2'/%3E%3Cpath d='M6 8V6a4 4 0 0 1 8 0v2'/%3E%3C/svg%3E")}
+[role=status],.end{text-align:center}
+[role=status]{color:var(--pink);font-weight:bold}
+.end:after{background:linear-gradient(#0b090b,#5b103eaa,#0b090b)}
+article h3{font-size:clamp(34px,3.3vw,44px)}
+article button:hover{border-color:var(--pink)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:4px}
+:global(html.light) #promoter-showcase-root{background:#faf7f9;color:#160e14;--pink:#a52664}
+:global(html.light) .end{color:#fff;--pink:#ff89bf}
+:global(html.light) :is(p,li,sub,h4){color:#604957}
+:global(html.light) details{border-color:#dcced6}
+:global(html.light) #studio-pricing{background:#f2ebf0}
+:global(html.light) article{background:#fff;border-color:#dcced6}
+:global(html.light) article:has([aria-pressed=true]){background:#fff9fc;border-color:var(--pink)}
+:global(html.light) article button{border-color:#bca2b1}
+:global(html.light) article button[aria-pressed=true]{color:white;border-color:transparent}
+:global(html.light) article button:hover{background:#180911;color:#fff}
+:global(html.light) :is(button,summary,a):focus-visible{outline-color:currentColor}
+@media(max-width:950px) and (min-width:801px){article p{min-height:75px}}
+@media(max-width:800px){
+.split,.cards{grid-template-columns:1fr;gap:28px}
+.split,#studio-pricing,.end{padding:56px 0}
+figure{margin:20px auto}
+article p{min-height:0;margin-bottom:16px}
+.cta{padding:12px 16px;gap:8px}
+}
+</style>
