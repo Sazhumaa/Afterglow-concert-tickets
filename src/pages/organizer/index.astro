@@ -3073,59 +3073,120 @@ const organizerNavGroups = [
     let orgOrdersOffset = 0;
     const ORG_ORDERS_LIMIT = 50;
 
+    function openOrderDetailDrawer(order: any) {
+      const st = String(order.status || '').toLowerCase();
+      const tagCls =
+        st === 'paid'
+          ? 'studio-status-tag--ok'
+          : st === 'pending'
+          ? 'studio-status-tag--warn'
+          : st === 'refunded'
+          ? 'studio-status-tag--info'
+          : st === 'cancelled' || st === 'expired'
+          ? 'studio-status-tag--danger'
+          : '';
+      openStudioDrawer(
+        `${translate('organizerPage.salesDetailTitle')} · ${order.order_code}`,
+        `
+          <div class="flex items-center justify-between gap-2">
+            <span class="studio-status-tag ${tagCls}">${escapeHtml(st.toUpperCase())}</span>
+            ${st === 'paid' ? `<span class="studio-status-tag ${order.escrow_settled_at ? 'studio-status-tag--ok' : 'studio-status-tag--warn'}">${escapeHtml(order.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
+          </div>
+          <div class="studio-subcard space-y-1.5 text-xs">
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Konser</span><strong class="text-right">${escapeHtml(order.nama_event || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Item Tiket</span><strong class="text-right">${escapeHtml(order.item_summary || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Pembeli</span><strong class="text-right">${escapeHtml(order.buyer_name || '-')}</strong></div>
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Email</span><strong class="text-right studio-mono">${escapeHtml(order.buyer_email || '-')}</strong></div>
+          </div>
+          <div class="studio-subcard space-y-2 text-xs">
+            <span class="studio-eyebrow">Rincian Pembayaran</span>
+            <div class="flex justify-between"><span style="color:var(--subtle);">Subtotal Tiket</span><strong class="studio-mono">${escapeHtml(formatRupiah(order.total_amount || 0))}</strong></div>
+            <div class="flex justify-between"><span style="color:var(--subtle);">Diskon ${order.kode_voucher ? `(${escapeHtml(order.kode_voucher)})` : ''}</span><strong class="studio-mono" style="color:var(--info);">-${escapeHtml(formatRupiah(order.diskon_amount || 0))}</strong></div>
+            <div class="flex justify-between"><span style="color:var(--subtle);">Biaya Platform</span><strong class="studio-mono" style="color:var(--warn);">-${escapeHtml(formatRupiah(order.platform_fee || 0))}</strong></div>
+            <div class="flex justify-between pt-2" style="border-top:1px solid var(--rule);"><strong style="color:var(--ink);">Net Promotor</strong><strong class="studio-mono text-sm" style="color:var(--ok);">${escapeHtml(formatRupiah(order.organizer_net || 0))}</strong></div>
+          </div>
+          <div class="studio-subcard space-y-1.5 text-xs">
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Channel</span><strong>${escapeHtml((order.payment_channel || order.payment_method || 'ONLINE').toUpperCase())}</strong></div>
+            <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Dibuat</span><span>${escapeHtml(formatDateIndo(order.created_at))}</span></div>
+            ${order.paid_at ? `<div class="flex justify-between gap-3"><span style="color:var(--subtle);">Dibayar</span><span>${escapeHtml(formatDateIndo(order.paid_at))}</span></div>` : ''}
+            ${order.payment_expires_at && st === 'pending' ? `<div class="flex justify-between gap-3"><span style="color:var(--subtle);">Kedaluwarsa</span><span>${escapeHtml(formatDateIndo(order.payment_expires_at))}</span></div>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="od-copy-code" class="studio-btn studio-btn-secondary studio-btn-sm flex-1">${escapeHtml(translate('organizerPage.salesCopyCode'))}</button>
+            ${order.buyer_email ? `<button type="button" id="od-copy-email" class="studio-btn studio-btn-secondary studio-btn-sm flex-1">${escapeHtml(translate('organizerPage.salesCopyEmail'))}</button>` : ''}
+          </div>
+        `
+      );
+      document.getElementById('od-copy-code')?.addEventListener('click', () => void copyToClipboard(String(order.order_code || '')));
+      document.getElementById('od-copy-email')?.addEventListener('click', () => void copyToClipboard(String(order.buyer_email || '')));
+    }
+
     function paintOrganizerOrders(list: any[]) {
       if (!ordersTbody) return;
+      const curSt = ordersStatusFilter?.value || '';
+      salesStatusChips.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.orderStatus || '') === curSt)));
+      if (cachedDashboard) paintSalesAnalytics(cachedDashboard, list);
+
       const prevBtn = document.getElementById('org-orders-prev-btn') as HTMLButtonElement | null;
       const nextBtn = document.getElementById('org-orders-next-btn') as HTMLButtonElement | null;
       const pageInfo = document.getElementById('org-orders-page-info');
       const currentPage = Math.floor(orgOrdersOffset / ORG_ORDERS_LIMIT) + 1;
+      const isLast = list.length < ORG_ORDERS_LIMIT;
       if (pageInfo) {
-        pageInfo.textContent =
-          list.length > 0
-            ? translate('organizerPage.ordersPageRange', { page: currentPage, from: orgOrdersOffset + 1, to: orgOrdersOffset + list.length })
-            : translate('organizerPage.ordersPageLabel', { page: currentPage });
+        pageInfo.textContent = isLast
+          ? translate('organizerPage.salesPageLast', { page: currentPage, count: list.length })
+          : translate('organizerPage.salesPageLoaded', { page: currentPage, count: list.length });
       }
       if (prevBtn) prevBtn.disabled = orgOrdersOffset <= 0;
-      if (nextBtn) nextBtn.disabled = list.length < ORG_ORDERS_LIMIT;
+      if (nextBtn) nextBtn.disabled = isLast;
 
       if (list.length === 0) {
-        ordersTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('organizerPage.ordersEmpty'))}</td></tr>`;
+        ordersTbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center" style="color:var(--subtle);">
+          <p class="mb-2">${escapeHtml(translate('organizerPage.ordersEmpty'))}</p>
+          <button type="button" data-ord-empty-reset class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
+        </td></tr>`;
         return;
       }
       ordersTbody.innerHTML = list
-        .map((o: any) => {
+        .map((o: any, idx: number) => {
+          const st = String(o.status || '').toLowerCase();
           const stCls =
-            o.status === 'paid'
-              ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-              : o.status === 'pending'
-              ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-              : o.status === 'refunded'
-              ? 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
-              : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
+            st === 'paid'
+              ? 'studio-status-tag--ok'
+              : st === 'pending'
+              ? 'studio-status-tag--warn'
+              : st === 'refunded'
+              ? 'studio-status-tag--info'
+              : st === 'cancelled' || st === 'expired'
+              ? 'studio-status-tag--danger'
+              : '';
 
           return `
-            <tr>
-              <td class="py-3">
-                <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.order_code)}</strong>
-                <span class="text-[11px] text-neutral-600 dark:text-muted-gray block">${escapeHtml(o.item_summary || '-')}</span>
-                ${o.kode_voucher ? `<span class="text-[10px] text-electric-magenta">Voucher: ${escapeHtml(o.kode_voucher)} (-${escapeHtml(formatRupiah(o.diskon_amount || 0))})</span>` : ''}
+            <tr class="is-clickable" data-order-idx="${idx}">
+              <td>
+                <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(o.order_code)}</strong>
+                <span class="text-[11px] block" style="color:var(--subtle);">${escapeHtml(o.item_summary || '-')}</span>
+                ${o.kode_voucher ? `<span class="text-[11px] font-semibold" style="color:var(--accent);">Voucher ${escapeHtml(o.kode_voucher)}</span>` : ''}
               </td>
-              <td class="py-3 text-neutral-950 dark:text-soft-white">${escapeHtml(o.nama_event || '-')}</td>
-              <td class="py-3">
-                <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.buyer_name || '-')}</span>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.buyer_email || '-')}</span>
+              <td>${escapeHtml(o.nama_event || '-')}</td>
+              <td>
+                <span class="font-semibold block" style="color:var(--ink);">${escapeHtml(o.buyer_name || '-')}</span>
+                <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.buyer_email || '-')}</span>
               </td>
-              <td class="py-3 text-neutral-600 dark:text-muted-gray">
-                <span class="block">${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}</span>
-                <span class="text-[10px]">${escapeHtml(o.paid_at ? formatDateIndo(o.paid_at) : formatDateIndo(o.created_at))}</span>
+              <td>
+                <span class="block font-semibold">${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}</span>
+                <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.paid_at ? formatDateIndo(o.paid_at) : formatDateIndo(o.created_at))}</span>
               </td>
-              <td class="py-3 text-right">
-                <strong class="text-emerald-600 dark:text-emerald-400 block">${escapeHtml(formatRupiah(o.organizer_net || 0))}</strong>
-                <span class="text-[10px] text-neutral-500 dark:text-muted-gray">Gross: ${escapeHtml(formatRupiah(o.final_amount || 0))}</span>
+              <td class="studio-num">
+                <span class="block">${escapeHtml(formatRupiah(o.total_amount || o.final_amount || 0))}</span>
+                <span class="text-[11px]" style="color:var(--subtle);">Disk ${escapeHtml(formatRupiah(o.diskon_amount || 0))} · Fee ${escapeHtml(formatRupiah(o.platform_fee || 0))}</span>
               </td>
-              <td class="py-3 text-right">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${stCls}">${escapeHtml(o.status)}</span>
-                ${o.status === 'paid' ? `<span class="block text-[10px] mt-1 ${o.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(o.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
+              <td class="studio-num">
+                <strong style="color:var(--ok);">${escapeHtml(formatRupiah(o.organizer_net || 0))}</strong>
+              </td>
+              <td class="studio-num">
+                <span class="studio-status-tag ${stCls}">${escapeHtml(st.toUpperCase())}</span>
+                ${st === 'paid' ? `<span class="block text-[11px] mt-1" style="color:${o.escrow_settled_at ? 'var(--ok)' : 'var(--warn)'};">${escapeHtml(o.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
               </td>
             </tr>
           `;
@@ -3143,7 +3204,9 @@ const organizerNavGroups = [
       if (status) params.set('status', status);
       if (q) params.set('q', q);
 
-      ordersTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('organizerPage.ordersLoading'))}</td></tr>`;
+      ordersTbody.innerHTML = Array.from({ length: 6 })
+        .map(() => `<tr><td colspan="7"><div class="h-8 studio-skeleton"></div></td></tr>`)
+        .join('');
       try {
         const rows = await api.get<any[]>(`/organizer/orders?${params.toString()}`);
         if (isDisposed) return;
@@ -3152,9 +3215,51 @@ const organizerNavGroups = [
         paintOrganizerOrders(list);
       } catch (err: any) {
         cachedOrdersList = null;
-        ordersTbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'organizerPage.ordersErr'))}</td></tr>`;
+        ordersTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.ordersErr'))}</td></tr>`;
       }
     }
+
+    ordersTbody?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('[data-ord-empty-reset]')) {
+        if (ordersEventFilter) ordersEventFilter.value = '';
+        if (ordersStatusFilter) ordersStatusFilter.value = '';
+        if (ordersSearchInput) ordersSearchInput.value = '';
+        orgOrdersOffset = 0;
+        void loadOrganizerOrders();
+        return;
+      }
+      const row = target.closest<HTMLElement>('tr[data-order-idx]');
+      if (row && cachedOrdersList) {
+        const o = cachedOrdersList[Number(row.dataset.orderIdx)];
+        if (o) openOrderDetailDrawer(o);
+      }
+    });
+
+    salesStatusChips.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (ordersStatusFilter) ordersStatusFilter.value = btn.dataset.orderStatus || '';
+        orgOrdersOffset = 0;
+        void loadOrganizerOrders();
+      })
+    );
+
+    let ordSearchTimer: number | undefined;
+    ordersSearchInput?.addEventListener('input', () => {
+      window.clearTimeout(ordSearchTimer);
+      ordSearchTimer = window.setTimeout(() => {
+        orgOrdersOffset = 0;
+        void loadOrganizerOrders();
+      }, 300);
+    });
+
+    document.getElementById('org-orders-reset-btn')?.addEventListener('click', () => {
+      if (ordersEventFilter) ordersEventFilter.value = '';
+      if (ordersStatusFilter) ordersStatusFilter.value = '';
+      if (ordersSearchInput) ordersSearchInput.value = '';
+      orgOrdersOffset = 0;
+      void loadOrganizerOrders();
+    });
 
     ordersFilterForm?.addEventListener('submit', (e) => {
       e.preventDefault();
