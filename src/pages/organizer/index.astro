@@ -940,114 +940,147 @@ const organizerNavGroups = [
       </section>
 
       <!-- TAB 5: FINANCE, BANK COOLDOWN & PAYOUTS -->
-      <section id="org-panel-finance" class="org-panel hidden space-y-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <!-- Left: Escrow Balances & Payout Request (7 cols) -->
-          <div class="lg:col-span-7 space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/90 border border-emerald-300 dark:border-emerald-500/35 shadow-sm dark:shadow-none">
-                <span data-i18n="organizerPage.finWithdrawableLabel" class="text-[11px] font-mono uppercase text-emerald-700 dark:text-emerald-300 block">Saldo Siap Tarik (Withdrawable H+1)</span>
-                <strong id="fin-withdrawable" class="font-display text-4xl text-neutral-950 dark:text-soft-white mt-1 block">Rp 0</strong>
-                <span data-i18n="organizerPage.finWithdrawableNote" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray mt-2 block">Dapat dicairkan ke rekening terdaftar (min. Rp 50.000)</span>
-              </div>
-              <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/90 border border-amber-300 dark:border-amber-500/35 shadow-sm dark:shadow-none">
-                <span data-i18n="organizerPage.finPendingLabel" class="text-[11px] font-mono uppercase text-amber-700 dark:text-amber-300 block">Saldo Tertahan Escrow (Pending)</span>
-                <strong id="fin-pending" class="font-display text-4xl text-neutral-950 dark:text-soft-white mt-1 block">Rp 0</strong>
-                <span data-i18n="organizerPage.finPendingNote" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray mt-2 block">Dirilis otomatis H+1 setelah konser selesai</span>
-              </div>
-            </div>
+      <section id="org-panel-finance" class="org-panel hidden studio-panel-stack">
+        <!-- Balance Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="studio-card metric balance">
+            <span data-i18n="organizerPage.finWithdrawableLabel" class="text-xs font-semibold" style="color:#f5d0e3;">Saldo Siap Tarik (Withdrawable H+1)</span>
+            <strong id="fin-withdrawable" style="font-size:clamp(22px,2.4vw,30px);">Rp 0</strong>
+            <span data-i18n="organizerPage.finWithdrawableNote" style="color:#f0cede;">Dapat dicairkan ke rekening terdaftar (min. Rp 50.000)</span>
+          </div>
+          <div class="studio-card metric">
+            <span data-i18n="organizerPage.finPendingLabel" class="text-xs font-semibold" style="color:var(--warn);">Saldo Tertahan Escrow (Pending)</span>
+            <strong id="fin-pending" style="font-size:clamp(22px,2.4vw,30px);color:var(--ink);">Rp 0</strong>
+            <span data-i18n="organizerPage.finPendingNote" style="color:var(--subtle);">Dirilis otomatis H+1 setelah konser selesai</span>
+          </div>
+        </div>
 
-            <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-              <h2 data-i18n="organizerPage.payoutHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white">PENGAJUAN PENCAIRAN DANA (PAYOUT)</h2>
-              <div id="fin-cooldown-banner" class="hidden p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/40 text-xs font-mono text-amber-700 dark:text-amber-300"></div>
+        <!-- Escrow H+1 4-Step Visual Timeline -->
+        <div class="studio-card space-y-3">
+          <span class="studio-eyebrow" data-i18n="organizerPage.escrowFlowTitle">Alur Pencairan Escrow H+1</span>
+          <div class="studio-timeline">
+            <div class="studio-timeline__step is-done"><span class="studio-timeline__num">1</span><span data-i18n="organizerPage.escrowStep1">Tiket Terjual</span></div>
+            <div class="studio-timeline__step is-active"><span class="studio-timeline__num">2</span><span data-i18n="organizerPage.escrowStep2">Konser Selesai</span></div>
+            <div class="studio-timeline__step"><span class="studio-timeline__num">3</span><span data-i18n="organizerPage.escrowStep3">Settled H+1</span></div>
+            <div class="studio-timeline__step"><span class="studio-timeline__num">4</span><span data-i18n="organizerPage.escrowStep4">Ditransfer</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Payout Request & Clickable Event Readiness (7 cols) -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="studio-card space-y-4">
+              <h2 data-i18n="organizerPage.payoutHeading">PENGAJUAN PENCAIRAN DANA (PAYOUT)</h2>
+              <div id="fin-cooldown-banner" class="hidden p-3.5 rounded-xl text-xs font-semibold" style="background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb, #f59e0b 35%, transparent);"></div>
 
               <form id="payout-request-form" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label for="payout-event-select" data-i18n="organizerPage.payoutEventLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Konser Sumber Dana</label>
-                    <select id="payout-event-select" required class="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"></select>
+                  <div class="studio-field">
+                    <label for="payout-event-select" data-i18n="organizerPage.payoutEventLabel">Konser Sumber Dana</label>
+                    <select id="payout-event-select" required class="studio-select"></select>
                   </div>
-                  <div>
-                    <label for="payout-amount-input" data-i18n="organizerPage.payoutAmountLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nominal Penarikan (Rp, min 50.000)</label>
-                    <input id="payout-amount-input" type="number" min="50000" step="1000" required placeholder="500000" class="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+                  <div class="studio-field">
+                    <label for="payout-amount-input" data-i18n="organizerPage.payoutAmountLabel">Nominal Penarikan (Rp, min 50.000)</label>
+                    <input id="payout-amount-input" type="number" min="50000" step="1000" required placeholder="500000" class="studio-input studio-mono" />
+                    <span id="payout-amount-preview" class="studio-field-hint" style="color:var(--accent);font-weight:600;"></span>
                   </div>
                 </div>
-                <div id="payout-event-hint" class="hidden p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs font-mono flex flex-wrap items-center justify-between gap-2"></div>
-                <div id="payout-feedback" class="hidden p-3 rounded-xl border text-xs font-mono"></div>
-                <button id="payout-submit-btn" data-i18n="organizerPage.payoutSubmitBtn" type="submit" class="px-6 py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all disabled:opacity-40">
+                <div id="payout-event-hint" class="hidden studio-subcard text-xs flex flex-wrap items-center justify-between gap-2"></div>
+                <div id="payout-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+                <button id="payout-submit-btn" data-i18n="organizerPage.payoutSubmitBtn" type="submit" class="studio-btn studio-btn-primary">
                   Ajukan Penarikan Dana →
                 </button>
               </form>
             </div>
+
+            <!-- Per-Event Payout Readiness & Estimated Calendar -->
+            <div class="studio-card" style="padding:0;overflow:hidden;">
+              <div class="px-4 py-3" style="border-bottom: 1px solid var(--rule);">
+                <h2 data-i18n="organizerPage.escrowEstTitle">Kesiapan &amp; Estimasi Pencairan per Konser</h2>
+              </div>
+              <div id="fin-readiness-list" class="p-4 space-y-2.5"></div>
+            </div>
           </div>
 
-          <!-- Right: Promoter Profile & Bank Security Cooldown (5 cols) -->
-          <div class="lg:col-span-5 space-y-6">
-            <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
+          <!-- Right: Bank Security + Separated Public Identity (5 cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="studio-card space-y-4">
               <div>
-                <span data-i18n="organizerPage.profileEditTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Identitas Publik Promotor</span>
-                <h2 data-i18n="organizerPage.profileEditHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1">EDIT PROFIL ORGANISASI</h2>
+                <span data-i18n="organizerPage.bankTag" class="studio-eyebrow">Keamanan Perbankan</span>
+                <h2 data-i18n="organizerPage.bankHeading" class="mt-1">REKENING PENCAIRAN</h2>
               </div>
-              <form id="org-profile-update-form" class="space-y-3">
-                <div>
-                  <label for="update-org-name" data-i18n="organizerPage.profileEditLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Nama Organisasi Promotor</label>
-                  <input id="update-org-name" type="text" minlength="3" maxlength="50" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
+
+              <div class="studio-subcard text-xs space-y-2">
+                <div class="flex justify-between gap-2"><span data-i18n="organizerPage.bankField" style="color:var(--subtle);">Bank:</span><strong id="fin-bank-name">-</strong></div>
+                <div class="flex justify-between items-center gap-2">
+                  <span data-i18n="organizerPage.accField" style="color:var(--subtle);">No. Rekening:</span>
+                  <div class="flex items-center gap-2">
+                    <strong id="fin-acc-number" class="studio-mono">-</strong>
+                    <button type="button" id="fin-toggle-acc-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.bankShowAcc">Tampilkan</button>
+                  </div>
                 </div>
-                <div id="org-profile-feedback" class="hidden p-3 rounded-xl border text-xs font-mono"></div>
-                <button id="org-profile-save-btn" data-i18n="organizerPage.profileSaveBtn" type="submit" class="w-full py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-                  Simpan Nama Organisasi
+                <div class="flex justify-between gap-2"><span data-i18n="organizerPage.bankWithdrawnLabel" style="color:var(--subtle);">Sudah Ditarik:</span><strong id="fin-withdrawn-total" style="color:var(--ok);">Rp 0</strong></div>
+              </div>
+
+              <form id="bank-update-form" class="space-y-3 pt-3" style="border-top: 1px solid var(--rule);">
+                <p data-i18n="organizerPage.bankWarning" class="text-xs font-medium" style="color:var(--warn);">
+                  Peringatan Keamanan: Mengganti rekening bank akan mengaktifkan cooldown penarikan dana selama 48 jam.
+                </p>
+                <div class="studio-field">
+                  <label for="update-bank-name" data-i18n="organizerPage.bankNewLabel">Bank Baru</label>
+                  <input id="update-bank-name" type="text" minlength="2" maxlength="50" required class="studio-input" />
+                </div>
+                <div class="studio-field">
+                  <label for="update-acc-number" data-i18n="organizerPage.accNewLabel">Nomor Rekening Baru</label>
+                  <input id="update-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" inputmode="numeric" required class="studio-input studio-mono" />
+                </div>
+                <div id="bank-update-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+                <button id="bank-update-btn" data-i18n="organizerPage.bankUpdateBtn" type="submit" class="studio-btn studio-btn-secondary w-full">
+                  Perbarui Rekening Bank
                 </button>
               </form>
             </div>
 
-            <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
-              <div>
-                <span data-i18n="organizerPage.bankTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Keamanan Perbankan</span>
-                <h2 data-i18n="organizerPage.bankHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1">REKENING PENCAIRAN</h2>
+            <!-- Separated Public Promoter Identity Card -->
+            <div class="studio-card space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span data-i18n="organizerPage.profileEditTag" class="studio-eyebrow">Identitas Publik Promotor</span>
+                  <h2 data-i18n="organizerPage.profileEditHeading" class="mt-1">EDIT PROFIL ORGANISASI</h2>
+                </div>
+                <a id="fin-public-profile-link" href="/events" target="_blank" class="text-xs font-semibold hover:underline shrink-0" style="color:var(--accent);" data-i18n="organizerPage.viewPublicProfile">Lihat Profil Publik ↗</a>
               </div>
-
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 text-xs font-mono space-y-1.5">
-              <div class="flex justify-between"><span data-i18n="organizerPage.bankField" class="text-neutral-500 dark:text-muted-gray">Bank:</span><strong id="fin-bank-name" class="text-neutral-950 dark:text-soft-white">-</strong></div>
-              <div class="flex justify-between"><span data-i18n="organizerPage.accField" class="text-neutral-500 dark:text-muted-gray">No. Rekening:</span><strong id="fin-acc-number" class="text-neutral-950 dark:text-soft-white">-</strong></div>
-              <div class="flex justify-between"><span data-i18n="organizerPage.bankWithdrawnLabel" class="text-neutral-500 dark:text-muted-gray">Sudah Ditarik:</span><strong id="fin-withdrawn-total" class="text-emerald-600 dark:text-emerald-400">Rp 0</strong></div>
-            </div>
-
-            <form id="bank-update-form" class="space-y-3 pt-2 border-t border-neutral-200 dark:border-white/10">
-              <p data-i18n="organizerPage.bankWarning" class="text-[11px] font-mono text-amber-700 dark:text-amber-300/90">
-                Peringatan Keamanan: Mengganti rekening bank akan mengaktifkan cooldown penarikan dana selama 48 jam.
-              </p>
-              <div>
-                <label for="update-bank-name" data-i18n="organizerPage.bankNewLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Bank Baru</label>
-                <input id="update-bank-name" type="text" minlength="2" maxlength="50" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-              </div>
-              <div>
-                <label for="update-acc-number" data-i18n="organizerPage.accNewLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Nomor Rekening Baru</label>
-                <input id="update-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-              </div>
-              <div id="bank-update-feedback" class="hidden p-3 rounded-xl border text-xs font-mono"></div>
-              <button id="bank-update-btn" data-i18n="organizerPage.bankUpdateBtn" type="submit" class="w-full py-2.5 rounded-xl bg-neutral-100 hover:bg-amber-50 border border-neutral-300 text-neutral-900 dark:bg-white/10 dark:hover:bg-amber-500/25 dark:border-white/15 dark:text-soft-white text-xs font-bold uppercase transition-all">
-                Perbarui Rekening Bank
-              </button>
-            </form>
+              <form id="org-profile-update-form" class="space-y-3">
+                <div class="studio-field">
+                  <label for="update-org-name" data-i18n="organizerPage.profileEditLabel">Nama Organisasi Promotor</label>
+                  <input id="update-org-name" type="text" minlength="3" maxlength="50" required class="studio-input" />
+                </div>
+                <div id="org-profile-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+                <button id="org-profile-save-btn" data-i18n="organizerPage.profileSaveBtn" type="submit" class="studio-btn studio-btn-primary w-full">
+                  Simpan Nama Organisasi
+                </button>
+              </form>
             </div>
           </div>
         </div>
 
         <!-- Payout History -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-          <h3 data-i18n="organizerPage.payoutHistHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">RIWAYAT PENGAJUAN PAYOUT</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs font-mono">
+        <div class="studio-card" style="padding:0;overflow:hidden;">
+          <div class="px-4 py-3" style="border-bottom: 1px solid var(--rule);">
+            <h3 data-i18n="organizerPage.payoutHistHeading">RIWAYAT PENGAJUAN PAYOUT</h3>
+          </div>
+          <div class="studio-table-wrap">
+            <table class="studio-table">
               <thead>
-                <tr class="text-left text-neutral-500 dark:text-muted-gray border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="organizerPage.payoutColDate" class="pb-3">TANGGAL</th>
-                  <th data-i18n="organizerPage.payoutColEvent" class="pb-3">EVENT</th>
-                  <th data-i18n="organizerPage.payoutColAmount" class="pb-3">NOMINAL</th>
-                  <th data-i18n="organizerPage.payoutColStatus" class="pb-3">STATUS</th>
-                  <th data-i18n="organizerPage.payoutColNote" class="pb-3">CATATAN</th>
+                <tr>
+                  <th data-i18n="organizerPage.payoutColDate">TANGGAL</th>
+                  <th data-i18n="organizerPage.payoutColEvent">EVENT</th>
+                  <th data-i18n="organizerPage.payoutColAmount" class="studio-num">NOMINAL</th>
+                  <th data-i18n="organizerPage.payoutColStatus">STATUS</th>
+                  <th data-i18n="organizerPage.payoutColNote">CATATAN</th>
                 </tr>
               </thead>
-              <tbody id="payout-history-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
+              <tbody id="payout-history-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -1856,6 +1889,7 @@ const organizerNavGroups = [
 
       updateBreadcrumb(tab);
 
+      if (tab !== 'gate') stopGatePolling();
       if (tab === 'overview') loadOverview();
       if (tab === 'events') loadOrganizerEvents();
       if (tab === 'promos') {
@@ -4981,7 +5015,41 @@ const organizerNavGroups = [
       }
     });
 
-    // TAB 5: FINANCE & PAYOUTS
+    // TAB 5: FINANCE & PAYOUTS (Unified Studio + Escrow H+1 Calendar + Masked Bank)
+    let isBankAccRevealed = false;
+    let currentRawAccNumber = '';
+    const finToggleAccBtn = document.getElementById('fin-toggle-acc-btn');
+    const finReadinessList = document.getElementById('fin-readiness-list');
+    const payoutAmountPreview = document.getElementById('payout-amount-preview');
+    const finPublicProfileLink = document.getElementById('fin-public-profile-link') as HTMLAnchorElement | null;
+
+    function paintFinAccountNumber() {
+      if (!finAccNumber) return;
+      if (!currentRawAccNumber) {
+        finAccNumber.textContent = '-';
+        return;
+      }
+      finAccNumber.textContent = isBankAccRevealed
+        ? currentRawAccNumber
+        : currentRawAccNumber.length > 4
+        ? `•••• •••• ${currentRawAccNumber.slice(-4)}`
+        : currentRawAccNumber;
+      if (finToggleAccBtn) {
+        finToggleAccBtn.textContent = isBankAccRevealed ? translate('organizerPage.bankHideAcc') : translate('organizerPage.bankShowAcc');
+      }
+    }
+
+    finToggleAccBtn?.addEventListener('click', () => {
+      isBankAccRevealed = !isBankAccRevealed;
+      paintFinAccountNumber();
+    });
+
+    payoutAmountInput?.addEventListener('input', () => {
+      if (!payoutAmountPreview) return;
+      const val = Number(payoutAmountInput.value || 0);
+      payoutAmountPreview.textContent = val > 0 ? translate('organizerPage.payoutAmountPreview', { amount: formatRupiah(val) }) : '';
+    });
+
     function updatePayoutEventHint() {
       if (!payoutEventSelect || !payoutEventHint || !payoutSubmitBtn) return;
       const evId = Number(payoutEventSelect.value || 0);
@@ -4996,16 +5064,19 @@ const organizerNavGroups = [
       payoutEventHint.classList.remove('hidden');
       if (!eligible) {
         payoutEventHint.innerHTML = `
-          <span class="text-amber-700 dark:text-amber-300">${escapeHtml(translate('organizerPage.payoutNotEligible', { status: fmtEvStatus(fin.status) }))}</span>
+          <span style="color:var(--warn);">${escapeHtml(translate('organizerPage.payoutNotEligible', { status: fmtEvStatus(fin.status) }))}</span>
         `;
         payoutSubmitBtn.disabled = true;
       } else {
         payoutEventHint.innerHTML = `
-          <span class="text-neutral-700 dark:text-soft-white">${escapeHtml(translate('organizerPage.payoutReadyHint'))} <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(avail))}</strong></span>
-          ${avail >= 50000 ? `<button type="button" id="payout-fill-max-btn" class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 text-electric-magenta font-bold hover:bg-electric-magenta hover:text-white transition-colors">${escapeHtml(translate('organizerPage.payoutFillMax'))}</button>` : ''}
+          <span>${escapeHtml(translate('organizerPage.payoutReadyHint'))} <strong style="color:var(--ok);">${escapeHtml(formatRupiah(avail))}</strong></span>
+          ${avail >= 50000 ? `<button type="button" id="payout-fill-max-btn" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.payoutFillMax'))}</button>` : ''}
         `;
         document.getElementById('payout-fill-max-btn')?.addEventListener('click', () => {
-          if (payoutAmountInput) payoutAmountInput.value = String(Math.floor(avail));
+          if (payoutAmountInput) {
+            payoutAmountInput.value = String(Math.floor(avail));
+            payoutAmountInput.dispatchEvent(new Event('input'));
+          }
         });
         payoutSubmitBtn.disabled = currentBankCooldown || avail < 50000;
       }
@@ -5013,13 +5084,15 @@ const organizerNavGroups = [
 
     payoutEventSelect?.addEventListener('change', updatePayoutEventHint);
 
-    function paintFinanceTab(profile: any, bal: any, events: any, payouts: any, dash: any) {
+    function paintFinanceTab(profile: any, bal: any, events: any, payouts: any, dash: any, preferredEventId?: number) {
       if (finWithdrawable) finWithdrawable.textContent = formatRupiah(bal?.withdrawable_balance || 0);
       if (finPending) finPending.textContent = formatRupiah(bal?.pending_balance || 0);
       if (finWithdrawnTotal) finWithdrawnTotal.textContent = formatRupiah(bal?.withdrawn_amount || 0);
 
       if (finBankName) finBankName.textContent = profile?.bank_account || '-';
-      if (finAccNumber) finAccNumber.textContent = profile?.account_number || '-';
+      currentRawAccNumber = String(profile?.account_number || '');
+      paintFinAccountNumber();
+      if (finPublicProfileLink && profile?.id) finPublicProfileLink.href = `/organizers/${profile.id}`;
       (document.getElementById('update-org-name') as HTMLInputElement).value = profile?.organization_name || '';
       (document.getElementById('update-bank-name') as HTMLInputElement).value = profile?.bank_account || '';
       (document.getElementById('update-acc-number') as HTMLInputElement).value = profile?.account_number || '';
@@ -5027,13 +5100,18 @@ const organizerNavGroups = [
       const cooldown = profile?.bank_cooldown;
       currentBankCooldown = Boolean(cooldown?.in_cooldown);
       const bankUpdateBtnEl = document.getElementById('bank-update-btn') as HTMLButtonElement | null;
-      if (bankUpdateBtnEl) {
-        bankUpdateBtnEl.disabled = currentBankCooldown;
-        bankUpdateBtnEl.classList.toggle('opacity-50', currentBankCooldown);
-        bankUpdateBtnEl.classList.toggle('cursor-not-allowed', currentBankCooldown);
-      }
+      if (bankUpdateBtnEl) bankUpdateBtnEl.disabled = currentBankCooldown;
       if (currentBankCooldown && finCooldownBanner && payoutSubmitBtn) {
-        finCooldownBanner.textContent = translate('organizerPage.payoutCooldownMsg', { hours: cooldown.hours_remaining });
+        const unlockDate = new Date(Date.now() + Number(cooldown.hours_remaining || 0) * 3600000);
+        const unlockText = new Intl.DateTimeFormat('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'Asia/Jakarta',
+        }).format(unlockDate);
+        finCooldownBanner.innerHTML = `${escapeHtml(translate('organizerPage.payoutCooldownMsg', { hours: cooldown.hours_remaining }))}<br/><span style="opacity:0.9;">${escapeHtml(translate('organizerPage.cooldownUnlockAt', { time: unlockText }))}</span>`;
         finCooldownBanner.classList.remove('hidden');
         payoutSubmitBtn.disabled = true;
       } else {
@@ -5045,7 +5123,7 @@ const organizerNavGroups = [
       financials.forEach((ef: any) => eventFinancialsMap.set(Number(ef.event_id), ef));
 
       if (payoutEventSelect) {
-        const prevSelected = payoutEventSelect.value;
+        const prevSelected = preferredEventId ? String(preferredEventId) : payoutEventSelect.value;
         const evOptionsSource = financials.length > 0 ? financials : Array.isArray(events) ? events : [];
         payoutEventSelect.innerHTML =
           evOptionsSource.length === 0
@@ -5057,32 +5135,85 @@ const organizerNavGroups = [
                   return `<option value="${id}">#${id} — ${escapeHtml(ev.nama_event)} (${escapeHtml(fmtEvStatus(ev.status))})${escapeHtml(availStr)}</option>`;
                 })
                 .join('');
-        if (prevSelected) payoutEventSelect.value = prevSelected;
+        if (prevSelected && evOptionsSource.some((ev: any) => String(ev.event_id ?? ev.id) === prevSelected)) {
+          payoutEventSelect.value = prevSelected;
+        }
         updatePayoutEventHint();
+      }
+
+      // Clickable Per-Event Payout Readiness & Estimated Settlement Date
+      if (finReadinessList) {
+        if (financials.length === 0) {
+          finReadinessList.innerHTML = `<p class="text-xs py-4 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</p>`;
+        } else {
+          finReadinessList.innerHTML = financials
+            .map((ef: any) => {
+              const ready = Number(ef.payout_available || 0);
+              const eligible = Boolean(ef.is_payout_eligible);
+              const endMs = Date.parse(ef.tanggal_selesai || ef.tanggal_mulai);
+              const estDate = Number.isFinite(endMs)
+                ? formatDateIndo(new Date(endMs + 86400000), { showTime: false })
+                : '-';
+              const statusTag = eligible && ready >= 50000
+                ? `<span class="studio-status-tag studio-status-tag--ok">Siap Tarik</span>`
+                : ef.escrow_settled_at
+                ? `<span class="studio-status-tag">Settled</span>`
+                : `<span class="studio-status-tag studio-status-tag--warn">${escapeHtml(translate('organizerPage.escrowEstDate', { date: estDate }))}</span>`;
+              return `
+                <div class="studio-action-item">
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <strong class="truncate">${escapeHtml(ef.nama_event)}</strong>
+                      ${statusTag}
+                    </div>
+                    <span>Hold ${escapeHtml(formatRupiah(ef.unsettled_net || 0))} · Siap ${escapeHtml(formatRupiah(ready))} · Ditarik ${escapeHtml(formatRupiah(ef.payout_used || 0))}</span>
+                  </div>
+                  ${eligible && ready >= 50000 ? `<button type="button" data-pick-payout-ev="${ef.event_id}" class="studio-btn studio-btn-secondary studio-btn-sm shrink-0">${escapeHtml(translate('organizerPage.escrowUseEvent'))}</button>` : ''}
+                </div>
+              `;
+            })
+            .join('');
+        }
       }
 
       if (payoutHistoryTbody) {
         const rows = Array.isArray(payouts) ? payouts : [];
         payoutHistoryTbody.innerHTML =
           rows.length === 0
-            ? `<tr><td colspan="5" class="py-6 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('organizerPage.payoutHistEmpty'))}</td></tr>`
+            ? `<tr><td colspan="5" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.payoutHistEmpty'))}</td></tr>`
             : rows
-                .map(
-                  (p: any) => `
-                <tr>
-                  <td class="py-3 text-neutral-600 dark:text-muted-gray">${escapeHtml(formatDateIndo(p.created_at))}</td>
-                  <td class="py-3 text-neutral-950 dark:text-soft-white">${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</td>
-                  <td class="py-3 font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(p.amount))}</td>
-                  <td class="py-3 uppercase font-bold ${p.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : p.status === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(p.status)}</td>
-                  <td class="py-3 text-neutral-600 dark:text-muted-gray">${escapeHtml(p.rejection_reason || `#${p.id} • ${p.bank_account || '-'}${p.processed_at ? ` • ${formatDateIndo(p.processed_at)}` : ''}`)}</td>
-                </tr>
-              `
-                )
+                .map((p: any) => {
+                  const st = String(p.status || '').toLowerCase();
+                  const stCls = st === 'completed' ? 'studio-status-tag--ok' : st === 'failed' ? 'studio-status-tag--danger' : 'studio-status-tag--warn';
+                  return `
+                  <tr>
+                    <td style="white-space:nowrap;color:var(--subtle);">${escapeHtml(formatDateIndo(p.created_at))}</td>
+                    <td><strong>${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</strong></td>
+                    <td class="studio-num font-bold">${escapeHtml(formatRupiah(p.amount))}</td>
+                    <td><span class="studio-status-tag ${stCls}">${escapeHtml(st.toUpperCase())}</span></td>
+                    <td style="color:var(--subtle);">${escapeHtml(p.rejection_reason || `#${p.id} • ${p.bank_account || '-'}${p.processed_at ? ` • ${formatDateIndo(p.processed_at)}` : ''}`)}</td>
+                  </tr>
+                `;
+                })
                 .join('');
       }
     }
 
-    async function loadFinanceTab(_preferredEventId?: number) {
+    finReadinessList?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-pick-payout-ev]');
+      if (!btn || !payoutEventSelect) return;
+      const evId = Number(btn.dataset.pickPayoutEv);
+      payoutEventSelect.value = String(evId);
+      updatePayoutEventHint();
+      const fin = eventFinancialsMap.get(evId);
+      if (fin && payoutAmountInput && Number(fin.payout_available || 0) >= 50000) {
+        payoutAmountInput.value = String(Math.floor(Number(fin.payout_available)));
+        payoutAmountInput.dispatchEvent(new Event('input'));
+      }
+      payoutEventSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    async function loadFinanceTab(preferredEventId?: number) {
       try {
         const [profile, bal, events, payouts, dash] = await Promise.all([
           api.get<any>('/organizer/me'),
@@ -5092,8 +5223,10 @@ const organizerNavGroups = [
           api.get<any>('/organizer/dashboard').catch(() => null),
         ]);
         if (isDisposed) return;
+        myProfile = profile;
+        syncIdentityChrome(profile);
         cachedFinanceData = { profile, bal, events, payouts, dash };
-        paintFinanceTab(profile, bal, events, payouts, dash);
+        paintFinanceTab(profile, bal, events, payouts, dash, preferredEventId);
       } catch (err: any) {
         cachedFinanceData = null;
         showInlineMsg(document.getElementById('payout-feedback'), localizeApiError(err?.message, 'organizerPage.finLoadErr'), true);
@@ -5116,8 +5249,11 @@ const organizerNavGroups = [
           { idempotencyKey: payoutIdempotencyKey }
         );
         payoutIdempotencyKey = crypto.randomUUID();
-        if (payoutAmountInput) payoutAmountInput.value = '';
-        showInlineMsg(fb, translate('organizerPage.payoutSuccessMsg'));
+        if (payoutAmountInput) {
+          payoutAmountInput.value = '';
+          if (payoutAmountPreview) payoutAmountPreview.textContent = '';
+        }
+        showStudioToast(translate('organizerPage.payoutSuccessMsg'), 'ok', 5000);
         await loadFinanceTab();
       } catch (err: any) {
         showInlineMsg(fb, localizeApiError(err?.message, 'organizerPage.payoutErr'), true);
@@ -5135,8 +5271,11 @@ const organizerNavGroups = [
       if (btn) btn.disabled = true;
       try {
         await api.patch('/organizer/me', { organization_name: orgName });
-        const titleEl = document.getElementById('studio-org-title');
-        if (titleEl) titleEl.textContent = orgName;
+        if (myProfile) {
+          myProfile.organization_name = orgName;
+          syncIdentityChrome(myProfile);
+        }
+        showStudioToast(translate('organizerPage.profileSaveSuccess'), 'ok');
         showInlineMsg(fb, translate('organizerPage.profileSaveSuccess'));
       } catch (err: any) {
         showInlineMsg(fb, localizeApiError(err?.message, 'organizerPage.profileSaveErr'), true);
@@ -5147,7 +5286,13 @@ const organizerNavGroups = [
 
     bankUpdateForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!confirm(translate('organizerPage.bankConfirm'))) return;
+      const ok = await confirmStudioDialog({
+        title: translate('organizerPage.bankModalTitle'),
+        description: translate('organizerPage.bankConfirm'),
+        confirmLabel: translate('organizerPage.bankUpdateBtn'),
+        destructive: true,
+      });
+      if (!ok) return;
       const btn = document.getElementById('bank-update-btn') as HTMLButtonElement | null;
       const fb = document.getElementById('bank-update-feedback');
       if (btn) btn.disabled = true;
@@ -5156,7 +5301,7 @@ const organizerNavGroups = [
           bank_account: (document.getElementById('update-bank-name') as HTMLInputElement).value.trim(),
           account_number: (document.getElementById('update-acc-number') as HTMLInputElement).value.trim(),
         });
-        showInlineMsg(fb, translate('organizerPage.bankSuccess'));
+        showStudioToast(translate('organizerPage.bankSuccess'), 'ok', 5000);
         await loadFinanceTab();
       } catch (err: any) {
         showInlineMsg(fb, localizeApiError(err?.message, 'organizerPage.bankErr'), true);
