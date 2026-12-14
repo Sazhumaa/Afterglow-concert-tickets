@@ -1,0 +1,165 @@
+---
+import { landingId } from '../../i18n/modules/landing';
+---
+
+<section id="for-organizers" aria-labelledby="organizer-heading">
+  <div class="journal">
+    <div class="intro">
+      <p class="kicker" data-i18n="howItWorks.orgKicker">{landingId['howItWorks.orgKicker']}</p>
+      <h2 id="organizer-heading">
+        <span data-i18n="howItWorks.orgHeadline">{landingId['howItWorks.orgHeadline']}</span><br />
+        <span data-i18n="howItWorks.orgSecondLine">{landingId['howItWorks.orgSecondLine']}</span> <em data-i18n="howItWorks.orgAccent">{landingId['howItWorks.orgAccent']}</em>
+      </h2>
+      <p class="lead" data-i18n="howItWorks.orgLead">{landingId['howItWorks.orgLead']}</p>
+      <figure>
+        <img src="/riuh-preview.jpg" alt="" width="1400" height="1050" loading="lazy" />
+        <figcaption data-i18n="howItWorks.orgJournalCaption">{landingId['howItWorks.orgJournalCaption']}</figcaption>
+      </figure>
+      <a class="signup" href="/organizer">
+        <span data-i18n="howItWorks.orgCta">{landingId['howItWorks.orgCta']}</span>
+        <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M1 8h21m-6-6 6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+    <article class="paper">
+      <header>
+        <h3 data-i18n="howItWorks.orgJournalTitle">{landingId['howItWorks.orgJournalTitle']}</h3>
+        <small data-i18n="howItWorks.orgJournalExample">{landingId['howItWorks.orgJournalExample']}</small>
+      </header>
+      <ol>
+        {([1, 2, 3, 4] as const).map((day) => (
+          <li>
+            <strong data-i18n={`howItWorks.orgDate${day}`}>{landingId[`howItWorks.orgDate${day}`]}</strong>
+            <p data-i18n={`howItWorks.orgEntry${day}`}>{landingId[`howItWorks.orgEntry${day}`]}</p>
+          </li>
+        ))}
+      </ol>
+    </article>
+  </div>
+</section>
+
+<style>
+  #for-organizers {
+    --ink: #151015;
+    --accent: #992056;
+    --sheet: #fffbfd;
+    --rule: #d9cbd2;
+    --tape: #d0aabe85;
+    --pen: 'Kalam', 'Segoe Print', cursive;
+    color: var(--ink);
+    background: #f2ebf0;
+    padding-block: clamp(3rem, 4vw, 5rem);
+    scroll-margin-top: 5rem;
+  }
+
+  :global(html.dark) #for-organizers {
+    --ink: #fff7fb;
+    --accent: #ff85ba;
+    --sheet: #261b23;
+    --rule: #55404e;
+    --tape: #a9759380;
+    background: #120c12;
+  }
+
+  .journal {
+    width: min(90%, clamp(70rem, 74vw, 87.5rem));
+    margin: auto;
+    display: grid;
+    grid-template-columns: 43fr 51fr;
+    gap: 6%;
+    align-items: center;
+    font: 400 clamp(.9375rem, 1vw, 1.172rem)/1.55 Inter, sans-serif;
+  }
+
+  .kicker, small {
+    font: 700 .733em/1.45 'Courier New', monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .kicker { color: var(--accent); margin-bottom: 1.45em }
+  h2 { font: 400 clamp(4rem, 6.4vw, 6.5625rem)/.91 'Bebas Neue', Impact, sans-serif; letter-spacing: -.012em }
+  em { color: var(--accent); font-style: normal }
+  .lead { margin-top: 1.375em; max-width: 43ch; font-size: 1.067em }
+
+  figure {
+    width: min(85%, 19.875em);
+    margin: 2.13em 0 .53em .53em;
+    padding: .667em;
+    background: var(--sheet);
+    box-shadow: 1px 5px 10px #2a10202b;
+    transform: rotate(-4deg);
+  }
+
+  figure img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.3;
+    object-fit: cover;
+    object-position: 50% 74%;
+    filter: sepia(.25);
+  }
+
+  figcaption { font: 700 1.333em/1.25 var(--pen); padding-top: .5em; text-align: center }
+  .signup {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.7em;
+    margin-top: 2.14em;
+    padding: 1em 1.65em;
+    font-size: .933em;
+    font-weight: 700;
+    border-radius: 3em;
+    background: var(--ink);
+    color: var(--sheet);
+  }
+  .signup:hover { background: var(--accent) }
+  .signup:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+
+  .paper {
+    position: relative;
+    padding: 3.067em 9% 2em;
+    background: var(--sheet);
+    box-shadow: 2px 8px 26px #2a102025;
+    transform: rotate(1.5deg);
+  }
+
+  .paper::before {
+    content: '';
+    position: absolute;
+    top: -2.5%;
+    left: 30%;
+    width: 40%;
+    height: 8%;
+    max-height: 3em;
+    background: repeating-linear-gradient(0deg, #ffffff33 0 1px, transparent 1px 2px), var(--tape);
+    transform: rotate(-6deg);
+    clip-path: polygon(0 0,100% 0,98% 16%,100% 24%,98% 53%,100% 67%,98% 83%,100% 100%,0 100%,2% 78%,0 65%,1% 49%,0 28%,2% 15%);
+  }
+
+  .paper header, .paper li { display: flex; gap: 1.333em }
+  .paper header {
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid;
+    padding-bottom: .933em;
+  }
+  .paper h3 { font: 700 2.4em/1.25 var(--pen) }
+  .paper li { align-items: start; padding-block: 1.2em }
+  .paper li + li { border-top: 1px solid var(--rule) }
+  .paper strong { flex: 0 0 3.62em; font: 700 1.4em/1.3 var(--pen); color: var(--accent) }
+
+  @media (max-width: 850px) {
+    .journal { grid-template-columns: 1fr; gap: 3rem; width: min(88%, 34.375rem) }
+    h2 { font-size: clamp(3.25rem, 15.5vw, 4.75rem) }
+    .paper { padding: 2.5em 7% 1.2em; transform: rotate(.5deg) }
+    .paper h3 { font-size: 1.8em }
+  }
+  @media (max-width: 540px) {
+    .paper li { gap: .25em; flex-direction: column }
+    .paper strong { flex: auto }
+    .paper header { gap: .5em; flex-wrap: wrap }
+    figcaption { font-size: 1.15em }
+  }
+</style>
