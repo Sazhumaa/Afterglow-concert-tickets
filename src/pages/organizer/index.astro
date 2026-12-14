@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
+import './studio.css';
 import Navbar from '../../components/common/Navbar.astro';
 import VenueMapPicker from '../../components/organizer/VenueMapPicker.astro';
 import PromoterShowcaseLanding from '../../components/organizer/landing/PromoterShowcaseLanding.astro';
@@ -14,7 +15,7 @@ const organizerNavGroups = [
     group: 'MONITORING',
     groupKey: 'organizerPage.navGroup.monitoring',
     items: [
-      { id: 'overview', label: 'Overview & KPIs', labelKey: 'organizerPage.tabOverview', badgeId: '' },
+      { id: 'overview', label: 'Ringkasan', labelKey: 'organizerPage.tabOverview', badgeId: '' },
     ],
   },
   {
@@ -230,12 +231,12 @@ const organizerNavGroups = [
     <div id="org-studio-workspace" class="hidden min-h-screen flex-col md:flex-row">
 
       <!-- Left Command Sidebar -->
-      <aside class="w-full md:w-64 lg:w-[272px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-5 gap-4 md:overflow-y-auto">
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
         <div class="space-y-4 md:space-y-6">
           <!-- Console Brand Header -->
           <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
             <a href="/" class="flex items-center gap-2.5 group min-w-0">
-              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
+              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center group-hover:scale-105 transition-transform">
                 AG
               </span>
               <div class="min-w-0">
@@ -246,11 +247,10 @@ const organizerNavGroups = [
                 <span data-i18n="organizerPage.brandSubtitle" class="text-[10px] text-electric-magenta font-bold uppercase tracking-widest block">Promotor Studio</span>
               </div>
             </a>
-            <span data-i18n="organizerPage.sidebarOperatorTag" class="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10 text-[10px] font-bold text-neutral-700 dark:text-soft-white font-mono">PROMOTOR</span>
           </div>
 
           <!-- Grouped Navigation -->
-          <nav id="org-sidebar-tabs" aria-label="Organizer Studio Navigation" class="flex md:flex-col gap-2 md:gap-5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+          <nav id="org-sidebar-tabs" aria-label="Organizer Studio Navigation" class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
             {organizerNavGroups.map((grp) => (
               <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
                 <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
@@ -262,7 +262,7 @@ const organizerNavGroups = [
                     data-tab={item.id}
                     data-label={item.label}
                     data-label-key={item.labelKey}
-                    class="org-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-xl border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
+                    class="org-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-lg border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
                   >
                     <span class="flex items-center gap-2.5 min-w-0">
                       {item.id === 'overview' && (
@@ -321,7 +321,7 @@ const organizerNavGroups = [
           <div id="studio-sidebar-bank-info" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">
             Rekening: --
           </div>
-          <div class="pt-2 border-t border-neutral-200 dark:border-white/10 flex gap-2">
+          <div class="pt-2 border-t border-neutral-200 dark:border-white/10 grid gap-2">
             <a
               id="studio-sidebar-public-link"
               href="/events"
@@ -352,22 +352,22 @@ const organizerNavGroups = [
       <!-- Main Ultra-Wide Console Column -->
       <div class="flex-1 min-w-0 flex flex-col">
         <!-- Sticky Top Console Control Bar -->
-        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
+        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div>
                 <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
                   <span data-i18n="organizerPage.consoleEyebrow" class="text-electric-magenta">Promotor Studio</span>
                   <span class="text-neutral-400 dark:text-white/25">/</span>
-                  <span id="org-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">Overview & KPIs</span>
+                  <span id="org-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">Ringkasan</span>
                 </div>
                 <div class="flex items-center gap-3 mt-0.5">
-                  <h1 id="studio-org-title" data-i18n="organizerPage.title" class="text-xl sm:text-2xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight">
+                  <h1 id="studio-org-title" data-i18n="organizerPage.title" class="text-lg sm:text-xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight">
                     PROMOTOR STUDIO
                   </h1>
                   <span id="studio-org-id-badge" class="hidden text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
                   <a id="studio-public-link" data-i18n="organizerPage.publicLink" href="/events" target="_blank" class="hidden text-[11px] font-mono text-electric-magenta hover:underline">
-                    Profil Publik ->
+                    Profil publik
                   </a>
                 </div>
               </div>
@@ -380,86 +380,98 @@ const organizerNavGroups = [
                 data-i18n="organizerPage.newEventBtn"
                 class="px-4 sm:px-5 py-2.5 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
               >
-                + Buat Konser Baru (Draft)
+                + Buat konser
               </button>
               <a
                 href="/scanner"
                 data-i18n="organizerPage.gateScannerBtn"
                 class="px-4 sm:px-5 py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all"
               >
-                Gate Scanner →
+                Gate Scanner
               </a>
             </div>
           </div>
         </header>
 
         <!-- Main Panel Content Area -->
-        <div class="flex-1 p-4 sm:p-6 lg:p-8 space-y-8 overflow-y-auto">
+        <div class="studio-content flex-1 p-3 sm:p-5 lg:p-6 space-y-8 overflow-y-auto">
 
       <!-- TAB 1: OVERVIEW -->
-      <section id="org-panel-overview" class="org-panel hidden space-y-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="org-kpi-grid">
-          <!-- Injected KPI cards -->
-        </div>
-
-        <!-- 14-Day Revenue Chart (Custom SVG) -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <span data-i18n="organizerPage.revTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">TRAFIK PENDAPATAN 14 HARI</span>
-              <h2 data-i18n="organizerPage.revTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ARUS PENJUALAN & NET REVENUE PROMOTOR</h2>
+      <section id="org-panel-overview" class="org-panel hidden">
+        <article id="studio-sale" hidden>
+          <div class="sale-art">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>
+            <img alt="" hidden/>
+          </div>
+          <div class="sale-detail" aria-live="polite">
+            <div class="sale-state">
+              <span data-i18n="organizerPage.onSale">Tiket sedang dijual</span>
+              <span data-countdown></span>
+              <div data-controls hidden>
+                <button type="button" value="-1" aria-label="Konser sebelumnya" data-i18n-aria="organizerPage.prevSale">&lsaquo;</button>
+                <span></span>
+                <button type="button" value="1" aria-label="Konser berikutnya" data-i18n-aria="organizerPage.nextSale">&rsaquo;</button>
+              </div>
             </div>
-            <div id="org-revenue-summary" class="text-xs font-mono text-neutral-600 dark:text-muted-gray"></div>
+            <h2><a data-event></a></h2>
+            <div class="sale-meta"><time></time><span data-venue></span></div>
           </div>
-          <div id="org-revenue-chart-wrap" class="w-full overflow-x-auto">
-            <p data-i18n="organizerPage.revLoading" class="text-xs font-mono text-neutral-500 dark:text-muted-gray py-6">Memuat grafik pendapatan...</p>
-          </div>
-        </div>
-
-        <!-- Per-Event Financial & Escrow Breakdown -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-          <div class="flex items-center justify-between mb-4">
+          <div class="sale-actions">
+            <strong data-stock></strong>
             <div>
-              <span data-i18n="organizerPage.finTableTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">LAPORAN FINANSIAL PER KONSER</span>
-              <h2 data-i18n="organizerPage.finTableTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ALOKASI ESCROW & DANA SIAP TARIK</h2>
+              <button type="button" data-copy>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H4q-1 0-1 1v10q0 1 1 1h1"/></svg>
+                <span aria-live="polite">Salin tautan</span>
+              </button>
+              <a data-scanner>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M3 12h18"/></svg>
+                <span data-i18n="organizerPage.scannerOpen">Buka scanner</span>
+              </a>
             </div>
-            <button type="button" id="goto-events-tab-btn" data-i18n="organizerPage.finTableCta" class="text-xs font-mono text-electric-magenta hover:underline">Kelola Semua Konser →</button>
           </div>
+        </article>
+        <div id="org-kpi-grid"></div>
+        <div class="overview-row">
+          <article class="studio-card">
+            <div class="panel-heading">
+              <h2 id="org-revenue-title" data-i18n="organizerPage.revTitle">Pendapatan bersih</h2>
+              <div id="revenue-periods" role="group" aria-labelledby="org-revenue-title">
+                {[7, 14, 30].map(days => (
+                  <button type="button" value={days} aria-pressed={days === 14} data-i18n={`organizerPage.period${days}`}>{days} hari</button>
+                ))}
+              </div>
+            </div>
+            <div id="org-revenue-summary" aria-live="polite"></div>
+            <div id="org-revenue-chart-wrap">
+              <p data-i18n="organizerPage.revLoading">Memuat grafik pendapatan...</p>
+            </div>
+          </article>
+          <article class="studio-card recent-card">
+            <div class="panel-heading">
+              <h2 data-i18n="organizerPage.recentTitle">Konser terbaru</h2>
+              <button type="button" id="goto-events-tab-btn" data-i18n="organizerPage.finTableCta">Kelola konser &rarr;</button>
+            </div>
+            <ul id="org-recent-events"></ul>
+          </article>
+        </div>
+        <article class="studio-card finances">
+          <h2 data-i18n="organizerPage.finTableTitle">Keuangan per konser</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-xs">
               <thead>
                 <tr class="text-left text-neutral-500 dark:text-muted-gray font-mono border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="organizerPage.finColEvent" class="pb-3">KONSER & STATUS</th>
-                  <th data-i18n="organizerPage.finColSold" class="pb-3 text-right">TERJUAL</th>
-                  <th data-i18n="organizerPage.finColNet" class="pb-3 text-right">OMZET BERSIH (NET)</th>
-                  <th data-i18n="organizerPage.finColPending" class="pb-3 text-right">ESCROW PENDING</th>
-                  <th data-i18n="organizerPage.finColReady" class="pb-3 text-right">SIAP PAYOUT</th>
-                  <th data-i18n="organizerPage.finColWithdrawn" class="pb-3 text-right">SUDAH DITARIK</th>
+                  <th data-i18n="organizerPage.finColEvent" class="pb-3">Konser &amp; status</th>
+                  <th data-i18n="organizerPage.finColSold" class="pb-3 text-right">Terjual / kuota</th>
+                  <th data-i18n="organizerPage.finColNet" class="pb-3 text-right">Pendapatan bersih</th>
+                  <th data-i18n="organizerPage.finColPending" class="pb-3 text-right">Dana tertahan</th>
+                  <th data-i18n="organizerPage.finColReady" class="pb-3 text-right">Siap ditarik</th>
+                  <th data-i18n="organizerPage.finColWithdrawn" class="pb-3 text-right">Sudah ditarik</th>
                 </tr>
               </thead>
               <tbody id="org-event-financials-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
             </table>
           </div>
-        </div>
-
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-          <div class="flex items-center justify-between mb-4">
-            <h2 data-i18n="organizerPage.recentTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">RINGKASAN KONSER TERBARU</h2>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-500 dark:text-muted-gray font-mono border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="organizerPage.recColEvent" class="pb-3">KONSER</th>
-                  <th data-i18n="organizerPage.recColStatus" class="pb-3">STATUS</th>
-                  <th data-i18n="organizerPage.recColSchedule" class="pb-3">JADWAL</th>
-                  <th data-i18n="organizerPage.recColSold" class="pb-3 text-right">TERJUAL / KUOTA</th>
-                </tr>
-              </thead>
-              <tbody id="org-recent-events-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-        </div>
+        </article>
       </section>
 
       <!-- TAB 2: EVENTS CRUD -->
@@ -924,7 +936,7 @@ const organizerNavGroups = [
                 <input id="edit-cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white disabled:opacity-50" />
               </div>
               <div>
-                <label for="edit-cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Publik *</label>
+                <label for="edit-cat-f-quota" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
                 <input id="edit-cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
               <div>
@@ -949,12 +961,11 @@ const organizerNavGroups = [
                 <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
                 <select id="edit-cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
                   <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
-                  <option value="stage_vip">VIP Stage Front</option>
-                  <option value="festival_front">Festival Front Row</option>
-                  <option value="festival_ga">Festival General Standing</option>
-                  <option value="tribune_west">Tribune West / Left</option>
-                  <option value="tribune_east">Tribune East / Right</option>
-                  <option value="balcony">Upper Balcony</option>
+                  <option value="VIP_PIT">VIP Pit / Front Stage</option>
+                  <option value="FEST_A">Festival A / Lower Bowl</option>
+                  <option value="FEST_B">Festival B / Upper Bowl</option>
+                  <option value="TRIBUNE_L">Tribune Left / Box L</option>
+                  <option value="TRIBUNE_R">Tribune Right / Box R</option>
                 </select>
               </div>
             </div>
@@ -983,7 +994,7 @@ const organizerNavGroups = [
                 <input id="cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
               <div>
-                <label for="cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Publik *</label>
+                <label for="cat-f-quota" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
                 <input id="cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
               <div>
@@ -1008,12 +1019,11 @@ const organizerNavGroups = [
                 <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
                 <select id="cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
                   <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
-                  <option value="stage_vip">VIP Stage Front</option>
-                  <option value="festival_front">Festival Front Row</option>
-                  <option value="festival_ga">Festival General Standing</option>
-                  <option value="tribune_west">Tribune West / Left</option>
-                  <option value="tribune_east">Tribune East / Right</option>
-                  <option value="balcony">Upper Balcony</option>
+                  <option value="VIP_PIT">VIP Pit / Front Stage</option>
+                  <option value="FEST_A">Festival A / Lower Bowl</option>
+                  <option value="FEST_B">Festival B / Upper Bowl</option>
+                  <option value="TRIBUNE_L">Tribune Left / Box L</option>
+                  <option value="TRIBUNE_R">Tribune Right / Box R</option>
                 </select>
               </div>
             </div>
@@ -1265,7 +1275,7 @@ const organizerNavGroups = [
     const revenueSummaryEl = document.getElementById('org-revenue-summary');
     const revenueChartWrap = document.getElementById('org-revenue-chart-wrap');
     const eventFinancialsTbody = document.getElementById('org-event-financials-tbody');
-    const recentTbody = document.getElementById('org-recent-events-tbody');
+    const recentList = document.getElementById('org-recent-events');
     const eventsListEl = document.getElementById('org-events-list');
     const evStatusFilterBtns = document.querySelectorAll<HTMLButtonElement>('.org-ev-filter');
 
@@ -1392,23 +1402,27 @@ const organizerNavGroups = [
         const active = b.dataset.tab === tab;
         b.classList.toggle('bg-electric-magenta', active);
         b.classList.toggle('text-white', active);
-        b.classList.toggle('shadow-magenta-glow', active);
+        b.setAttribute('aria-current', active ? 'page' : 'false');
         b.classList.toggle('text-neutral-600', !active);
         b.classList.toggle('dark:text-muted-gray', !active);
       });
       panels.forEach((p) => p.classList.toggle('hidden', p.id !== `org-panel-${tab}`));
 
-      const breadcrumbEl = document.getElementById('org-active-breadcrumb');
-      const activeBtn = Array.from(tabBtns).find((b) => b.dataset.tab === tab);
-      if (breadcrumbEl && activeBtn) {
-        breadcrumbEl.textContent = activeBtn.dataset.label || activeBtn.textContent?.trim() || tab;
-      }
+      updateBreadcrumb(tab);
 
       if (tab === 'overview') loadOverview();
       if (tab === 'events') loadOrganizerEvents();
       if (tab === 'orders') loadOrganizerOrdersTab();
       if (tab === 'gate') loadGateTab();
       if (tab === 'finance') loadFinanceTab();
+    }
+
+    function updateBreadcrumb(tab: string) {
+      const breadcrumbEl = document.getElementById('org-active-breadcrumb');
+      const activeBtn = Array.from(tabBtns).find((b) => b.dataset.tab === tab);
+      if (breadcrumbEl && activeBtn) {
+        breadcrumbEl.textContent = translate(activeBtn.dataset.labelKey || '') || activeBtn.dataset.label || tab;
+      }
     }
 
     tabBtns.forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab || 'overview')));
@@ -1508,8 +1522,20 @@ const organizerNavGroups = [
         loadingEl?.classList.add('hidden');
         if (workspaceAlreadyOpen) return;
         hideAllRootStates();
-        applyState?.classList.remove('hidden');
-        showInlineMsg(document.getElementById('apply-feedback'), localizeApiError(err?.message, 'organizerPage.profileCheckErr'), true);
+        if (loadingEl) {
+          loadingEl.classList.remove('hidden');
+          loadingEl.innerHTML = `
+            <div class="max-w-lg mx-auto my-12 p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-red-300 dark:border-red-500/35 text-center space-y-4">
+              <p class="font-mono text-xs uppercase tracking-widest text-red-600 dark:text-red-400 font-bold">Gagal Memuat Workspace</p>
+              <p class="text-sm text-neutral-700 dark:text-soft-white">${escapeHtml(localizeApiError(err?.message, 'organizerPage.profileCheckErr'))}</p>
+              <button type="button" id="org-bootstrap-retry-btn" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">Coba Lagi</button>
+            </div>
+          `;
+          document.getElementById('org-bootstrap-retry-btn')?.addEventListener('click', () => void bootstrapOrganizer());
+        } else {
+          applyState?.classList.remove('hidden');
+          showInlineMsg(document.getElementById('apply-feedback'), localizeApiError(err?.message, 'organizerPage.profileCheckErr'), true);
+        }
       }
     }
 
@@ -1599,8 +1625,107 @@ const organizerNavGroups = [
       }
     });
 
+    let revenueDays = 14;
+    const periods = document.querySelectorAll<HTMLButtonElement>('#revenue-periods button');
+    periods.forEach(button => {
+      button.onclick = () => {
+        revenueDays = Number(button.value);
+        if (cachedDashboard) paintRevenue(cachedDashboard.revenue_series);
+      };
+    });
+
+    function paintRevenue(series: { label: string; date: string; net_revenue: number; orders_count: number }[] = []) {
+      if (!revenueChartWrap || !revenueSummaryEl) return;
+      const rows = Array.isArray(series) ? series : [];
+      if (rows.length && rows.length < revenueDays) revenueDays = rows.length >= 14 ? 14 : 7;
+      periods.forEach(button => {
+        button.disabled = rows.length > 0 && rows.length < Number(button.value);
+        button.setAttribute('aria-pressed', String(Number(button.value) === revenueDays));
+      });
+      const days = rows.slice(-revenueDays);
+      const net = days.reduce((sum, day) => sum + Number(day.net_revenue || 0), 0);
+      const orders = days.reduce((sum, day) => sum + Number(day.orders_count || 0), 0);
+      revenueSummaryEl.innerHTML = `<strong>${escapeHtml(formatRupiah(net))}</strong>
+        <span>${escapeHtml(translate('organizerPage.revSummary', { orders }))}</span>`;
+      revenueChartWrap.innerHTML = renderDailyRevenueChartSvg(days.map(day => ({
+        label: day.label || String(day.date || '').slice(5),
+        primary: Number(day.net_revenue || 0),
+        count: Number(day.orders_count || 0)
+      })), { primaryLabel: translate('organizerPage.revChartLabel') });
+    }
+
+    const sale = document.querySelector<HTMLElement>('#studio-sale')!;
+    const salePoster = sale.querySelector('img')!;
+    const saleLink = sale.querySelector<HTMLAnchorElement>('[data-event]')!;
+    const copyButton = sale.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const copyLabel = copyButton.querySelector('span')!;
+    let copyTimer: number;
+    let selectedEvent: number | undefined;
+
+    copyButton.onclick = async () => {
+      const url = saleLink.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (url !== saleLink.href) return;
+        copyLabel.textContent = translate('organizerPage.copiedEvent');
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyLabel.textContent = translate('organizerPage.copyEvent');
+        }, 2000);
+      } catch {
+        window.prompt(translate('organizerPage.manualCopy'), url);
+      }
+    };
+
+    function paintSales(events: any[]) {
+      const active = events.filter(event => event.available_now > 0)
+        .sort((a, b) => Date.parse(a.tanggal_mulai) - Date.parse(b.tanggal_mulai));
+      sale.hidden = !active.length;
+      if (!active.length) return;
+
+      const controls = sale.querySelector<HTMLElement>('[data-controls]')!;
+      controls.hidden = active.length < 2;
+      let index = Math.max(0, active.findIndex(event => event.event_id === selectedEvent));
+      function showSale() {
+        const event = active[index];
+        selectedEvent = event.event_id;
+        saleLink.href = `/events/${selectedEvent}`;
+        saleLink.textContent = event.nama_event;
+        sale.querySelector<HTMLAnchorElement>('[data-scanner]')!.href = `/scanner?event_id=${selectedEvent}`;
+        salePoster.hidden = !event.poster_url;
+        salePoster.onerror = () => { salePoster.hidden = true; };
+        if (event.poster_url) {
+          salePoster.src = resolveAssetUrl(event.poster_url);
+        } else {
+          salePoster.removeAttribute('src');
+        }
+        sale.querySelector('time')!.textContent = formatDateIndo(event.tanggal_mulai);
+        const venue = sale.querySelector<HTMLElement>('[data-venue]')!;
+        venue.textContent = event.alamat || event.kota || '';
+        venue.hidden = !venue.textContent;
+        const start = Date.parse(event.tanggal_mulai);
+        const dayInJakarta = (ms: number) => Math.floor((ms + 7 * 3600000) / 86400000);
+        const days = dayInJakarta(start) - dayInJakarta(Date.now());
+        sale.querySelector('[data-countdown]')!.textContent = !Number.isFinite(start) ? '' :
+          start <= Date.now() ? translate('organizerPage.liveSale') :
+          days === 0 ? translate('organizerPage.todaySale') : translate('organizerPage.inDays', { days });
+        sale.querySelector('[data-stock]')!.textContent = translate('organizerPage.availableNow', {
+          count: Number(event.available_now).toLocaleString(getStoredLanguage() === 'en' ? 'en-US' : 'id-ID')
+        });
+        controls.querySelector('span')!.textContent = `${index + 1} / ${active.length}`;
+        copyLabel.textContent = translate('organizerPage.copyEvent');
+      }
+      controls.querySelectorAll('button').forEach(button => {
+        button.onclick = () => {
+          index = (index + Number(button.value) + active.length) % active.length;
+          showSale();
+        };
+      });
+      showSale();
+    }
+
     function paintOverview(dash: any) {
-      if (!kpiGrid || !recentTbody) return;
+      if (!kpiGrid || !recentList) return;
       const f = dash.financials || {};
       const ev = dash.events_summary || {};
       const tk = dash.tickets_summary || {};
@@ -1616,56 +1741,54 @@ const organizerNavGroups = [
         evBadge.classList.toggle('hidden', Number(ev.total_events) <= 0);
       }
 
+      const icons = {
+        gross: 'M3 17l6-6 4 4 8-10m-7 0h7v7',
+        balance: 'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5v4h5',
+        concerts: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3',
+        tickets: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2',
+      };
+      const totalPaidNetRevenue = financials.reduce((sum: number, ef: any) => sum + Number(ef.net_revenue || 0), 0);
+      const displayRevenue = totalPaidNetRevenue > 0 ? totalPaidNetRevenue : Number(f.total_revenue || 0);
       kpiGrid.innerHTML = [
-        { label: translate('organizerPage.kpiGross'), val: formatRupiah(f.total_revenue || 0), sub: translate('organizerPage.kpiGrossSub', { fee: formatRupiah(f.platform_fee || 0) }) },
-        { label: translate('organizerPage.kpiWithdrawable'), val: formatRupiah(f.withdrawable_balance || 0), sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }), highlight: true },
-        { label: translate('organizerPage.kpiEvents'), val: `${Number(ev.total_events || 0)}`, sub: translate('organizerPage.kpiEventsSub', { published: Number(ev.published_events || 0), completed: Number(ev.completed_events || 0) }) },
-        { label: translate('organizerPage.kpiTickets'), val: `${Number(tk.total_tickets_sold || 0)}`, sub: translate('organizerPage.kpiTicketsSub', { attended: Number(tk.total_tickets_attended || 0) }) },
+        { icon: icons.gross, label: translate('organizerPage.kpiGross'), val: formatRupiah(displayRevenue), sub: `Settled: ${formatRupiah(f.total_revenue || 0)} • Escrow: ${formatRupiah(f.pending_balance || 0)}` },
+        { icon: icons.balance, label: translate('organizerPage.kpiWithdrawable'), val: formatRupiah(f.withdrawable_balance || 0), sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }), highlight: true },
+        { icon: icons.concerts, label: translate('organizerPage.kpiEvents'), val: `${Number(ev.total_events || 0)}`, sub: translate('organizerPage.kpiEventsSub', { published: Number(ev.published_events || 0), completed: Number(ev.completed_events || 0) }) },
+        { icon: icons.tickets, label: translate('organizerPage.kpiTickets'), val: `${Number(tk.total_tickets_sold || 0)}`, sub: translate('organizerPage.kpiTicketsSub', { attended: Number(tk.total_tickets_attended || 0) }) },
       ]
         .map(
           (k) => `
-          <div class="p-5 rounded-3xl bg-white dark:bg-dark-plum/85 border ${k.highlight ? 'border-electric-magenta/40' : 'border-neutral-200 dark:border-white/12'} shadow-sm dark:shadow-none">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">${escapeHtml(k.label)}</span>
-            <strong class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-1 block">${escapeHtml(k.val)}</strong>
-            <span class="text-[11px] font-mono text-electric-magenta mt-1 block">${escapeHtml(k.sub)}</span>
-          </div>
+          <article class="studio-card metric ${k.highlight ? 'balance' : ''}">
+            <div class="metric-title">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${k.icon}"/></svg>
+              ${escapeHtml(k.label)}
+            </div>
+            <strong>${escapeHtml(k.val)}</strong>
+            <span>${escapeHtml(k.sub)}</span>
+          </article>
         `
         )
         .join('');
 
-      if (revenueChartWrap) {
-        const totalNet14 = series.reduce((sum: number, d: any) => sum + Number(d.net_revenue || 0), 0);
-        const totalOrders14 = series.reduce((sum: number, d: any) => sum + Number(d.orders_count || 0), 0);
-        if (revenueSummaryEl) {
-          revenueSummaryEl.textContent = translate('organizerPage.revSummary', { orders: totalOrders14, net: formatRupiah(totalNet14) });
-        }
-        revenueChartWrap.innerHTML = renderDailyRevenueChartSvg(
-          series.map((d: any) => ({
-            label: d.label || String(d.date || '').slice(5),
-            primary: Number(d.net_revenue || 0),
-            count: Number(d.orders_count || 0),
-          })),
-          { primaryLabel: translate('organizerPage.revChartLabel') }
-        );
-      }
+      paintSales(financials);
+      paintRevenue(series);
 
       if (eventFinancialsTbody) {
         eventFinancialsTbody.innerHTML =
           financials.length === 0
-            ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray font-mono">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+            ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray ">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
             : financials
                 .map(
                   (ef: any) => `
                 <tr>
                   <td class="py-3">
                     <span class="font-bold text-neutral-950 dark:text-soft-white block">${escapeHtml(ef.nama_event)}</span>
-                    <span class="text-[10px] font-mono uppercase ${ef.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(fmtEvStatus(ef.status))} • ${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
+                    <span class="text-[11px] ${ef.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(fmtEvStatus(ef.status))} • ${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
                   </td>
-                  <td class="py-3 text-right font-mono text-neutral-950 dark:text-soft-white">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
-                  <td class="py-3 text-right font-mono font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
-                  <td class="py-3 text-right font-mono text-amber-600 dark:text-amber-300">${escapeHtml(formatRupiah(ef.unsettled_net || 0))}</td>
-                  <td class="py-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
-                  <td class="py-3 text-right font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(formatRupiah(ef.payout_used || 0))}</td>
+                  <td class="py-3 text-right text-neutral-950 dark:text-soft-white">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
+                  <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
+                  <td class="py-3 text-right text-amber-600 dark:text-amber-300">${escapeHtml(formatRupiah(ef.unsettled_net || 0))}</td>
+                  <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
+                  <td class="py-3 text-right text-neutral-600 dark:text-muted-gray">${escapeHtml(formatRupiah(ef.payout_used || 0))}</td>
                 </tr>
               `
                 )
@@ -1673,33 +1796,39 @@ const organizerNavGroups = [
       }
 
       const recents = Array.isArray(dash.recent_events) ? dash.recent_events : [];
-      recentTbody.innerHTML =
-        recents.length === 0
-          ? `<tr><td colspan="4" class="py-6 text-center text-neutral-500 dark:text-muted-gray font-mono">${escapeHtml(translate('organizerPage.recEmpty'))}</td></tr>`
-          : recents
-              .map(
-                (r: any) => `
-              <tr>
-                <td class="py-3 font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event)}</td>
-                <td class="py-3 font-mono text-[11px] uppercase text-electric-magenta">${escapeHtml(fmtEvStatus(r.status))}</td>
-                <td class="py-3 text-neutral-600 dark:text-muted-gray font-mono">${escapeHtml(formatDateIndo(r.tanggal_mulai, { showTime: false }))}</td>
-                <td class="py-3 text-right font-mono text-neutral-950 dark:text-soft-white">${Number(r.total_sold || 0)} / ${Number(r.total_capacity || r.kapasitas_venue || 0)}</td>
-              </tr>
-            `
-              )
-              .join('');
+      recentList.innerHTML = recents.length
+        ? recents.map((event: any) => {
+            const sold = Number(event.total_sold || 0);
+            const capacity = Number(event.total_capacity || event.kapasitas_venue || 0);
+            const status = fmtEvStatus(event.status);
+            return `<li>
+              <div><strong>${escapeHtml(event.nama_event)}</strong>
+                <span class="event-state" data-state="${escapeHtml(String(event.status).toLowerCase())}">${escapeHtml(status)}</span>
+              </div>
+              <div><time>${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</time>
+                <span>${sold} / ${capacity} ${escapeHtml(translate('organizerPage.ticketUnit'))}</span>
+              </div>
+              <progress aria-label="${escapeHtml(event.nama_event)}" value="${sold}" max="${Math.max(1, capacity)}"></progress>
+            </li>`;
+          }).join('')
+        : `<li>${escapeHtml(translate('organizerPage.recEmpty'))}</li>`;
     }
 
     // TAB 1: OVERVIEW
     async function loadOverview() {
-      if (!kpiGrid || !recentTbody) return;
+      if (!kpiGrid || !recentList) return;
       try {
-        const dash = await api.get<any>('/organizer/dashboard');
+        const dash = await api.get<any>('/organizer/dashboard?days=30');
         if (isDisposed) return;
         cachedDashboard = dash;
         paintOverview(dash);
       } catch (err: any) {
         cachedDashboard = null;
+        sale.hidden = true;
+        revenueSummaryEl?.replaceChildren();
+        revenueChartWrap?.replaceChildren();
+        recentList.replaceChildren();
+        eventFinancialsTbody?.replaceChildren();
         kpiGrid.innerHTML = `<div class="col-span-full p-5 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'organizerPage.dashErr'))}</div>`;
       }
     }
@@ -2163,7 +2292,7 @@ const organizerNavGroups = [
 
       // 2. Venue capacity strip in Step 2
       const capTotal = Number(editingEventDetail?.kapasitas_venue || (document.getElementById('ev-f-cap') as HTMLInputElement | null)?.value || 0);
-      const capUsed = catsList.reduce((acc: number, c: any) => acc + Number(c.kuota_total || 0) + Number(c.kuota_komplimen || 0), 0);
+      const capUsed = catsList.reduce((acc: number, c: any) => acc + Number(c.kuota_total || 0), 0);
       const capUsedEl = document.getElementById('ev-cap-used');
       const capTotalEl = document.getElementById('ev-cap-total');
       const catBadgeEl = document.getElementById('ev-cat-count-badge');
@@ -2333,6 +2462,12 @@ const organizerNavGroups = [
         evModalSubtabs?.classList.add('hidden');
         posterBox?.classList.add('hidden');
         evInfoForm?.reset();
+        ['ev-f-name', 'ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-alamat', 'ev-f-lokasi', 'ev-f-start', 'ev-f-end', 'ev-f-cap', 'ev-f-pin', 'ev-f-venue-preset', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
+          const el = document.getElementById(fid) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+          if (el) el.disabled = false;
+        });
+        if (evInfoSaveBtn) evInfoSaveBtn.disabled = false;
+        if (evInfoSaveStayBtn) evInfoSaveStayBtn.disabled = false;
         if (evLineupRowsEl) evLineupRowsEl.innerHTML = '';
         if (evRundownRowsEl) evRundownRowsEl.innerHTML = '';
         appendLineupRow();
@@ -2408,6 +2543,25 @@ const organizerNavGroups = [
 
         renderModalCategories(detail);
         await loadModalVouchers(evId);
+
+        const st = String(detail.status || '');
+        const isLockedFinal = st === 'selesai' || st === 'dibatalkan';
+        const isLiveLocked = st === 'published' || st === 'ongoing';
+        ['ev-f-name', 'ev-f-alamat', 'ev-f-lokasi', 'ev-f-start', 'ev-f-end'].forEach((fid) => {
+          const el = document.getElementById(fid) as HTMLInputElement | null;
+          if (el) el.disabled = isLockedFinal || isLiveLocked;
+        });
+        ['ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-cap', 'ev-f-pin', 'ev-f-venue-preset', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
+          const el = document.getElementById(fid) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+          if (el) el.disabled = isLockedFinal;
+        });
+        if (evInfoSaveBtn) evInfoSaveBtn.disabled = isLockedFinal;
+        if (evInfoSaveStayBtn) evInfoSaveStayBtn.disabled = isLockedFinal;
+        if (isLockedFinal) {
+          showInlineMsg(document.getElementById('ev-info-feedback'), `Event berstatus "${fmtEvStatus(st)}" sudah terkunci dan bersifat read-only.`);
+        } else if (isLiveLocked) {
+          showInlineMsg(document.getElementById('ev-info-feedback'), `Event sedang ${fmtEvStatus(st)}: judul, jadwal, alamat, dan titik peta dikunci. Kamu masih bisa memperbarui deskripsi, lineup, rundown, fasilitas, aturan, genre, kota, preset peta, kapasitas, dan PIN scanner.`);
+        }
         syncWizardChrome();
       } catch (err: any) {
         showInlineMsg(document.getElementById('ev-info-feedback'), localizeApiError(err?.message, 'organizerPage.loadDetailErr'), true);
@@ -2434,16 +2588,27 @@ const organizerNavGroups = [
       const kotaVal = (document.getElementById('ev-f-kota') as HTMLInputElement | null)?.value.trim() || '';
       const venuePresetVal = (document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null)?.value || 'festival_standing';
 
+      const currentStatus = String(editingEventDetail?.status || '');
+      if (editingEventId && (currentStatus === 'selesai' || currentStatus === 'dibatalkan')) {
+        showInlineMsg(fb, `Event berstatus "${fmtEvStatus(currentStatus)}" sudah terkunci dan tidak dapat diubah.`, true);
+        return;
+      }
+      const isLiveEvent = Boolean(editingEventId && (currentStatus === 'published' || currentStatus === 'ongoing'));
+
       const payload: any = {
-        nama_event: (document.getElementById('ev-f-name') as HTMLInputElement).value.trim(),
+        ...(isLiveEvent
+          ? {}
+          : {
+              nama_event: (document.getElementById('ev-f-name') as HTMLInputElement).value.trim(),
+              alamat: (document.getElementById('ev-f-alamat') as HTMLInputElement).value.trim(),
+              lokasi: (document.getElementById('ev-f-lokasi') as HTMLInputElement).value.trim(),
+              tanggal_mulai: new Date(startVal).toISOString(),
+              tanggal_selesai: new Date(endVal).toISOString(),
+            }),
         artis: (document.getElementById('ev-f-artis') as HTMLInputElement).value.trim(),
         ...(genreVal ? { genre: genreVal } : {}),
         ...(kotaVal ? { kota: kotaVal } : {}),
         venue_layout_preset: venuePresetVal,
-        alamat: (document.getElementById('ev-f-alamat') as HTMLInputElement).value.trim(),
-        lokasi: (document.getElementById('ev-f-lokasi') as HTMLInputElement).value.trim(),
-        tanggal_mulai: new Date(startVal).toISOString(),
-        tanggal_selesai: new Date(endVal).toISOString(),
         kapasitas_venue: Number((document.getElementById('ev-f-cap') as HTMLInputElement).value || 5000),
         deskripsi: (document.getElementById('ev-f-desc') as HTMLTextAreaElement).value.trim(),
         ...(pinVal ? { scanner_pin: pinVal } : {}),
@@ -2720,11 +2885,18 @@ const organizerNavGroups = [
         .map((v) => {
           const discText = v.diskon_persen ? `${v.diskon_persen}%` : formatRupiah(v.diskon_nominal || 0);
           const maxCap = Number(v.max_diskon || 0) > 0 ? translate('organizerPage.vchMaxCap', { amount: formatRupiah(v.max_diskon) }) : '';
+          const isExpired = Boolean(v.berlaku_sampai && new Date(v.berlaku_sampai).getTime() < Date.now());
+          const statusLabel = isExpired ? 'KEDALUWARSA' : v.is_active ? translate('organizerPage.vchActive') : translate('organizerPage.vchInactive');
+          const statusClass = isExpired
+            ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+            : v.is_active
+              ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+              : 'bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
           return `
             <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
               <div>
                 <strong class="text-electric-magenta text-sm">${escapeHtml(v.kode_voucher)}</strong>
-                <span class="ml-2 px-2 py-0.5 rounded text-[10px] ${v.is_active ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray'}">${escapeHtml(v.is_active ? translate('organizerPage.vchActive') : translate('organizerPage.vchInactive'))}</span>
+                <span class="ml-2 px-2 py-0.5 rounded text-[10px] ${statusClass}">${escapeHtml(statusLabel)}</span>
                 <span class="block text-neutral-600 dark:text-muted-gray mt-1">
                   ${escapeHtml(translate('organizerPage.vchMetaLine', { disc: discText, maxCap, used: Number(v.kuota_terpakai || 0), total: Number(v.kuota_total), date: formatDateIndo(v.berlaku_sampai, { showTime: false }) }))}
                 </span>
@@ -3058,7 +3230,7 @@ const organizerNavGroups = [
       const fin = eventFinancialsMap.get(evId);
       if (!fin) {
         payoutEventHint.classList.add('hidden');
-        payoutSubmitBtn.disabled = currentBankCooldown;
+        payoutSubmitBtn.disabled = true;
         return;
       }
       const avail = Number(fin.payout_available || 0);
@@ -3096,13 +3268,18 @@ const organizerNavGroups = [
 
       const cooldown = profile?.bank_cooldown;
       currentBankCooldown = Boolean(cooldown?.in_cooldown);
+      const bankUpdateBtnEl = document.getElementById('bank-update-btn') as HTMLButtonElement | null;
+      if (bankUpdateBtnEl) {
+        bankUpdateBtnEl.disabled = currentBankCooldown;
+        bankUpdateBtnEl.classList.toggle('opacity-50', currentBankCooldown);
+        bankUpdateBtnEl.classList.toggle('cursor-not-allowed', currentBankCooldown);
+      }
       if (currentBankCooldown && finCooldownBanner && payoutSubmitBtn) {
         finCooldownBanner.textContent = translate('organizerPage.payoutCooldownMsg', { hours: cooldown.hours_remaining });
         finCooldownBanner.classList.remove('hidden');
         payoutSubmitBtn.disabled = true;
       } else {
         finCooldownBanner?.classList.add('hidden');
-        if (payoutSubmitBtn) payoutSubmitBtn.disabled = false;
       }
 
       eventFinancialsMap.clear();
@@ -3139,7 +3316,7 @@ const organizerNavGroups = [
                   <td class="py-3 text-neutral-950 dark:text-soft-white">${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</td>
                   <td class="py-3 font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(p.amount))}</td>
                   <td class="py-3 uppercase font-bold ${p.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' : p.status === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-300'}">${escapeHtml(p.status)}</td>
-                  <td class="py-3 text-neutral-600 dark:text-muted-gray">${escapeHtml(p.rejection_reason || p.reference_code || '-')}</td>
+                  <td class="py-3 text-neutral-600 dark:text-muted-gray">${escapeHtml(p.rejection_reason || `#${p.id} • ${p.bank_account || '-'}${p.processed_at ? ` • ${formatDateIndo(p.processed_at)}` : ''}`)}</td>
                 </tr>
               `
                 )
@@ -3187,7 +3364,7 @@ const organizerNavGroups = [
       } catch (err: any) {
         showInlineMsg(fb, localizeApiError(err?.message, 'organizerPage.payoutErr'), true);
       } finally {
-        payoutSubmitBtn.disabled = false;
+        updatePayoutEventHint();
       }
     });
 
@@ -3231,6 +3408,7 @@ const organizerNavGroups = [
     });
 
     const onLangChanged = () => {
+      updateBreadcrumb(currentTab);
       if (myProfile && myProfile.verification_status !== 'verified') {
         renderPendingOrRejectedState(myProfile);
       }

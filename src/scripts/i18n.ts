@@ -40,7 +40,7 @@ const API_ERROR_EN_PATTERNS: Array<[RegExp, string]> = [
   [/dilarang|tidak memiliki akses|akses ditolak|forbidden/i, 'You do not have permission to perform this action.'],
   [/order.*tidak ditemukan/i, 'Order was not found.'],
   [/sudah dibatalkan/i, 'This order or item has already been cancelled.'],
-  [/cooldown.*72/i, 'Bank account changes are under a 72-hour security cooldown.'],
+  [/cooldown.*(48|72)/i, 'Bank account changes are under a 48-hour security cooldown.'],
   [/tidak dapat terhubung ke server/i, 'Unable to connect to the server. Check your internet connection.'],
 ];
 

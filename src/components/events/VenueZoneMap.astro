@@ -62,17 +62,18 @@ const renderedShapes = LAYOUT_SHAPES[resolvedPreset].map((shape) => {
   const isMapped = Boolean(cat);
   const avail = cat ? Number(cat.kuota_tersedia || 0) : 0;
   const isSoldOut = isMapped && avail <= 0;
-  const isUpcoming = cat?.saleState === 'upcoming';
+  const isEnded = isMapped && cat?.saleState === 'ended';
+  const isUpcoming = isMapped && cat?.saleState === 'upcoming';
   const fill = !isMapped
     ? 'rgba(255,255,255,0.03)'
-    : isSoldOut
+    : isSoldOut || isEnded
     ? 'rgba(130,130,145,0.22)'
     : isUpcoming
     ? 'rgba(245,158,11,0.2)'
     : 'rgba(209,77,145,0.24)';
   const stroke = !isMapped
     ? 'rgba(255,255,255,0.12)'
-    : isSoldOut
+    : isSoldOut || isEnded
     ? 'rgba(160,160,175,0.4)'
     : isUpcoming
     ? 'rgba(245,158,11,0.65)'
@@ -82,11 +83,11 @@ const renderedShapes = LAYOUT_SHAPES[resolvedPreset].map((shape) => {
     ...shape,
     cat,
     isMapped,
-    isSoldOut,
+    isSoldOut: isSoldOut || isEnded,
     fill,
     stroke,
     titleText: cat ? cat.nama_kategori.slice(0, 16).toUpperCase() : shape.defaultLabel,
-    subText: cat ? (isSoldOut ? 'HABIS' : `${formatRupiah(cat.harga)} • ${avail}`) : '',
+    subText: cat ? (isSoldOut ? 'HABIS' : isEnded ? 'DITUTUP' : isUpcoming ? 'SEGERA' : `${formatRupiah(cat.harga)} • ${avail}`) : '',
     labelY: cat ? shape.cy - 4 : shape.cy,
     priceFormatted: cat ? formatRupiah(cat.harga) : '',
     availStr: cat ? String(avail) : '',
@@ -111,8 +112,12 @@ const renderedShapes = LAYOUT_SHAPES[resolvedPreset].map((shape) => {
           <span data-i18n="eventDetail.zoneLegendAvail">Tersedia</span>
         </span>
         <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-sm bg-amber-500/40 border border-amber-500"></span>
+          <span>Segera</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-sm bg-neutral-500/35 border border-neutral-500/50"></span>
-          <span data-i18n="eventDetail.zoneLegendSold">Habis</span>
+          <span data-i18n="eventDetail.zoneLegendSold">Habis / Ditutup</span>
         </span>
       </div>
     </div>

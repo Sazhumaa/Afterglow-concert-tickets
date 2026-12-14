@@ -53,6 +53,7 @@ export function renderDailyRevenueChartSvg(
     })
     .join('');
 
+  const interval = bars.length <= 10 ? 1 : Math.ceil(bars.length / 8);
   const barEls = bars
     .map((b, idx) => {
       const primaryVal = Math.max(0, Number(b.primary || 0));
@@ -80,12 +81,15 @@ export function renderDailyRevenueChartSvg(
         secondaryRect = `<rect x="${sX.toFixed(1)}" y="${sY.toFixed(1)}" width="${secondaryBarW.toFixed(1)}" height="${sHeight.toFixed(1)}" rx="3" fill="#10B981" fill-opacity="${secOpacity}"><title>${escapeHtml(tooltip)}</title></rect>`;
       }
 
-      const showLabel = bars.length <= 10 || idx % 2 === 0 || idx === bars.length - 1;
+      const showLabel = idx % interval === 0 || (idx === bars.length - 1 && idx % interval >= interval / 2);
+      const compactLabel = idx % (interval * 2) === 0;
       const labelEl = showLabel
-        ? `<text x="${centerX.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="text-neutral-500 dark:text-muted-gray">${escapeHtml(b.label)}</text>`
+        ? `<text data-compact="${compactLabel}" x="${centerX.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="text-neutral-500 dark:text-muted-gray">${escapeHtml(b.label)}</text>`
         : '';
 
-      return `<g>${primaryRect}${secondaryRect}${labelEl}</g>`;
+      return `<g>${primaryRect}${secondaryRect}${labelEl}
+        <rect x="${centerX - slotW / 2}" y="${padTop}" width="${slotW}" height="${plotH}" fill="transparent"><title>${escapeHtml(tooltip)}</title></rect>
+      </g>`;
     })
     .join('');
 
