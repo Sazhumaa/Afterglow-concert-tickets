@@ -579,19 +579,49 @@ const organizerNavGroups = [
         </article>
       </section>
 
-      <!-- TAB 2: EVENTS CRUD -->
-      <section id="org-panel-events" class="org-panel hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap gap-2" id="org-events-status-filters">
-            {['', 'draft', 'pending', 'published', 'ongoing', 'selesai', 'rejected', 'dibatalkan'].map((st) => (
-              <button data-status={st} data-i18n={st === '' ? 'organizerPage.filterAll' : `organizerPage.evStatus.${st}`} class={`org-ev-filter px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase transition-all ${st === '' ? 'bg-electric-magenta text-white font-bold' : 'bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}>
-                {st === '' ? 'Semua' : st}
-              </button>
-            ))}
+      <!-- TAB 2: DAFTAR KONSER (Clean List/Grid Redesign) -->
+      <section id="org-panel-events" class="org-panel hidden studio-panel-stack">
+        <div class="studio-card" style="padding: 0; overflow: visible;">
+          <div class="px-4 pt-3 pb-0">
+            <div class="studio-underline-tabs" id="org-events-status-filters" role="tablist" aria-label="Filter status konser">
+              {['', 'draft', 'pending', 'published', 'ongoing', 'selesai', 'rejected', 'dibatalkan'].map((st) => (
+                <button
+                  type="button"
+                  data-status={st}
+                  aria-pressed={st === ''}
+                  class="org-ev-filter"
+                >
+                  <span data-i18n={st === '' ? 'organizerPage.filterAll' : `organizerPage.evStatus.${st}`}>{st === '' ? 'Semua' : st}</span>
+                  <span data-count>0</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+              <input
+                id="org-events-search"
+                type="search"
+                placeholder="Cari nama konser, kota, atau artis..."
+                data-i18n-placeholder="organizerPage.evSearchPlaceholder"
+                class="studio-input"
+                style="max-width: 300px;"
+              />
+              <select id="org-events-sort" class="studio-select" style="width: auto; min-width: 160px;">
+                <option value="newest" data-i18n="organizerPage.evSortNewest">Terbaru dibuat</option>
+                <option value="soonest" data-i18n="organizerPage.evSortSoonest">Jadwal terdekat</option>
+                <option value="top_sold" data-i18n="organizerPage.evSortTopSold">Terjual terbanyak</option>
+              </select>
+            </div>
+            <div class="studio-seg" id="org-events-view-toggle" role="group" aria-label="Mode tampilan">
+              <button type="button" data-view="list" aria-pressed="true" data-i18n="organizerPage.evViewList">Daftar</button>
+              <button type="button" data-view="grid" aria-pressed="false" data-i18n="organizerPage.evViewGrid">Grid</button>
+            </div>
           </div>
         </div>
 
-        <div id="org-events-list" class="space-y-4"></div>
+        <div id="org-events-list" class="ev-list-wrap"></div>
       </section>
 
       <!-- TAB 2B: PROMO & VOUCHER HUB -->
@@ -2477,56 +2507,214 @@ const organizerNavGroups = [
       loadOrganizerOrders();
     });
 
-    // TAB 2: EVENTS CRUD
+    // TAB 2: DAFTAR KONSER (Clean List/Grid Redesign + Snapshot + Share Kit)
+    let evSearchQuery = '';
+    let evSortBy: 'newest' | 'soonest' | 'top_sold' = 'newest';
+    let evViewMode: 'list' | 'grid' = (localStorage.getItem('afterglow_org_ev_view') === 'grid' ? 'grid' : 'list');
+    const expandedSnapshots = new Map<number, any>();
+    const openSnapshotIds = new Set<number>();
+
+    const evSearchInput = document.getElementById('org-events-search') as HTMLInputElement | null;
+    const evSortSelect = document.getElementById('org-events-sort') as HTMLSelectElement | null;
+    const evViewBtns = document.querySelectorAll<HTMLButtonElement>('#org-events-view-toggle button');
+
+    function syncEventViewButtons() {
+      evViewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === evViewMode)));
+      eventsListEl?.classList.toggle('is-grid', evViewMode === 'grid');
+    }
+    syncEventViewButtons();
+
+    function syncEventStatusCounts() {
+      const counts: Record<string, number> = { '': myEvents.length };
+      myEvents.forEach((ev) => {
+        const st = String(ev.status || '').toLowerCase();
+        counts[st] = (counts[st] || 0) + 1;
+      });
+      evStatusFilterBtns.forEach((btn) => {
+        const st = btn.dataset.status || '';
+        btn.setAttribute('aria-pressed', String(st === currentEvFilter));
+        const badge = btn.querySelector<HTMLElement>('[data-count]');
+        if (badge) badge.textContent = String(counts[st] || 0);
+      });
+    }
+
+    function getFilteredEvents(): any[] {
+      const q = evSearchQuery.trim().toLowerCase();
+      let list = myEvents.filter((ev) => {
+        if (currentEvFilter && String(ev.status || '').toLowerCase() !== currentEvFilter) return false;
+        if (!q) return true;
+        return [ev.nama_event, ev.kota, ev.alamat, ev.artis, ev.genre]
+          .some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      if (evSortBy === 'soonest') {
+        list = [...list].sort((a, b) => (Date.parse(a.tanggal_mulai) || Infinity) - (Date.parse(b.tanggal_mulai) || Infinity));
+      } else if (evSortBy === 'top_sold') {
+        list = [...list].sort((a, b) => Number(b.sold_quota || 0) - Number(a.sold_quota || 0));
+      } else {
+        list = [...list].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+      }
+      return list;
+    }
+
+    function renderSnapshotPanelHtml(detail: any): string {
+      const cats = Array.isArray(detail?.categories) ? detail.categories : [];
+      if (cats.length === 0) {
+        return `<div class="ev-snapshot-panel"><p class="text-xs" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.catEmpty'))}</p></div>`;
+      }
+      const now = Date.now();
+      const rowsHtml = cats
+        .map((c: any) => {
+          const total = Math.max(1, Number(c.kuota_total || 0));
+          const sold = Number(c.kuota_terjual || 0);
+          const hold = Number(c.kuota_hold || 0);
+          const comp = Number(c.kuota_komplimen || 0);
+          const avail = Number(c.kuota_tersedia ?? Math.max(0, total - sold - hold - comp));
+          const sStart = c.sales_start_at ? Date.parse(c.sales_start_at) : 0;
+          const sEnd = c.sales_end_at ? Date.parse(c.sales_end_at) : 0;
+          const winTag = sStart && now < sStart
+            ? `<span class="studio-status-tag studio-status-tag--warn">Segera</span>`
+            : sEnd && now > sEnd
+            ? `<span class="studio-status-tag">Ditutup</span>`
+            : avail <= 0
+            ? `<span class="studio-status-tag studio-status-tag--danger">Habis</span>`
+            : `<span class="studio-status-tag studio-status-tag--ok">Aktif</span>`;
+          return `
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <strong style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</strong>
+                  ${c.zone_code ? `<span class="studio-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(c.zone_code)}</span>` : ''}
+                  ${winTag}
+                </span>
+                <span style="color:var(--subtle);font-variant-numeric:tabular-nums;">${escapeHtml(formatRupiah(c.harga))} · <strong style="color:var(--ink);">${avail}</strong> ${escapeHtml(translate('organizerPage.evQuotaAvail').toLowerCase())}</span>
+              </div>
+              <div class="studio-stacked-bar">
+                ${sold > 0 ? `<i class="studio-bar-sold" style="width:${(sold / total) * 100}%;" title="${escapeHtml(translate('organizerPage.evQuotaSold'))}: ${sold}"></i>` : ''}
+                ${hold > 0 ? `<i class="studio-bar-hold" style="width:${(hold / total) * 100}%;" title="${escapeHtml(translate('organizerPage.evQuotaHold'))}: ${hold}"></i>` : ''}
+                ${comp > 0 ? `<i class="studio-bar-comp" style="width:${(comp / total) * 100}%;" title="${escapeHtml(translate('organizerPage.evQuotaComp'))}: ${comp}"></i>` : ''}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--subtle);">
+                <span>${escapeHtml(translate('organizerPage.evQuotaSold'))}: ${sold}</span>
+                <span>${escapeHtml(translate('organizerPage.evQuotaHold'))}: ${hold}</span>
+                <span>${escapeHtml(translate('organizerPage.evQuotaComp'))}: ${comp}</span>
+                <span>${escapeHtml(translate('organizerPage.evQuotaAvail'))}: ${avail}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      const miniMap = renderMiniZoneMapSvg(detail?.venue_layout_preset, { categories: cats });
+      return `
+        <div class="ev-snapshot-panel">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <span class="studio-eyebrow">${escapeHtml(translate('organizerPage.evSnapshotBtn'))}</span>
+            ${rowsHtml}
+          </div>
+          <div class="studio-subcard" style="text-align:center;">
+            <span class="studio-eyebrow mb-2">${escapeHtml(translate('organizerPage.catZonePreviewLabel'))}</span>
+            ${miniMap}
+          </div>
+        </div>
+      `;
+    }
+
     function paintEventsList() {
       if (!eventsListEl) return;
+      syncEventStatusCounts();
+      syncEventViewButtons();
+
       if (myEvents.length === 0) {
-        eventsListEl.innerHTML = `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('organizerPage.noFilteredEvents'))}</div>`;
+        eventsListEl.classList.remove('is-grid');
+        eventsListEl.innerHTML = `<div class="studio-card p-10 text-center space-y-3">
+          <h3 class="text-base font-bold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.evEmptyAllTitle'))}</h3>
+          <p class="text-xs max-w-md mx-auto" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.evEmptyAllDesc'))}</p>
+          <button type="button" data-ev-create-first class="studio-btn studio-btn-primary">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
+        </div>`;
         return;
       }
 
-      eventsListEl.innerHTML = myEvents
+      const filtered = getFilteredEvents();
+      if (filtered.length === 0) {
+        eventsListEl.classList.remove('is-grid');
+        eventsListEl.innerHTML = `<div class="studio-card p-10 text-center space-y-3">
+          <p class="text-sm font-semibold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.noFilteredEvents'))}</p>
+          <button type="button" data-ev-reset-filters class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
+        </div>`;
+        return;
+      }
+
+      eventsListEl.innerHTML = filtered
         .map((ev) => {
-          const canDelete = ev.status === 'draft' || ev.status === 'rejected';
-          const canSubmit = ev.status === 'draft' || ev.status === 'rejected';
-          const canCancel = ev.status === 'published' || ev.status === 'ongoing';
+          const st = String(ev.status || '').toLowerCase();
+          const canDelete = st === 'draft' || st === 'rejected';
+          const canSubmit = st === 'draft' || st === 'rejected';
+          const canCancel = st === 'published' || st === 'ongoing';
+          const sold = Number(ev.sold_quota || 0);
+          const total = Number(ev.total_quota || 0);
+          const pct = total > 0 ? Math.min(100, Math.round((sold / total) * 100)) : 0;
+          const barState = total > 0 && sold >= total ? 'is-full' : pct >= 85 ? 'is-almost' : '';
+          const metaParts = [
+            ev.kota || '',
+            ev.genre || '',
+            `#${ev.id}`,
+          ].filter(Boolean);
+          const posterHtml = ev.poster_url
+            ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" loading="lazy" onerror="this.remove();" />`
+            : `<span>${escapeHtml(translate('organizerPage.evNoPoster'))}</span>`;
+          const isSnapOpen = openSnapshotIds.has(Number(ev.id));
+          const snapDetail = expandedSnapshots.get(Number(ev.id));
 
           return `
-            <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div class="flex items-start gap-4">
-                <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-20 h-20 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-800 dark:text-soft-white">${escapeHtml(fmtEvStatus(ev.status))}</span>
-                    ${ev.is_paused ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-50 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/35 text-amber-700 dark:text-amber-300">${escapeHtml(translate('organizerPage.salesPausedBadge'))}</span>` : ''}
-                    ${ev.genre ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-electric-magenta/10 text-electric-magenta">${escapeHtml(ev.genre)}</span>` : ''}
-                    ${ev.kota ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray">${escapeHtml(ev.kota)}</span>` : ''}
-                    <span class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray">ID #${ev.id}</span>
-                    ${ev.escrow_settled_at ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">${escapeHtml(translate('organizerPage.escrowSettledBadge'))}</span>` : ''}
+            <article class="ev-clean-card" data-ev-card="${ev.id}">
+              <div class="ev-clean-row">
+                <div class="ev-poster-frame">${posterHtml}</div>
+                <div class="min-w-0">
+                  <div class="ev-meta-line">
+                    <span class="studio-dot-meta" data-state="${escapeHtml(st)}"><i></i>${escapeHtml(fmtEvStatus(st))}</span>
+                    ${ev.is_paused ? `<span class="studio-status-tag studio-status-tag--warn">${escapeHtml(translate('organizerPage.salesPausedBadge'))}</span>` : ''}
+                    ${ev.escrow_settled_at ? `<span class="studio-status-tag studio-status-tag--ok">${escapeHtml(translate('organizerPage.escrowSettled'))}</span>` : ''}
+                    ${metaParts.map((m) => `<span>·</span><span>${escapeHtml(m)}</span>`).join('')}
                   </div>
-                  <h3 class="font-display text-2xl text-neutral-950 dark:text-soft-white">${escapeHtml(ev.nama_event)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(formatDateIndo(ev.tanggal_mulai))} • ${escapeHtml(ev.alamat)}</p>
-                  ${ev.rejection_reason ? `<p class="text-[11px] font-mono text-red-700 dark:text-red-300">${escapeHtml(translate('organizerPage.adminNotePrefix', { reason: ev.rejection_reason }))}</p>` : ''}
-                  <p class="text-xs font-mono text-electric-magenta">${escapeHtml(translate('organizerPage.soldPriceLine', { sold: Number(ev.sold_quota || 0), total: Number(ev.total_quota || 0), price: formatRupiah(ev.min_price || 0) }))}</p>
+                  <button type="button" data-manage-ev="${ev.id}" class="ev-title-btn">${escapeHtml(ev.nama_event)}</button>
+                  <div class="ev-sub-line">${escapeHtml(formatDateIndo(ev.tanggal_mulai))} · ${escapeHtml(ev.alamat || '-')}</div>
+                  ${ev.rejection_reason ? `<p class="text-xs font-semibold mt-1" style="color:var(--danger);">${escapeHtml(translate('organizerPage.adminNotePrefix', { reason: ev.rejection_reason }))}</p>` : ''}
+                </div>
+                <div class="ev-quota-col">
+                  <div style="display:flex;justify-content:space-between;gap:6px;">
+                    <strong style="color:var(--ink);">${sold.toLocaleString('id-ID')} / ${total.toLocaleString('id-ID')}</strong>
+                    <span style="color:var(--subtle);">${pct}%</span>
+                  </div>
+                  <div class="studio-progress"><i class="${barState}" style="width:${pct}%;"></i></div>
+                  <span style="font-size:11.5px;color:var(--subtle);">Mulai <strong style="color:var(--ink);">${escapeHtml(formatRupiah(ev.min_price || 0))}</strong></span>
+                </div>
+                <div class="ev-actions-col">
+                  <button type="button" data-manage-ev="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">
+                    Kelola
+                  </button>
+                  ${canSubmit ? `<button type="button" data-submit-ev="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Ajukan</button>` : ''}
+                  ${canCancel ? `<button type="button" data-ev-goto-gate="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Gate</button>` : ''}
+                  <details class="studio-menu">
+                    <summary class="studio-btn studio-btn-secondary studio-btn-sm" aria-label="${escapeHtml(translate('organizerPage.evMoreActions'))}">⋯</summary>
+                    <div class="studio-menu__panel">
+                      <button type="button" data-toggle-snap="${ev.id}">${escapeHtml(translate('organizerPage.evSnapshotBtn'))}</button>
+                      <button type="button" data-ev-goto-sales="${ev.id}">${escapeHtml(translate('organizerPage.tabOrders'))}</button>
+                      <button type="button" data-share-kit="${ev.id}">${escapeHtml(translate('organizerPage.evShareKitBtn'))}</button>
+                      <button type="button" data-copy-ev-url="${ev.id}">${escapeHtml(translate('organizerPage.evCopyLinkBtn'))}</button>
+                      <a href="/events/${ev.id}" target="_blank">${escapeHtml(translate('organizerPage.previewPublicBtn'))} ↗</a>
+                      ${canCancel ? `<a href="/scanner?event_id=${ev.id}">${escapeHtml(translate('organizerPage.scannerOpen'))} →</a>` : ''}
+                      ${canCancel ? `<button type="button" data-toggle-pause-ev="${ev.id}" data-next-pause="${ev.is_paused ? '0' : '1'}">${escapeHtml(ev.is_paused ? translate('organizerPage.resumeSalesBtn') : translate('organizerPage.pauseSalesBtn'))}</button>` : ''}
+                      ${(canDelete || canCancel) ? `
+                        <div class="studio-menu__sep"></div>
+                        <span class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.evDangerZone'))}</span>
+                        ${canDelete ? `<button type="button" data-delete-ev="${ev.id}" class="studio-menu__danger">${escapeHtml(translate('organizerPage.deleteBtn'))}</button>` : ''}
+                        ${canCancel ? `<button type="button" data-cancel-ev="${ev.id}" class="studio-menu__danger">${escapeHtml(translate('organizerPage.cancelConcertBtn'))}</button>` : ''}
+                      ` : ''}
+                    </div>
+                  </details>
                 </div>
               </div>
-
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-mono uppercase transition-colors">
-                  ${escapeHtml(translate('organizerPage.previewPublicBtn'))}
-                </a>
-                <button type="button" data-manage-ev="${ev.id}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">
-                  ${escapeHtml(translate('organizerPage.manageBtn'))}
-                </button>
-                ${canSubmit ? `<button type="button" data-submit-ev="${ev.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase">${escapeHtml(translate('organizerPage.submitReviewBtn'))}</button>` : ''}
-                ${canDelete ? `<button type="button" data-delete-ev="${ev.id}" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold uppercase">${escapeHtml(translate('organizerPage.deleteBtn'))}</button>` : ''}
-                ${canCancel ? `
-                  <button type="button" data-toggle-pause-ev="${ev.id}" data-next-pause="${ev.is_paused ? '0' : '1'}" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase">${escapeHtml(ev.is_paused ? translate('organizerPage.resumeSalesBtn') : translate('organizerPage.pauseSalesBtn'))}</button>
-                  <a href="/scanner?event_id=${ev.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase">${escapeHtml(translate('organizerPage.scannerShortBtn'))}</a>
-                  <button type="button" data-cancel-ev="${ev.id}" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold uppercase">${escapeHtml(translate('organizerPage.cancelConcertBtn'))}</button>
-                ` : ''}
-              </div>
-            </div>
+              ${isSnapOpen ? (snapDetail ? renderSnapshotPanelHtml(snapDetail) : `<div class="ev-snapshot-panel"><div class="h-16 studio-skeleton"></div><div class="h-28 studio-skeleton"></div></div>`) : ''}
+            </article>
           `;
         })
         .join('');
@@ -2534,40 +2722,166 @@ const organizerNavGroups = [
 
     async function loadOrganizerEvents() {
       if (!eventsListEl) return;
-      eventsListEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('organizerPage.loadingEvents'))}</div>`;
-      const q = currentEvFilter ? `?status=${encodeURIComponent(currentEvFilter)}` : '';
+      eventsListEl.innerHTML = Array.from({ length: 3 })
+        .map(() => `<div class="studio-card" style="padding:16px;display:flex;gap:16px;align-items:center;"><div class="w-28 h-[70px] studio-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-36 studio-skeleton"></div><div class="h-5 w-2/3 studio-skeleton"></div><div class="h-3 w-1/2 studio-skeleton"></div></div></div>`)
+        .join('');
       try {
-        const list = await api.get<any[]>(`/events${q}`);
+        // Fetch all organizer events once for accurate live counts per status tab
+        const list = await api.get<any[]>('/events');
         if (isDisposed) return;
         myEvents = Array.isArray(list) ? list : [];
-        if (!currentEvFilter) {
-          const evBadge = document.getElementById('org-badge-events');
-          if (evBadge) {
-            evBadge.textContent = String(myEvents.length);
-            evBadge.classList.toggle('hidden', myEvents.length <= 0);
-          }
+        const evBadge = document.getElementById('org-badge-events');
+        if (evBadge) {
+          evBadge.textContent = String(myEvents.length);
+          evBadge.classList.toggle('hidden', myEvents.length <= 0);
         }
         paintEventsList();
       } catch (err: any) {
-        eventsListEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'organizerPage.loadEventsErr'))}</div>`;
+        eventsListEl.innerHTML = `<div class="studio-card p-6 text-xs flex flex-wrap items-center justify-between gap-3" style="color: var(--danger);">
+          <span>${escapeHtml(localizeApiError(err?.message, 'organizerPage.loadEventsErr'))}</span>
+          <button type="button" id="org-events-retry-btn" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.retryBtn'))}</button>
+        </div>`;
+        document.getElementById('org-events-retry-btn')?.addEventListener('click', () => void loadOrganizerEvents());
       }
     }
+
+    let evSearchTimer: number | undefined;
+    evSearchInput?.addEventListener('input', () => {
+      window.clearTimeout(evSearchTimer);
+      evSearchTimer = window.setTimeout(() => {
+        evSearchQuery = evSearchInput.value || '';
+        paintEventsList();
+      }, 200);
+    });
+    evSortSelect?.addEventListener('change', () => {
+      evSortBy = (evSortSelect.value as any) || 'newest';
+      paintEventsList();
+    });
+    evViewBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        evViewMode = btn.dataset.view === 'grid' ? 'grid' : 'list';
+        localStorage.setItem('afterglow_org_ev_view', evViewMode);
+        syncEventViewButtons();
+      })
+    );
 
     evStatusFilterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         currentEvFilter = btn.dataset.status || '';
-        evStatusFilterBtns.forEach((b) => {
-          const active = (b.dataset.status || '') === currentEvFilter;
-          b.className = `org-ev-filter px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase transition-all ${
-            active ? 'bg-electric-magenta text-white font-bold' : 'bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'
-          }`;
-        });
-        loadOrganizerEvents();
+        paintEventsList();
       });
     });
 
+    function openShareKitDrawer(ev: any) {
+      const publicUrl = `${window.location.origin}/events/${ev.id}`;
+      const qrImg = generateQrDataUrl(publicUrl, 6, 2);
+      const caption = `${ev.nama_event}\n📅 ${formatDateIndo(ev.tanggal_mulai)}\n📍 ${ev.alamat || ev.kota || '-'}\n🎟️ Tiket resmi mulai ${formatRupiah(ev.min_price || 0)}\nAmankan tiketmu sekarang (anti-calo & QR dinamis):\n${publicUrl}`;
+      const posterHtml = ev.poster_url
+        ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" onerror="this.remove();" />`
+        : `<span>${escapeHtml(translate('organizerPage.evNoPoster'))}</span>`;
+
+      openStudioDrawer(
+        translate('organizerPage.shareKitTitle'),
+        `
+          <div class="studio-public-preview" style="max-width:100%;">
+            <div class="studio-public-preview__img">${posterHtml}</div>
+            <div class="studio-public-preview__body">
+              <span class="studio-eyebrow">${escapeHtml(ev.kota || ev.genre || 'AFTERGLOW')}</span>
+              <strong style="font-size:15px;color:var(--ink);">${escapeHtml(ev.nama_event)}</strong>
+              <span class="text-xs" style="color:var(--subtle);">${escapeHtml(formatDateIndo(ev.tanggal_mulai))}</span>
+              <span class="text-xs font-bold mt-1" style="color:var(--accent);">Mulai ${escapeHtml(formatRupiah(ev.min_price || 0))}</span>
+            </div>
+          </div>
+          <div class="studio-subcard flex items-center gap-4">
+            <div class="studio-qr-box"><img src="${qrImg}" alt="QR ${escapeHtml(ev.nama_event)}" /></div>
+            <div class="space-y-2 min-w-0 flex-1">
+              <p class="text-xs truncate" style="color:var(--subtle);">${escapeHtml(publicUrl)}</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="sk-copy-url" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.shareKitCopyUrl'))}</button>
+                <button type="button" id="sk-dl-qr" class="studio-btn studio-btn-primary studio-btn-sm">${escapeHtml(translate('organizerPage.shareKitDownloadQr'))}</button>
+              </div>
+            </div>
+          </div>
+          <div class="studio-field">
+            <label for="sk-caption">${escapeHtml(translate('organizerPage.shareKitCaptionLabel'))}</label>
+            <textarea id="sk-caption" rows="5" class="studio-input" readonly>${escapeHtml(caption)}</textarea>
+            <button type="button" id="sk-copy-caption" class="studio-btn studio-btn-secondary studio-btn-sm mt-2">${escapeHtml(translate('organizerPage.shareKitCopyCaption'))}</button>
+          </div>
+        `
+      );
+      document.getElementById('sk-copy-url')?.addEventListener('click', () => void copyToClipboard(publicUrl, translate('organizerPage.copiedEvent')));
+      document.getElementById('sk-copy-caption')?.addEventListener('click', () => void copyToClipboard(caption));
+      document.getElementById('sk-dl-qr')?.addEventListener('click', () => downloadQrPng(publicUrl, `afterglow-event-${ev.id}-qr.png`));
+    }
+
     eventsListEl?.addEventListener('click', async (e) => {
       const target = e.target as HTMLElement;
+      // Close open overflow menus when clicking an action item
+      if (target.closest('.studio-menu__panel button, .studio-menu__panel a')) {
+        const menu = target.closest('details.studio-menu') as HTMLDetailsElement | null;
+        if (menu) menu.open = false;
+      }
+
+      if (target.closest('[data-ev-create-first]')) {
+        void openEventModal(null);
+        return;
+      }
+      if (target.closest('[data-ev-reset-filters]')) {
+        currentEvFilter = '';
+        evSearchQuery = '';
+        if (evSearchInput) evSearchInput.value = '';
+        paintEventsList();
+        return;
+      }
+
+      const gateJump = target.closest('[data-ev-goto-gate]') as HTMLElement | null;
+      if (gateJump) {
+        navigateStudioTab('gate', { eventId: Number(gateJump.dataset.evGotoGate) });
+        return;
+      }
+      const salesJump = target.closest('[data-ev-goto-sales]') as HTMLElement | null;
+      if (salesJump) {
+        navigateStudioTab('sales', { eventId: Number(salesJump.dataset.evGotoSales) });
+        return;
+      }
+      const copyBtn = target.closest('[data-copy-ev-url]') as HTMLElement | null;
+      if (copyBtn) {
+        const id = Number(copyBtn.dataset.copyEvUrl);
+        void copyToClipboard(`${window.location.origin}/events/${id}`, translate('organizerPage.copiedEvent'));
+        return;
+      }
+      const shareBtn = target.closest('[data-share-kit]') as HTMLElement | null;
+      if (shareBtn) {
+        const id = Number(shareBtn.dataset.shareKit);
+        const ev = myEvents.find((x) => Number(x.id) === id);
+        if (ev) openShareKitDrawer(ev);
+        return;
+      }
+      const snapBtn = target.closest('[data-toggle-snap]') as HTMLElement | null;
+      if (snapBtn) {
+        const id = Number(snapBtn.dataset.toggleSnap);
+        if (openSnapshotIds.has(id)) {
+          openSnapshotIds.delete(id);
+          paintEventsList();
+          return;
+        }
+        openSnapshotIds.add(id);
+        paintEventsList();
+        if (!expandedSnapshots.has(id)) {
+          try {
+            const detail = await api.get<any>(`/events/${id}`);
+            if (isDisposed) return;
+            expandedSnapshots.set(id, detail);
+            paintEventsList();
+          } catch (err: any) {
+            openSnapshotIds.delete(id);
+            showStudioToast(localizeApiError(err?.message, 'organizerPage.loadDetailErr'), 'err');
+            paintEventsList();
+          }
+        }
+        return;
+      }
+
       const manageBtn = target.closest('[data-manage-ev]') as HTMLButtonElement | null;
       if (manageBtn) {
         await openEventModal(Number(manageBtn.dataset.manageEv));
@@ -2577,13 +2891,19 @@ const organizerNavGroups = [
       const submitBtn = target.closest('[data-submit-ev]') as HTMLButtonElement | null;
       if (submitBtn) {
         const id = Number(submitBtn.dataset.submitEv);
-        if (!confirm(translate('organizerPage.confirmSubmit'))) return;
+        const ok = await confirmStudioDialog({
+          title: translate('organizerPage.submitModalTitle'),
+          description: translate('organizerPage.confirmSubmit'),
+          confirmLabel: translate('organizerPage.submitReviewBtn'),
+        });
+        if (!ok) return;
         submitBtn.disabled = true;
         try {
           await api.patch(`/events/${id}/submit`, {});
+          showStudioToast(translate('organizerPage.reviewSubmittedMsg'), 'ok');
           await loadOrganizerEvents();
         } catch (err: any) {
-          alert(localizeApiError(err?.message, 'organizerPage.submitErr'));
+          showStudioToast(localizeApiError(err?.message, 'organizerPage.submitErr'), 'err');
           submitBtn.disabled = false;
         }
         return;
@@ -2592,12 +2912,21 @@ const organizerNavGroups = [
       const deleteBtn = target.closest('[data-delete-ev]') as HTMLButtonElement | null;
       if (deleteBtn) {
         const id = Number(deleteBtn.dataset.deleteEv);
-        if (!confirm(translate('organizerPage.confirmDelete'))) return;
+        const ok = await confirmStudioDialog({
+          title: translate('organizerPage.deleteModalTitle'),
+          description: translate('organizerPage.confirmDelete'),
+          confirmLabel: translate('organizerPage.deleteBtn'),
+          destructive: true,
+        });
+        if (!ok) return;
         try {
           await api.delete(`/events/${id}`);
+          expandedSnapshots.delete(id);
+          openSnapshotIds.delete(id);
+          showStudioToast('Konser berhasil dihapus.', 'ok');
           await loadOrganizerEvents();
         } catch (err: any) {
-          alert(localizeApiError(err?.message, 'organizerPage.deleteErr'));
+          showStudioToast(localizeApiError(err?.message, 'organizerPage.deleteErr'), 'err');
         }
         return;
       }
@@ -2609,9 +2938,10 @@ const organizerNavGroups = [
         pauseBtn.disabled = true;
         try {
           await api.patch(`/organizer/events/${id}/pause`, { is_paused: nextPaused });
+          showStudioToast(nextPaused ? 'Penjualan dijeda sementara.' : 'Penjualan kembali dibuka.', 'ok');
           await loadOrganizerEvents();
         } catch (err: any) {
-          alert(localizeApiError(err?.message, 'organizerPage.pauseErr'));
+          showStudioToast(localizeApiError(err?.message, 'organizerPage.pauseErr'), 'err');
           pauseBtn.disabled = false;
         }
         return;
@@ -2620,14 +2950,22 @@ const organizerNavGroups = [
       const cancelBtn = target.closest('[data-cancel-ev]') as HTMLButtonElement | null;
       if (cancelBtn) {
         const id = Number(cancelBtn.dataset.cancelEv);
-        const reason = prompt(translate('organizerPage.cancelPrompt'), '');
-        if (!reason || reason.trim().length < 5) return;
+        const reason = await promptCancelConcertDialog({
+          title: translate('organizerPage.cancelModalTitle'),
+          description: translate('organizerPage.cancelModalDesc'),
+          reasonLabel: translate('organizerPage.cancelReasonLabel'),
+          reasonPlaceholder: translate('organizerPage.cancelReasonPlaceholder'),
+          checkLabel: translate('organizerPage.cancelConfirmCheck'),
+          confirmLabel: translate('organizerPage.cancelConfirmBtn'),
+          cancelLabel: translate('organizerPage.dialogCancel'),
+        });
+        if (!reason) return;
         try {
-          await api.post(`/events/${id}/cancel`, { reason: reason.trim() });
-          alert(translate('organizerPage.cancelSuccess'));
+          await api.post(`/events/${id}/cancel`, { reason });
+          showStudioToast(translate('organizerPage.cancelSuccess'), 'ok', 5000);
           await loadOrganizerEvents();
         } catch (err: any) {
-          alert(localizeApiError(err?.message, 'organizerPage.cancelErr'));
+          showStudioToast(localizeApiError(err?.message, 'organizerPage.cancelErr'), 'err');
         }
       }
     });
