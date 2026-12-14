@@ -110,13 +110,13 @@ export const commonId = {
   'role.user': 'PENONTON',
 
   // Venue Map Picker (Organizer Studio)
-  'map.badge': 'Lokasi & Peta Interaktif Venue (MapLibre GL)',
+  'map.badge': 'Lokasi & Peta Interaktif Venue',
   'map.hint': 'Cari nama venue, klik peta, atau geser pin Magenta — koordinat GPS terisi otomatis.',
   'map.searchPlaceholder': 'Cari venue atau kota (cth: GBK Senayan, ICE BSD, GWK Bali)...',
   'map.searchBtn': 'Cari Peta',
   'map.myLocation': '⌖ Lokasi Saya',
   'map.presetsLabel': 'Preset Cepat:',
-  'map.loadingMap': 'Memuat peta interaktif MapLibre...',
+  'map.loadingMap': 'Memuat peta interaktif venue...',
   'map.overlayHint': 'Klik peta / geser pin untuk set lokasi gate venue',
   'map.addressLabel': 'Alamat Lengkap Venue * (Terisi otomatis dari pin / bisa disempurnakan)',
   'map.gpsLabel': 'Koordinat GPS *',
@@ -250,13 +250,13 @@ export const commonEn: Record<keyof typeof commonId, string> = {
   'role.user': 'FAN',
 
   // Venue Map Picker (Organizer Studio)
-  'map.badge': 'Interactive Venue Location & Map (MapLibre GL)',
+  'map.badge': 'Interactive Venue Location & Map',
   'map.hint': 'Search venue name, click the map, or drag the Magenta pin — GPS coordinates sync automatically.',
   'map.searchPlaceholder': 'Search venue or city (e.g. GBK Senayan, ICE BSD, GWK Bali)...',
   'map.searchBtn': 'Find on Map',
   'map.myLocation': '⌖ My Location',
   'map.presetsLabel': 'Quick Presets:',
-  'map.loadingMap': 'Loading interactive MapLibre map...',
+  'map.loadingMap': 'Loading interactive venue map...',
   'map.overlayHint': 'Click map / drag pin to set venue gate location',
   'map.addressLabel': 'Full Venue Address * (Auto-filled from pin / editable)',
   'map.gpsLabel': 'GPS Coordinates *',
