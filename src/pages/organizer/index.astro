@@ -2098,6 +2098,220 @@ const organizerNavGroups = [
       }
     });
 
+    let overviewOrdersCache: any[] = [];
+    let overviewPayoutsCache: any[] = [];
+    let overviewEventsCache: any[] = [];
+
+    function paintPacingAndActions(dash: any, events: any[], orders: any[], payouts: any[]) {
+      const pacingCard = document.getElementById('org-pacing-card');
+      const actionBox = document.getElementById('org-action-center');
+      const actionCountEl = document.getElementById('org-action-count');
+      const feedBox = document.getElementById('org-live-feed');
+      const financials: any[] = Array.isArray(dash?.event_financials) ? dash.event_financials : [];
+
+      // 1. Pacing & Occupancy Radar
+      if (pacingCard) {
+        const activeFins = financials.filter((ef) => ['published', 'ongoing'].includes(String(ef.status).toLowerCase()));
+        if (activeFins.length === 0) {
+          pacingCard.hidden = true;
+        } else {
+          const totalSold = activeFins.reduce((s, ef) => s + Number(ef.sold_tickets || 0), 0);
+          const totalCap = activeFins.reduce((s, ef) => s + Number(ef.total_capacity || 0), 0);
+          const aggPct = totalCap > 0 ? Math.min(100, Math.round((totalSold / totalCap) * 100)) : 0;
+          const watchlist = activeFins
+            .map((ef) => {
+              const cap = Math.max(0, Number(ef.total_capacity || 0));
+              const sold = Math.max(0, Number(ef.sold_tickets || 0));
+              const pct = cap > 0 ? Math.round((sold / cap) * 100) : 0;
+              const daysLeft = Math.ceil((Date.parse(ef.tanggal_mulai) - Date.now()) / 86400000);
+              const isAlmost = cap > 0 && pct >= 85;
+              const isSlow = cap > 0 && pct < 30 && daysLeft <= 14;
+              return { ef, sold, cap, pct, daysLeft, isAlmost, isSlow };
+            })
+            .sort((a, b) => Number(b.isAlmost || b.isSlow) - Number(a.isAlmost || a.isSlow) || a.daysLeft - b.daysLeft)
+            .slice(0, 3);
+
+          pacingCard.hidden = false;
+          pacingCard.innerHTML = `
+            <div class="panel-heading" style="margin-bottom: 10px;">
+              <div>
+                <h2 style="margin:0;">${escapeHtml(translate('organizerPage.pacingTitle'))}</h2>
+                <span class="text-xs" style="color: var(--subtle);">${totalSold.toLocaleString('id-ID')} / ${totalCap.toLocaleString('id-ID')} ${escapeHtml(translate('organizerPage.ticketUnit'))} (${aggPct}%)</span>
+              </div>
+              <span class="studio-status-tag ${aggPct >= 80 ? 'studio-status-tag--warn' : 'studio-status-tag--accent'}">${aggPct}%</span>
+            </div>
+            <div class="studio-progress" style="height:8px;margin-bottom:12px;">
+              <i class="${aggPct >= 85 ? 'is-almost' : ''}" style="width:${aggPct}%;"></i>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${watchlist
+                .map(({ ef, sold, cap, pct, isAlmost, isSlow }) => {
+                  const tagCls = isAlmost ? 'studio-status-tag--warn' : isSlow ? 'studio-status-tag--danger' : 'studio-status-tag--ok';
+                  const tagLbl = isAlmost
+                    ? translate('organizerPage.pacingAlmost')
+                    : isSlow
+                    ? translate('organizerPage.pacingNeedPromo')
+                    : translate('organizerPage.pacingOnTrack');
+                  return `
+                    <button type="button" data-open-ev-modal="${ef.event_id}" class="studio-subcard text-left transition-colors hover:border-[var(--accent)]" style="display:flex;flex-direction:column;gap:5px;cursor:pointer;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <strong class="truncate text-xs" style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
+                        <span class="studio-status-tag ${tagCls}">${escapeHtml(tagLbl)}</span>
+                      </div>
+                      <div class="studio-progress"><i class="${isAlmost ? 'is-almost' : ''}" style="width:${Math.min(100, pct)}%;"></i></div>
+                      <span class="text-[11px]" style="color:var(--subtle);">${sold} / ${cap} (${pct}%)</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        }
+      }
+
+      // 2. Action Needed Center
+      if (actionBox) {
+        const actions: Array<{ title: string; sub: string; btnLabel: string; attr: string; tone: string }> = [];
+        const evList = events.length > 0 ? events : financials;
+
+        evList.forEach((ev: any) => {
+          const evId = ev.id ?? ev.event_id;
+          const st = String(ev.status || '').toLowerCase();
+          if (st === 'rejected') {
+            actions.push({
+              title: translate('organizerPage.actionFixRejected'),
+              sub: ev.nama_event,
+              btnLabel: translate('organizerPage.catEditBtn'),
+              attr: `data-open-ev-modal="${evId}"`,
+              tone: 'danger',
+            });
+          } else if (st === 'draft' && !ev.poster_url) {
+            actions.push({
+              title: translate('organizerPage.actionMissingPoster'),
+              sub: ev.nama_event,
+              btnLabel: 'Upload',
+              attr: `data-open-ev-modal="${evId}"`,
+              tone: 'warn',
+            });
+          } else if ((st === 'published' || st === 'ongoing') && ev.is_paused) {
+            actions.push({
+              title: translate('organizerPage.actionPausedEvent'),
+              sub: ev.nama_event,
+              btnLabel: translate('organizerPage.quickOrders'),
+              attr: `data-jump-tab="events"`,
+              tone: 'warn',
+            });
+          }
+          if ((st === 'published' || st === 'ongoing') && !ev.scanner_pin && ev.scanner_pin !== undefined) {
+            const daysLeft = (Date.parse(ev.tanggal_mulai) - Date.now()) / 86400000;
+            if (daysLeft <= 7) {
+              actions.push({
+                title: translate('organizerPage.actionMissingPin'),
+                sub: ev.nama_event,
+                btnLabel: translate('organizerPage.quickGate'),
+                attr: `data-jump-tab="gate" data-jump-ev="${evId}"`,
+                tone: 'warn',
+              });
+            }
+          }
+        });
+
+        financials.forEach((ef: any) => {
+          if (ef.is_payout_eligible && Number(ef.payout_available || 0) >= 50000) {
+            actions.push({
+              title: translate('organizerPage.actionReadyPayout'),
+              sub: `${ef.nama_event} · ${formatRupiah(ef.payout_available)}`,
+              btnLabel: translate('organizerPage.quickWithdraw'),
+              attr: `data-jump-tab="finance" data-jump-ev="${ef.event_id}"`,
+              tone: 'ok',
+            });
+          }
+        });
+
+        if (myProfile?.bank_cooldown?.in_cooldown) {
+          actions.push({
+            title: translate('organizerPage.actionCooldown'),
+            sub: `${myProfile.bank_cooldown.hours_remaining} jam`,
+            btnLabel: translate('organizerPage.quickWithdraw'),
+            attr: `data-jump-tab="finance"`,
+            tone: 'warn',
+          });
+        }
+
+        if (actionCountEl) {
+          actionCountEl.textContent = String(actions.length);
+          actionCountEl.className = `studio-status-tag ${actions.length === 0 ? 'studio-status-tag--ok' : 'studio-status-tag--warn'}`;
+        }
+
+        actionBox.innerHTML =
+          actions.length === 0
+            ? `<p class="text-xs py-6 text-center" style="color: var(--subtle);">${escapeHtml(translate('organizerPage.actionCenterAllGood'))}</p>`
+            : actions
+                .slice(0, 6)
+                .map(
+                  (a) => `
+                  <div class="studio-action-item">
+                    <div class="min-w-0">
+                      <strong class="truncate">${escapeHtml(a.title)}</strong>
+                      <span class="truncate">${escapeHtml(a.sub)}</span>
+                    </div>
+                    <button type="button" ${a.attr} class="studio-btn studio-btn-secondary studio-btn-sm shrink-0">${escapeHtml(a.btnLabel)}</button>
+                  </div>
+                `
+                )
+                .join('');
+      }
+
+      // 3. Live Activity Feed (recent orders + payouts)
+      if (feedBox) {
+        const items: Array<{ ts: number; title: string; meta: string; amount: string; tag: string; tagCls: string }> = [];
+        orders.slice(0, 5).forEach((o: any) => {
+          const st = String(o.status || '').toLowerCase();
+          items.push({
+            ts: Date.parse(o.paid_at || o.created_at) || 0,
+            title: `${o.order_code} · ${o.buyer_name || '-'}`,
+            meta: `${o.nama_event || '-'} • ${(o.payment_channel || o.payment_method || 'ONLINE').toUpperCase()}`,
+            amount: formatRupiah(o.organizer_net || o.final_amount || 0),
+            tag: st.toUpperCase(),
+            tagCls: st === 'paid' ? 'studio-status-tag--ok' : st === 'pending' ? 'studio-status-tag--warn' : st === 'refunded' ? 'studio-status-tag--info' : '',
+          });
+        });
+        payouts.slice(0, 3).forEach((p: any) => {
+          const st = String(p.status || '').toLowerCase();
+          items.push({
+            ts: Date.parse(p.processed_at || p.created_at) || 0,
+            title: `Payout #${p.id} · ${p.nama_event || `Event #${p.event_id}`}`,
+            meta: formatDateIndo(p.created_at),
+            amount: formatRupiah(p.amount || 0),
+            tag: st.toUpperCase(),
+            tagCls: st === 'completed' ? 'studio-status-tag--ok' : st === 'failed' ? 'studio-status-tag--danger' : 'studio-status-tag--warn',
+          });
+        });
+        items.sort((a, b) => b.ts - a.ts);
+
+        feedBox.innerHTML =
+          items.length === 0
+            ? `<p class="text-xs py-6 text-center" style="color: var(--subtle);">${escapeHtml(translate('organizerPage.liveFeedEmpty'))}</p>`
+            : items
+                .slice(0, 6)
+                .map(
+                  (it) => `
+                  <div class="studio-feed-item">
+                    <div class="min-w-0">
+                      <strong class="block truncate" style="color: var(--ink);">${escapeHtml(it.title)}</strong>
+                      <span class="block text-[11px] truncate" style="color: var(--subtle);">${escapeHtml(it.meta)}</span>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <strong class="block" style="color: var(--ink);">${escapeHtml(it.amount)}</strong>
+                      <span class="studio-status-tag ${it.tagCls}">${escapeHtml(it.tag)}</span>
+                    </div>
+                  </div>
+                `
+                )
+                .join('');
+      }
+    }
+
     // TAB 1: OVERVIEW
     async function loadOverview() {
       if (!kpiGrid || !recentList) return;
@@ -2105,10 +2319,22 @@ const organizerNavGroups = [
         .map(() => `<div class="studio-card metric"><div class="h-4 w-24 studio-skeleton"></div><div class="h-7 w-32 studio-skeleton mt-2"></div><div class="h-3 w-36 studio-skeleton mt-2"></div></div>`)
         .join('');
       try {
-        const dash = await api.get<any>('/organizer/dashboard?days=30');
+        const [dashRes, evRes, ordRes, payRes] = await Promise.allSettled([
+          api.get<any>('/organizer/dashboard?days=30'),
+          api.get<any[]>('/events'),
+          api.get<any[]>('/organizer/orders?limit=5&offset=0'),
+          api.get<any[]>('/organizer/payouts'),
+        ]);
         if (isDisposed) return;
+        if (dashRes.status === 'rejected') throw dashRes.reason;
+        const dash = dashRes.value;
+        overviewEventsCache = evRes.status === 'fulfilled' && Array.isArray(evRes.value) ? evRes.value : [];
+        if (overviewEventsCache.length > 0) myEvents = overviewEventsCache;
+        overviewOrdersCache = ordRes.status === 'fulfilled' && Array.isArray(ordRes.value) ? ordRes.value : [];
+        overviewPayoutsCache = payRes.status === 'fulfilled' && Array.isArray(payRes.value) ? payRes.value : [];
         cachedDashboard = dash;
         paintOverview(dash);
+        paintPacingAndActions(dash, overviewEventsCache, overviewOrdersCache, overviewPayoutsCache);
       } catch (err: any) {
         cachedDashboard = null;
         sale.hidden = true;
@@ -3709,7 +3935,10 @@ const organizerNavGroups = [
       if (myProfile && myProfile.verification_status !== 'verified') {
         renderPendingOrRejectedState(myProfile);
       }
-      if (currentTab === 'overview' && cachedDashboard) paintOverview(cachedDashboard);
+      if (currentTab === 'overview' && cachedDashboard) {
+        paintOverview(cachedDashboard);
+        paintPacingAndActions(cachedDashboard, overviewEventsCache, overviewOrdersCache, overviewPayoutsCache);
+      }
       if (currentTab === 'events' && eventsListEl && myEvents) paintEventsList();
       if (currentTab === 'sales' && cachedOrdersList) paintOrganizerOrders(cachedOrdersList);
       if (currentTab === 'gate') {
