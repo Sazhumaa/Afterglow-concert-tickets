@@ -3,209 +3,316 @@ import VenueMapPicker from './VenueMapPicker.astro';
 ---
 
 <!-- EVENT STUDIO MODAL (CREATE / EDIT / POSTER / CATEGORIES / VOUCHERS) -->
-<div id="event-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/65 dark:bg-black/80 backdrop-blur-md">
-  <div class="w-full max-w-4xl rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-    <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-white/10 shrink-0 bg-white dark:bg-dark-plum">
-      <div>
-        <span data-i18n="organizerPage.modalTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">EVENT STUDIO</span>
-        <h2 id="ev-modal-title" data-i18n="organizerPage.modalNewTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">BUAT KONSER BARU</h2>
+<div id="event-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-2.5 sm:p-5 bg-black/60 dark:bg-black/80 backdrop-blur-sm">
+  <div class="ev-wiz-shell w-full max-w-[1040px] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <!-- Clean Studio Header -->
+    <div class="ev-wiz-header flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 shrink-0">
+      <div class="min-w-0">
+        <span data-i18n="organizerPage.modalTag" class="studio-eyebrow block">EVENT STUDIO</span>
+        <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
+          <h2 id="ev-modal-title" data-i18n="organizerPage.modalNewTitle" class="ev-wiz-title truncate">Buat Konser Baru</h2>
+          <span id="ev-modal-status-badge" class="studio-status-tag hidden"></span>
+        </div>
       </div>
-      <button id="close-ev-modal-btn" type="button" aria-label="Tutup modal" data-i18n-aria="organizerPage.modalCloseAria" class="w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-neutral-700 dark:text-soft-white transition-colors">✕</button>
+      <button id="close-ev-modal-btn" type="button" aria-label="Tutup modal" data-i18n-aria="organizerPage.modalCloseAria" class="ev-wiz-close shrink-0">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
-    <!-- 3-Step Visual Stepper inside modal (visible when draft event exists) -->
-    <div id="ev-modal-subtabs" class="hidden px-5 sm:px-6 py-3 bg-neutral-50/90 dark:bg-void-black/70 border-b border-neutral-200 dark:border-white/10 shrink-0">
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <button type="button" data-subtab="info" class="ev-subtab-btn group flex items-center gap-2.5 p-2 sm:px-3.5 sm:py-2 rounded-2xl border border-electric-magenta bg-electric-magenta/10 dark:bg-electric-magenta/15 text-left transition-all">
-          <span id="ev-step-dot-1" class="w-6 h-6 rounded-full bg-electric-magenta text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0">1</span>
-          <span class="min-w-0">
-            <span data-i18n="organizerPage.step1Tag" class="block text-[11px] font-mono uppercase tracking-wider text-electric-magenta font-bold">Step 1</span>
-            <span data-i18n="organizerPage.step1Title" class="block text-xs font-bold text-neutral-950 dark:text-soft-white truncate">Detail &amp; Poster</span>
+    <!-- Always-Visible 3-Step Hairline Stepper -->
+    <div id="ev-modal-subtabs" class="ev-wiz-stepper px-5 sm:px-6 shrink-0">
+      <div class="grid grid-cols-3 gap-2 sm:gap-5">
+        <button type="button" data-subtab="info" class="ev-subtab-btn is-active">
+          <span id="ev-step-dot-1" class="ev-step-dot">1</span>
+          <span class="min-w-0 text-left">
+            <span data-i18n="organizerPage.step1Title" class="ev-step-label truncate">Detail &amp; Peta</span>
+            <span id="ev-step-sub-1" class="ev-step-sub truncate">Sedang diisi</span>
           </span>
         </button>
 
-        <button type="button" data-subtab="categories" class="ev-subtab-btn group flex items-center gap-2.5 p-2 sm:px-3.5 sm:py-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-left transition-all hover:border-electric-magenta/50">
-          <span id="ev-step-dot-2" class="w-6 h-6 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray text-[11px] font-mono font-bold flex items-center justify-center shrink-0">2</span>
-          <span class="min-w-0">
-            <span data-i18n="organizerPage.step2Tag" class="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray font-bold">Step 2</span>
-            <span data-i18n="organizerPage.step2Title" class="block text-xs font-bold text-neutral-700 dark:text-soft-white truncate">Kategori Tiket</span>
+        <button type="button" data-subtab="categories" class="ev-subtab-btn">
+          <span id="ev-step-dot-2" class="ev-step-dot">2</span>
+          <span class="min-w-0 text-left">
+            <span data-i18n="organizerPage.step2Title" class="ev-step-label truncate">Kategori Tiket</span>
+            <span id="ev-step-sub-2" class="ev-step-sub truncate">Setelah draft</span>
           </span>
         </button>
 
-        <button type="button" data-subtab="vouchers" class="ev-subtab-btn group flex items-center gap-2.5 p-2 sm:px-3.5 sm:py-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-white/[0.03] text-left transition-all hover:border-electric-magenta/50">
-          <span id="ev-step-dot-3" class="w-6 h-6 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray text-[11px] font-mono font-bold flex items-center justify-center shrink-0">3</span>
-          <span class="min-w-0">
-            <span data-i18n="organizerPage.step3Tag" class="block text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray font-bold">Step 3</span>
-            <span data-i18n="organizerPage.step3Title" class="block text-xs font-bold text-neutral-700 dark:text-soft-white truncate">Voucher &amp; Review</span>
+        <button type="button" data-subtab="vouchers" class="ev-subtab-btn">
+          <span id="ev-step-dot-3" class="ev-step-dot">3</span>
+          <span class="min-w-0 text-left">
+            <span data-i18n="organizerPage.step3Title" class="ev-step-label truncate">Voucher &amp; Review</span>
+            <span id="ev-step-sub-3" class="ev-step-sub truncate">Opsional &amp; ajukan</span>
           </span>
         </button>
       </div>
 
       <!-- Auto-Advance Toast Banner with instant 1-click Undo / Back -->
-      <div id="ev-wizard-toast" class="hidden mt-2.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="ev-wizard-toast" class="hidden my-2.5 px-3 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs" style="background: var(--ok-bg); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 28%, transparent);">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="ev-wizard-toast-msg" class="font-medium text-emerald-800 dark:text-emerald-200 truncate">Step tersimpan.</span>
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: var(--ok);"></span>
+          <span id="ev-wizard-toast-msg" class="font-medium truncate">Step tersimpan.</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="ev-wizard-toast-back" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white dark:bg-void-black border border-emerald-300 dark:border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors">
+          <button id="ev-wizard-toast-back" type="button" class="hidden studio-btn studio-btn-secondary studio-btn-sm">
             ← Kembali ke step sebelumnya
           </button>
-          <button id="ev-wizard-toast-close" type="button" aria-label="Tutup notifikasi" class="text-emerald-700/70 dark:text-emerald-300/70 hover:text-emerald-900 dark:hover:text-emerald-100 px-1 font-bold">✕</button>
+          <button id="ev-wizard-toast-close" type="button" aria-label="Tutup notifikasi" class="px-1 font-bold opacity-75 hover:opacity-100">✕</button>
         </div>
       </div>
     </div>
 
-    <div id="ev-modal-scroll-body" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1" data-lenis-prevent>
-      <!-- SUBTAB 1: BASIC INFO + POSTER -->
-      <div id="ev-subpanel-info" class="ev-subpanel space-y-6">
-        <!-- Pre-draft poster hint (explains why upload opens after draft save) -->
-        <div id="ev-poster-predraft-hint" class="studio-subcard text-xs" style="color: var(--subtle);" data-i18n="organizerPage.posterPreDraftHint">
-          Simpan informasi konser dulu untuk membuka unggahan poster resmi (JPG/PNG/WEBP, maks 2MB, rasio 16:10).
-        </div>
-
-        <!-- Poster Upload Dropzone (16:10 matching public catalog cards) -->
-        <div id="ev-poster-upload-box" class="hidden studio-dropzone flex flex-col sm:flex-row items-center gap-4">
-          <div class="ev-poster-frame w-44 shrink-0">
-            <img id="ev-poster-preview" src="" alt="Poster Preview" hidden />
-            <span id="ev-poster-empty-label" data-i18n="organizerPage.evNoPoster">Belum ada poster</span>
-          </div>
-          <div class="flex-1 space-y-2 min-w-0 w-full">
-            <span data-i18n="organizerPage.posterTitle" class="text-xs font-bold block" style="color: var(--ink);">Unggah Poster Resmi Konser (JPG/PNG/WEBP, Maks 2MB)</span>
-            <p data-i18n="organizerPage.posterDropHint" class="text-[11.5px]" style="color: var(--subtle);">Seret poster ke sini atau pilih file (maks 2MB, rasio 16:10).</p>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="ev-poster-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="text-xs text-neutral-600 dark:text-muted-gray file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-electric-magenta file:text-white file:text-xs file:font-bold" />
-              <button id="ev-poster-upload-btn" data-i18n="organizerPage.posterUploadBtn" type="button" class="studio-btn studio-btn-primary studio-btn-sm">
-                Upload Poster
-              </button>
-            </div>
-            <p id="ev-poster-msg" class="text-[11.5px] hidden"></p>
-          </div>
-        </div>
-
-        <form id="ev-info-form" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="ev-f-name" data-i18n="organizerPage.fNameLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Nama Event Konser *</label>
-              <input id="ev-f-name" type="text" minlength="3" maxlength="100" required placeholder="Afterglow Live Arena 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-            </div>
-            <div>
-              <label for="ev-f-artis" data-i18n="organizerPage.fArtistLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Headliner / Daftar Artis *</label>
-              <input id="ev-f-artis" type="text" required placeholder="Tulus, Hindia, .Feast" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="ev-f-genre" data-i18n="organizerPage.fGenreLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Genre Musik Konser</label>
-              <input id="ev-f-genre" type="text" maxlength="60" list="ev-genre-datalist" placeholder="Electronic / Pop / Rock / Jazz" data-i18n-placeholder="organizerPage.fGenrePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-              <datalist id="ev-genre-datalist">
-                <option value="Festival" />
-                <option value="Pop" />
-                <option value="Rock" />
-                <option value="Electronic" />
-                <option value="Jazz" />
-                <option value="Indie" />
-                <option value="R&B" />
-                <option value="Hip-Hop" />
-              </datalist>
-            </div>
-            <div>
-              <label for="ev-f-kota" data-i18n="organizerPage.fCityLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Kota Penyelenggaraan</label>
-              <input id="ev-f-kota" type="text" maxlength="80" list="ev-kota-datalist" placeholder="Jakarta / Bandung / Surabaya / Bali" data-i18n-placeholder="organizerPage.fCityPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-              <datalist id="ev-kota-datalist">
-                <option value="Jakarta" />
-                <option value="Bandung" />
-                <option value="Surabaya" />
-                <option value="Bali" />
-                <option value="Yogyakarta" />
-                <option value="Medan" />
-                <option value="Semarang" />
-                <option value="Makassar" />
-              </datalist>
-            </div>
-          </div>
-
-          <VenueMapPicker />
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div>
-              <label for="ev-f-start" data-i18n="organizerPage.fStartLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Mulai Konser *</label>
-              <input id="ev-f-start" type="datetime-local" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-            </div>
-            <div>
-              <label for="ev-f-end" data-i18n="organizerPage.fEndLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Selesai Konser *</label>
-              <input id="ev-f-end" type="datetime-local" required class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-            </div>
-            <div>
-              <label for="ev-f-cap" data-i18n="organizerPage.fCapLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Kapasitas Venue</label>
-              <input id="ev-f-cap" type="number" min="1" value="5000" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-            </div>
-            <div>
-              <label for="ev-f-pin" data-i18n="organizerPage.fPinLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">PIN Gate Scanner</label>
-              <input id="ev-f-pin" type="text" minlength="4" maxlength="20" placeholder="888999" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta" />
-            </div>
-          </div>
-
-          <div>
-            <label for="ev-f-venue-preset" data-i18n="organizerPage.fVenuePresetLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Preset Peta Panggung SVG</label>
-            <select id="ev-f-venue-preset" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-              <option value="festival_standing">Festival Standing (VIP Pit + Fest A/B + Tribune)</option>
-              <option value="amphitheater_seated">Amphitheater Seated (Orchestra + Lower/Upper Bowl)</option>
-              <option value="club_stage">Club Intimate Stage (Front Stage + Floor + Balcony)</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="ev-f-desc" data-i18n="organizerPage.fDescLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Deskripsi Konser *</label>
-            <textarea id="ev-f-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label data-i18n="organizerPage.fLineupLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Lineup Pengisi Acara (Opsional)</label>
-                <button id="ev-add-lineup-btn" data-i18n="organizerPage.fLineupAdd" type="button" class="text-[10px] font-mono font-bold text-electric-magenta hover:underline">+ Tambah Artis</button>
+    <div id="ev-modal-scroll-body" class="overflow-y-auto flex-1" data-lenis-prevent>
+      <!-- SUBTAB 1: 2-COLUMN CLEAN FORM + STICKY LIVE PREVIEW -->
+      <div id="ev-subpanel-info" class="ev-subpanel ev-wiz-split">
+        <form id="ev-info-form" class="ev-wiz-main p-5 sm:p-6 space-y-6">
+          <!-- Section 01: Identitas Konser -->
+          <section class="space-y-4">
+            <div class="ev-wiz-sec-head">
+              <div class="flex items-baseline gap-2">
+                <span class="ev-wiz-sec-num">01</span>
+                <h3>Identitas Konser</h3>
               </div>
-              <div id="ev-lineup-rows" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              <span class="text-[11px]" style="color: var(--subtle);">Wajib diisi (*)</span>
             </div>
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label data-i18n="organizerPage.fRundownLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Rundown Jadwal Panggung (Opsional)</label>
-                <button id="ev-add-rundown-btn" data-i18n="organizerPage.fRundownAdd" type="button" class="text-[10px] font-mono font-bold text-electric-magenta hover:underline">+ Tambah Sesi</button>
-              </div>
-              <div id="ev-rundown-rows" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="ev-f-facilities" data-i18n="organizerPage.fFacilitiesLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Fasilitas Venue (1 baris per fasilitas)</label>
-              <textarea id="ev-f-facilities" rows="3" placeholder="Musholla&#10;Tim Medis&#10;Parkir Luas" data-i18n-placeholder="organizerPage.fFacilitiesPlaceholder" class="w-full px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="studio-field">
+                <label for="ev-f-name" data-i18n="organizerPage.fNameLabel">Nama Event Konser *</label>
+                <input id="ev-f-name" type="text" minlength="3" maxlength="100" required placeholder="Afterglow Live Arena 2026" class="studio-input" />
+              </div>
+              <div class="studio-field">
+                <label for="ev-f-artis" data-i18n="organizerPage.fArtistLabel">Headliner / Daftar Artis *</label>
+                <input id="ev-f-artis" type="text" required placeholder="Tulus, Hindia, .Feast" class="studio-input" />
+              </div>
             </div>
-            <div>
-              <label for="ev-f-rules" data-i18n="organizerPage.fRulesLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">Syarat &amp; Ketentuan (1 baris per poin)</label>
-              <textarea id="ev-f-rules" rows="3" placeholder="Wajib bawa KTP asli&#10;Dilarang bawa kamera DSLR" data-i18n-placeholder="organizerPage.fRulesPlaceholder" class="w-full px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="studio-field space-y-2">
+                <label for="ev-f-genre" data-i18n="organizerPage.fGenreLabel" style="margin-bottom:0;">Genre Musik Konser</label>
+                <input id="ev-f-genre" type="text" maxlength="60" list="ev-genre-datalist" placeholder="Pilih atau ketik genre..." data-i18n-placeholder="organizerPage.fGenrePlaceholder" class="studio-input" />
+                <div class="ev-wiz-chips" id="ev-genre-chips">
+                  {['Pop', 'Rock', 'Electronic', 'Indie', 'Jazz', 'Festival'].map((g) => (
+                    <button type="button" class="ev-wiz-chip" data-pick-genre={g}>{g}</button>
+                  ))}
+                </div>
+                <datalist id="ev-genre-datalist">
+                  <option value="Festival" />
+                  <option value="Pop" />
+                  <option value="Rock" />
+                  <option value="Electronic" />
+                  <option value="Jazz" />
+                  <option value="Indie" />
+                  <option value="R&B" />
+                  <option value="Hip-Hop" />
+                </datalist>
+              </div>
+              <div class="studio-field space-y-2">
+                <label for="ev-f-kota" data-i18n="organizerPage.fCityLabel" style="margin-bottom:0;">Kota Penyelenggaraan</label>
+                <input id="ev-f-kota" type="text" maxlength="80" list="ev-kota-datalist" placeholder="Pilih atau ketik kota..." data-i18n-placeholder="organizerPage.fCityPlaceholder" class="studio-input" />
+                <div class="ev-wiz-chips" id="ev-kota-chips">
+                  {['Jakarta', 'Bandung', 'Surabaya', 'Bali', 'Yogyakarta'].map((k) => (
+                    <button type="button" class="ev-wiz-chip" data-pick-kota={k}>{k}</button>
+                  ))}
+                </div>
+                <datalist id="ev-kota-datalist">
+                  <option value="Jakarta" />
+                  <option value="Bandung" />
+                  <option value="Surabaya" />
+                  <option value="Bali" />
+                  <option value="Yogyakarta" />
+                  <option value="Medan" />
+                  <option value="Semarang" />
+                  <option value="Makassar" />
+                </datalist>
+              </div>
             </div>
-          </div>
+
+            <div class="studio-field">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="ev-f-desc" data-i18n="organizerPage.fDescLabel" style="margin-bottom:0;">Deskripsi Konser *</label>
+                <span id="ev-desc-counter" class="studio-mono text-[11px]" style="color: var(--subtle);">0 / 500</span>
+              </div>
+              <textarea id="ev-f-desc" rows="3" maxlength="2000" required placeholder="Ceritakan atmosfer panggung, highlight line-up, dan pengalaman yang bakal dirasakan penonton..." class="studio-input" style="min-height: 82px; resize: vertical;"></textarea>
+            </div>
+          </section>
+
+          <!-- Section 02: Lokasi & Peta Venue -->
+          <section class="space-y-3.5">
+            <div class="ev-wiz-sec-head">
+              <div class="flex items-baseline gap-2">
+                <span class="ev-wiz-sec-num">02</span>
+                <h3>Lokasi &amp; Peta Venue</h3>
+              </div>
+              <span id="ev-coord-badge" class="ev-wiz-coord-tag">LAT -6.2186 · LNG 106.8026</span>
+            </div>
+            <VenueMapPicker />
+          </section>
+
+          <!-- Section 03: Jadwal, Kapasitas & Akses -->
+          <section class="space-y-3.5">
+            <div class="ev-wiz-sec-head">
+              <div class="flex items-baseline gap-2">
+                <span class="ev-wiz-sec-num">03</span>
+                <h3>Jadwal, Kapasitas &amp; Akses</h3>
+              </div>
+              <span id="ev-duration-readout" class="studio-mono text-[11px] font-semibold" style="color: var(--ok);">Durasi 4 jam</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="studio-field">
+                <label for="ev-f-start" data-i18n="organizerPage.fStartLabel">Mulai Konser *</label>
+                <input id="ev-f-start" type="datetime-local" required class="studio-input" />
+              </div>
+              <div class="studio-field">
+                <label for="ev-f-end" data-i18n="organizerPage.fEndLabel">Selesai Konser *</label>
+                <input id="ev-f-end" type="datetime-local" required class="studio-input" />
+              </div>
+              <div class="studio-field">
+                <label for="ev-f-cap" data-i18n="organizerPage.fCapLabel">Kapasitas Venue *</label>
+                <input id="ev-f-cap" type="number" min="1" value="5000" required class="studio-input studio-mono" />
+              </div>
+              <div class="studio-field">
+                <label for="ev-f-pin" data-i18n="organizerPage.fPinLabel">PIN Gate Scanner</label>
+                <div class="flex gap-1.5">
+                  <input id="ev-f-pin" type="text" minlength="4" maxlength="20" placeholder="888999" class="studio-input studio-mono flex-1 min-w-0" />
+                  <button id="ev-pin-gen-btn" type="button" class="studio-btn studio-btn-secondary shrink-0" title="Buat PIN acak 6 digit">Acak</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Collapsible Optional Details -->
+          <details id="ev-optional-details" class="ev-wiz-accordion">
+            <summary class="ev-wiz-accordion__sum">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="font-semibold text-xs" style="color: var(--ink);">Detail Tambahan (Opsional)</span>
+                <span id="ev-optional-summary-note" class="studio-mono text-[11px]" style="color: var(--subtle);">Lineup · Rundown · Fasilitas · Syarat</span>
+              </div>
+              <svg viewBox="0 0 24 24" class="ev-wiz-chev w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="ev-wiz-accordion__body space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label data-i18n="organizerPage.fLineupLabel" class="text-xs font-semibold" style="color: var(--ink);">Lineup Pengisi Acara</label>
+                  <button id="ev-add-lineup-btn" data-i18n="organizerPage.fLineupAdd" type="button" class="studio-card-link text-[11px]">+ Tambah Artis</button>
+                </div>
+                <div id="ev-lineup-rows" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="space-y-2 pt-3" style="border-top: 1px solid var(--rule);">
+                <div class="flex items-center justify-between gap-2">
+                  <label data-i18n="organizerPage.fRundownLabel" class="text-xs font-semibold" style="color: var(--ink);">Rundown Jadwal Panggung</label>
+                  <button id="ev-add-rundown-btn" data-i18n="organizerPage.fRundownAdd" type="button" class="studio-card-link text-[11px]">+ Tambah Sesi</button>
+                </div>
+                <div id="ev-rundown-rows" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3" style="border-top: 1px solid var(--rule);">
+                <div class="studio-field">
+                  <label for="ev-f-facilities" data-i18n="organizerPage.fFacilitiesLabel">Fasilitas Venue (1 baris / poin)</label>
+                  <textarea id="ev-f-facilities" rows="3" placeholder="Musholla&#10;Tim Medis&#10;Parkir Luas" data-i18n-placeholder="organizerPage.fFacilitiesPlaceholder" class="studio-input" style="min-height: 76px; resize: vertical;"></textarea>
+                </div>
+                <div class="studio-field">
+                  <label for="ev-f-rules" data-i18n="organizerPage.fRulesLabel">Syarat &amp; Ketentuan (1 baris / poin)</label>
+                  <textarea id="ev-f-rules" rows="3" placeholder="Wajib bawa KTP asli&#10;Dilarang bawa kamera DSLR" data-i18n-placeholder="organizerPage.fRulesPlaceholder" class="studio-input" style="min-height: 76px; resize: vertical;"></textarea>
+                </div>
+              </div>
+            </div>
+          </details>
 
           <div id="ev-info-feedback" class="hidden p-3 rounded-xl border text-xs font-mono"></div>
         </form>
+
+        <!-- RIGHT STICKY ASIDE: Live Public Card Preview + Poster Upload + Draft Checklist -->
+        <aside class="ev-wiz-aside p-5 space-y-5">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="studio-eyebrow">Live Preview</span>
+              <span class="text-[11px]" style="color: var(--subtle);">Katalog Publik</span>
+            </div>
+
+            <div class="ev-wiz-preview-card">
+              <!-- Poster frame (becomes interactive dropzone once draft saved!) -->
+              <div id="ev-poster-upload-box" class="hidden ev-wiz-poster-slot ev-wiz-dropzone">
+                <img id="ev-poster-preview" src="" alt="Poster Preview" hidden />
+                <div id="ev-poster-empty-label" class="ev-wiz-poster-empty">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+                  <span data-i18n="organizerPage.evNoPoster">Seret / pilih poster</span>
+                </div>
+                <div class="ev-wiz-date-chip" aria-hidden="true">
+                  <span id="ev-pv-mon">DES</span>
+                  <strong id="ev-pv-day">28</strong>
+                </div>
+              </div>
+
+              <!-- Pre-draft placeholder inside the exact same card geometry -->
+              <div id="ev-poster-predraft-hint" class="ev-wiz-poster-slot">
+                <div class="ev-wiz-poster-empty">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <strong class="text-xs font-semibold" style="color: var(--ink);">Poster 16:10</strong>
+                  <span class="text-[11px] leading-snug" style="color: var(--subtle);">Aktif setelah simpan draft</span>
+                </div>
+                <div class="ev-wiz-date-chip" aria-hidden="true">
+                  <span id="ev-pv-mon-pre">DES</span>
+                  <strong id="ev-pv-day-pre">28</strong>
+                </div>
+              </div>
+
+              <div class="p-3.5 space-y-1.5">
+                <div class="flex items-center gap-1.5 studio-mono text-[10px] font-bold uppercase tracking-wider truncate">
+                  <span id="ev-pv-city" style="color: var(--accent);">KOTA</span>
+                  <span style="color: var(--rule-strong);">•</span>
+                  <span id="ev-pv-genre" style="color: var(--subtle);">KONSER</span>
+                </div>
+                <strong id="ev-pv-name" class="block text-[13.5px] font-bold leading-snug line-clamp-2" style="color: var(--ink);">Nama konser kamu</strong>
+                <p id="ev-pv-artist" class="text-[11.5px] truncate" style="color: var(--subtle);">Headliner / pengisi acara</p>
+                <div class="pt-2 mt-2 flex items-center justify-between gap-2 text-[11px]" style="border-top: 1px solid var(--rule);">
+                  <span id="ev-pv-time" class="truncate" style="color: var(--subtle);">Jadwal belum diatur</span>
+                  <span id="ev-pv-cap" class="studio-mono font-semibold shrink-0" style="color: var(--ink);">5.000 kursi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Poster Controls (shown when draft exists) -->
+            <div id="ev-poster-controls" class="hidden space-y-2">
+              <div class="flex items-center gap-2">
+                <label for="ev-poster-file-input" class="studio-btn studio-btn-secondary studio-btn-sm flex-1 cursor-pointer">Pilih File</label>
+                <input id="ev-poster-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                <button id="ev-poster-upload-btn" data-i18n="organizerPage.posterUploadBtn" type="button" class="studio-btn studio-btn-primary studio-btn-sm shrink-0">Upload Poster</button>
+              </div>
+              <p id="ev-poster-file-label" class="text-[11px] truncate" style="color: var(--subtle);">JPG, PNG, atau WEBP · maks 2MB</p>
+              <p id="ev-poster-msg" class="text-[11px] hidden"></p>
+            </div>
+          </div>
+
+          <!-- Live Draft Completion Checklist -->
+          <div class="pt-4 space-y-2.5" style="border-top: 1px solid var(--rule);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color: var(--ink);">Kelengkapan Draft</span>
+              <span id="ev-draft-pct" class="studio-mono font-bold" style="color: var(--accent);">0%</span>
+            </div>
+            <div class="studio-progress" style="height: 5px;">
+              <i id="ev-draft-bar" style="width: 0%;"></i>
+            </div>
+            <ul id="ev-draft-checks" class="space-y-1.5 text-[11.5px] pt-0.5"></ul>
+          </div>
+        </aside>
       </div>
 
       <!-- SUBTAB 2: CATEGORIES -->
-      <div id="ev-subpanel-categories" class="ev-subpanel hidden space-y-5">
+      <div id="ev-subpanel-categories" class="ev-subpanel hidden p-5 sm:p-6 space-y-5">
         <!-- Venue Capacity Allocation Strip -->
-        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-2.5">
+        <div class="studio-subcard space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
               <span data-i18n="organizerPage.capBadge" class="studio-eyebrow">Kuota Panggung</span>
               <span style="color: var(--rule-strong);">•</span>
-              <span data-i18n="organizerPage.capTitle" class="font-medium text-xs" style="color: var(--ink);">Alokasi Kategori vs Kapasitas Venue</span>
+              <span data-i18n="organizerPage.capTitle" class="font-semibold text-xs" style="color: var(--ink);">Alokasi Kategori vs Kapasitas Venue</span>
             </div>
-            <div class="flex items-center gap-3 font-mono text-[11px]">
-              <span id="ev-cat-count-badge" class="text-neutral-500 dark:text-muted-gray">0 tier aktif</span>
-              <span class="font-bold text-neutral-950 dark:text-soft-white"><span id="ev-cap-used">0</span> / <span id="ev-cap-total">0</span> <span data-i18n="organizerPage.capSeatsUnit">kursi</span></span>
+            <div class="flex items-center gap-3 studio-mono text-[11px]">
+              <span id="ev-cat-count-badge" style="color: var(--subtle);">0 tier aktif</span>
+              <span class="font-bold" style="color: var(--ink);"><span id="ev-cap-used">0</span> / <span id="ev-cap-total">0</span> <span data-i18n="organizerPage.capSeatsUnit">kursi</span></span>
             </div>
           </div>
           <div class="studio-stacked-bar">
@@ -216,60 +323,60 @@ import VenueMapPicker from './VenueMapPicker.astro';
             <span style="display:inline-flex;align-items:center;gap:5px;"><i class="w-2.5 h-2.5 rounded-sm inline-block studio-bar-sold"></i>Publik: <strong id="ev-cap-pub-num" style="color:var(--ink);">0</strong></span>
             <span style="display:inline-flex;align-items:center;gap:5px;"><i class="w-2.5 h-2.5 rounded-sm inline-block studio-bar-comp"></i>Komplimen: <strong id="ev-cap-comp-num" style="color:var(--ink);">0</strong></span>
           </div>
-          <p data-i18n="organizerPage.capTip" class="text-[11px] text-neutral-500 dark:text-muted-gray">
+          <p data-i18n="organizerPage.capTip" class="text-[11px]" style="color: var(--subtle);">
             Tip war tiket: pisahkan kuota penjualan publik &amp; kuota undangan (komplimen) agar stok gate tetap aman.
           </p>
         </div>
 
-        <div id="ev-categories-list" class="space-y-3"></div>
+        <div id="ev-categories-list" class="space-y-2.5"></div>
 
         <!-- Inline Edit Category Form -->
-        <form id="ev-edit-cat-form" class="hidden p-4 rounded-2xl bg-electric-magenta/5 dark:bg-electric-magenta/10 border border-electric-magenta/35 space-y-3.5">
+        <form id="ev-edit-cat-form" class="hidden p-4 rounded-xl space-y-3.5" style="background: var(--wash); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-neutral-950 dark:text-soft-white"><span data-i18n="organizerPage.catEditHeading">EDIT KATEGORI #</span><span id="edit-cat-id-label"></span></h4>
-            <button id="edit-cat-cancel-btn" data-i18n="organizerPage.catCancelEditBtn" type="button" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal Edit</button>
+            <h4 class="text-sm font-bold" style="color: var(--ink);"><span data-i18n="organizerPage.catEditHeading">Edit Kategori #</span><span id="edit-cat-id-label"></span></h4>
+            <button id="edit-cat-cancel-btn" data-i18n="organizerPage.catCancelEditBtn" type="button" class="studio-btn studio-btn-ghost studio-btn-sm">Batal Edit</button>
           </div>
-          <p id="edit-cat-price-lock-note" data-i18n="organizerPage.catPriceLockNote" class="hidden text-xs font-medium text-amber-700 dark:text-amber-300">
+          <p id="edit-cat-price-lock-note" data-i18n="organizerPage.catPriceLockNote" class="hidden text-xs font-medium" style="color: var(--warn);">
             Harga tiket dikunci setelah konser diajukan agar adil bagi pembeli. Nama &amp; kuota masih bisa disesuaikan.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-              <label for="edit-cat-f-name" data-i18n="organizerPage.catNameLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Nama Tier *</label>
-              <input id="edit-cat-f-name" type="text" minlength="2" maxlength="50" required placeholder="cth. VIP Standing" data-i18n-placeholder="organizerPage.catNamePlaceholder" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="edit-cat-f-name" data-i18n="organizerPage.catNameLabel">Nama Tier *</label>
+              <input id="edit-cat-f-name" type="text" minlength="2" maxlength="50" required placeholder="cth. VIP Standing" data-i18n-placeholder="organizerPage.catNamePlaceholder" class="studio-input" />
             </div>
-            <div>
+            <div class="studio-field">
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="edit-cat-f-price" data-i18n="organizerPage.catPriceLabel" class="text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white">Harga (Rp) *</label>
-                <span id="edit-cat-price-preview" class="text-[10px] font-mono text-electric-magenta font-bold">Rp 0</span>
+                <label for="edit-cat-f-price" data-i18n="organizerPage.catPriceLabel" style="margin-bottom:0;">Harga (Rp) *</label>
+                <span id="edit-cat-price-preview" class="studio-mono text-[10px] font-bold" style="color: var(--accent);">Rp 0</span>
               </div>
-              <input id="edit-cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white disabled:opacity-50" />
+              <input id="edit-cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="studio-input studio-mono disabled:opacity-50" />
             </div>
-            <div>
-              <label for="edit-cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
-              <input id="edit-cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
-              <span data-i18n="organizerPage.catQuotaHelper" class="text-[11px] block mt-0.5" style="color:var(--subtle);">Sudah termasuk kuota komplimen/undangan.</span>
+            <div class="studio-field">
+              <label for="edit-cat-f-quota" data-i18n="organizerPage.catQuotaLabel">Kuota Total *</label>
+              <input id="edit-cat-f-quota" type="number" min="1" required placeholder="100" class="studio-input studio-mono" />
+              <span data-i18n="organizerPage.catQuotaHelper" class="studio-field-hint">Sudah termasuk kuota komplimen/undangan.</span>
             </div>
-            <div>
-              <label for="edit-cat-f-compliment" data-i18n="organizerPage.catComplimentLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Komplimen</label>
-              <input id="edit-cat-f-compliment" type="number" min="0" value="0" placeholder="0" title="Kuota Undangan / Media (Non-Publik)" data-i18n-title="organizerPage.catComplimentTitle" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="edit-cat-f-compliment" data-i18n="organizerPage.catComplimentLabel">Komplimen</label>
+              <input id="edit-cat-f-compliment" type="number" min="0" value="0" placeholder="0" title="Kuota Undangan / Media (Non-Publik)" data-i18n-title="organizerPage.catComplimentTitle" class="studio-input studio-mono" />
             </div>
-            <div>
-              <label for="edit-cat-f-max" data-i18n="organizerPage.catMaxLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks / Akun</label>
-              <input id="edit-cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="edit-cat-f-max" data-i18n="organizerPage.catMaxLabel">Maks / Akun</label>
+              <input id="edit-cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="studio-input studio-mono" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="edit-cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Buka Penjualan (Opsional)</label>
-              <input id="edit-cat-f-sale-start" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="edit-cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel">Buka Penjualan (Opsional)</label>
+              <input id="edit-cat-f-sale-start" type="datetime-local" class="studio-input" />
             </div>
-            <div>
-              <label for="edit-cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Tutup Penjualan (Opsional)</label>
-              <input id="edit-cat-f-sale-end" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="edit-cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel">Tutup Penjualan (Opsional)</label>
+              <input id="edit-cat-f-sale-end" type="datetime-local" class="studio-input" />
             </div>
-            <div>
-              <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
-              <select id="edit-cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
+            <div class="studio-field">
+              <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
+              <select id="edit-cat-f-zone" class="studio-select">
                 <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
                 <option value="VIP_PIT">VIP Pit / Front Stage</option>
                 <option value="FEST_A">Festival A / Lower Bowl</option>
@@ -279,56 +386,54 @@ import VenueMapPicker from './VenueMapPicker.astro';
               </select>
             </div>
           </div>
-          <button type="submit" data-i18n="organizerPage.catSaveEditBtn" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+          <button type="submit" data-i18n="organizerPage.catSaveEditBtn" class="studio-btn studio-btn-primary">
             Simpan Perubahan Kategori
           </button>
         </form>
 
-        <form id="ev-add-cat-form" class="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 data-i18n="organizerPage.catAddHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white">TAMBAH KATEGORI TIKET BARU</h4>
-              <p class="text-[11px] text-neutral-500 dark:text-muted-gray"><span data-i18n="organizerPage.catAddHintPrefix">Isi nominal harga tanpa titik/koma (contoh:</span> <code class="font-mono text-neutral-800 dark:text-soft-white">300000</code> <span data-i18n="organizerPage.catAddHintSuffix">untuk Rp 300.000).</span></p>
-            </div>
+        <form id="ev-add-cat-form" class="studio-subcard space-y-4">
+          <div>
+            <h4 data-i18n="organizerPage.catAddHeading" class="text-sm font-bold" style="color: var(--ink);">Tambah Kategori Tiket Baru</h4>
+            <p class="text-[11px] mt-0.5" style="color: var(--subtle);"><span data-i18n="organizerPage.catAddHintPrefix">Isi nominal harga tanpa titik/koma (contoh:</span> <code class="studio-mono" style="color: var(--ink);">300000</code> <span data-i18n="organizerPage.catAddHintSuffix">untuk Rp 300.000).</span></p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-              <label for="cat-f-name" data-i18n="organizerPage.catNameLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Nama Tier *</label>
-              <input id="cat-f-name" type="text" minlength="2" maxlength="50" required placeholder="cth. VIP Standing" data-i18n-placeholder="organizerPage.catNamePlaceholder" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="cat-f-name" data-i18n="organizerPage.catNameLabel">Nama Tier *</label>
+              <input id="cat-f-name" type="text" minlength="2" maxlength="50" required placeholder="cth. VIP Standing" data-i18n-placeholder="organizerPage.catNamePlaceholder" class="studio-input" />
             </div>
-            <div>
+            <div class="studio-field">
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="cat-f-price" data-i18n="organizerPage.catPriceLabel" class="text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white">Harga (Rp) *</label>
-                <span id="cat-price-preview" class="text-[10px] font-mono text-electric-magenta font-bold">Rp 0</span>
+                <label for="cat-f-price" data-i18n="organizerPage.catPriceLabel" style="margin-bottom:0;">Harga (Rp) *</label>
+                <span id="cat-price-preview" class="studio-mono text-[10px] font-bold" style="color: var(--accent);">Rp 0</span>
               </div>
-              <input id="cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              <input id="cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="studio-input studio-mono" />
             </div>
-            <div>
-              <label for="cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
-              <input id="cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
-              <span data-i18n="organizerPage.catQuotaHelper" class="text-[11px] block mt-0.5" style="color:var(--subtle);">Sudah termasuk kuota komplimen/undangan.</span>
+            <div class="studio-field">
+              <label for="cat-f-quota" data-i18n="organizerPage.catQuotaLabel">Kuota Total *</label>
+              <input id="cat-f-quota" type="number" min="1" required placeholder="100" class="studio-input studio-mono" />
+              <span data-i18n="organizerPage.catQuotaHelper" class="studio-field-hint">Sudah termasuk kuota komplimen/undangan.</span>
             </div>
-            <div>
-              <label for="cat-f-compliment" data-i18n="organizerPage.catComplimentLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Komplimen</label>
-              <input id="cat-f-compliment" type="number" min="0" value="0" placeholder="0" title="Kuota Undangan / Media (Non-Publik)" data-i18n-title="organizerPage.catComplimentTitle" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="cat-f-compliment" data-i18n="organizerPage.catComplimentLabel">Komplimen</label>
+              <input id="cat-f-compliment" type="number" min="0" value="0" placeholder="0" title="Kuota Undangan / Media (Non-Publik)" data-i18n-title="organizerPage.catComplimentTitle" class="studio-input studio-mono" />
             </div>
-            <div>
-              <label for="cat-f-max" data-i18n="organizerPage.catMaxLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks / Akun</label>
-              <input id="cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="cat-f-max" data-i18n="organizerPage.catMaxLabel">Maks / Akun</label>
+              <input id="cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="studio-input studio-mono" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Buka Penjualan (Opsional)</label>
-              <input id="cat-f-sale-start" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel">Buka Penjualan (Opsional)</label>
+              <input id="cat-f-sale-start" type="datetime-local" class="studio-input" />
             </div>
-            <div>
-              <label for="cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Tutup Penjualan (Opsional)</label>
-              <input id="cat-f-sale-end" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel">Tutup Penjualan (Opsional)</label>
+              <input id="cat-f-sale-end" type="datetime-local" class="studio-input" />
             </div>
-            <div>
-              <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Zona Panggung SVG</label>
-              <select id="cat-f-zone" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
+            <div class="studio-field">
+              <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
+              <select id="cat-f-zone" class="studio-select">
                 <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
                 <option value="VIP_PIT">VIP Pit / Front Stage</option>
                 <option value="FEST_A">Festival A / Lower Bowl</option>
@@ -338,8 +443,7 @@ import VenueMapPicker from './VenueMapPicker.astro';
               </select>
             </div>
           </div>
-          <!-- Inline Mini SVG Zone Preview (synced with zone_code dropdown & preset) -->
-          <div class="studio-subcard" id="cat-zone-preview-wrap">
+          <div class="p-3 rounded-xl" id="cat-zone-preview-wrap" style="background: var(--surface); border: 1px solid var(--rule);">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="studio-eyebrow" data-i18n="organizerPage.catZonePreviewLabel">Preview Zona Panggung</span>
               <span id="cat-zone-preview-code" class="studio-mono text-[11px]" style="color:var(--subtle);">-</span>
@@ -348,10 +452,10 @@ import VenueMapPicker from './VenueMapPicker.astro';
           </div>
           <div id="cat-feedback" class="hidden p-2.5 rounded-xl border text-xs"></div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <button id="cat-add-stay-btn" data-i18n="organizerPage.catAddStayBtn" type="submit" data-cat-mode="stay" class="px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/20 text-neutral-900 dark:text-soft-white hover:border-electric-magenta text-xs font-bold uppercase tracking-wider transition-all">
+            <button id="cat-add-stay-btn" data-i18n="organizerPage.catAddStayBtn" type="submit" data-cat-mode="stay" class="studio-btn studio-btn-secondary">
               + Tambah &amp; Buat Tier Lain
             </button>
-            <button id="cat-add-next-btn" data-i18n="organizerPage.catAddNextBtn" type="submit" data-cat-mode="next" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+            <button id="cat-add-next-btn" data-i18n="organizerPage.catAddNextBtn" type="submit" data-cat-mode="next" class="studio-btn studio-btn-primary">
               + Simpan &amp; Lanjut ke Voucher →
             </button>
           </div>
@@ -359,69 +463,65 @@ import VenueMapPicker from './VenueMapPicker.astro';
       </div>
 
       <!-- SUBTAB 3: VOUCHERS & READINESS -->
-      <div id="ev-subpanel-vouchers" class="ev-subpanel hidden space-y-5">
-        <!-- Publish Readiness Checklist -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-3">
+      <div id="ev-subpanel-vouchers" class="ev-subpanel hidden p-5 sm:p-6 space-y-5">
+        <div class="studio-subcard space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span data-i18n="organizerPage.readyTag" class="studio-eyebrow">Publish Checklist</span>
-              <h4 data-i18n="organizerPage.readyTitle" class="text-base font-extrabold mt-0.5" style="color:var(--ink);">KESIAPAN KONSER MENUJU STAGE</h4>
+              <h4 data-i18n="organizerPage.readyTitle" class="text-sm font-bold mt-0.5" style="color:var(--ink);">Kesiapan Konser Menuju Stage</h4>
             </div>
-            <span id="ev-ready-summary-badge" class="studio-status-tag">
-              Cek kelengkapan
-            </span>
+            <span id="ev-ready-summary-badge" class="studio-status-tag">Cek kelengkapan</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-            <button type="button" data-jump-subtab="info" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/50 text-left transition-colors">
-              <span id="ev-ready-info-icon" class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <button type="button" data-jump-subtab="info" class="flex items-center gap-2.5 p-2.5 rounded-lg text-left transition-colors" style="background: var(--surface); border: 1px solid var(--rule);">
+              <span id="ev-ready-info-icon" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0">✓</span>
               <span class="min-w-0">
-                <span data-i18n="organizerPage.readyDetailTitle" class="block font-bold text-neutral-950 dark:text-soft-white truncate">Detail &amp; Peta</span>
-                <span id="ev-ready-info-note" class="block text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">Tersimpan</span>
+                <span data-i18n="organizerPage.readyDetailTitle" class="block font-semibold truncate" style="color: var(--ink);">Detail &amp; Peta</span>
+                <span id="ev-ready-info-note" class="block text-[10.5px] truncate" style="color: var(--subtle);">Tersimpan</span>
               </span>
             </button>
 
-            <button type="button" data-jump-subtab="info" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/50 text-left transition-colors">
-              <span id="ev-ready-poster-icon" class="w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-muted-gray font-mono text-[11px] font-bold flex items-center justify-center shrink-0">○</span>
+            <button type="button" data-jump-subtab="info" class="flex items-center gap-2.5 p-2.5 rounded-lg text-left transition-colors" style="background: var(--surface); border: 1px solid var(--rule);">
+              <span id="ev-ready-poster-icon" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0">○</span>
               <span class="min-w-0">
-                <span data-i18n="organizerPage.readyPosterTitle" class="block font-bold text-neutral-950 dark:text-soft-white truncate">Poster Resmi</span>
-                <span id="ev-ready-poster-note" class="block text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">Belum diunggah</span>
+                <span data-i18n="organizerPage.readyPosterTitle" class="block font-semibold truncate" style="color: var(--ink);">Poster Resmi</span>
+                <span id="ev-ready-poster-note" class="block text-[10.5px] truncate" style="color: var(--subtle);">Belum diunggah</span>
               </span>
             </button>
 
-            <button type="button" data-jump-subtab="categories" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/50 text-left transition-colors">
-              <span id="ev-ready-cats-icon" class="w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-muted-gray font-mono text-[11px] font-bold flex items-center justify-center shrink-0">○</span>
+            <button type="button" data-jump-subtab="categories" class="flex items-center gap-2.5 p-2.5 rounded-lg text-left transition-colors" style="background: var(--surface); border: 1px solid var(--rule);">
+              <span id="ev-ready-cats-icon" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0">○</span>
               <span class="min-w-0">
-                <span data-i18n="organizerPage.readyCatsTitle" class="block font-bold text-neutral-950 dark:text-soft-white truncate">Kategori Tiket</span>
-                <span id="ev-ready-cats-note" class="block text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">Min. 1 tier</span>
+                <span data-i18n="organizerPage.readyCatsTitle" class="block font-semibold truncate" style="color: var(--ink);">Kategori Tiket</span>
+                <span id="ev-ready-cats-note" class="block text-[10.5px] truncate" style="color: var(--subtle);">Min. 1 tier</span>
               </span>
             </button>
 
-            <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 text-left">
-              <span id="ev-ready-vch-icon" class="w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-muted-gray font-mono text-[11px] font-bold flex items-center justify-center shrink-0">○</span>
+            <div class="flex items-center gap-2.5 p-2.5 rounded-lg text-left" style="background: var(--surface); border: 1px solid var(--rule);">
+              <span id="ev-ready-vch-icon" class="w-5 h-5 rounded-full flex items-center justify-center shrink-0">○</span>
               <span class="min-w-0">
-                <span data-i18n="organizerPage.readyVchTitle" class="block font-bold text-neutral-950 dark:text-soft-white truncate">Voucher Promo</span>
-                <span id="ev-ready-vch-note" class="block text-[10px] font-mono text-neutral-500 dark:text-muted-gray truncate">Opsional</span>
+                <span data-i18n="organizerPage.readyVchTitle" class="block font-semibold truncate" style="color: var(--ink);">Voucher Promo</span>
+                <span id="ev-ready-vch-note" class="block text-[10.5px] truncate" style="color: var(--subtle);">Opsional</span>
               </span>
             </div>
           </div>
         </div>
 
-        <!-- Live Public Catalog Card Preview before submitting for review -->
         <div class="studio-subcard flex flex-col sm:flex-row sm:items-center gap-4">
           <div id="ev-live-public-preview" class="studio-public-preview w-full sm:w-64 shrink-0"></div>
-          <div class="space-y-1.5 text-xs">
+          <div class="space-y-1 text-xs">
             <span class="studio-eyebrow" data-i18n="organizerPage.livePreviewTitle">Preview Kartu Katalog Publik</span>
             <p style="color:var(--subtle);">Begini tampilan konsermu saat dilihat pembeli di halaman katalog publik.</p>
           </div>
         </div>
 
-        <div id="ev-vouchers-list" class="space-y-3"></div>
+        <div id="ev-vouchers-list" class="space-y-2.5"></div>
 
         <!-- Inline Edit Voucher Form -->
-        <form id="ev-edit-voucher-form" class="hidden p-4 rounded-2xl bg-electric-magenta/5 dark:bg-electric-magenta/10 border border-electric-magenta/35 space-y-3">
+        <form id="ev-edit-voucher-form" class="hidden p-4 rounded-xl space-y-3" style="background: var(--wash); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="font-display text-xl text-neutral-950 dark:text-soft-white"><span data-i18n="organizerPage.vchEditHeading">EDIT VOUCHER </span><span id="edit-vch-code-label" class="text-electric-magenta"></span></h4>
-            <button id="edit-vch-cancel-btn" data-i18n="organizerPage.catCancelEditBtn" type="button" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal Edit</button>
+            <h4 class="text-sm font-bold" style="color: var(--ink);"><span data-i18n="organizerPage.vchEditHeading">Edit Voucher </span><span id="edit-vch-code-label" style="color: var(--accent);"></span></h4>
+            <button id="edit-vch-cancel-btn" data-i18n="organizerPage.catCancelEditBtn" type="button" class="studio-btn studio-btn-ghost studio-btn-sm">Batal Edit</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="studio-field">
@@ -441,94 +541,93 @@ import VenueMapPicker from './VenueMapPicker.astro';
               <input id="edit-vch-f-end" type="datetime-local" required class="studio-input" />
             </div>
           </div>
-          <button type="submit" data-i18n="organizerPage.vchSaveEditBtn" class="px-5 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">
+          <button type="submit" data-i18n="organizerPage.vchSaveEditBtn" class="studio-btn studio-btn-primary">
             Simpan Perubahan Voucher
           </button>
         </form>
 
-        <form id="ev-add-voucher-form" class="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 data-i18n="organizerPage.vchAddHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white">BUAT VOUCHER DISKON BARU (OPSIONAL)</h4>
-              <p data-i18n="organizerPage.vchAddDesc" class="text-[11px] text-neutral-500 dark:text-muted-gray">Bagikan kode promo presale atau komunitas untuk mendorong war tiket tahap awal.</p>
-            </div>
+        <form id="ev-add-voucher-form" class="studio-subcard space-y-4">
+          <div>
+            <h4 data-i18n="organizerPage.vchAddHeading" class="text-sm font-bold" style="color: var(--ink);">Buat Voucher Diskon Baru (Opsional)</h4>
+            <p data-i18n="organizerPage.vchAddDesc" class="text-[11px] mt-0.5" style="color: var(--subtle);">Bagikan kode promo presale atau komunitas untuk mendorong war tiket tahap awal.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label for="vch-f-code" data-i18n="organizerPage.vchCodeLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kode Voucher *</label>
-              <input id="vch-f-code" type="text" minlength="3" maxlength="50" required placeholder="cth. WAR20" data-i18n-placeholder="organizerPage.vchCodePh" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono uppercase text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="vch-f-code" data-i18n="organizerPage.vchCodeLabel">Kode Voucher *</label>
+              <input id="vch-f-code" type="text" minlength="3" maxlength="50" required placeholder="cth. WAR20" data-i18n-placeholder="organizerPage.vchCodePh" class="studio-input studio-mono uppercase" />
             </div>
-            <div>
-              <label for="vch-f-type" data-i18n="organizerPage.vchTypeLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Tipe Diskon *</label>
-              <select id="vch-f-type" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white">
+            <div class="studio-field">
+              <label for="vch-f-type" data-i18n="organizerPage.vchTypeLabel">Tipe Diskon *</label>
+              <select id="vch-f-type" class="studio-select">
                 <option value="persen" data-i18n="organizerPage.vchTypePercent">Persen (%)</option>
                 <option value="nominal" data-i18n="organizerPage.vchTypeFixed">Nominal Tetap (Rp)</option>
               </select>
             </div>
-            <div>
+            <div class="studio-field">
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label for="vch-f-val" data-i18n="organizerPage.vchValueLabel" class="text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white">Nilai Potongan *</label>
-                <span id="vch-val-preview" class="text-[10px] font-mono text-electric-magenta font-bold">20% / Rp</span>
+                <label for="vch-f-val" data-i18n="organizerPage.vchValueLabel" style="margin-bottom:0;">Nilai Potongan *</label>
+                <span id="vch-val-preview" class="studio-mono text-[10px] font-bold" style="color: var(--accent);">20% / Rp</span>
               </div>
-              <input id="vch-f-val" type="number" min="1" required placeholder="20 atau 50000" data-i18n-placeholder="organizerPage.vchValuePh" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              <input id="vch-f-val" type="number" min="1" required placeholder="20 atau 50000" data-i18n-placeholder="organizerPage.vchValuePh" class="studio-input studio-mono" />
             </div>
-            <div id="vch-max-disc-wrap">
-              <label for="vch-f-max-disc" data-i18n="organizerPage.vchMaxDiscLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks. Diskon (Rp)</label>
-              <input id="vch-f-max-disc" type="number" min="0" placeholder="Opsional (cth. 100000)" data-i18n-placeholder="organizerPage.vchMaxDiscPh" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div id="vch-max-disc-wrap" class="studio-field">
+              <label for="vch-f-max-disc" data-i18n="organizerPage.vchMaxDiscLabel">Maks. Diskon (Rp)</label>
+              <input id="vch-f-max-disc" type="number" min="0" placeholder="Opsional (cth. 100000)" data-i18n-placeholder="organizerPage.vchMaxDiscPh" class="studio-input studio-mono" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label for="vch-f-quota" data-i18n="organizerPage.vchQuotaReqLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Klaim *</label>
-              <input id="vch-f-quota" type="number" min="1" value="50" required placeholder="50" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="vch-f-quota" data-i18n="organizerPage.vchQuotaReqLabel">Kuota Klaim *</label>
+              <input id="vch-f-quota" type="number" min="1" value="50" required placeholder="50" class="studio-input studio-mono" />
             </div>
-            <div>
-              <label for="vch-f-min" data-i18n="organizerPage.vchMinReqLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Min. Transaksi (Rp)</label>
-              <input id="vch-f-min" type="number" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="vch-f-min" data-i18n="organizerPage.vchMinReqLabel">Min. Transaksi (Rp)</label>
+              <input id="vch-f-min" type="number" min="0" value="0" placeholder="0" class="studio-input studio-mono" />
             </div>
-            <div>
-              <label for="vch-f-start" data-i18n="organizerPage.vchStartLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Mulai Berlaku *</label>
-              <input id="vch-f-start" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="vch-f-start" data-i18n="organizerPage.vchStartLabel">Mulai Berlaku *</label>
+              <input id="vch-f-start" type="datetime-local" required class="studio-input" />
             </div>
-            <div>
-              <label for="vch-f-end" data-i18n="organizerPage.vchEndLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Berakhir Pada *</label>
-              <input id="vch-f-end" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs text-neutral-950 dark:text-soft-white" />
+            <div class="studio-field">
+              <label for="vch-f-end" data-i18n="organizerPage.vchEndLabel">Berakhir Pada *</label>
+              <input id="vch-f-end" type="datetime-local" required class="studio-input" />
             </div>
           </div>
           <div id="vch-feedback" class="hidden p-2.5 rounded-xl border text-xs font-mono"></div>
-          <button type="submit" data-i18n="organizerPage.vchSaveAddBtn" class="px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+          <button type="submit" data-i18n="organizerPage.vchSaveAddBtn" class="studio-btn studio-btn-primary">
             + Simpan Voucher Promo
           </button>
         </form>
       </div>
     </div>
 
-    <!-- Unified Persistent 3-Step Wizard Footer -->
-    <div id="ev-modal-footer" class="px-5 sm:px-6 py-4 border-t border-neutral-200 dark:border-white/10 bg-neutral-50/95 dark:bg-void-black/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="cancel-ev-modal-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-white/15 text-xs font-bold uppercase text-neutral-700 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:border-neutral-300 dark:hover:border-white/25 transition-colors">
+    <!-- Unified Persistent Sticky Footer -->
+    <div id="ev-modal-footer" class="ev-wiz-footer px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="cancel-ev-modal-btn" type="button" class="studio-btn studio-btn-secondary">
           Tutup
         </button>
-        <span id="ev-footer-coord-wrap" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-500 dark:text-muted-gray">
-          <span data-i18n="organizerPage.footerCoordLabel">Koordinat:</span> <code id="ev-footer-coord-readout" class="text-neutral-900 dark:text-soft-white font-bold">-6.2186,106.8026</code>
+        <span id="ev-footer-coord-wrap" class="hidden sm:inline-flex items-center gap-1.5 text-[11px]" style="color: var(--subtle);">
+          <span id="ev-footer-live-status">Lengkapi info wajib untuk menyimpan draft.</span>
+          <code id="ev-footer-coord-readout" class="sr-only">-6.2186,106.8026</code>
         </span>
-        <span id="ev-footer-step-hint" class="hidden text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
+        <span id="ev-footer-step-hint" class="hidden text-[11px]" style="color: var(--subtle);"></span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button id="ev-info-save-stay-btn" data-i18n="organizerPage.footerSaveStay" type="submit" form="ev-info-form" data-ev-save-mode="stay" class="hidden px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-white/15 text-xs font-bold uppercase text-neutral-800 dark:text-soft-white hover:border-electric-magenta transition-colors">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="ev-info-save-stay-btn" data-i18n="organizerPage.footerSaveStay" type="submit" form="ev-info-form" data-ev-save-mode="stay" class="hidden studio-btn studio-btn-secondary">
           Simpan Saja
         </button>
-        <button id="ev-info-save-btn" type="submit" form="ev-info-form" data-ev-save-mode="next" class="px-6 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-          Simpan Konser
+        <button id="ev-info-save-btn" type="submit" form="ev-info-form" data-ev-save-mode="next" class="studio-btn studio-btn-primary">
+          Buat Draft &amp; Lanjut →
         </button>
-        <button id="ev-goto-step3-btn" data-i18n="organizerPage.footerGotoStep3" type="button" class="hidden px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <button id="ev-goto-step3-btn" data-i18n="organizerPage.footerGotoStep3" type="button" class="hidden studio-btn studio-btn-primary">
           Lanjut ke Voucher &amp; Review →
         </button>
-        <button id="ev-finish-btn" data-i18n="organizerPage.footerSaveDraft" type="button" class="hidden px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-white/15 text-xs font-bold uppercase text-neutral-800 dark:text-soft-white hover:border-electric-magenta transition-colors">
+        <button id="ev-finish-btn" data-i18n="organizerPage.footerSaveDraft" type="button" class="hidden studio-btn studio-btn-secondary">
           Simpan Draft
         </button>
-        <button id="ev-submit-review-btn" data-i18n="organizerPage.footerSubmitReview" type="button" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm">
+        <button id="ev-submit-review-btn" data-i18n="organizerPage.footerSubmitReview" type="button" class="hidden studio-btn" style="background: var(--ok); color: #fff;">
           Ajukan Review ke Admin ✓
         </button>
       </div>

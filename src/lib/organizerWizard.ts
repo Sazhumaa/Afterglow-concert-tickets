@@ -152,8 +152,8 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       .filter((x) => x.title.length > 0);
   }
 
-  evAddLineupBtn?.addEventListener('click', () => appendLineupRow());
-  evAddRundownBtn?.addEventListener('click', () => appendRundownRow());
+  evAddLineupBtn?.addEventListener('click', () => { appendLineupRow(); syncOptionalSummary(); });
+  evAddRundownBtn?.addEventListener('click', () => { appendRundownRow(); syncOptionalSummary(); });
 
   let modalVouchersCache: any[] = [];
 
@@ -180,8 +180,201 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
   }
 
   let isWizardDirty = false;
-  evInfoForm?.addEventListener('input', () => { isWizardDirty = true; });
-  evInfoForm?.addEventListener('change', () => { isWizardDirty = true; });
+  const posterControls = document.getElementById('ev-poster-controls');
+  const posterFileLabel = document.getElementById('ev-poster-file-label');
+  const modalStatusBadge = document.getElementById('ev-modal-status-badge');
+  const optionalDetailsEl = document.getElementById('ev-optional-details') as HTMLDetailsElement | null;
+
+  function syncQuickChips() {
+    const genreVal = ((document.getElementById('ev-f-genre') as HTMLInputElement | null)?.value || '').trim().toLowerCase();
+    document.querySelectorAll<HTMLButtonElement>('[data-pick-genre]').forEach((btn) => {
+      btn.classList.toggle('is-on', (btn.dataset.pickGenre || '').toLowerCase() === genreVal);
+    });
+    const kotaVal = ((document.getElementById('ev-f-kota') as HTMLInputElement | null)?.value || '').trim().toLowerCase();
+    document.querySelectorAll<HTMLButtonElement>('[data-pick-kota]').forEach((btn) => {
+      btn.classList.toggle('is-on', (btn.dataset.pickKota || '').toLowerCase() === kotaVal);
+    });
+  }
+
+  function syncOptionalSummary() {
+    const noteEl = document.getElementById('ev-optional-summary-note');
+    if (!noteEl) return;
+    const lineupCount = readLineupRows().length;
+    const rundownCount = readRundownRows().length;
+    const facCount = ((document.getElementById('ev-f-facilities') as HTMLTextAreaElement | null)?.value || '')
+      .split('\n').map((s) => s.trim()).filter(Boolean).length;
+    const ruleCount = ((document.getElementById('ev-f-rules') as HTMLTextAreaElement | null)?.value || '')
+      .split('\n').map((s) => s.trim()).filter(Boolean).length;
+    const parts = [
+      lineupCount > 0 ? `${lineupCount} lineup` : '',
+      rundownCount > 0 ? `${rundownCount} sesi` : '',
+      facCount > 0 ? `${facCount} fasilitas` : '',
+      ruleCount > 0 ? `${ruleCount} syarat` : '',
+    ].filter(Boolean);
+    noteEl.textContent = parts.length > 0 ? parts.join(' · ') : 'Lineup · Rundown · Fasilitas · Syarat';
+  }
+
+  function syncStep1LivePreview() {
+    const nameIn = document.getElementById('ev-f-name') as HTMLInputElement | null;
+    const artistIn = document.getElementById('ev-f-artis') as HTMLInputElement | null;
+    const genreIn = document.getElementById('ev-f-genre') as HTMLInputElement | null;
+    const kotaIn = document.getElementById('ev-f-kota') as HTMLInputElement | null;
+    const descIn = document.getElementById('ev-f-desc') as HTMLTextAreaElement | null;
+    const addrIn = document.getElementById('ev-f-alamat') as HTMLInputElement | null;
+    const startIn = document.getElementById('ev-f-start') as HTMLInputElement | null;
+    const endIn = document.getElementById('ev-f-end') as HTMLInputElement | null;
+    const capIn = document.getElementById('ev-f-cap') as HTMLInputElement | null;
+
+    const name = (nameIn?.value || '').trim();
+    const artist = (artistIn?.value || '').trim();
+    const genre = (genreIn?.value || '').trim();
+    const kota = (kotaIn?.value || '').trim();
+    const desc = (descIn?.value || '').trim();
+    const addr = (addrIn?.value || '').trim();
+    const cap = Math.max(0, Number(capIn?.value || 0));
+    const isEn = getStoredLanguage() === 'en';
+    const numLocale = isEn ? 'en-US' : 'id-ID';
+
+    const pvName = document.getElementById('ev-pv-name');
+    const pvArtist = document.getElementById('ev-pv-artist');
+    const pvCity = document.getElementById('ev-pv-city');
+    const pvGenre = document.getElementById('ev-pv-genre');
+    const pvCap = document.getElementById('ev-pv-cap');
+    const pvTime = document.getElementById('ev-pv-time');
+    const descCounter = document.getElementById('ev-desc-counter');
+    const durationEl = document.getElementById('ev-duration-readout');
+
+    if (pvName) pvName.textContent = name || 'Nama konser kamu';
+    if (pvArtist) pvArtist.textContent = artist || 'Headliner / pengisi acara';
+    if (pvCity) pvCity.textContent = (kota || 'KOTA').toUpperCase();
+    if (pvGenre) pvGenre.textContent = (genre || 'KONSER').toUpperCase();
+    if (pvCap) pvCap.textContent = `${cap.toLocaleString(numLocale)} kursi`;
+    if (descCounter) descCounter.textContent = `${desc.length} / 2000`;
+
+    const sMs = Date.parse(startIn?.value || '');
+    const eMs = Date.parse(endIn?.value || '');
+    const hasStart = Number.isFinite(sMs);
+    const validSchedule = hasStart && Number.isFinite(eMs) && eMs > sMs;
+    if (hasStart) {
+      const d = new Date(sMs);
+      const monStr = d.toLocaleDateString(numLocale, { month: 'short' }).replace('.', '').toUpperCase().slice(0, 3);
+      const dayStr = String(d.getDate()).padStart(2, '0');
+      ['ev-pv-mon', 'ev-pv-mon-pre'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = monStr;
+      });
+      ['ev-pv-day', 'ev-pv-day-pre'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = dayStr;
+      });
+      if (pvTime) pvTime.textContent = formatDateIndo(startIn?.value || '', { showTime: false });
+    } else if (pvTime) {
+      pvTime.textContent = 'Jadwal belum diatur';
+    }
+
+    if (durationEl) {
+      if (validSchedule) {
+        const hrs = Math.round(((eMs - sMs) / 3600000) * 10) / 10;
+        const hrsStr = String(hrs).replace('.', ',');
+        durationEl.textContent = `Durasi ${hrsStr} jam`;
+        durationEl.style.color = 'var(--ok)';
+      } else if (hasStart && Number.isFinite(eMs)) {
+        durationEl.textContent = 'Selesai harus > mulai';
+        durationEl.style.color = 'var(--danger)';
+      } else {
+        durationEl.textContent = '';
+      }
+    }
+
+    const checks: Array<{ label: string; ok: boolean }> = [
+      { label: 'Nama & Headliner', ok: name.length >= 3 && artist.length > 0 },
+      { label: 'Lokasi & Alamat', ok: addr.length > 0 },
+      { label: 'Jadwal valid', ok: validSchedule },
+      { label: 'Deskripsi konser', ok: desc.length > 0 },
+    ];
+    const done = checks.filter((c) => c.ok).length;
+    const pct = Math.round((done / checks.length) * 100);
+    const pctEl = document.getElementById('ev-draft-pct');
+    const barEl = document.getElementById('ev-draft-bar');
+    const checksEl = document.getElementById('ev-draft-checks');
+    const footerStatusEl = document.getElementById('ev-footer-live-status');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (barEl) {
+      barEl.style.width = `${pct}%`;
+      barEl.className = pct >= 100 ? 'is-ok' : '';
+    }
+    if (checksEl) {
+      checksEl.innerHTML = checks
+        .map(
+          (c) => `<li class="flex items-center gap-2 ${c.ok ? '' : 'opacity-70'}" style="color: ${c.ok ? 'var(--ink)' : 'var(--subtle)'};">
+            <span class="ev-wiz-check-dot${c.ok ? ' is-done' : ''}">${c.ok ? '✓' : '·'}</span>
+            <span>${escapeHtml(c.label)}</span>
+          </li>`
+        )
+        .join('');
+    }
+    if (footerStatusEl) {
+      footerStatusEl.textContent =
+        done === checks.length
+          ? editingEventId
+            ? 'Detail wajib lengkap.'
+            : 'Semua field wajib lengkap — siap simpan draft.'
+          : `${done}/${checks.length} info wajib terisi.`;
+    }
+    syncQuickChips();
+    syncOptionalSummary();
+  }
+
+  evInfoForm?.addEventListener('input', () => {
+    isWizardDirty = true;
+    syncStep1LivePreview();
+  });
+  evInfoForm?.addEventListener('change', () => {
+    isWizardDirty = true;
+    syncStep1LivePreview();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-genre]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('ev-f-genre') as HTMLInputElement | null;
+      if (!input || input.disabled) return;
+      input.value = btn.dataset.pickGenre || '';
+      isWizardDirty = true;
+      syncStep1LivePreview();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-pick-kota]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById('ev-f-kota') as HTMLInputElement | null;
+      if (!input || input.disabled) return;
+      input.value = btn.dataset.pickKota || '';
+      isWizardDirty = true;
+      syncStep1LivePreview();
+    });
+  });
+  document.getElementById('ev-pin-gen-btn')?.addEventListener('click', () => {
+    const input = document.getElementById('ev-f-pin') as HTMLInputElement | null;
+    if (!input || input.disabled) return;
+    input.value = String(Math.floor(100000 + Math.random() * 900000));
+    isWizardDirty = true;
+  });
+  posterFileInput?.addEventListener('change', () => {
+    const file = posterFileInput.files?.[0];
+    if (posterFileLabel) {
+      posterFileLabel.textContent = file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : 'JPG, PNG, atau WEBP · maks 2MB';
+    }
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string' && posterPreview) {
+          posterPreview.src = reader.result;
+          posterPreview.hidden = false;
+          const emptyLbl = document.getElementById('ev-poster-empty-label');
+          if (emptyLbl) emptyLbl.hidden = true;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
 
   function setModalPosterPreview(posterUrl?: string | null) {
     const emptyLbl = document.getElementById('ev-poster-empty-label');
@@ -205,7 +398,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     const wrap = document.getElementById('cat-zone-preview-svg');
     const codeEl = document.getElementById('cat-zone-preview-code');
     if (!wrap) return;
-    const preset = (document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null)?.value || editingEventDetail?.venue_layout_preset || 'festival_standing';
+    const preset = editingEventDetail?.venue_layout_preset || 'festival_standing';
     const activeZone =
       (!evEditCatForm?.classList.contains('hidden')
         ? (document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null)?.value
@@ -216,7 +409,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
   }
   document.getElementById('cat-f-zone')?.addEventListener('change', syncZonePreview);
   document.getElementById('edit-cat-f-zone')?.addEventListener('change', syncZonePreview);
-  document.getElementById('ev-f-venue-preset')?.addEventListener('change', syncZonePreview);
 
   function syncLivePublicCardPreview() {
     const box = document.getElementById('ev-live-public-preview');
@@ -303,33 +495,44 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     const vchCount = modalVouchersCache.length;
     const canSubmit = Boolean(editingEventDetail && (editingEventDetail.status === 'draft' || editingEventDetail.status === 'rejected'));
 
-    // 1. Update visual 3-step dots & buttons
-    const stepConfigs: Array<{ key: 'info' | 'categories' | 'vouchers'; dotId: string; num: string; done: boolean }> = [
-      { key: 'info', dotId: 'ev-step-dot-1', num: '1', done: hasDraft && hasPoster },
-      { key: 'categories', dotId: 'ev-step-dot-2', num: '2', done: hasCategories },
-      { key: 'vouchers', dotId: 'ev-step-dot-3', num: '3', done: vchCount > 0 },
+    // 1. Always-visible 3-step hairline stepper (steps 2 & 3 locked before draft exists)
+    const stepConfigs: Array<{ key: 'info' | 'categories' | 'vouchers'; dotId: string; subId: string; num: string; done: boolean; locked: boolean; subIdle: string; subActive: string; subDone: string }> = [
+      { key: 'info', dotId: 'ev-step-dot-1', subId: 'ev-step-sub-1', num: '1', done: hasDraft && hasPoster, locked: false, subIdle: 'Lengkapi detail', subActive: 'Sedang diisi', subDone: 'Poster siap' },
+      { key: 'categories', dotId: 'ev-step-dot-2', subId: 'ev-step-sub-2', num: '2', done: hasCategories, locked: !hasDraft, subIdle: hasDraft ? 'Atur harga & kuota' : 'Setelah draft', subActive: 'Atur tier tiket', subDone: `${catsList.length} tier aktif` },
+      { key: 'vouchers', dotId: 'ev-step-dot-3', subId: 'ev-step-sub-3', num: '3', done: vchCount > 0, locked: !hasDraft, subIdle: hasDraft ? 'Opsional & ajukan' : 'Setelah draft', subActive: 'Cek & ajukan', subDone: `${vchCount} voucher` },
     ];
     evSubtabBtns.forEach((b) => {
       const key = (b.dataset.subtab || 'info') as 'info' | 'categories' | 'vouchers';
       const isActive = key === activeModalSubtab;
       const cfg = stepConfigs.find((s) => s.key === key);
-      b.classList.toggle('border-electric-magenta', isActive);
-      b.classList.toggle('bg-electric-magenta/10', isActive);
-      b.classList.toggle('dark:bg-electric-magenta/15', isActive);
-      b.classList.toggle('border-neutral-200', !isActive);
-      b.classList.toggle('dark:border-white/10', !isActive);
-      b.classList.toggle('bg-white', !isActive);
-      b.classList.toggle('dark:bg-white/[0.03]', !isActive);
-      const dotEl = cfg ? document.getElementById(cfg.dotId) : null;
-      if (dotEl && cfg) {
-        dotEl.textContent = cfg.done ? '✓' : cfg.num;
-        dotEl.className = isActive
-          ? 'w-6 h-6 rounded-full bg-electric-magenta text-white text-[11px] font-mono font-bold flex items-center justify-center shrink-0'
-          : cfg.done
-            ? 'w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono font-bold flex items-center justify-center shrink-0'
-            : 'w-6 h-6 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray text-[11px] font-mono font-bold flex items-center justify-center shrink-0';
-      }
+      if (!cfg) return;
+      b.disabled = cfg.locked;
+      b.classList.toggle('is-active', isActive);
+      b.classList.toggle('is-done', !isActive && cfg.done);
+      b.classList.toggle('is-locked', cfg.locked);
+      const dotEl = document.getElementById(cfg.dotId);
+      if (dotEl) dotEl.textContent = cfg.done && !isActive ? '✓' : cfg.num;
+      const subEl = document.getElementById(cfg.subId);
+      if (subEl) subEl.textContent = isActive ? cfg.subActive : cfg.done ? cfg.subDone : cfg.subIdle;
     });
+    if (modalStatusBadge) {
+      if (editingEventDetail?.status) {
+        const s = String(editingEventDetail.status).toLowerCase();
+        modalStatusBadge.textContent = fmtEvStatus(editingEventDetail.status);
+        modalStatusBadge.className = `studio-status-tag ${
+          s === 'published' || s === 'ongoing'
+            ? 'studio-status-tag--ok'
+            : s === 'pending'
+            ? 'studio-status-tag--warn'
+            : s === 'rejected' || s === 'dibatalkan'
+            ? 'studio-status-tag--danger'
+            : ''
+        }`;
+      } else {
+        modalStatusBadge.classList.add('hidden');
+      }
+    }
+    syncStep1LivePreview();
 
     // 2. Venue capacity stacked strip (Public vs Complimentary) in Step 2
     const capTotal = Number(editingEventDetail?.kapasitas_venue || (document.getElementById('ev-f-cap') as HTMLInputElement | null)?.value || 0);
@@ -406,10 +609,10 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     evInfoSaveStayBtn?.classList.toggle('hidden', !(activeModalSubtab === 'info' && hasDraft));
     evInfoSaveBtn?.classList.toggle('hidden', activeModalSubtab !== 'info');
     if (evInfoSaveBtn) {
-      evInfoSaveBtn.textContent = hasDraft ? translate('organizerPage.footerSaveNext') : translate('organizerPage.footerCreateNext');
+      evInfoSaveBtn.textContent = hasDraft ? translate('organizerPage.footerSaveNext') : 'Buat Draft & Lanjut →';
     }
-    evGotoStep3Btn?.classList.toggle('hidden', activeModalSubtab !== 'categories');
-    evFinishBtn?.classList.toggle('hidden', activeModalSubtab !== 'vouchers');
+    evGotoStep3Btn?.classList.toggle('hidden', !(hasDraft && activeModalSubtab === 'categories'));
+    evFinishBtn?.classList.toggle('hidden', !(hasDraft && activeModalSubtab === 'vouchers'));
     evSubmitReviewBtn?.classList.toggle('hidden', !(hasDraft && canSubmit && (activeModalSubtab === 'vouchers' || (hasPoster && hasCategories))));
   }
 
@@ -417,13 +620,15 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     subtab: 'info' | 'categories' | 'vouchers',
     opts: { scrollTop?: boolean; autoToastFrom?: 'info' | 'categories' | 'vouchers'; toastMsg?: string } = {}
   ) {
-    activeModalSubtab = subtab;
-    evSubpanels.forEach((p) => p.classList.toggle('hidden', p.id !== `ev-subpanel-${subtab}`));
+    const hasDraft = Boolean(editingEventId);
+    const targetSubtab = !hasDraft && subtab !== 'info' ? 'info' : subtab;
+    activeModalSubtab = targetSubtab;
+    evSubpanels.forEach((p) => p.classList.toggle('hidden', p.id !== `ev-subpanel-${targetSubtab}`));
     syncWizardChrome();
-    if (subtab === 'info' && evModal && !evModal.classList.contains('hidden')) {
+    if (targetSubtab === 'info' && evModal && !evModal.classList.contains('hidden')) {
       void ensureVenueMap().then((m) => m?.resize());
     }
-    if (subtab === 'vouchers') applyDefaultVoucherDates();
+    if (targetSubtab === 'vouchers') applyDefaultVoucherDates();
     if (opts.scrollTop !== false && evModalScrollBody) {
       evModalScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -434,6 +639,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
 
   evSubtabBtns.forEach((b) =>
     b.addEventListener('click', () => {
+      if (b.disabled || (!editingEventId && b.dataset.subtab !== 'info')) return;
       hideWizardToast();
       activateModalSubtab((b.dataset.subtab as 'info' | 'categories' | 'vouchers') || 'info');
     })
@@ -527,16 +733,21 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
 
     if (!evId) {
       isWizardDirty = false;
-      if (evModalTitle) evModalTitle.textContent = translate('organizerPage.modalNewTitle');
-      evModalSubtabs?.classList.add('hidden');
+      if (evModalTitle) evModalTitle.textContent = 'Buat Konser Baru';
+      evModalSubtabs?.classList.remove('hidden');
       posterBox?.classList.add('hidden');
+      posterControls?.classList.add('hidden');
+      if (posterFileLabel) posterFileLabel.textContent = 'JPG, PNG, atau WEBP · maks 2MB';
       document.getElementById('ev-poster-predraft-hint')?.classList.remove('hidden');
+      if (optionalDetailsEl) optionalDetailsEl.open = false;
       setModalPosterPreview(null);
       evInfoForm?.reset();
-      ['ev-f-name', 'ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-alamat', 'ev-f-lokasi', 'ev-f-start', 'ev-f-end', 'ev-f-cap', 'ev-f-pin', 'ev-f-venue-preset', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
+      ['ev-f-name', 'ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-alamat', 'ev-f-lokasi', 'ev-f-start', 'ev-f-end', 'ev-f-cap', 'ev-f-pin', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
         const el = document.getElementById(fid) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
         if (el) el.disabled = false;
       });
+      const pinGenBtn = document.getElementById('ev-pin-gen-btn') as HTMLButtonElement | null;
+      if (pinGenBtn) pinGenBtn.disabled = false;
       if (evInfoSaveBtn) evInfoSaveBtn.disabled = false;
       if (evInfoSaveStayBtn) evInfoSaveStayBtn.disabled = false;
       if (evLineupRowsEl) evLineupRowsEl.innerHTML = '';
@@ -567,6 +778,8 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     evModalSubtabs?.classList.remove('hidden');
     document.getElementById('ev-poster-predraft-hint')?.classList.add('hidden');
     posterBox?.classList.remove('hidden');
+    posterControls?.classList.remove('hidden');
+    if (posterFileLabel) posterFileLabel.textContent = 'JPG, PNG, atau WEBP · maks 2MB';
     void ensureVenueMap().then((m) => m?.resize());
     await hydrateModalEventDetail(evId);
     refreshLivePricePreviews();
@@ -576,13 +789,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     try {
       const detail = await api.get<any>(`/events/${evId}`);
       editingEventDetail = detail;
-      if (evModalTitle) {
-        evModalTitle.textContent = translate('organizerPage.modalFullTitle', {
-          id: evId,
-          name: detail.nama_event,
-          status: fmtEvStatus(detail.status),
-        });
-      }
+      if (evModalTitle) evModalTitle.textContent = String(detail.nama_event || `Konser #${evId}`);
       setModalPosterPreview(detail.poster_url);
       isWizardDirty = false;
       (document.getElementById('ev-f-name') as HTMLInputElement).value = detail.nama_event || '';
@@ -596,23 +803,26 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       (document.getElementById('ev-f-end') as HTMLInputElement).value = toLocalInputValue(detail.tanggal_selesai);
       (document.getElementById('ev-f-cap') as HTMLInputElement).value = String(detail.kapasitas_venue || 5000);
       (document.getElementById('ev-f-pin') as HTMLInputElement).value = detail.scanner_pin || '';
-      const presetSelectEl = document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null;
-      if (presetSelectEl) presetSelectEl.value = detail.venue_layout_preset || 'festival_standing';
       (document.getElementById('ev-f-desc') as HTMLTextAreaElement).value = detail.deskripsi || '';
-      (document.getElementById('ev-f-facilities') as HTMLTextAreaElement).value = parseJsonArrayField(detail.facilities).join('\n');
-      (document.getElementById('ev-f-rules') as HTMLTextAreaElement).value = parseJsonArrayField(detail.rules).join('\n');
+      const facList = parseJsonArrayField(detail.facilities);
+      const ruleList = parseJsonArrayField(detail.rules);
+      (document.getElementById('ev-f-facilities') as HTMLTextAreaElement).value = facList.join('\n');
+      (document.getElementById('ev-f-rules') as HTMLTextAreaElement).value = ruleList.join('\n');
 
+      const lineups = parseJsonArrayField(detail.lineup);
       if (evLineupRowsEl) {
         evLineupRowsEl.innerHTML = '';
-        const lineups = parseJsonArrayField(detail.lineup);
         if (lineups.length > 0) lineups.forEach((l: any) => appendLineupRow(l));
         else appendLineupRow();
       }
+      const rundowns = parseJsonArrayField(detail.rundown);
       if (evRundownRowsEl) {
         evRundownRowsEl.innerHTML = '';
-        const rundowns = parseJsonArrayField(detail.rundown);
         if (rundowns.length > 0) rundowns.forEach((r: any) => appendRundownRow(r));
         else appendRundownRow();
+      }
+      if (optionalDetailsEl) {
+        optionalDetailsEl.open = lineups.length > 0 || rundowns.length > 1 || facList.length > 0 || ruleList.length > 0;
       }
 
       renderModalCategories(detail);
@@ -625,16 +835,18 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
         const el = document.getElementById(fid) as HTMLInputElement | null;
         if (el) el.disabled = isLockedFinal || isLiveLocked;
       });
-      ['ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-cap', 'ev-f-pin', 'ev-f-venue-preset', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
+      ['ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-cap', 'ev-f-pin', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
         const el = document.getElementById(fid) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
         if (el) el.disabled = isLockedFinal;
       });
+      const pinGenBtn = document.getElementById('ev-pin-gen-btn') as HTMLButtonElement | null;
+      if (pinGenBtn) pinGenBtn.disabled = isLockedFinal;
       if (evInfoSaveBtn) evInfoSaveBtn.disabled = isLockedFinal;
       if (evInfoSaveStayBtn) evInfoSaveStayBtn.disabled = isLockedFinal;
       if (isLockedFinal) {
         showInlineMsg(document.getElementById('ev-info-feedback'), `Event berstatus "${fmtEvStatus(st)}" sudah terkunci dan bersifat read-only.`);
       } else if (isLiveLocked) {
-        showInlineMsg(document.getElementById('ev-info-feedback'), `Event sedang ${fmtEvStatus(st)}: judul, jadwal, alamat, dan titik peta dikunci. Kamu masih bisa memperbarui deskripsi, lineup, rundown, fasilitas, aturan, genre, kota, preset peta, kapasitas, dan PIN scanner.`);
+        showInlineMsg(document.getElementById('ev-info-feedback'), `Event sedang ${fmtEvStatus(st)}: judul, jadwal, alamat, dan titik peta dikunci. Kamu masih bisa memperbarui deskripsi, lineup, rundown, fasilitas, aturan, genre, kota, kapasitas, dan PIN scanner.`);
       }
       syncWizardChrome();
     } catch (err: any) {
@@ -668,7 +880,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
 
     const genreVal = (document.getElementById('ev-f-genre') as HTMLInputElement | null)?.value.trim() || '';
     const kotaVal = (document.getElementById('ev-f-kota') as HTMLInputElement | null)?.value.trim() || '';
-    const venuePresetVal = (document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null)?.value || 'festival_standing';
 
     const currentStatus = String(editingEventDetail?.status || '');
     if (editingEventId && (currentStatus === 'selesai' || currentStatus === 'dibatalkan')) {
@@ -690,7 +901,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       artis: (document.getElementById('ev-f-artis') as HTMLInputElement).value.trim(),
       ...(genreVal ? { genre: genreVal } : {}),
       ...(kotaVal ? { kota: kotaVal } : {}),
-      venue_layout_preset: venuePresetVal,
       kapasitas_venue: Number((document.getElementById('ev-f-cap') as HTMLInputElement).value || 5000),
       deskripsi: (document.getElementById('ev-f-desc') as HTMLTextAreaElement).value.trim(),
       ...(pinVal ? { scanner_pin: pinVal } : {}),
@@ -711,6 +921,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
         evModalSubtabs?.classList.remove('hidden');
         document.getElementById('ev-poster-predraft-hint')?.classList.add('hidden');
         posterBox?.classList.remove('hidden');
+        posterControls?.classList.remove('hidden');
         await hydrateModalEventDetail(newId);
         showInlineMsg(fb, translate('organizerPage.draftCreatedMsg'));
         showWizardToast(translate('organizerPage.draftCreatedToast'), null);
@@ -790,6 +1001,9 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     await uploadPosterFile(posterFileInput.files[0]);
   });
 
+  posterBox?.addEventListener('click', () => {
+    if (editingEventId) posterFileInput?.click();
+  });
   posterBox?.addEventListener('dragover', (e) => {
     e.preventDefault();
     posterBox.classList.add('is-dragover');
@@ -1191,11 +1405,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
         refreshLivePricePreviews();
         if (editingEventDetail) {
           if (evModalTitle && editingEventId) {
-            evModalTitle.textContent = translate('organizerPage.modalFullTitle', {
-              id: editingEventId,
-              name: editingEventDetail.nama_event,
-              status: fmtEvStatus(editingEventDetail.status),
-            });
+            evModalTitle.textContent = String(editingEventDetail.nama_event || `Konser #${editingEventId}`);
           }
           renderModalCategories(editingEventDetail);
           paintModalVouchers();

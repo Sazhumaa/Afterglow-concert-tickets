@@ -3,25 +3,7 @@
 import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
 ---
 
-<div class="rounded-2xl border border-neutral-200 dark:border-white/12 bg-neutral-50/90 dark:bg-void-black/60 p-4 space-y-3.5">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-      <span data-i18n="map.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta">
-        Lokasi &amp; Peta Interaktif Venue
-      </span>
-      <p data-i18n="map.hint" class="text-[11px] text-neutral-600 dark:text-muted-gray mt-0.5">
-        Cari nama venue, klik peta, atau geser pin Magenta — koordinat GPS terisi otomatis.
-      </p>
-    </div>
-    <span
-      id="ev-coord-badge"
-      class="px-3 py-1 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-[11px] font-mono text-neutral-900 dark:text-soft-white"
-    >
-      LAT -6.2186 · LNG 106.8026
-    </span>
-  </div>
-
-  <!-- Search + Device GPS -->
+<div class="ev-wiz-map-shell space-y-3">
   <div class="relative">
     <div class="flex flex-col sm:flex-row gap-2">
       <div class="flex-1 flex gap-2">
@@ -30,13 +12,13 @@ import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
           type="text"
           data-i18n-placeholder="map.searchPlaceholder"
           placeholder="Cari venue atau kota (cth: GBK Senayan, ICE BSD, GWK Bali)..."
-          class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"
+          class="studio-input flex-1 min-w-0"
         />
         <button
           id="ev-map-search-btn"
           type="button"
           data-i18n="map.searchBtn"
-          class="px-3.5 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold shrink-0 hover:shadow-magenta-glow transition-all"
+          class="studio-btn studio-btn-primary shrink-0"
         >
           Cari Peta
         </button>
@@ -45,27 +27,27 @@ import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
         id="ev-map-gps-btn"
         type="button"
         data-i18n="map.myLocation"
-        class="px-3.5 py-2 rounded-xl bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-800 dark:text-soft-white hover:border-electric-magenta transition-colors shrink-0"
+        class="studio-btn studio-btn-secondary shrink-0"
       >
         ⌖ Lokasi Saya
       </button>
     </div>
 
-    <!-- Nominatim Results Popover -->
     <div
       id="ev-map-search-results"
-      class="hidden absolute left-0 right-0 top-full mt-1.5 z-20 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-xl max-h-52 overflow-y-auto"
+      class="hidden absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl shadow-xl max-h-52 overflow-y-auto"
+      style="background: var(--surface); border: 1px solid var(--rule);"
     ></div>
   </div>
 
-  <!-- Quick Preset Venue Pills -->
-  <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-    <span data-i18n="map.presetsLabel" class="text-neutral-500 dark:text-muted-gray">Preset Cepat:</span>
+  <!-- Quick Preset Venue Chips -->
+  <div class="ev-wiz-chips items-center">
+    <span data-i18n="map.presetsLabel" class="text-[11px] mr-0.5" style="color: var(--subtle);">Preset:</span>
     {VENUE_PRESETS.map((preset) => (
       <button
         type="button"
         data-ev-venue-preset={preset.id}
-        class="px-2.5 py-1 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors"
+        class="ev-wiz-chip"
       >
         {preset.label}
       </button>
@@ -73,30 +55,35 @@ import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
   </div>
 
   <!-- Interactive MapLibre Viewport -->
-  <div class="relative rounded-xl border border-neutral-200 dark:border-white/15 overflow-hidden bg-neutral-200 dark:bg-void-black">
+  <div class="relative rounded-xl overflow-hidden" style="border: 1px solid var(--rule); background: var(--surface-alt);">
     <div
       id="ev-map-viewport"
       data-lenis-prevent
-      class="w-full h-60 sm:h-64 min-h-[240px]"
+      class="w-full h-52 sm:h-56 min-h-[208px]"
     ></div>
     <div
       id="ev-map-loading-overlay"
-      class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs font-mono text-neutral-600 dark:text-muted-gray bg-neutral-100/80 dark:bg-void-black/80 backdrop-blur-sm transition-opacity duration-200"
+      class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs studio-mono backdrop-blur-sm transition-opacity duration-200"
+      style="color: var(--subtle); background: color-mix(in srgb, var(--studio-bg) 82%, transparent);"
     >
-      <span class="w-5 h-5 rounded-full border-2 border-electric-magenta border-t-transparent animate-spin"></span>
+      <span class="w-5 h-5 rounded-full border-2 border-t-transparent animate-spin" style="border-color: var(--accent-solid); border-top-color: transparent;"></span>
       <span id="ev-map-loading-text" data-i18n="map.loadingMap">Memuat peta interaktif venue...</span>
     </div>
-    <div data-i18n="map.overlayHint" class="pointer-events-none absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-void-black/85 border border-neutral-200 dark:border-white/15 text-[10px] font-mono text-neutral-700 dark:text-muted-gray backdrop-blur-sm">
+    <div
+      data-i18n="map.overlayHint"
+      class="pointer-events-none absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-md text-[10.5px] backdrop-blur-sm"
+      style="background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--rule); color: var(--subtle);"
+    >
       Klik peta / geser pin untuk set lokasi gate venue
     </div>
   </div>
 
-  <p id="ev-map-status-note" class="hidden text-[11px] font-mono"></p>
+  <p id="ev-map-status-note" class="hidden text-[11px] studio-mono"></p>
 
   <!-- Address + Synced Coordinate Field -->
   <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-    <div class="sm:col-span-8">
-      <label for="ev-f-alamat" data-i18n="map.addressLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1">
+    <div class="studio-field sm:col-span-8">
+      <label for="ev-f-alamat" data-i18n="map.addressLabel">
         Alamat Lengkap Venue * (Terisi otomatis dari pin / bisa disempurnakan)
       </label>
       <input
@@ -104,13 +91,13 @@ import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
         type="text"
         required
         placeholder="GBK Senayan, Jakarta"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"
+        class="studio-input"
       />
     </div>
-    <div class="sm:col-span-4">
+    <div class="studio-field sm:col-span-4">
       <div class="flex items-center justify-between mb-1">
-        <label for="ev-f-lokasi" data-i18n="map.gpsLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray">Koordinat GPS *</label>
-        <button id="ev-toggle-manual-coord" type="button" data-i18n="map.editManual" class="text-[11px] font-mono font-bold text-electric-magenta hover:underline">
+        <label for="ev-f-lokasi" data-i18n="map.gpsLabel" style="margin-bottom:0;">Koordinat GPS *</label>
+        <button id="ev-toggle-manual-coord" type="button" data-i18n="map.editManual" class="studio-card-link text-[11px]">
           Edit Manual
         </button>
       </div>
@@ -121,7 +108,8 @@ import { VENUE_PRESETS } from '../../scripts/venueMapPicker';
         readonly
         value="-6.2186,106.8026"
         placeholder="-6.2186,106.8026"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-100 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-700 dark:text-soft-white/90 focus:outline-none focus:border-electric-magenta"
+        class="studio-input studio-mono"
+        style="background: var(--surface-alt);"
       />
     </div>
   </div>

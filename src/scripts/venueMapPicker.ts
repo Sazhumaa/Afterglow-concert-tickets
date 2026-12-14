@@ -164,14 +164,12 @@ export function mountVenueMapPicker(): VenueMapPickerController {
   const highlightActivePreset = (activeId: string | null) => {
     presetBtns.forEach((btn) => {
       const match = btn.dataset.evVenuePreset === activeId;
-      btn.classList.toggle('border-electric-magenta', match);
-      btn.classList.toggle('text-electric-magenta', match);
-      btn.classList.toggle('font-bold', match);
-      btn.classList.toggle('border-neutral-200', !match);
-      btn.classList.toggle('dark:border-white/15', !match);
-      btn.classList.toggle('text-neutral-600', !match);
-      btn.classList.toggle('dark:text-muted-gray', !match);
+      btn.classList.toggle('is-on', match);
     });
+  };
+
+  const emitAlamatInput = () => {
+    alamatInput?.dispatchEvent(new Event('input', { bubbles: true }));
   };
 
   const reverseGeocode = async (lat: number, lng: number) => {
@@ -185,11 +183,13 @@ export function mountVenueMapPicker(): VenueMapPickerController {
       if (!res.ok) throw new Error('Reverse geocode failed');
       const data = await res.json();
       alamatInput.value = formatShortAddress(data, lat, lng);
+      emitAlamatInput();
       setStatus('');
     } catch (err: any) {
       if (err?.name === 'AbortError') return;
       if (!alamatInput.value.trim()) {
         alamatInput.value = translate('map.pinFallback', { lat: lat.toFixed(4), lng: lng.toFixed(4) });
+        emitAlamatInput();
       }
       setStatus(translate('map.coordUpdated'));
     }
@@ -366,6 +366,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
           highlightActivePreset(null);
           if (alamatInput) {
             alamatInput.value = String(picked.display_name || picked.name || '').split(',').slice(0, 3).map((s: string) => s.trim()).join(', ');
+            emitAlamatInput();
           }
           moveMarkerTo(lat, lng, true);
           hideSearchResults();
@@ -396,7 +397,10 @@ export function mountVenueMapPicker(): VenueMapPickerController {
     hideSearchResults();
     setStatus('');
     highlightActivePreset(preset.id);
-    if (alamatInput) alamatInput.value = preset.address;
+    if (alamatInput) {
+      alamatInput.value = preset.address;
+      emitAlamatInput();
+    }
     moveMarkerTo(preset.lat, preset.lng, true);
   };
 
