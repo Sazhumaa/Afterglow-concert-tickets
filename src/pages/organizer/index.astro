@@ -3853,12 +3853,14 @@ const organizerNavGroups = [
     function appendLineupRow(item: any = { name: '', role: '', time: '' }) {
       if (!evLineupRowsEl) return;
       const row = document.createElement('div');
-      row.className = 'lineup-item-row grid grid-cols-12 gap-1.5 items-center';
+      row.className = 'lineup-item-row grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center';
       row.innerHTML = `
-        <input type="text" data-f="name" value="${escapeHtml(item.name || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupArtistPh'))}" data-i18n-placeholder="organizerPage.fLineupArtistPh" class="col-span-5 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] text-neutral-950 dark:text-soft-white" />
-        <input type="text" data-f="role" value="${escapeHtml(item.role || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupRolePh'))}" data-i18n-placeholder="organizerPage.fLineupRolePh" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] text-neutral-950 dark:text-soft-white" />
-        <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="21:00" class="col-span-2 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] font-mono text-neutral-950 dark:text-soft-white" />
-        <button type="button" class="remove-dyn-row col-span-1 h-7 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold">✕</button>
+        <input type="text" data-f="name" value="${escapeHtml(item.name || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupArtistPh'))}" data-i18n-placeholder="organizerPage.fLineupArtistPh" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+        <input type="text" data-f="role" value="${escapeHtml(item.role || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupRolePh'))}" data-i18n-placeholder="organizerPage.fLineupRolePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+        <div class="flex items-center gap-1.5 sm:col-span-3">
+          <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="21:00" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+          <button type="button" class="remove-dyn-row w-8 h-8 shrink-0 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold" aria-label="Hapus baris">✕</button>
+        </div>
       `;
       row.querySelector('.remove-dyn-row')?.addEventListener('click', () => row.remove());
       evLineupRowsEl.appendChild(row);
@@ -3867,12 +3869,14 @@ const organizerNavGroups = [
     function appendRundownRow(item: any = { time: '', title: '', description: '' }) {
       if (!evRundownRowsEl) return;
       const row = document.createElement('div');
-      row.className = 'rundown-item-row grid grid-cols-12 gap-1.5 items-center';
+      row.className = 'rundown-item-row grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center';
       row.innerHTML = `
-        <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="19:00" class="col-span-3 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] font-mono text-neutral-950 dark:text-soft-white" />
-        <input type="text" data-f="title" value="${escapeHtml(item.title || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownTitlePh'))}" data-i18n-placeholder="organizerPage.fRundownTitlePh" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] text-neutral-950 dark:text-soft-white" />
-        <input type="text" data-f="description" value="${escapeHtml(item.description || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownDescPh'))}" data-i18n-placeholder="organizerPage.fRundownDescPh" class="col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-[11px] text-neutral-950 dark:text-soft-white" />
-        <button type="button" class="remove-dyn-row col-span-1 h-7 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold">✕</button>
+        <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="19:00" class="sm:col-span-3 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+        <input type="text" data-f="title" value="${escapeHtml(item.title || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownTitlePh'))}" data-i18n-placeholder="organizerPage.fRundownTitlePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+        <div class="flex items-center gap-1.5 sm:col-span-5">
+          <input type="text" data-f="description" value="${escapeHtml(item.description || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownDescPh'))}" data-i18n-placeholder="organizerPage.fRundownDescPh" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+          <button type="button" class="remove-dyn-row w-8 h-8 shrink-0 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold" aria-label="Hapus baris">✕</button>
+        </div>
       `;
       row.querySelector('.remove-dyn-row')?.addEventListener('click', () => row.remove());
       evRundownRowsEl.appendChild(row);
@@ -3927,6 +3931,73 @@ const organizerNavGroups = [
       evWizardToast.classList.remove('hidden');
     }
 
+    let isWizardDirty = false;
+    evInfoForm?.addEventListener('input', () => { isWizardDirty = true; });
+    evInfoForm?.addEventListener('change', () => { isWizardDirty = true; });
+
+    function setModalPosterPreview(posterUrl?: string | null) {
+      const emptyLbl = document.getElementById('ev-poster-empty-label');
+      if (!posterPreview) return;
+      if (posterUrl && String(posterUrl).trim()) {
+        posterPreview.src = resolveAssetUrl(posterUrl, '');
+        posterPreview.hidden = false;
+        posterPreview.onerror = () => {
+          posterPreview.hidden = true;
+          if (emptyLbl) emptyLbl.hidden = false;
+        };
+        if (emptyLbl) emptyLbl.hidden = true;
+      } else {
+        posterPreview.removeAttribute('src');
+        posterPreview.hidden = true;
+        if (emptyLbl) emptyLbl.hidden = false;
+      }
+    }
+
+    function syncZonePreview() {
+      const wrap = document.getElementById('cat-zone-preview-svg');
+      const codeEl = document.getElementById('cat-zone-preview-code');
+      if (!wrap) return;
+      const preset = (document.getElementById('ev-f-venue-preset') as HTMLSelectElement | null)?.value || editingEventDetail?.venue_layout_preset || 'festival_standing';
+      const activeZone =
+        (!evEditCatForm?.classList.contains('hidden')
+          ? (document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null)?.value
+          : (document.getElementById('cat-f-zone') as HTMLSelectElement | null)?.value) || '';
+      if (codeEl) codeEl.textContent = activeZone || preset;
+      const cats = Array.isArray(editingEventDetail?.categories) ? editingEventDetail.categories : [];
+      wrap.innerHTML = renderMiniZoneMapSvg(preset, { highlightCode: activeZone || null, categories: cats });
+    }
+    document.getElementById('cat-f-zone')?.addEventListener('change', syncZonePreview);
+    document.getElementById('edit-cat-f-zone')?.addEventListener('change', syncZonePreview);
+    document.getElementById('ev-f-venue-preset')?.addEventListener('change', syncZonePreview);
+
+    function syncLivePublicCardPreview() {
+      const box = document.getElementById('ev-live-public-preview');
+      if (!box) return;
+      const name = editingEventDetail?.nama_event || (document.getElementById('ev-f-name') as HTMLInputElement | null)?.value || 'Konser Baru';
+      const kota = editingEventDetail?.kota || (document.getElementById('ev-f-kota') as HTMLInputElement | null)?.value || editingEventDetail?.genre || 'AFTERGLOW';
+      const start = editingEventDetail?.tanggal_mulai || (document.getElementById('ev-f-start') as HTMLInputElement | null)?.value || '';
+      const cats = Array.isArray(editingEventDetail?.categories) ? editingEventDetail.categories : [];
+      const minPrice = cats.length > 0 ? Math.min(...cats.map((c: any) => Number(c.harga || 0))) : 0;
+      const posterHtml = editingEventDetail?.poster_url
+        ? `<img src="${escapeHtml(resolveAssetUrl(editingEventDetail.poster_url, ''))}" alt="${escapeHtml(name)}" onerror="this.remove();" />`
+        : `<span>${escapeHtml(translate('organizerPage.evNoPoster'))}</span>`;
+      box.innerHTML = `
+        <div class="studio-public-preview__img">${posterHtml}</div>
+        <div class="studio-public-preview__body">
+          <span class="studio-eyebrow">${escapeHtml(kota)}</span>
+          <strong style="font-size:14px;color:var(--ink);">${escapeHtml(name)}</strong>
+          <span class="text-xs" style="color:var(--subtle);">${escapeHtml(start ? formatDateIndo(start) : '-')}</span>
+          <span class="text-xs font-bold mt-1" style="color:var(--accent);">Mulai ${escapeHtml(formatRupiah(minPrice))}</span>
+        </div>
+      `;
+    }
+
+    function syncModalVchTypeVisibility() {
+      const t = (document.getElementById('vch-f-type') as HTMLSelectElement | null)?.value || 'persen';
+      const w = document.getElementById('vch-max-disc-wrap');
+      if (w) w.style.display = t === 'nominal' ? 'none' : '';
+    }
+
     function refreshLivePricePreviews() {
       const addPrice = Number((document.getElementById('cat-f-price') as HTMLInputElement | null)?.value || 0);
       const addPreview = document.getElementById('cat-price-preview');
@@ -3942,6 +4013,7 @@ const organizerNavGroups = [
       if (vchPreview) {
         vchPreview.textContent = vchType === 'persen' ? `${Math.max(0, vchVal)}% OFF` : `${formatRupiah(Math.max(0, vchVal))} OFF`;
       }
+      syncModalVchTypeVisibility();
     }
 
     document.getElementById('cat-f-price')?.addEventListener('input', refreshLivePricePreviews);
@@ -4011,23 +4083,34 @@ const organizerNavGroups = [
         }
       });
 
-      // 2. Venue capacity strip in Step 2
+      // 2. Venue capacity stacked strip (Public vs Complimentary) in Step 2
       const capTotal = Number(editingEventDetail?.kapasitas_venue || (document.getElementById('ev-f-cap') as HTMLInputElement | null)?.value || 0);
       const capUsed = catsList.reduce((acc: number, c: any) => acc + Number(c.kuota_total || 0), 0);
+      const capComp = catsList.reduce((acc: number, c: any) => acc + Number(c.kuota_komplimen || 0), 0);
+      const capPub = Math.max(0, capUsed - capComp);
       const capUsedEl = document.getElementById('ev-cap-used');
       const capTotalEl = document.getElementById('ev-cap-total');
       const catBadgeEl = document.getElementById('ev-cat-count-badge');
       const capBarEl = document.getElementById('ev-cap-bar');
+      const capBarCompEl = document.getElementById('ev-cap-bar-comp');
+      const capPubNumEl = document.getElementById('ev-cap-pub-num');
+      const capCompNumEl = document.getElementById('ev-cap-comp-num');
       const numLocale = getStoredLanguage() === 'en' ? 'en-US' : 'id-ID';
       if (capUsedEl) capUsedEl.textContent = capUsed.toLocaleString(numLocale);
       if (capTotalEl) capTotalEl.textContent = capTotal.toLocaleString(numLocale);
+      if (capPubNumEl) capPubNumEl.textContent = capPub.toLocaleString(numLocale);
+      if (capCompNumEl) capCompNumEl.textContent = capComp.toLocaleString(numLocale);
       if (catBadgeEl) catBadgeEl.textContent = translate('organizerPage.capActiveTiers', { count: catsList.length });
       if (capBarEl) {
-        const pct = capTotal > 0 ? Math.min(100, Math.round((capUsed / capTotal) * 100)) : 0;
-        capBarEl.style.width = `${pct}%`;
-        capBarEl.classList.toggle('bg-red-500', capTotal > 0 && capUsed > capTotal);
-        capBarEl.classList.toggle('bg-electric-magenta', !(capTotal > 0 && capUsed > capTotal));
+        const pubPct = capTotal > 0 ? Math.min(100, (capPub / capTotal) * 100) : 0;
+        const compPct = capTotal > 0 ? Math.min(100 - pubPct, (capComp / capTotal) * 100) : 0;
+        const over = capTotal > 0 && capUsed > capTotal;
+        capBarEl.style.width = `${pubPct}%`;
+        capBarEl.className = over ? 'studio-bar-over' : 'studio-bar-sold';
+        if (capBarCompEl) capBarCompEl.style.width = `${compPct}%`;
       }
+      syncZonePreview();
+      syncLivePublicCardPreview();
 
       // 3. Publish readiness checklist in Step 3
       setChecklistItem('info', hasDraft, hasDraft ? translate('organizerPage.readyInfoOk') : translate('organizerPage.readyNotSaved'));
@@ -4039,8 +4122,8 @@ const organizerNavGroups = [
         const isReady = hasDraft && hasPoster && hasCategories;
         readySummaryBadge.textContent = isReady ? translate('organizerPage.readySummaryReady') : translate('organizerPage.readySummaryIncomplete');
         readySummaryBadge.className = isReady
-          ? 'px-2.5 py-1 rounded-full border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-bold'
-          : 'px-2.5 py-1 rounded-full border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-[11px] font-mono text-amber-700 dark:text-amber-300';
+          ? 'studio-status-tag studio-status-tag--ok'
+          : 'studio-status-tag studio-status-tag--warn';
       }
 
       // 4. Unified persistent sticky footer buttons
@@ -4124,7 +4207,17 @@ const organizerNavGroups = [
       activateModalSubtab('vouchers');
     });
 
-    function closeEventModal() {
+    async function closeEventModal(force = false) {
+      if (!force && isWizardDirty && evModal && !evModal.classList.contains('hidden')) {
+        const ok = await confirmStudioDialog({
+          title: translate('organizerPage.unsavedTitle'),
+          description: translate('organizerPage.unsavedDesc'),
+          confirmLabel: translate('organizerPage.unsavedConfirm'),
+          destructive: true,
+        });
+        if (!ok) return;
+      }
+      isWizardDirty = false;
       evModal?.classList.add('hidden');
       evModal?.classList.remove('flex');
       editingCategoryId = null;
@@ -4133,8 +4226,8 @@ const organizerNavGroups = [
       evEditCatForm?.classList.add('hidden');
       evEditVoucherForm?.classList.add('hidden');
     }
-    evFinishBtn?.addEventListener('click', closeEventModal);
-    closeEvModalBtn?.addEventListener('click', closeEventModal);
+    evFinishBtn?.addEventListener('click', () => void closeEventModal(true));
+    closeEvModalBtn?.addEventListener('click', () => void closeEventModal(false));
     cancelEvModalBtn?.addEventListener('click', () => {
       hideWizardToast();
       if (activeModalSubtab === 'categories') {
@@ -4145,10 +4238,10 @@ const organizerNavGroups = [
         activateModalSubtab('categories');
         return;
       }
-      closeEventModal();
+      void closeEventModal(false);
     });
     evModal?.addEventListener('click', (e) => {
-      if (e.target === evModal) closeEventModal();
+      if (e.target === evModal) void closeEventModal(false);
     });
 
     const onEscClose = (e: KeyboardEvent) => {
@@ -4185,9 +4278,12 @@ const organizerNavGroups = [
       if (evModalScrollBody) evModalScrollBody.scrollTop = 0;
 
       if (!evId) {
+        isWizardDirty = false;
         if (evModalTitle) evModalTitle.textContent = translate('organizerPage.modalNewTitle');
         evModalSubtabs?.classList.add('hidden');
         posterBox?.classList.add('hidden');
+        document.getElementById('ev-poster-predraft-hint')?.classList.remove('hidden');
+        setModalPosterPreview(null);
         evInfoForm?.reset();
         ['ev-f-name', 'ev-f-artis', 'ev-f-genre', 'ev-f-kota', 'ev-f-alamat', 'ev-f-lokasi', 'ev-f-start', 'ev-f-end', 'ev-f-cap', 'ev-f-pin', 'ev-f-venue-preset', 'ev-f-desc', 'ev-f-facilities', 'ev-f-rules'].forEach((fid) => {
           const el = document.getElementById(fid) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
@@ -4218,8 +4314,10 @@ const organizerNavGroups = [
         return;
       }
 
+      isWizardDirty = false;
       if (evModalTitle) evModalTitle.textContent = translate('organizerPage.modalEditTitle', { id: evId });
       evModalSubtabs?.classList.remove('hidden');
+      document.getElementById('ev-poster-predraft-hint')?.classList.add('hidden');
       posterBox?.classList.remove('hidden');
       void ensureVenueMap().then((m) => m?.resize());
       await hydrateModalEventDetail(evId);
@@ -4237,7 +4335,8 @@ const organizerNavGroups = [
             status: fmtEvStatus(detail.status),
           });
         }
-        if (posterPreview) posterPreview.src = resolveAssetUrl(detail.poster_url);
+        setModalPosterPreview(detail.poster_url);
+        isWizardDirty = false;
         (document.getElementById('ev-f-name') as HTMLInputElement).value = detail.nama_event || '';
         (document.getElementById('ev-f-artis') as HTMLInputElement).value = detail.artis || '';
         (document.getElementById('ev-f-genre') as HTMLInputElement).value = detail.genre || '';
@@ -4304,6 +4403,14 @@ const organizerNavGroups = [
       const endVal = (document.getElementById('ev-f-end') as HTMLInputElement).value;
       const pinVal = (document.getElementById('ev-f-pin') as HTMLInputElement).value.trim();
 
+      const startMs = Date.parse(startVal);
+      const endMs = Date.parse(endVal);
+      if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs <= startMs) {
+        showInlineMsg(fb, translate('organizerPage.endBeforeStartErr'), true);
+        (document.getElementById('ev-f-end') as HTMLInputElement | null)?.focus();
+        return;
+      }
+
       const facilities = (document.getElementById('ev-f-facilities') as HTMLTextAreaElement).value
         .split('\n').map((s) => s.trim()).filter(Boolean);
       const rules = (document.getElementById('ev-f-rules') as HTMLTextAreaElement).value
@@ -4352,7 +4459,9 @@ const organizerNavGroups = [
           const created = await api.post<any>('/create/event', payload);
           const newId = Number(created.id || created.event_id);
           editingEventId = newId;
+          isWizardDirty = false;
           evModalSubtabs?.classList.remove('hidden');
+          document.getElementById('ev-poster-predraft-hint')?.classList.add('hidden');
           posterBox?.classList.remove('hidden');
           await hydrateModalEventDetail(newId);
           showInlineMsg(fb, translate('organizerPage.draftCreatedMsg'));
@@ -4381,19 +4490,28 @@ const organizerNavGroups = [
       }
     });
 
-    posterUploadBtn?.addEventListener('click', async () => {
-      if (!editingEventId || !posterFileInput?.files?.[0]) {
-        showInlineMsg(document.getElementById('ev-poster-msg'), translate('organizerPage.posterSelectErr'), true);
+    async function uploadPosterFile(file: File) {
+      if (!editingEventId) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        showInlineMsg(document.getElementById('ev-poster-msg'), translate('organizerPage.posterBadTypeErr'), true);
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        showInlineMsg(document.getElementById('ev-poster-msg'), translate('organizerPage.posterTooBigErr'), true);
         return;
       }
       const fd = new FormData();
-      fd.append('poster', posterFileInput.files[0]);
-      posterUploadBtn.disabled = true;
-      posterUploadBtn.textContent = translate('organizerPage.posterUploadingBtn');
+      fd.append('poster', file);
+      if (posterUploadBtn) {
+        posterUploadBtn.disabled = true;
+        posterUploadBtn.textContent = translate('organizerPage.posterUploadingBtn');
+      }
       try {
         const res = await api.upload<any>(`/events/${editingEventId}/poster`, fd);
-        if (posterPreview && res?.poster_url) posterPreview.src = resolveAssetUrl(res.poster_url);
-        if (editingEventDetail && res?.poster_url) editingEventDetail.poster_url = res.poster_url;
+        if (res?.poster_url) {
+          setModalPosterPreview(res.poster_url);
+          if (editingEventDetail) editingEventDetail.poster_url = res.poster_url;
+        }
         showInlineMsg(document.getElementById('ev-poster-msg'), translate('organizerPage.posterUploadedMsg'));
         await loadOrganizerEvents();
         const noCatsYet = !Array.isArray(editingEventDetail?.categories) || editingEventDetail.categories.length === 0;
@@ -4409,9 +4527,31 @@ const organizerNavGroups = [
       } catch (err: any) {
         showInlineMsg(document.getElementById('ev-poster-msg'), localizeApiError(err?.message, 'organizerPage.posterUploadErr'), true);
       } finally {
-        posterUploadBtn.disabled = false;
-        posterUploadBtn.textContent = translate('organizerPage.posterUploadBtn');
+        if (posterUploadBtn) {
+          posterUploadBtn.disabled = false;
+          posterUploadBtn.textContent = translate('organizerPage.posterUploadBtn');
+        }
       }
+    }
+
+    posterUploadBtn?.addEventListener('click', async () => {
+      if (!editingEventId || !posterFileInput?.files?.[0]) {
+        showInlineMsg(document.getElementById('ev-poster-msg'), translate('organizerPage.posterSelectErr'), true);
+        return;
+      }
+      await uploadPosterFile(posterFileInput.files[0]);
+    });
+
+    posterBox?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      posterBox.classList.add('is-dragover');
+    });
+    posterBox?.addEventListener('dragleave', () => posterBox.classList.remove('is-dragover'));
+    posterBox?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      posterBox.classList.remove('is-dragover');
+      const file = (e as DragEvent).dataTransfer?.files?.[0];
+      if (file) void uploadPosterFile(file);
     });
 
     evSubmitReviewBtn?.addEventListener('click', async () => {
@@ -4442,18 +4582,23 @@ const organizerNavGroups = [
       evCategoriesList.innerHTML = cats
         .map(
           (c: any) => `
-          <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div>
-              <strong class="text-neutral-950 dark:text-soft-white text-sm">${escapeHtml(c.nama_kategori)}</strong>
-              <span class="block font-mono text-neutral-600 dark:text-muted-gray mt-0.5">
+          <div class="studio-subcard flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="text-sm" style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</strong>
+                ${c.zone_code ? `<span class="studio-status-tag studio-status-tag--accent studio-mono">${escapeHtml(c.zone_code)}</span>` : ''}
+                ${Number(c.kuota_tersedia) <= 0 ? `<span class="studio-status-tag studio-status-tag--danger">Habis</span>` : ''}
+              </div>
+              <span class="block" style="color:var(--subtle);">
                 ${escapeHtml(translate('organizerPage.catLine', { price: formatRupiah(c.harga), avail: Number(c.kuota_tersedia), total: Number(c.kuota_total), comp: Number(c.kuota_komplimen || 0), max: Number(c.max_per_transaksi ?? 4) }))}
               </span>
+              ${(c.sales_start_at || c.sales_end_at) ? `<span class="block text-[11px]" style="color:var(--subtle);">Presale: ${escapeHtml(c.sales_start_at ? formatDateIndo(c.sales_start_at) : 'Sekarang')} – ${escapeHtml(c.sales_end_at ? formatDateIndo(c.sales_end_at) : 'Selesai')}</span>` : ''}
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-edit-cat="${c.id}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-neutral-200 dark:border-transparent text-neutral-800 dark:text-soft-white font-mono text-[11px]">
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-edit-cat="${c.id}" class="studio-btn studio-btn-secondary studio-btn-sm">
                 ${escapeHtml(translate('organizerPage.catEditBtn'))}
               </button>
-              <button type="button" data-del-cat="${c.id}" class="px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 font-mono text-[11px]">
+              <button type="button" data-del-cat="${c.id}" class="studio-btn studio-btn-danger studio-btn-sm">
                 ${escapeHtml(translate('organizerPage.catDeleteBtn'))}
               </button>
             </div>
@@ -4502,13 +4647,22 @@ const organizerNavGroups = [
         if (editZoneEl) editZoneEl.value = cat.zone_code || '';
         refreshLivePricePreviews();
         evEditCatForm?.classList.remove('hidden');
+        syncZonePreview();
+        evEditCatForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        (document.getElementById('edit-cat-f-name') as HTMLInputElement | null)?.focus();
         return;
       }
 
       const btn = target.closest('[data-del-cat]') as HTMLButtonElement | null;
       if (!btn || !editingEventId) return;
       const catId = Number(btn.dataset.delCat);
-      if (!confirm(translate('organizerPage.catDeleteConfirm'))) return;
+      const ok = await confirmStudioDialog({
+        title: translate('organizerPage.catDeleteModalTitle'),
+        description: translate('organizerPage.catDeleteConfirm'),
+        confirmLabel: translate('organizerPage.catDeleteBtn'),
+        destructive: true,
+      });
+      if (!ok) return;
       try {
         await api.delete(`/events/${editingEventId}/categories/${catId}`);
         await hydrateModalEventDetail(editingEventId);
@@ -4613,29 +4767,34 @@ const organizerNavGroups = [
           const discText = v.diskon_persen ? `${v.diskon_persen}%` : formatRupiah(v.diskon_nominal || 0);
           const maxCap = Number(v.max_diskon || 0) > 0 ? translate('organizerPage.vchMaxCap', { amount: formatRupiah(v.max_diskon) }) : '';
           const isExpired = Boolean(v.berlaku_sampai && new Date(v.berlaku_sampai).getTime() < Date.now());
-          const statusLabel = isExpired ? 'KEDALUWARSA' : v.is_active ? translate('organizerPage.vchActive') : translate('organizerPage.vchInactive');
+          const statusLabel = isExpired ? translate('organizerPage.vchExpired') : v.is_active ? translate('organizerPage.vchActive') : translate('organizerPage.vchInactive');
           const statusClass = isExpired
-            ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300'
+            ? 'studio-status-tag--danger'
             : v.is_active
-              ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-              : 'bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
+              ? 'studio-status-tag--ok'
+              : '';
           return `
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div class="studio-subcard flex flex-wrap items-center justify-between gap-3 text-xs">
               <div>
-                <strong class="text-electric-magenta text-sm">${escapeHtml(v.kode_voucher)}</strong>
-                <span class="ml-2 px-2 py-0.5 rounded text-[10px] ${statusClass}">${escapeHtml(statusLabel)}</span>
-                <span class="block text-neutral-600 dark:text-muted-gray mt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <strong class="studio-mono text-sm" style="color:var(--accent);">${escapeHtml(v.kode_voucher)}</strong>
+                  <span class="studio-status-tag ${statusClass}">${escapeHtml(statusLabel)}</span>
+                </div>
+                <span class="block mt-1" style="color:var(--subtle);">
                   ${escapeHtml(translate('organizerPage.vchMetaLine', { disc: discText, maxCap, used: Number(v.kuota_terpakai || 0), total: Number(v.kuota_total), date: formatDateIndo(v.berlaku_sampai, { showTime: false }) }))}
                 </span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-edit-vch="${v.id}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-neutral-200 dark:border-transparent text-neutral-800 dark:text-soft-white">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-copy-vch="${escapeHtml(v.kode_voucher)}" class="studio-btn studio-btn-ghost studio-btn-sm">
+                  ${escapeHtml(translate('organizerPage.promosCopyCode'))}
+                </button>
+                <button type="button" data-edit-vch="${v.id}" class="studio-btn studio-btn-secondary studio-btn-sm">
                   ${escapeHtml(translate('organizerPage.catEditBtn'))}
                 </button>
-                <button type="button" data-toggle-vch="${v.id}" data-active="${v.is_active ? '1' : '0'}" class="px-3 py-1.5 rounded-lg bg-white dark:bg-white/10 border border-neutral-200 dark:border-transparent text-neutral-800 dark:text-soft-white">
+                <button type="button" data-toggle-vch="${v.id}" data-active="${v.is_active ? '1' : '0'}" class="studio-btn studio-btn-secondary studio-btn-sm">
                   ${escapeHtml(v.is_active ? translate('organizerPage.vchDisableBtn') : translate('organizerPage.vchEnableBtn'))}
                 </button>
-                <button type="button" data-del-vch="${v.id}" class="px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300">
+                <button type="button" data-del-vch="${v.id}" class="studio-btn studio-btn-danger studio-btn-sm">
                   ${escapeHtml(translate('organizerPage.catDeleteBtn'))}
                 </button>
               </div>
@@ -4652,7 +4811,13 @@ const organizerNavGroups = [
         const list = await api.get<any[]>(`/events/${evId}/vouchers`);
         modalVouchersCache = Array.isArray(list) ? list : [];
         paintModalVouchers();
-      } catch {}
+      } catch (err: any) {
+        evVouchersList.innerHTML = `<div class="studio-subcard text-xs flex items-center justify-between gap-2" style="color:var(--danger);">
+          <span>${escapeHtml(localizeApiError(err?.message, 'organizerPage.vchLoadErr'))}</span>
+          <button type="button" id="modal-vch-retry-btn" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.retryBtn'))}</button>
+        </div>`;
+        document.getElementById('modal-vch-retry-btn')?.addEventListener('click', () => void loadModalVouchers(evId));
+      }
     }
 
     document.getElementById('edit-vch-cancel-btn')?.addEventListener('click', () => {
@@ -4663,6 +4828,11 @@ const organizerNavGroups = [
     evVouchersList?.addEventListener('click', async (e) => {
       if (!editingEventId) return;
       const target = e.target as HTMLElement;
+      const copyVch = target.closest('[data-copy-vch]') as HTMLElement | null;
+      if (copyVch) {
+        void copyToClipboard(copyVch.dataset.copyVch || '');
+        return;
+      }
       const editBtn = target.closest('[data-edit-vch]') as HTMLButtonElement | null;
       if (editBtn) {
         const vid = Number(editBtn.dataset.editVch);
@@ -4695,7 +4865,13 @@ const organizerNavGroups = [
       const delBtn = target.closest('[data-del-vch]') as HTMLButtonElement | null;
       if (delBtn) {
         const vid = Number(delBtn.dataset.delVch);
-        if (!confirm(translate('organizerPage.vchDeleteConfirm'))) return;
+        const ok = await confirmStudioDialog({
+          title: translate('organizerPage.vchDeleteModalTitle'),
+          description: translate('organizerPage.vchDeleteConfirm'),
+          confirmLabel: translate('organizerPage.catDeleteBtn'),
+          destructive: true,
+        });
+        if (!ok) return;
         try {
           await api.delete(`/events/${editingEventId}/vouchers/${vid}`);
           await loadModalVouchers(editingEventId);
