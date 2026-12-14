@@ -1,6 +1,16 @@
-import qrcode from 'qrcode-generator';
 import { escapeHtml } from './formatters';
 import { translate } from '../scripts/i18n';
+
+type QrFactory = typeof import('qrcode-generator');
+let cachedQrFactory: QrFactory | null = null;
+
+async function getQrFactory(): Promise<QrFactory> {
+  if (!cachedQrFactory) {
+    const mod = await import('qrcode-generator');
+    cachedQrFactory = ((mod as unknown as { default?: QrFactory }).default || mod) as QrFactory;
+  }
+  return cachedQrFactory;
+}
 
 export type ToastVariant = 'ok' | 'err' | 'info' | 'warn';
 
@@ -46,14 +56,16 @@ export async function copyToClipboard(
   }
 }
 
-export function generateQrDataUrl(payload: string, cellSize = 5, margin = 2): string {
+export async function generateQrDataUrl(payload: string, cellSize = 5, margin = 2): Promise<string> {
+  const qrcode = await getQrFactory();
   const qr = qrcode(0, 'M');
   qr.addData(payload);
   qr.make();
   return qr.createDataURL(cellSize, margin);
 }
 
-export function downloadQrPng(payload: string, filename: string): void {
+export async function downloadQrPng(payload: string, filename: string): Promise<void> {
+  const qrcode = await getQrFactory();
   const qr = qrcode(0, 'M');
   qr.addData(payload);
   qr.make();

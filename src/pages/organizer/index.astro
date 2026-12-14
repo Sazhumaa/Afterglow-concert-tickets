@@ -3640,7 +3640,6 @@ const organizerNavGroups = [
 
     function openShareKitDrawer(ev: any) {
       const publicUrl = `${window.location.origin}/events/${ev.id}`;
-      const qrImg = generateQrDataUrl(publicUrl, 6, 2);
       const caption = `${ev.nama_event}\n📅 ${formatDateIndo(ev.tanggal_mulai)}\n📍 ${ev.alamat || ev.kota || '-'}\n🎟️ Tiket resmi mulai ${formatRupiah(ev.min_price || 0)}\nAmankan tiketmu sekarang (anti-calo & QR dinamis):\n${publicUrl}`;
       const posterHtml = ev.poster_url
         ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" onerror="this.remove();" />`
@@ -3659,7 +3658,7 @@ const organizerNavGroups = [
             </div>
           </div>
           <div class="studio-subcard flex items-center gap-4">
-            <div class="studio-qr-box"><img src="${qrImg}" alt="QR ${escapeHtml(ev.nama_event)}" /></div>
+            <div class="studio-qr-box" id="sk-qr-box"><div class="studio-skeleton" style="width:100%;height:100%;border-radius:8px;" aria-label="Memuat QR"></div></div>
             <div class="space-y-2 min-w-0 flex-1">
               <p class="text-xs truncate" style="color:var(--subtle);">${escapeHtml(publicUrl)}</p>
               <div class="flex flex-wrap gap-2">
@@ -3675,9 +3674,26 @@ const organizerNavGroups = [
           </div>
         `
       );
+      const qrBox = document.getElementById('sk-qr-box');
+      void generateQrDataUrl(publicUrl, 6, 2)
+        .then((qrImg) => {
+          if (!qrBox || !qrBox.isConnected) return;
+          qrBox.innerHTML = `<img src="${qrImg}" alt="QR ${escapeHtml(ev.nama_event)}" />`;
+        })
+        .catch(() => {
+          if (!qrBox || !qrBox.isConnected) return;
+          qrBox.innerHTML = `<span class="text-xs" style="color:var(--subtle);text-align:center;">QR gagal dimuat</span>`;
+          showStudioToast('Gagal memuat generator QR. Coba muat ulang halaman.', 'warn');
+        });
       document.getElementById('sk-copy-url')?.addEventListener('click', () => void copyToClipboard(publicUrl, translate('organizerPage.copiedEvent')));
       document.getElementById('sk-copy-caption')?.addEventListener('click', () => void copyToClipboard(caption));
-      document.getElementById('sk-dl-qr')?.addEventListener('click', () => downloadQrPng(publicUrl, `afterglow-event-${ev.id}-qr.png`));
+      document.getElementById('sk-dl-qr')?.addEventListener('click', async () => {
+        try {
+          await downloadQrPng(publicUrl, `afterglow-event-${ev.id}-qr.png`);
+        } catch {
+          showStudioToast('Gagal mengunduh QR PNG. Coba muat ulang halaman.', 'warn');
+        }
+      });
     }
 
     eventsListEl?.addEventListener('click', async (e) => {
@@ -4966,15 +4982,29 @@ const organizerNavGroups = [
       navigateStudioTab('sales', { eventId: evId });
     });
 
+    let gateQrRenderSeq = 0;
+
     function paintGatePinUi() {
       if (!gateCurrentPinEl || !gateTogglePinBtn) return;
       const evId = Number(gateEventSelect?.value || 0);
       const scannerUrl = evId ? `${window.location.origin}/scanner?event_id=${evId}` : `${window.location.origin}/scanner`;
       if (gateQrImg) {
+        const seq = ++gateQrRenderSeq;
         if (evId) {
-          gateQrImg.src = generateQrDataUrl(scannerUrl, 4, 2);
-          gateQrImg.hidden = false;
+          gateQrImg.hidden = true;
+          void generateQrDataUrl(scannerUrl, 4, 2)
+            .then((src) => {
+              if (seq !== gateQrRenderSeq || !gateQrImg) return;
+              gateQrImg.src = src;
+              gateQrImg.hidden = false;
+            })
+            .catch(() => {
+              if (seq !== gateQrRenderSeq || !gateQrImg) return;
+              gateQrImg.hidden = true;
+              showStudioToast('Gagal memuat QR scanner kru.', 'warn');
+            });
         } else {
+          gateQrImg.removeAttribute('src');
           gateQrImg.hidden = true;
         }
       }
