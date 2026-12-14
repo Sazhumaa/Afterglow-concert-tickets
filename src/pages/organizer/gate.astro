@@ -1,0 +1,439 @@
+---
+export const prerender = false;
+
+import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+---
+
+<OrganizerLayout
+  activeTab="gate"
+  title="Gate & Kehadiran — AFTERGLOW Promotor Studio"
+  description="Pantau check-in penonton real-time, atur PIN shift kru, dan bagikan QR scanner gerbang."
+>
+        <section id="org-panel-gate" class="org-panel studio-panel-stack">
+<div class="studio-card space-y-5">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+    <div class="flex-1 max-w-md studio-field">
+      <label for="gate-event-select" data-i18n="organizerPage.gateSelectLabel">Pilih Event untuk Monitor Kehadiran</label>
+      <select id="gate-event-select" class="studio-select">
+        <option value="" data-i18n="organizerPage.gateLoadingOpt">Memuat konser...</option>
+      </select>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5 text-xs" style="color: var(--subtle);">
+        <label for="gate-auto-refresh-select" data-i18n="organizerPage.gateAutoRefresh" class="font-semibold">Auto-Refresh</label>
+        <select id="gate-auto-refresh-select" class="studio-select" style="width:auto;min-height:36px;padding:4px 8px;font-size:12px;">
+          <option value="0" data-i18n="organizerPage.gateRefreshOff">Mati</option>
+          <option value="10">10 dtk</option>
+          <option value="30">30 dtk</option>
+        </select>
+      </div>
+      <button id="gate-export-csv-btn" data-i18n="organizerPage.gateExportAttBtn" type="button" class="studio-btn studio-btn-secondary">
+        Ekspor Penonton (.CSV)
+      </button>
+      <a id="gate-open-scanner-link" data-i18n="organizerPage.gateOpenScannerBtn" href="/scanner" class="studio-btn studio-btn-primary">
+        Buka Scanner →
+      </a>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--subtle);">
+    <span id="gate-last-updated"></span>
+    <button type="button" id="gate-goto-sales-csv-btn" class="font-semibold hover:underline" style="color: var(--accent);" data-i18n="organizerPage.gateSalesMovedHint">Ekspor penjualan kini tersedia di Laporan Penjualan →</button>
+  </div>
+
+  <!-- Crew Handoff Card: QR Scanner Link + Copy PIN + WA Brief -->
+  <div id="gate-pin-control" class="studio-subcard flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+    <div class="flex items-start sm:items-center gap-4">
+      <div class="studio-qr-box" id="gate-scanner-qr-wrap">
+        <img id="gate-scanner-qr-img" alt="QR Link Gate Scanner" hidden />
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <span class="studio-eyebrow" data-i18n="organizerPage.gateCrewHandoff">Akses Cepat Kru Hari-H</span>
+        <p style="color: var(--subtle);" data-i18n="organizerPage.gateCrewQrHint">Scan QR ini pakai HP kru untuk membuka scanner event.</p>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <span style="color: var(--subtle);">PIN:</span>
+          <strong id="gate-current-pin" class="studio-mono text-sm tracking-widest" style="color: var(--accent);">••••••</strong>
+          <button id="gate-toggle-pin-btn" data-i18n="organizerPage.gatePinShow" type="button" class="studio-btn studio-btn-secondary studio-btn-sm">Tampilkan</button>
+          <button id="gate-copy-pin-btn" data-i18n="organizerPage.gateCopyPin" type="button" class="studio-btn studio-btn-ghost studio-btn-sm">Salin PIN</button>
+          <button id="gate-copy-link-btn" data-i18n="organizerPage.gateCopyLink" type="button" class="studio-btn studio-btn-ghost studio-btn-sm">Salin Link Scanner</button>
+          <button id="gate-copy-wa-btn" data-i18n="organizerPage.gateCopyWa" type="button" class="studio-btn studio-btn-secondary studio-btn-sm">Salin Brief WA</button>
+        </div>
+      </div>
+    </div>
+    <form id="gate-pin-update-form" class="flex flex-wrap items-center gap-2 shrink-0">
+      <input id="gate-new-pin-input" type="text" minlength="4" maxlength="20" required placeholder="PIN Baru (4-20 char)" data-i18n-placeholder="organizerPage.gatePinPlaceholder" class="studio-input studio-mono" style="width:170px;" />
+      <button id="gate-pin-save-btn" data-i18n="organizerPage.gatePinSaveBtn" type="submit" class="studio-btn studio-btn-primary">
+        Update PIN Gate
+      </button>
+    </form>
+  </div>
+  <div id="gate-pin-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+</div>
+
+<div id="gate-attendance-container" class="studio-card space-y-5">
+  <p data-i18n="organizerPage.gatePlaceholder" class="text-xs" style="color: var(--subtle);">Pilih konser untuk memuat data attendance real-time.</p>
+</div>
+      </section>
+</OrganizerLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import {
+    fmtEvStatus,
+    mountOrganizerShell,
+    navigateStudioRoute,
+    registerOrganizerPage,
+    showInlineMsg,
+    type OrganizerShellContext,
+  } from '../../lib/organizerShell';
+  import { copyToClipboard, generateQrDataUrl, showStudioToast } from '../../lib/studioDialogs';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initGatePage() {
+    if (!document.getElementById('org-panel-gate')) return undefined;
+
+    const gateEventSelect = document.getElementById('gate-event-select') as HTMLSelectElement | null;
+    const gateAttendanceBox = document.getElementById('gate-attendance-container');
+    const gateExportBtn = document.getElementById('gate-export-csv-btn') as HTMLButtonElement | null;
+    const gateScannerLink = document.getElementById('gate-open-scanner-link') as HTMLAnchorElement | null;
+    const gateCurrentPinEl = document.getElementById('gate-current-pin');
+    const gateTogglePinBtn = document.getElementById('gate-toggle-pin-btn');
+    const gatePinForm = document.getElementById('gate-pin-update-form') as HTMLFormElement | null;
+    const gateNewPinInput = document.getElementById('gate-new-pin-input') as HTMLInputElement | null;
+    const gatePinFeedback = document.getElementById('gate-pin-feedback');
+
+    let currentGatePinValue = '';
+    let isGatePinVisible = false;
+    let cachedGateData: { data: any; evId: number } | null = null;
+    let ctxRef: OrganizerShellContext | null = null;
+    const ctx = { isDisposed: () => (ctxRef ? ctxRef.isDisposed() : true) };
+
+  // TAB 4: GATE & ATTENDANCE (Auto-Refresh + Crew QR Handoff + Search)
+  let gatePollTimer: number | undefined;
+  let gateCheckinSearch = '';
+  const gateAutoRefreshSelect = document.getElementById('gate-auto-refresh-select') as HTMLSelectElement | null;
+  const gateLastUpdatedEl = document.getElementById('gate-last-updated');
+  const gateQrImg = document.getElementById('gate-scanner-qr-img') as HTMLImageElement | null;
+
+  function stopGatePolling() {
+    if (gatePollTimer) {
+      window.clearInterval(gatePollTimer);
+      gatePollTimer = undefined;
+    }
+  }
+
+  function startGatePolling() {
+    stopGatePolling();
+    const secs = Number(gateAutoRefreshSelect?.value || 0);
+    if (secs <= 0) return;
+    gatePollTimer = window.setInterval(() => {
+      if (document.hidden || ctx.isDisposed()) return;
+      const evId = Number(gateEventSelect?.value || 0);
+      if (evId) void renderGateAttendance(evId, { silent: true });
+    }, secs * 1000);
+  }
+
+  gateAutoRefreshSelect?.addEventListener('change', startGatePolling);
+  document.getElementById('gate-goto-sales-csv-btn')?.addEventListener('click', () => {
+    const evId = Number(gateEventSelect?.value || 0) || undefined;
+    navigateStudioRoute('sales', { eventId: evId });
+  });
+
+  let gateQrRenderSeq = 0;
+
+  function paintGatePinUi() {
+    if (!gateCurrentPinEl || !gateTogglePinBtn) return;
+    const evId = Number(gateEventSelect?.value || 0);
+    const scannerUrl = evId ? `${window.location.origin}/scanner?event_id=${evId}` : `${window.location.origin}/scanner`;
+    if (gateQrImg) {
+      const seq = ++gateQrRenderSeq;
+      if (evId) {
+        gateQrImg.hidden = true;
+        void generateQrDataUrl(scannerUrl, 4, 2)
+          .then((src) => {
+            if (seq !== gateQrRenderSeq || !gateQrImg) return;
+            gateQrImg.src = src;
+            gateQrImg.hidden = false;
+          })
+          .catch(() => {
+            if (seq !== gateQrRenderSeq || !gateQrImg) return;
+            gateQrImg.hidden = true;
+            showStudioToast('Gagal memuat QR scanner kru.', 'warn');
+          });
+      } else {
+        gateQrImg.removeAttribute('src');
+        gateQrImg.hidden = true;
+      }
+    }
+    if (!currentGatePinValue) {
+      gateCurrentPinEl.textContent = translate('organizerPage.gatePinUnset');
+      gateTogglePinBtn.classList.add('hidden');
+      return;
+    }
+    gateTogglePinBtn.classList.remove('hidden');
+    gateCurrentPinEl.textContent = isGatePinVisible ? currentGatePinValue : '••••••';
+    gateTogglePinBtn.textContent = isGatePinVisible ? translate('organizerPage.gatePinHide') : translate('organizerPage.gatePinShow');
+  }
+
+  document.getElementById('gate-copy-pin-btn')?.addEventListener('click', () => {
+    if (!currentGatePinValue) {
+      showStudioToast(translate('organizerPage.gatePinUnset'), 'warn');
+      return;
+    }
+    void copyToClipboard(currentGatePinValue);
+  });
+  document.getElementById('gate-copy-link-btn')?.addEventListener('click', () => {
+    const evId = Number(gateEventSelect?.value || 0);
+    const url = evId ? `${window.location.origin}/scanner?event_id=${evId}` : `${window.location.origin}/scanner`;
+    void copyToClipboard(url);
+  });
+  document.getElementById('gate-copy-wa-btn')?.addEventListener('click', () => {
+    const evId = Number(gateEventSelect?.value || 0);
+    const evName = gateEventSelect?.selectedOptions?.[0]?.textContent || `Event #${evId}`;
+    const url = evId ? `${window.location.origin}/scanner?event_id=${evId}` : `${window.location.origin}/scanner`;
+    const brief = `Akses Kru Gate Scanner AFTERGLOW\nEvent: ${evName}\nLink Scanner: ${url}\nPIN Shift: ${currentGatePinValue || '(belum diatur)'}\nTips: Download cache offline sebelum pintu dibuka.`;
+    void copyToClipboard(brief);
+  });
+
+  gateTogglePinBtn?.addEventListener('click', () => {
+    isGatePinVisible = !isGatePinVisible;
+    paintGatePinUi();
+  });
+
+  gatePinForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const evId = Number(gateEventSelect?.value || 0);
+    const nextPin = gateNewPinInput?.value.trim() || '';
+    if (!evId || nextPin.length < 4) return;
+    const saveBtn = document.getElementById('gate-pin-save-btn') as HTMLButtonElement | null;
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      await api.patch(`/events/${evId}`, { scanner_pin: nextPin });
+      currentGatePinValue = nextPin;
+      isGatePinVisible = true;
+      paintGatePinUi();
+      if (gateNewPinInput) gateNewPinInput.value = '';
+      showStudioToast(translate('organizerPage.gatePinUpdated', { id: evId }), 'ok');
+    } catch (err: any) {
+      showInlineMsg(gatePinFeedback, localizeApiError(err?.message, 'organizerPage.gatePinErr'), true);
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  });
+
+  async function loadGateTab(preferredEventId?: number) {
+    if (!gateEventSelect || !gateAttendanceBox) return;
+    try {
+      const events = await api.get<any[]>('/events');
+      if (ctx.isDisposed()) return;
+      const rows = Array.isArray(events) ? events : [];
+      if (rows.length === 0) {
+        gateEventSelect.innerHTML = `<option value="">${escapeHtml(translate('organizerPage.gateNoEventsOpt'))}</option>`;
+        currentGatePinValue = '';
+        paintGatePinUi();
+        gateAttendanceBox.innerHTML = `<div class="py-10 text-center space-y-2">
+          <h3 class="text-sm font-bold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.gateEmptyTitle'))}</h3>
+          <button type="button" id="gate-empty-create-btn" class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
+        </div>`;
+        document.getElementById('gate-empty-create-btn')?.addEventListener('click', () => navigateStudioRoute('events', { create: true }));
+        return;
+      }
+      const prevVal = preferredEventId ? String(preferredEventId) : gateEventSelect.value;
+      gateEventSelect.innerHTML = rows
+        .map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)} (${escapeHtml(fmtEvStatus(ev.status))})</option>`)
+        .join('');
+      if (prevVal && rows.some((r) => String(r.id) === prevVal)) gateEventSelect.value = prevVal;
+      await renderGateAttendance(Number(gateEventSelect.value));
+      startGatePolling();
+    } catch (err: any) {
+      gateAttendanceBox.innerHTML = `<div class="py-6 flex flex-wrap items-center justify-between gap-3 text-xs" style="color:var(--danger);">
+        <span>${escapeHtml(localizeApiError(err?.message, 'organizerPage.gateLoadEventsErr'))}</span>
+        <button type="button" id="gate-retry-load-btn" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.retryBtn'))}</button>
+      </div>`;
+      document.getElementById('gate-retry-load-btn')?.addEventListener('click', () => void loadGateTab(preferredEventId));
+    }
+  }
+
+  function paintGateAttendance(data: any) {
+    if (!gateAttendanceBox) return;
+    const s = data.summary || {};
+    const breakdown = Array.isArray(data.gate_breakdown) ? data.gate_breakdown : [];
+    const checkins = Array.isArray(data.recent_checkins) ? data.recent_checkins : [];
+    const q = gateCheckinSearch.trim().toLowerCase();
+    const filteredCheckins = q
+      ? checkins.filter((c: any) =>
+          `${c.ticket_code} ${c.owner_name} ${c.gate} ${c.nama_kategori} ${c.scanned_by_name}`.toLowerCase().includes(q)
+        )
+      : checkins;
+    const totalScannedForBars = Math.max(1, breakdown.reduce((acc: number, g: any) => acc + Number(g.count || 0), 0));
+    const pctAll = Math.min(100, Number(s.checkin_percentage || 0));
+
+    const breakdownHtml =
+      breakdown.length === 0
+        ? `<p class="text-xs" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateNoLogs'))}</p>`
+        : breakdown
+            .map((g: any) => {
+              const pct = Math.min(100, Math.round((Number(g.count || 0) / totalScannedForBars) * 100));
+              return `
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <strong style="color:var(--ink);">${escapeHtml(g.gate || 'Main Gate')}</strong>
+                  <span style="color:var(--accent);font-weight:650;">${escapeHtml(translate('organizerPage.gateBarTickets', { count: Number(g.count || 0), pct }))}</span>
+                </div>
+                <div class="studio-progress" style="height:7px;">
+                  <i style="width:${pct}%;"></i>
+                </div>
+              </div>
+            `;
+            })
+            .join('');
+
+    gateAttendanceBox.innerHTML = `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="studio-subcard">
+          <span class="text-[11px] font-semibold block" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateStatTotal'))}</span>
+          <strong class="text-2xl font-extrabold" style="color:var(--ink);">${Number(s.total_tickets || 0)}</strong>
+        </div>
+        <div class="studio-subcard">
+          <span class="text-[11px] font-semibold block" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateStatCheckedIn'))}</span>
+          <strong class="text-2xl font-extrabold" style="color:var(--ok);">${Number(s.checked_in || 0)}</strong>
+        </div>
+        <div class="studio-subcard">
+          <span class="text-[11px] font-semibold block" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateStatRemaining'))}</span>
+          <strong class="text-2xl font-extrabold" style="color:var(--ink);">${Number(s.remaining || 0)}</strong>
+        </div>
+        <div class="studio-subcard">
+          <span class="text-[11px] font-semibold block" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateStatAttendance'))}</span>
+          <strong class="text-2xl font-extrabold" style="color:var(--accent);">${pctAll}%</strong>
+        </div>
+      </div>
+
+      <div class="studio-progress" style="height:8px;"><i class="is-ok" style="width:${pctAll}%;"></i></div>
+
+      <div class="studio-subcard space-y-3">
+        <span class="studio-eyebrow">${escapeHtml(translate('organizerPage.gateDistHeading'))}</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${breakdownHtml}
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold" style="color:var(--ink);">Check-In Terbaru (${filteredCheckins.length})</h3>
+          <input id="gate-checkin-search" type="search" value="${escapeHtml(gateCheckinSearch)}" placeholder="${escapeHtml(translate('organizerPage.gateCheckinSearchPh'))}" class="studio-input" style="max-width:260px;" />
+        </div>
+        <div class="studio-table-wrap">
+          <table class="studio-table">
+            <thead>
+              <tr>
+                <th>${escapeHtml(translate('organizerPage.gateColTime'))}</th>
+                <th>${escapeHtml(translate('organizerPage.gateColCode'))}</th>
+                <th>${escapeHtml(translate('organizerPage.gateColHolder'))}</th>
+                <th>${escapeHtml(translate('organizerPage.gateColCat'))}</th>
+                <th>${escapeHtml(translate('organizerPage.gateColGate'))}</th>
+                <th>${escapeHtml(translate('organizerPage.gateColOfficer'))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredCheckins.length === 0
+                ? `<tr><td colspan="6" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateNoCheckins'))}</td></tr>`
+                : filteredCheckins.map((c: any) => `
+                  <tr>
+                    <td style="white-space:nowrap;color:var(--subtle);">${escapeHtml(formatDateIndo(c.scanned_at))}</td>
+                    <td class="studio-mono font-bold">${escapeHtml(c.ticket_code)}</td>
+                    <td>${escapeHtml(c.owner_name)}</td>
+                    <td style="color:var(--accent);font-weight:650;">${escapeHtml(c.nama_kategori)}</td>
+                    <td>${escapeHtml(c.gate || 'Main Gate')}</td>
+                    <td>${escapeHtml(c.scanned_by_name || '-')}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const searchEl = document.getElementById('gate-checkin-search') as HTMLInputElement | null;
+    searchEl?.addEventListener('input', () => {
+      gateCheckinSearch = searchEl.value || '';
+      const cursor = searchEl.selectionStart ?? gateCheckinSearch.length;
+      paintGateAttendance(data);
+      const nextEl = document.getElementById('gate-checkin-search') as HTMLInputElement | null;
+      nextEl?.focus();
+      nextEl?.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  async function renderGateAttendance(evId: number, opts: { silent?: boolean } = {}) {
+    if (!evId || !gateAttendanceBox) return;
+    if (!opts.silent) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', 'gate');
+      url.searchParams.set('event_id', String(evId));
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    }
+    if (gateScannerLink) gateScannerLink.href = `/scanner?event_id=${evId}`;
+    gatePinFeedback?.classList.add('hidden');
+    try {
+      const [data, evDetail] = await Promise.all([
+        api.get<any>(`/organizer/events/${evId}/attendance`),
+        api.get<any>(`/events/${evId}`).catch(() => null),
+      ]);
+      if (ctx.isDisposed()) return;
+      currentGatePinValue = evDetail?.scanner_pin || '';
+      if (!opts.silent) isGatePinVisible = false;
+      paintGatePinUi();
+      cachedGateData = { data, evId };
+      paintGateAttendance(data);
+      if (gateLastUpdatedEl) {
+        const hhmmss = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+        gateLastUpdatedEl.textContent = translate('organizerPage.gateLastUpdated', { time: hhmmss });
+      }
+    } catch (err: any) {
+      if (!opts.silent) {
+        cachedGateData = null;
+        gateAttendanceBox.innerHTML = `<p class="text-xs" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.gateLoadErr'))}</p>`;
+      }
+    }
+  }
+
+  gateEventSelect?.addEventListener('change', () => renderGateAttendance(Number(gateEventSelect.value)));
+  gateExportBtn?.addEventListener('click', async () => {
+    const evId = Number(gateEventSelect?.value || 0);
+    if (!evId) return;
+    gateExportBtn.disabled = true;
+    try {
+      await api.downloadBlob(`/organizer/events/${evId}/export-csv?type=attendance`, `attendance-event-${evId}.csv`);
+      showStudioToast('CSV kehadiran penonton berhasil diunduh.', 'ok');
+    } catch (err: any) {
+      showStudioToast(localizeApiError(err?.message, 'organizerPage.gateExportAttErr'), 'err');
+    } finally {
+      gateExportBtn.disabled = false;
+    }
+  });
+
+
+    return mountOrganizerShell({
+      activeTab: 'gate',
+      rootPanelId: 'org-panel-gate',
+      onVerified: async (shellCtx) => {
+        ctxRef = shellCtx;
+        const preferredEventId = Number(new URLSearchParams(window.location.search).get('event_id') || 0) || undefined;
+        await loadGateTab(preferredEventId);
+      },
+      onRefresh: async () => {
+        await loadGateTab(Number(gateEventSelect?.value || 0) || undefined);
+      },
+      onLangChange: () => {
+        paintGatePinUi();
+        if (cachedGateData) paintGateAttendance(cachedGateData.data);
+      },
+      onDispose: () => {
+        stopGatePolling();
+      },
+    });
+  }
+
+  registerOrganizerPage(initGatePage);
+</script>
