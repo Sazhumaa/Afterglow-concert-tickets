@@ -1,0 +1,665 @@
+---
+export const prerender = false;
+
+import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+---
+
+<OrganizerLayout
+  activeTab="sales"
+  title="Laporan Penjualan — AFTERGLOW Promotor Studio"
+  description="Analisis tren omzet harian, channel pembayaran, funnel checkout, rekonsiliasi per konser, dan ledger order."
+>
+        <section id="org-panel-sales" class="org-panel studio-panel-stack">
+<div class="studio-section-head">
+  <div>
+    <span class="studio-eyebrow" data-i18n="organizerPage.ordersTag">MONITOR TRANSAKSI PEMBELI</span>
+    <h2 data-i18n="organizerPage.salesTitle">Laporan Penjualan</h2>
+    <p data-i18n="organizerPage.salesDesc">Analitik lengkap tren harian, channel pembayaran, rekonsiliasi per konser, dan rincian order.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="studio-seg" id="sales-period-toggle" role="group" aria-label="Rentang grafik penjualan">
+      {[7, 14, 30].map((d) => (
+        <button type="button" value={d} aria-pressed={d === 14} data-i18n={`organizerPage.period${d}`}>{d} hari</button>
+      ))}
+    </div>
+    <button id="sales-export-csv-btn" type="button" class="studio-btn studio-btn-primary" data-i18n="organizerPage.salesExportBtn">
+      Ekspor Penjualan (.CSV)
+    </button>
+  </div>
+</div>
+
+<!-- 6-KPI Full Financial Strip -->
+<div id="sales-kpi-grid" class="sales-kpi-grid"></div>
+
+<!-- Row A: Multi-Metric Daily Trend + Channel Mix & Checkout Funnel -->
+<div class="sales-analytics-grid">
+  <article class="studio-card">
+    <div class="panel-heading" style="margin-bottom: 8px;">
+      <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
+      <div class="studio-seg" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
+        <button type="button" data-metric="revenue" aria-pressed="true" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</button>
+        <button type="button" data-metric="orders" aria-pressed="false" data-i18n="organizerPage.salesMetricOrders">Order Lunas</button>
+      </div>
+    </div>
+    <div id="sales-trend-summary" class="mb-2 text-xs" style="color: var(--subtle);"></div>
+    <div id="sales-trend-chart-wrap" style="overflow-x:auto;"></div>
+  </article>
+
+  <article class="studio-card space-y-4">
+    <div>
+      <h2 data-i18n="organizerPage.salesChannelTitle" style="margin-bottom: 8px;">Channel Pembayaran</h2>
+      <div id="sales-channel-wrap"></div>
+    </div>
+    <div style="border-top: 1px solid var(--rule); padding-top: 12px;">
+      <h2 data-i18n="organizerPage.salesFunnelTitle" style="margin-bottom: 8px;">Status Checkout</h2>
+      <div id="sales-funnel-wrap"></div>
+    </div>
+    <p id="sales-sample-note" class="text-[11px]" style="color: var(--subtle);"></p>
+  </article>
+</div>
+
+<!-- Row B: Per-Concert Stacked Comparison + Full Reconciliation Table -->
+<div class="sales-analytics-grid" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);">
+  <article class="studio-card">
+    <h2 data-i18n="organizerPage.salesCompareTitle" style="margin-bottom: 12px;">Perbandingan Omzet per Konser</h2>
+    <div id="sales-compare-wrap"></div>
+  </article>
+  <article class="studio-card" style="padding: 0; overflow: hidden;">
+    <div class="px-4 py-3" style="border-bottom: 1px solid var(--rule);">
+      <h2 data-i18n="organizerPage.salesReconTitle">Rekonsiliasi Penuh per Konser</h2>
+    </div>
+    <div class="studio-table-wrap">
+      <table class="studio-table">
+        <thead>
+          <tr>
+            <th>Konser</th>
+            <th class="studio-num">Terjual</th>
+            <th class="studio-num">Gross</th>
+            <th class="studio-num">Diskon</th>
+            <th class="studio-num">Fee</th>
+            <th class="studio-num">Net</th>
+            <th class="studio-num">Siap Tarik</th>
+          </tr>
+        </thead>
+        <tbody id="sales-recon-tbody"></tbody>
+      </table>
+    </div>
+  </article>
+</div>
+
+<!-- Row C: Detailed Order Ledger -->
+<div class="studio-card" style="padding: 0; overflow: hidden;">
+  <div class="p-4 space-y-3" style="border-bottom: 1px solid var(--rule);">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 data-i18n="organizerPage.salesLedgerTitle">Rincian Transaksi (Order Ledger)</h2>
+        <span class="text-[11px]" style="color: var(--subtle);" data-i18n="organizerPage.salesRowClickHint">Klik baris untuk detail pembayaran</span>
+      </div>
+      <form id="org-orders-filter-form" class="flex flex-wrap items-center gap-2">
+        <select id="org-orders-event-filter" class="studio-select" style="width:auto;min-width:180px;">
+          <option value="" data-i18n="organizerPage.ordersAllEvents">Semua Konser</option>
+        </select>
+        <select id="org-orders-status-filter" class="studio-select" style="width:auto;min-width:140px;">
+          <option value="" data-i18n="organizerPage.ordersAllStatuses">Semua Status</option>
+          <option value="paid" data-i18n="organizerPage.ordersPaidOption">Paid (Lunas)</option>
+          <option value="pending">Pending</option>
+          <option value="expired">Expired</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="refunded">Refunded</option>
+        </select>
+        <input id="org-orders-search" type="search" placeholder="Cari kode / pembeli..." data-i18n-placeholder="organizerPage.ordersSearchPlaceholder" class="studio-input" style="max-width:220px;" />
+        <button type="button" id="org-orders-reset-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.evResetFilter">Reset Filter</button>
+      </form>
+    </div>
+    <div class="studio-underline-tabs" id="sales-status-chips" role="group" aria-label="Status order">
+      {[
+        { val: '', label: 'Semua' },
+        { val: 'paid', label: 'Lunas' },
+        { val: 'pending', label: 'Pending' },
+        { val: 'expired', label: 'Expired' },
+        { val: 'cancelled', label: 'Dibatalkan' },
+        { val: 'refunded', label: 'Refunded' },
+      ].map((s) => (
+        <button type="button" data-order-status={s.val} aria-pressed={s.val === ''}>{s.label}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="studio-table-wrap">
+    <table class="studio-table">
+      <thead>
+        <tr>
+          <th data-i18n="organizerPage.ordersColCode">KODE ORDER &amp; ITEM</th>
+          <th data-i18n="organizerPage.ordersColEvent">KONSER</th>
+          <th data-i18n="organizerPage.ordersColBuyer">PEMBELI</th>
+          <th data-i18n="organizerPage.ordersColChannel">CHANNEL</th>
+          <th class="studio-num">Gross / Diskon / Fee</th>
+          <th data-i18n="organizerPage.ordersColNet" class="studio-num">NET PROMOTOR</th>
+          <th data-i18n="organizerPage.ordersColStatus" class="studio-num">STATUS</th>
+        </tr>
+      </thead>
+      <tbody id="org-orders-tbody"></tbody>
+    </table>
+  </div>
+
+  <div id="org-orders-pagination" class="flex flex-wrap items-center justify-between gap-3 p-4 text-xs" style="border-top: 1px solid var(--rule);">
+    <span id="org-orders-page-info" style="color: var(--subtle);">Halaman 1</span>
+    <div class="flex items-center gap-2">
+      <button id="org-orders-prev-btn" data-i18n="organizerPage.ordersPrevBtn" type="button" disabled class="studio-btn studio-btn-secondary studio-btn-sm">
+        ← Sebelumnya
+      </button>
+      <button id="org-orders-next-btn" data-i18n="organizerPage.ordersNextBtn" type="button" disabled class="studio-btn studio-btn-secondary studio-btn-sm">
+        Berikutnya →
+      </button>
+    </div>
+  </div>
+</div>
+      </section>
+</OrganizerLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    bindInteractiveChartTooltips,
+    renderDailyRevenueChartSvg,
+    renderEventRevenueComparison,
+    renderHorizontalBreakdown,
+  } from '../../lib/charts';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import {
+    fmtEvStatus,
+    mountOrganizerShell,
+    openStudioDrawer,
+    registerOrganizerPage,
+    type OrganizerShellContext,
+  } from '../../lib/organizerShell';
+  import { copyToClipboard, pickEventForExportDialog, showStudioToast } from '../../lib/studioDialogs';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initSalesPage() {
+    if (!document.getElementById('org-panel-sales')) return undefined;
+
+    const ordersFilterForm = document.getElementById('org-orders-filter-form') as HTMLFormElement | null;
+    const ordersEventFilter = document.getElementById('org-orders-event-filter') as HTMLSelectElement | null;
+    const ordersStatusFilter = document.getElementById('org-orders-status-filter') as HTMLSelectElement | null;
+    const ordersSearchInput = document.getElementById('org-orders-search') as HTMLInputElement | null;
+    const ordersTbody = document.getElementById('org-orders-tbody');
+
+    let myEvents: any[] = [];
+    let cachedDashboard: any = null;
+    let cachedOrdersList: any[] | null = null;
+    let ctxRef: OrganizerShellContext | null = null;
+    const ctx = { isDisposed: () => (ctxRef ? ctxRef.isDisposed() : true) };
+
+  // TAB 3: LAPORAN PENJUALAN (Detailed Analytics + Reconciliation + Order Ledger)
+  let salesDays = 14;
+  let salesMetric: 'revenue' | 'orders' = 'revenue';
+  const salesPeriodBtns = document.querySelectorAll<HTMLButtonElement>('#sales-period-toggle button');
+  const salesMetricBtns = document.querySelectorAll<HTMLButtonElement>('#sales-metric-toggle button');
+  const salesKpiGrid = document.getElementById('sales-kpi-grid');
+  const salesTrendWrap = document.getElementById('sales-trend-chart-wrap');
+  const salesTrendSummary = document.getElementById('sales-trend-summary');
+  const salesTrendTitle = document.getElementById('sales-trend-title');
+  const salesChannelWrap = document.getElementById('sales-channel-wrap');
+  const salesFunnelWrap = document.getElementById('sales-funnel-wrap');
+  const salesSampleNote = document.getElementById('sales-sample-note');
+  const salesCompareWrap = document.getElementById('sales-compare-wrap');
+  const salesReconTbody = document.getElementById('sales-recon-tbody');
+  const salesStatusChips = document.querySelectorAll<HTMLButtonElement>('#sales-status-chips button');
+
+  function paintSalesAnalytics(dash: any, ordersList: any[]) {
+    const financials: any[] = Array.isArray(dash?.event_financials) ? dash.event_financials : [];
+    const selectedEvId = Number(ordersEventFilter?.value || 0);
+    const scopedFins = selectedEvId ? financials.filter((ef) => Number(ef.event_id) === selectedEvId) : financials;
+    const gross = scopedFins.reduce((s, ef) => s + Number(ef.gross_sales || 0), 0);
+    const discount = scopedFins.reduce((s, ef) => s + Number(ef.discounts_total || 0), 0);
+    const fee = scopedFins.reduce((s, ef) => s + Number(ef.platform_fee || 0), 0);
+    const net = scopedFins.reduce((s, ef) => s + Number(ef.net_revenue || 0), 0);
+
+    const paidOrders = ordersList.filter((o) => String(o.status).toLowerCase() === 'paid');
+    const aov = paidOrders.length > 0 ? Math.round(paidOrders.reduce((s, o) => s + Number(o.total_amount || o.final_amount || 0), 0) / paidOrders.length) : 0;
+    const convPct = ordersList.length > 0 ? Math.round((paidOrders.length / ordersList.length) * 100) : 0;
+    const discPct = gross > 0 ? Math.round((discount / gross) * 100) : 0;
+
+    if (salesKpiGrid) {
+      salesKpiGrid.innerHTML = [
+        { label: translate('organizerPage.salesKpiGross'), val: formatRupiah(gross), sub: `${scopedFins.length} konser` },
+        { label: translate('organizerPage.salesKpiDiscount'), val: formatRupiah(discount), sub: `${discPct}% dari gross` },
+        { label: translate('organizerPage.salesKpiFee'), val: formatRupiah(fee), sub: 'Platform fee' },
+        { label: translate('organizerPage.salesKpiNet'), val: formatRupiah(net), sub: 'Pendapatan bersih', accent: true },
+        { label: translate('organizerPage.salesKpiAov'), val: formatRupiah(aov), sub: `${paidOrders.length} lunas` },
+        { label: translate('organizerPage.salesKpiConv'), val: `${convPct}%`, sub: `${paidOrders.length}/${ordersList.length}` },
+      ]
+        .map(
+          (k) => `
+          <div class="studio-card metric ${k.accent ? 'balance' : ''}">
+            <span class="text-[11.5px] font-semibold" style="color:${k.accent ? '#f5d0e3' : 'var(--subtle)'};">${escapeHtml(k.label)}</span>
+            <strong style="font-size:clamp(16px,1.5vw,21px);">${escapeHtml(k.val)}</strong>
+            <span style="font-size:11px;color:${k.accent ? '#f0cede' : 'var(--subtle)'};">${escapeHtml(k.sub)}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    // Daily multi-metric trend chart
+    const series = Array.isArray(dash?.revenue_series) ? dash.revenue_series : [];
+    salesPeriodBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(Number(b.value) === salesDays));
+      b.disabled = series.length > 0 && series.length < Number(b.value);
+    });
+    salesMetricBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === salesMetric)));
+    const sliced = series.slice(-salesDays);
+    const totalNetPeriod = sliced.reduce((s: number, d: any) => s + Number(d.net_revenue || 0), 0);
+    const totalOrdPeriod = sliced.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
+    if (salesTrendTitle) {
+      salesTrendTitle.textContent = salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue');
+    }
+    if (salesTrendSummary) {
+      salesTrendSummary.textContent = `${formatRupiah(totalNetPeriod)} · ${translate('organizerPage.revSummary', { orders: totalOrdPeriod })}`;
+    }
+    if (salesTrendWrap) {
+      salesTrendWrap.innerHTML = renderDailyRevenueChartSvg(
+        sliced.map((d: any) => ({
+          label: d.label || String(d.date || '').slice(5),
+          primary: salesMetric === 'orders' ? Number(d.orders_count || 0) : Number(d.net_revenue || 0),
+          count: Number(d.orders_count || 0),
+        })),
+        {
+          primaryLabel: salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue'),
+          valueFormat: salesMetric === 'orders' ? 'count' : 'currency',
+        }
+      );
+      bindInteractiveChartTooltips(salesTrendWrap);
+    }
+
+    // Payment channel mix & checkout funnel (honestly labeled from current loaded order page)
+    if (salesChannelWrap) {
+      const chMap = new Map<string, { amt: number; count: number }>();
+      paidOrders.forEach((o) => {
+        const key = String(o.payment_channel || o.payment_method || 'ONLINE').toUpperCase();
+        const cur = chMap.get(key) || { amt: 0, count: 0 };
+        cur.amt += Number(o.organizer_net || o.final_amount || 0);
+        cur.count += 1;
+        chMap.set(key, cur);
+      });
+      const colors = ['#d14d91', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'];
+      const chItems = Array.from(chMap.entries())
+        .sort((a, b) => b[1].amt - a[1].amt)
+        .slice(0, 5)
+        .map(([label, v], i) => ({
+          label,
+          value: v.amt,
+          sublabel: `${v.count} ${translate('common.chartOrdersUnit')}`,
+          color: colors[i % colors.length],
+        }));
+      salesChannelWrap.innerHTML = renderHorizontalBreakdown(chItems, { showPct: true, valueFormat: 'currency' });
+    }
+
+    if (salesFunnelWrap) {
+      const stCounts: Record<string, number> = { paid: 0, pending: 0, expired: 0, cancelled: 0, refunded: 0 };
+      ordersList.forEach((o) => {
+        const st = String(o.status || '').toLowerCase();
+        stCounts[st] = (stCounts[st] || 0) + 1;
+      });
+      const funnelItems = [
+        { label: 'Lunas (Paid)', value: stCounts.paid, color: '#10b981' },
+        { label: 'Pending', value: stCounts.pending, color: '#f59e0b' },
+        { label: 'Expired / Dibatalkan', value: stCounts.expired + stCounts.cancelled, color: '#94a3b8' },
+        { label: 'Refunded', value: stCounts.refunded, color: '#06b6d4' },
+      ].filter((x) => x.value > 0 || x.label === 'Lunas (Paid)');
+      salesFunnelWrap.innerHTML = renderHorizontalBreakdown(funnelItems, { showPct: true, valueFormat: 'count' });
+    }
+    if (salesSampleNote) {
+      salesSampleNote.textContent = translate('organizerPage.salesSampleNote', { count: ordersList.length });
+    }
+
+    // Per-concert revenue comparison & full reconciliation table
+    if (salesCompareWrap) {
+      salesCompareWrap.innerHTML = renderEventRevenueComparison(
+        scopedFins.map((ef) => ({
+          name: ef.nama_event,
+          net: Number(ef.net_revenue || 0),
+          fee: Number(ef.platform_fee || 0),
+          discount: Number(ef.discounts_total || 0),
+        }))
+      );
+    }
+    if (salesReconTbody) {
+      salesReconTbody.innerHTML =
+        scopedFins.length === 0
+          ? `<tr><td colspan="7" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+          : scopedFins
+              .map(
+                (ef) => `
+                <tr class="is-clickable" data-recon-ev="${ef.event_id}">
+                  <td>
+                    <strong class="block" style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
+                    <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                  </td>
+                  <td class="studio-num">${Number(ef.sold_tickets || 0)} / ${Number(ef.total_capacity || 0)}</td>
+                  <td class="studio-num">${escapeHtml(formatRupiah(ef.gross_sales || 0))}</td>
+                  <td class="studio-num" style="color:var(--info);">${escapeHtml(formatRupiah(ef.discounts_total || 0))}</td>
+                  <td class="studio-num" style="color:var(--warn);">${escapeHtml(formatRupiah(ef.platform_fee || 0))}</td>
+                  <td class="studio-num font-bold">${escapeHtml(formatRupiah(ef.net_revenue || 0))}</td>
+                  <td class="studio-num font-bold" style="color:var(--ok);">${escapeHtml(formatRupiah(ef.payout_available || 0))}</td>
+                </tr>
+              `
+              )
+              .join('');
+    }
+  }
+
+  salesPeriodBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      salesDays = Number(b.value) || 14;
+      if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+    })
+  );
+  salesMetricBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      salesMetric = b.dataset.metric === 'orders' ? 'orders' : 'revenue';
+      if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+    })
+  );
+  salesReconTbody?.addEventListener('click', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[data-recon-ev]');
+    if (row && ordersEventFilter) {
+      ordersEventFilter.value = row.dataset.reconEv || '';
+      orgOrdersOffset = 0;
+      void loadOrganizerOrders();
+    }
+  });
+
+  document.getElementById('sales-export-csv-btn')?.addEventListener('click', async () => {
+    let evId = Number(ordersEventFilter?.value || 0);
+    if (!evId) {
+      if (myEvents.length === 0) {
+        showStudioToast(translate('organizerPage.gateNoEventsOpt'), 'warn');
+        return;
+      }
+      const picked = await pickEventForExportDialog({
+        title: translate('organizerPage.salesExportBtn'),
+        description: translate('organizerPage.salesExportPickPrompt'),
+        events: myEvents.map((ev) => ({ id: Number(ev.id), name: String(ev.nama_event) })),
+        confirmLabel: translate('organizerPage.salesExportBtn'),
+        cancelLabel: translate('organizerPage.dialogCancel'),
+      });
+      if (!picked) return;
+      evId = picked;
+    }
+    const btn = document.getElementById('sales-export-csv-btn') as HTMLButtonElement | null;
+    if (btn) btn.disabled = true;
+    try {
+      await api.downloadBlob(`/organizer/events/${evId}/export-csv?type=sales`, `sales-event-${evId}.csv`);
+      showStudioToast('Laporan penjualan (.CSV) berhasil diunduh.', 'ok');
+    } catch (err: any) {
+      showStudioToast(localizeApiError(err?.message, 'organizerPage.gateExportSalesErr'), 'err');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  async function loadOrganizerOrdersTab(preferredEventId?: number) {
+    try {
+      const [evRes, dashRes] = await Promise.allSettled([
+        myEvents.length > 0 ? Promise.resolve(myEvents) : api.get<any[]>('/events'),
+        cachedDashboard ? Promise.resolve(cachedDashboard) : api.get<any>('/organizer/dashboard?days=30'),
+      ]);
+      if (ctx.isDisposed()) return;
+      if (evRes.status === 'fulfilled' && Array.isArray(evRes.value)) {
+        myEvents = evRes.value;
+        if (ordersEventFilter) {
+          const prev = preferredEventId ? String(preferredEventId) : ordersEventFilter.value;
+          ordersEventFilter.innerHTML =
+            `<option value="">${escapeHtml(translate('organizerPage.ordersAllEvents'))}</option>` +
+            myEvents.map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)}</option>`).join('');
+          if (prev) ordersEventFilter.value = prev;
+        }
+      }
+      if (dashRes.status === 'fulfilled' && dashRes.value) {
+        cachedDashboard = dashRes.value;
+      }
+    } catch {}
+    await loadOrganizerOrders();
+  }
+
+  let orgOrdersOffset = 0;
+  const ORG_ORDERS_LIMIT = 50;
+
+  function openOrderDetailDrawer(order: any) {
+    const st = String(order.status || '').toLowerCase();
+    const tagCls =
+      st === 'paid'
+        ? 'studio-status-tag--ok'
+        : st === 'pending'
+        ? 'studio-status-tag--warn'
+        : st === 'refunded'
+        ? 'studio-status-tag--info'
+        : st === 'cancelled' || st === 'expired'
+        ? 'studio-status-tag--danger'
+        : '';
+    openStudioDrawer(
+      `${translate('organizerPage.salesDetailTitle')} · ${order.order_code}`,
+      `
+        <div class="flex items-center justify-between gap-2">
+          <span class="studio-status-tag ${tagCls}">${escapeHtml(st.toUpperCase())}</span>
+          ${st === 'paid' ? `<span class="studio-status-tag ${order.escrow_settled_at ? 'studio-status-tag--ok' : 'studio-status-tag--warn'}">${escapeHtml(order.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
+        </div>
+        <div class="studio-subcard space-y-1.5 text-xs">
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Konser</span><strong class="text-right">${escapeHtml(order.nama_event || '-')}</strong></div>
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Item Tiket</span><strong class="text-right">${escapeHtml(order.item_summary || '-')}</strong></div>
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Pembeli</span><strong class="text-right">${escapeHtml(order.buyer_name || '-')}</strong></div>
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Email</span><strong class="text-right studio-mono">${escapeHtml(order.buyer_email || '-')}</strong></div>
+        </div>
+        <div class="studio-subcard space-y-2 text-xs">
+          <span class="studio-eyebrow">Rincian Pembayaran</span>
+          <div class="flex justify-between"><span style="color:var(--subtle);">Subtotal Tiket</span><strong class="studio-mono">${escapeHtml(formatRupiah(order.total_amount || 0))}</strong></div>
+          <div class="flex justify-between"><span style="color:var(--subtle);">Diskon ${order.kode_voucher ? `(${escapeHtml(order.kode_voucher)})` : ''}</span><strong class="studio-mono" style="color:var(--info);">-${escapeHtml(formatRupiah(order.diskon_amount || 0))}</strong></div>
+          <div class="flex justify-between"><span style="color:var(--subtle);">Biaya Platform</span><strong class="studio-mono" style="color:var(--warn);">-${escapeHtml(formatRupiah(order.platform_fee || 0))}</strong></div>
+          <div class="flex justify-between pt-2" style="border-top:1px solid var(--rule);"><strong style="color:var(--ink);">Net Promotor</strong><strong class="studio-mono text-sm" style="color:var(--ok);">${escapeHtml(formatRupiah(order.organizer_net || 0))}</strong></div>
+        </div>
+        <div class="studio-subcard space-y-1.5 text-xs">
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Channel</span><strong>${escapeHtml((order.payment_channel || order.payment_method || 'ONLINE').toUpperCase())}</strong></div>
+          <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Dibuat</span><span>${escapeHtml(formatDateIndo(order.created_at))}</span></div>
+          ${order.paid_at ? `<div class="flex justify-between gap-3"><span style="color:var(--subtle);">Dibayar</span><span>${escapeHtml(formatDateIndo(order.paid_at))}</span></div>` : ''}
+          ${order.payment_expires_at && st === 'pending' ? `<div class="flex justify-between gap-3"><span style="color:var(--subtle);">Kedaluwarsa</span><span>${escapeHtml(formatDateIndo(order.payment_expires_at))}</span></div>` : ''}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="od-copy-code" class="studio-btn studio-btn-secondary studio-btn-sm flex-1">${escapeHtml(translate('organizerPage.salesCopyCode'))}</button>
+          ${order.buyer_email ? `<button type="button" id="od-copy-email" class="studio-btn studio-btn-secondary studio-btn-sm flex-1">${escapeHtml(translate('organizerPage.salesCopyEmail'))}</button>` : ''}
+        </div>
+      `
+    );
+    document.getElementById('od-copy-code')?.addEventListener('click', () => void copyToClipboard(String(order.order_code || '')));
+    document.getElementById('od-copy-email')?.addEventListener('click', () => void copyToClipboard(String(order.buyer_email || '')));
+  }
+
+  function paintOrganizerOrders(list: any[]) {
+    if (!ordersTbody) return;
+    const curSt = ordersStatusFilter?.value || '';
+    salesStatusChips.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.orderStatus || '') === curSt)));
+    if (cachedDashboard) paintSalesAnalytics(cachedDashboard, list);
+
+    const prevBtn = document.getElementById('org-orders-prev-btn') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('org-orders-next-btn') as HTMLButtonElement | null;
+    const pageInfo = document.getElementById('org-orders-page-info');
+    const currentPage = Math.floor(orgOrdersOffset / ORG_ORDERS_LIMIT) + 1;
+    const isLast = list.length < ORG_ORDERS_LIMIT;
+    if (pageInfo) {
+      pageInfo.textContent = isLast
+        ? translate('organizerPage.salesPageLast', { page: currentPage, count: list.length })
+        : translate('organizerPage.salesPageLoaded', { page: currentPage, count: list.length });
+    }
+    if (prevBtn) prevBtn.disabled = orgOrdersOffset <= 0;
+    if (nextBtn) nextBtn.disabled = isLast;
+
+    if (list.length === 0) {
+      ordersTbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center" style="color:var(--subtle);">
+        <p class="mb-2">${escapeHtml(translate('organizerPage.ordersEmpty'))}</p>
+        <button type="button" data-ord-empty-reset class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
+      </td></tr>`;
+      return;
+    }
+    ordersTbody.innerHTML = list
+      .map((o: any, idx: number) => {
+        const st = String(o.status || '').toLowerCase();
+        const stCls =
+          st === 'paid'
+            ? 'studio-status-tag--ok'
+            : st === 'pending'
+            ? 'studio-status-tag--warn'
+            : st === 'refunded'
+            ? 'studio-status-tag--info'
+            : st === 'cancelled' || st === 'expired'
+            ? 'studio-status-tag--danger'
+            : '';
+
+        return `
+          <tr class="is-clickable" data-order-idx="${idx}">
+            <td>
+              <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(o.order_code)}</strong>
+              <span class="text-[11px] block" style="color:var(--subtle);">${escapeHtml(o.item_summary || '-')}</span>
+              ${o.kode_voucher ? `<span class="text-[11px] font-semibold" style="color:var(--accent);">Voucher ${escapeHtml(o.kode_voucher)}</span>` : ''}
+            </td>
+            <td>${escapeHtml(o.nama_event || '-')}</td>
+            <td>
+              <span class="font-semibold block" style="color:var(--ink);">${escapeHtml(o.buyer_name || '-')}</span>
+              <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.buyer_email || '-')}</span>
+            </td>
+            <td>
+              <span class="block font-semibold">${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}</span>
+              <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.paid_at ? formatDateIndo(o.paid_at) : formatDateIndo(o.created_at))}</span>
+            </td>
+            <td class="studio-num">
+              <span class="block">${escapeHtml(formatRupiah(o.total_amount || o.final_amount || 0))}</span>
+              <span class="text-[11px]" style="color:var(--subtle);">Disk ${escapeHtml(formatRupiah(o.diskon_amount || 0))} · Fee ${escapeHtml(formatRupiah(o.platform_fee || 0))}</span>
+            </td>
+            <td class="studio-num">
+              <strong style="color:var(--ok);">${escapeHtml(formatRupiah(o.organizer_net || 0))}</strong>
+            </td>
+            <td class="studio-num">
+              <span class="studio-status-tag ${stCls}">${escapeHtml(st.toUpperCase())}</span>
+              ${st === 'paid' ? `<span class="block text-[11px] mt-1" style="color:${o.escrow_settled_at ? 'var(--ok)' : 'var(--warn)'};">${escapeHtml(o.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadOrganizerOrders() {
+    if (!ordersTbody) return;
+    const params = new URLSearchParams({ limit: String(ORG_ORDERS_LIMIT), offset: String(orgOrdersOffset) });
+    const evId = ordersEventFilter?.value || '';
+    const status = ordersStatusFilter?.value || '';
+    const q = ordersSearchInput?.value.trim() || '';
+    if (evId) params.set('event_id', evId);
+    if (status) params.set('status', status);
+    if (q) params.set('q', q);
+
+    ordersTbody.innerHTML = Array.from({ length: 6 })
+      .map(() => `<tr><td colspan="7"><div class="h-8 studio-skeleton"></div></td></tr>`)
+      .join('');
+    try {
+      const rows = await api.get<any[]>(`/organizer/orders?${params.toString()}`);
+      if (ctx.isDisposed()) return;
+      const list = Array.isArray(rows) ? rows : [];
+      cachedOrdersList = list;
+      paintOrganizerOrders(list);
+    } catch (err: any) {
+      cachedOrdersList = null;
+      ordersTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.ordersErr'))}</td></tr>`;
+    }
+  }
+
+  ordersTbody?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-ord-empty-reset]')) {
+      if (ordersEventFilter) ordersEventFilter.value = '';
+      if (ordersStatusFilter) ordersStatusFilter.value = '';
+      if (ordersSearchInput) ordersSearchInput.value = '';
+      orgOrdersOffset = 0;
+      void loadOrganizerOrders();
+      return;
+    }
+    const row = target.closest<HTMLElement>('tr[data-order-idx]');
+    if (row && cachedOrdersList) {
+      const o = cachedOrdersList[Number(row.dataset.orderIdx)];
+      if (o) openOrderDetailDrawer(o);
+    }
+  });
+
+  salesStatusChips.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (ordersStatusFilter) ordersStatusFilter.value = btn.dataset.orderStatus || '';
+      orgOrdersOffset = 0;
+      void loadOrganizerOrders();
+    })
+  );
+
+  let ordSearchTimer: number | undefined;
+  ordersSearchInput?.addEventListener('input', () => {
+    window.clearTimeout(ordSearchTimer);
+    ordSearchTimer = window.setTimeout(() => {
+      orgOrdersOffset = 0;
+      void loadOrganizerOrders();
+    }, 300);
+  });
+
+  document.getElementById('org-orders-reset-btn')?.addEventListener('click', () => {
+    if (ordersEventFilter) ordersEventFilter.value = '';
+    if (ordersStatusFilter) ordersStatusFilter.value = '';
+    if (ordersSearchInput) ordersSearchInput.value = '';
+    orgOrdersOffset = 0;
+    void loadOrganizerOrders();
+  });
+
+  ordersFilterForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    orgOrdersOffset = 0;
+    loadOrganizerOrders();
+  });
+  ordersEventFilter?.addEventListener('change', () => {
+    orgOrdersOffset = 0;
+    loadOrganizerOrders();
+  });
+  ordersStatusFilter?.addEventListener('change', () => {
+    orgOrdersOffset = 0;
+    loadOrganizerOrders();
+  });
+  document.getElementById('org-orders-prev-btn')?.addEventListener('click', () => {
+    if (orgOrdersOffset >= ORG_ORDERS_LIMIT) {
+      orgOrdersOffset -= ORG_ORDERS_LIMIT;
+      loadOrganizerOrders();
+    }
+  });
+  document.getElementById('org-orders-next-btn')?.addEventListener('click', () => {
+    orgOrdersOffset += ORG_ORDERS_LIMIT;
+    loadOrganizerOrders();
+  });
+
+
+    return mountOrganizerShell({
+      activeTab: 'sales',
+      rootPanelId: 'org-panel-sales',
+      onVerified: async (shellCtx) => {
+        ctxRef = shellCtx;
+        const preferredEventId = Number(new URLSearchParams(window.location.search).get('event_id') || 0) || undefined;
+        await loadOrganizerOrdersTab(preferredEventId);
+      },
+      onRefresh: async () => {
+        cachedDashboard = null;
+        await loadOrganizerOrdersTab();
+      },
+      onLangChange: () => {
+        if (cachedOrdersList) paintOrganizerOrders(cachedOrdersList);
+        if (cachedDashboard) paintSalesAnalytics(cachedDashboard, cachedOrdersList || []);
+      },
+      onDispose: () => {
+        window.clearTimeout(ordSearchTimer);
+      },
+    });
+  }
+
+  registerOrganizerPage(initSalesPage);
+</script>
