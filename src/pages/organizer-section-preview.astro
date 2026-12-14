@@ -1,0 +1,334 @@
+---
+const steps = [
+  {
+    title: 'Kenalin dulu tim lo',
+    copy: 'Isi nama penyelenggara dan rekening untuk verifikasi.',
+    date: '2 Mei',
+    entry: 'Profil Kolektif Atap masuk untuk verifikasi. Rekening buat pencairan juga sudah diisi.',
+  },
+  {
+    title: 'Pasang poster, tentuin harga',
+    copy: 'Isi jadwal, lokasi, dan kuota. Lalu ajukan acara lo.',
+    date: '8 Mei',
+    entry: 'Poster sudah jadi. Kami pasang jadwal, lokasi, dan 120 tiket seharga Rp75.000 per orang, lalu ajukan acaranya.',
+  },
+  {
+    title: 'Cek berapa yang udah laku',
+    copy: 'Lihat sisa tiket dan daftar pembeli di satu tempat.',
+    date: '21 Mei',
+    entry: 'Ada yang nanya di DM, “Masih bisa beli buat berempat?” Cek dulu. Dari 120 tiket, 84 sudah laku. Masih ada 36!',
+  },
+  {
+    title: 'Scan tiket di pintu masuk',
+    copy: 'Kru cukup pakai HP. Setelah gigs selesai, lo bisa ajukan pencairan.',
+    date: '24 Mei',
+    entry: 'Jam enam sore, kru mulai scan QR pakai HP di pintu masuk. Begitu acara beres, kami bisa ajukan pencairan.',
+  },
+];
+const options = [
+  { id: 'opsi-a', name: 'Poster', note: 'Poster dan sobekan tiket bikin acaranya kebayang. Empat langkah di sampingnya bisa langsung dibaca.' },
+  { id: 'opsi-b', name: 'Catatan kru', note: 'Tanggal di buku kru nunjukin kapan tiap fitur dipakai. Cocok buat yang baru pertama kali bikin acara.' },
+  { id: 'opsi-c', name: 'Coba jualan', note: 'Coba geser jumlah tiket terjual. Lo bisa lihat sisa kuota berubah sebelum buka akun organizer.' },
+];
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>AFTERGLOW — Pratinjau untuk organizer</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Kalam:wght@700&display=swap" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/" class="wordmark">Afterglow<span>.</span></a>
+        <nav aria-label="Pilihan desain">
+          {options.map(({ id, name }, i) => (
+            <a href={'#' + id}><b>{'ABC'[i]}</b> {name}</a>
+          ))}
+        </nav>
+        <a class="original" href="/#for-organizers">Lihat versi awal ↗</a>
+      </div>
+    </header>
+
+    <main>
+      <section id="opsi-a" class="flyer">
+        <div class="wrap">
+          <div class="intro">
+            <p class="kicker">Untuk organizer &amp; promotor</p>
+            <h1>Mau bikin gigs<br/><span class="mark">sendiri?
+              <svg viewBox="0 0 250 22" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 16Q88 -2 243 6Q211 7 69 19L173 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+              </svg>
+            </span></h1>
+            <ol class="instructions">
+              {steps.map(({ title, copy }, i) => (
+                <li><span aria-hidden="true">{i+1}.</span><div><h2>{title}</h2><p>{copy}</p></div></li>
+              ))}
+            </ol>
+            <a class="cta" href="/organizer">Daftar jadi organizer <span>→</span></a>
+          </div>
+          <figure>
+            <div class="art" aria-hidden="true">
+              <div class="vinyl"><div class="label">RIUH<br/>DI ATAP<i></i>VOL. 01</div></div>
+              <div class="poster">
+                <div class="tape"></div>
+                <div class="credit">Kolektif Atap mempersembahkan</div>
+                <strong>RIUH<br/>DI ATAP</strong>
+                <div class="crowd"></div>
+                <div class="venue">24 MEI • LANTAI 5 • BANDUNG</div>
+              </div>
+              <svg class="spark" viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                <path d="M40 5L50 81M5 46L85 34M12 18L76 70M73 9L19 77" stroke-width="6"/>
+              </svg>
+              <div class="stub">
+                <div class="stub-copy"><small>AFTERGLOW &nbsp; / &nbsp; TIKET MASUK</small><strong>RIUH DI ATAP</strong><small>24 MEI &nbsp; • &nbsp; 18.00 WIB</small></div>
+                <div class="stub-end"><div class="barcode"></div><small>No. 084</small></div>
+              </div>
+            </div>
+            <figcaption>Contoh acara · Riuh di Atap, Bandung</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="opsi-b" class="journal">
+        <div class="wrap">
+          <div class="intro">
+            <p class="kicker">Untuk organizer &amp; promotor</p>
+            <h1>Di balik satu<br/>malam <em>gigs.</em></h1>
+            <p class="lead">Kapan mulai jualan? Siapa yang pegang pintu? Intip cara Kolektif Atap nyiapin gigs pertama mereka.</p>
+            <div class="print">
+              <img src="/riuh-preview.jpg" alt="Kerumunan penonton menghadap lampu panggung" width="1400" height="1050" />
+              <span>Riuh di Atap, 24 Mei ♡</span>
+            </div>
+            <a class="cta" href="/organizer">Daftar jadi organizer <span>→</span></a>
+          </div>
+          <article class="paper">
+            <div class="tape"></div>
+            <div class="page-title">Catatan kru <small>Contoh acara</small></div>
+            <ol>
+              {steps.map(({ date, entry }) => (
+                <li><h2>{date}</h2><p>{entry}</p></li>
+              ))}
+            </ol>
+          </article>
+        </div>
+      </section>
+
+      <section id="opsi-c" class="demo">
+        <div class="wrap">
+          <div class="intro">
+            <p class="kicker">Untuk organizer &amp; promotor</p>
+            <h1>“Tiketnya<br/>masih ada?”</h1>
+            <p class="lead">Pas ada yang nanya di DM, tinggal cek sisa tiket. Nggak perlu hitung ulang dari daftar transfer.</p>
+            <ol>
+              {steps.map(({ title, copy }) => (
+                <li><details><summary>{title}</summary><p>{copy}</p></details></li>
+              ))}
+            </ol>
+            <a class="cta" href="/organizer">Daftar jadi organizer <span>→</span></a>
+          </div>
+          <article class="counter">
+            <div class="event"><div><small>Simulasi penjualan</small><h2>Riuh di Atap</h2></div><b>24 MEI<br/>BANDUNG</b></div>
+            <output for="sales" id="remaining">Sisa 36 tiket</output>
+            <div class="inventory" aria-hidden="true">
+              {Array.from({length: 120}, (_, i) => <i class:list={[{ sold: i < 84 }]}></i>)}
+            </div>
+            <label for="sales">Tiket terjual <strong><span id="count">84</span> / 120</strong></label>
+            <input id="sales" type="range" min="0" max="120" value="84" aria-describedby="hint" />
+            <p id="hint">Geser untuk coba jumlah penjualan lain.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      {options.map(({ id, note }) => <p data-note={id}>{note}</p>)}
+    </footer>
+
+    <script>
+      const links = document.querySelectorAll<HTMLAnchorElement>('nav a');
+      function showOption() {
+        const current = Array.from(links).find(link => link.hash === location.hash) ?? links[0];
+        for (const link of links) {
+          const selected = link === current;
+          link.setAttribute('aria-current', selected ? 'page' : 'false');
+          document.querySelector<HTMLElement>(link.hash)!.hidden = !selected;
+          document.querySelector<HTMLElement>(`[data-note="${link.hash.slice(1)}"]`)!.hidden = !selected;
+        }
+        window.scrollTo(0, 0);
+      }
+      showOption();
+      window.addEventListener('hashchange', showOption);
+      const sales = document.querySelector<HTMLInputElement>('#sales')!;
+      const inventory = document.querySelectorAll('.inventory i');
+      function updateSales() {
+        const sold = sales.valueAsNumber;
+        const left = inventory.length - sold;
+        document.querySelector('#count')!.textContent = String(sold);
+        document.querySelector('#remaining')!.textContent = left ? `Sisa ${left} tiket` : 'Tiket habis';
+        inventory.forEach((ticket, i) => ticket.classList.toggle('sold', i < sold));
+      }
+      sales.addEventListener('input', updateSales);
+      updateSales();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body {
+    --pink: #fc78ae;
+    --ink: #151114;
+    --white: #fff9ef;
+    --display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    --pen: 'Kalam', 'Segoe Print', cursive;
+    margin: 0;
+    color: var(--white);
+    background: #100e10;
+    font: 15px/1.55 Inter, Arial, sans-serif;
+  }
+  h1, h2, p, figure, ol { margin: 0 }
+  ol { padding: 0; list-style: none }
+  a { text-decoration: none; color: inherit }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
+  header, footer { background: #100e10; color: #c6bfc3; font-size: 13px }
+  header { border-bottom: 1px solid #ffffff25 }
+  .bar, .wrap { width: min(90%, 1120px); margin: auto; display: grid; align-items: center }
+  .bar { grid-template-columns: 1fr auto 1fr; gap: 20px; min-height: 70px }
+  .wordmark { font: 30px/1 var(--display); color: white; letter-spacing: .02em; justify-self: start }
+  .wordmark span, nav a[aria-current=page] b { color: var(--pink) }
+  .original { justify-self: end }
+  nav { display: flex; gap: clamp(18px, 3vw, 45px) }
+  nav a { padding-block: 23px 21px; border-bottom: 2px solid transparent }
+  nav b { margin-right: 5px }
+  nav a[aria-current=page] { color: white; border-color: var(--pink) }
+  header a:hover { color: white }
+  footer { border-top: 1px solid #ffffff20; text-align: center; padding: 20px 5% }
+  section { scroll-margin-top: 120px }
+  .wrap { grid-template-columns: 43fr 51fr; gap: 6%; padding: clamp(42px, 5vw, 80px) 0; min-height: min(760px, calc(100svh - 134px)) }
+  .kicker, small { font: 700 11px/1.45 'Courier New', monospace; text-transform: uppercase; letter-spacing: .1em }
+  .kicker { color: var(--accent, var(--pink)); margin-bottom: 16px }
+  h1 { font: 400 clamp(64px, 7.2vw, 98px)/.91 var(--display); letter-spacing: -.012em }
+  h2, summary { font-size: 16px; font-weight: 700; letter-spacing: -.025em }
+  .lead { margin: 22px 0 28px; max-width: 43ch; font-size: 16px }
+  .cta { display: inline-flex; align-items: center; gap: 24px; margin-top: 30px; padding: 14px 23px; border-radius: 50px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--pink) }
+  .cta span { font-size: 22px; line-height: 1 }
+  .cta:hover { background: white; color: var(--ink) }
+  .cta:focus-visible { outline-color: var(--accent, var(--white)) }
+  .flyer { background: radial-gradient(ellipse at 70% 44%, #301722, transparent 46%), #151014 }
+  .mark { display: inline-block; position: relative }
+  .mark svg { position: absolute; width: 106%; bottom: -.13em; left: -3%; height: .2em; color: var(--pink); transform: rotate(-2deg) }
+  .instructions { margin-top: 36px; display: grid; gap: 14px }
+  .instructions li { display: grid; grid-template-columns: 34px 1fr }
+  .instructions li > span { color: var(--pink); font: 700 23px/1.25 var(--pen); transform: rotate(-5deg); align-self: start }
+  .instructions p { font-size: 14px; color: #c9bdc4; max-width: 46ch; margin-top: 2px }
+  figure { container-type: inline-size; min-width: 0 }
+  .art { width: 100%; position: relative; aspect-ratio: 1; isolation: isolate }
+  figcaption { color: #bdaeb6; font-size: 12px; text-align: center; margin-top: 2cqw }
+  .vinyl {
+    position: absolute; width: 70%; aspect-ratio: 1; top: 12%; right: 0;
+    background: repeating-radial-gradient(#0000 0 1px, #ddd3 1.4px, #0003 2.5px, #0000 3px),
+                conic-gradient(from -50deg, #080608, #545055 14%, #100e10 24%, #080708 35%, #555055 41%, #090609 51%, #211f21 72%, #080608);
+    border: 5px solid #090909; border-radius: 50%; box-shadow: 0 0 0 1px #ffffff33, 0 16px 35px #0009;
+    display: grid; place-items: center;
+  }
+  .label { border-radius: 50%; background: #f6cc57; width: 37%; aspect-ratio: 1; text-align: center; padding: 4% 0; color: black; font: 3cqw/.9 var(--display); transform: rotate(18deg) }
+  .label i { display: block; width: 2cqw; height: 2cqw; background: #111; border-radius: 50%; margin: 2.5cqw auto }
+  .poster, .stub { color: #121014; position: absolute; box-shadow: 0 2cqw 4cqw #0008 }
+  .poster { background: #fc73a8; width: 61%; height: 80%; left: 9%; top: 7%; transform: rotate(-7deg); padding: 3cqw; text-align: center; display: flex; flex-direction: column }
+  .tape { position: absolute; top: -2.5%; left: 30%; width: 40%; height: 8%; background: repeating-linear-gradient(0deg,#e6dfbf88 0 1px,#ffffe788 1px 2px); transform: rotate(3deg); clip-path: polygon(0 0,100% 0,98% 16%,100% 24%,98% 53%,100% 67%,98% 83%,100% 100%,0 100%,2% 78%,0 65%,1% 49%,0 28%,2% 15%) }
+  .credit, .venue { font: 900 1.65cqw/1.3 'Courier New', monospace; text-transform: uppercase; letter-spacing: .05em }
+  .credit { margin: 1cqw 0 2cqw; border-block: .35cqw solid; padding-block: .6cqw }
+  .poster strong { font: 400 18cqw/.81 var(--display); letter-spacing: -.035em; transform: scaleX(1.08) }
+  .crowd { flex: 1; background: url('/riuh-preview.jpg') center 86% / cover; filter: grayscale(1) contrast(2.1); mix-blend-mode: multiply; margin: 1.4cqw 0 }
+  .poster::after { content: ''; position: absolute; inset: 0; background: radial-gradient(#17091266 .55px, transparent .8px) 0 0/3px 3px; opacity: .48; pointer-events: none }
+  .venue { font-size: 2cqw }
+  .spark { position: absolute; top: 3%; right: 21%; width: 16%; color: #ffe271; transform: rotate(8deg) }
+  .stub { background: #fff7df; bottom: 6%; right: 4%; width: 61%; transform: rotate(9deg); display: flex; mask: radial-gradient(circle at 0 50%, transparent 1.4cqw, black 1.5cqw) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%,transparent 1.4cqw,black 1.5cqw) right/51% 100% no-repeat }
+  .stub-copy { padding: 2.4cqw 4cqw; flex: 1 }
+  .stub small { font-size: 1.58cqw; display: block }
+  .stub strong { display: block; font: 7cqw/1.1 var(--display) }
+  .stub-end { border-left: .32cqw dashed; width: 27%; text-align: center; padding: 2.5cqw 3cqw }
+  .barcode { height: 8cqw; background: repeating-linear-gradient(90deg, #111 0 .36cqw, transparent .36cqw .8cqw, #111 .8cqw 1.5cqw, transparent 1.5cqw 1.8cqw, #111 1.8cqw 2cqw, transparent 2cqw 2.5cqw); margin-bottom: .5cqw }
+
+  .journal, .demo { color: var(--ink); --accent: #91204d }
+  .journal { background: #ede4d4 }
+  .journal h1 em { color: var(--accent); font-style: normal }
+  .journal .cta, .demo .cta { color: white; background: var(--ink) }
+  .journal .cta:hover, .demo .cta:hover { background: var(--accent) }
+  .print { width: min(85%, 340px); transform: rotate(-4deg); background: #fffdfa; padding: 10px; box-shadow: 1px 5px 10px #4022112b; margin: 32px 0 8px 8px }
+  .print img { display: block; width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; object-position: 50% 74%; filter: sepia(.25) }
+  .print span { display: block; text-align: center; font: 700 20px/1.25 var(--pen); padding-top: 10px }
+  .paper { padding: 46px 9% 30px; background: #fffdf5; box-shadow: 2px 8px 26px #40270e25; transform: rotate(1.5deg); position: relative }
+  .paper .tape { background-color: #c8ac78ab; transform: rotate(-6deg) }
+  .page-title, .paper li, .event, .counter label { display: flex; align-items: center; justify-content: space-between; gap: 20px }
+  .page-title { font: 700 36px/1.25 var(--pen); border-bottom: 2px solid; padding-bottom: 14px }
+  .paper li { align-items: start; padding-block: 25px; border-bottom: 1px solid #ccc1b0 }
+  .paper li:last-child { border: 0 }
+  .paper h2 { flex: 0 0 76px; color: var(--accent); font: 700 21px/1.3 var(--pen) }
+  .demo { background: #ffa7c4 }
+  .demo .kicker { color: #641033 }
+  .demo li { border-top: 1px solid #15111460 }
+  .demo li:last-child { border-bottom: 1px solid #15111460 }
+  summary { list-style: none; cursor: pointer; padding-block: 13px }
+  summary::-webkit-details-marker { display: none }
+  summary::after { content: '+'; float: right }
+  details[open] summary::after { content: '−' }
+  details p { padding: 0 20px 16px 0 }
+  .counter { background: #1c121a; color: var(--white); padding: clamp(24px, 4vw, 52px); box-shadow: 6px 7px 0 #8e3352 }
+  .event { padding-bottom: 24px; border-bottom: 1px dashed #fff7 }
+  .event small, .counter label strong { color: #ff9dc1 }
+  .event h2 { font: 40px/1 var(--display); margin-top: 6px }
+  .event b { text-align: right; font: 700 13px/1.4 monospace }
+  output { display: block; font: clamp(48px, 6vw, 88px)/1 var(--display); margin: 32px 0 20px }
+  .inventory { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin-bottom: 38px }
+  .inventory i { aspect-ratio: .75; border-radius: 2px; background: #56404c }
+  .inventory .sold { background: var(--pink) }
+  .counter label { font-weight: 600 }
+  input { width: 100%; margin: 0; height: 44px; cursor: pointer; accent-color: var(--pink) }
+  #hint { font-size: 13px; color: #dbc7d2 }
+  @media (min-width: 851px) and (max-height: 820px) {
+    .wrap { padding-block: 32px }
+    h1 { font-size: clamp(62px, 6.4vw, 84px) }
+    .flyer figure { width: min(100%, 510px); justify-self: center }
+    .instructions { gap: 12px; margin-top: 30px }
+    .cta { margin-top: 24px }
+    .paper li { padding-block: 18px }
+    .print { max-width: 298px }
+  }
+  @media (max-width: 850px) {
+    .wrap { grid-template-columns: 1fr; gap: 40px; width: min(88%, 550px); min-height: auto }
+    .bar { grid-template-columns: 1fr auto; gap: 0; padding-top: 14px }
+    nav { grid-area: 2/1/3/3; justify-content: space-between; gap: 6px }
+    nav a { padding-block: 15px 13px; font-size: 12px }
+    nav b { margin-right: 2px }
+    .flyer .intro { display: contents }
+    .flyer .wrap { gap: 0 }
+    .flyer figure { grid-row: 3; margin: 14px auto 0; width: min(94%, 395px) }
+    .flyer .cta { justify-self: start }
+    .paper { padding: 38px 7% 18px; transform: rotate(.5deg) }
+    .paper li { gap: 4px; flex-direction: column; padding-block: 17px }
+    .paper h2 { flex: auto }
+    .page-title { font-size: 26px }
+    .demo .intro { display: contents }
+    .demo .wrap { gap: 0 }
+    .demo .lead { grid-row: 3 }
+    .demo .counter { grid-row: 4; margin-bottom: 32px }
+    .demo .cta { justify-self: start }
+    .inventory { gap: 3px }
+    .event h2 { font-size: 32px }
+    .event b { font-size: 11px }
+    .event { gap: 5px }
+    h1 { font-size: clamp(54px, 15.5vw, 76px) }
+  }
+  @media (max-width: 370px) {
+    nav b { display: none }
+    .counter { padding: 20px 15px }
+    .page-title { font-size: 22px }
+  }
+</style>

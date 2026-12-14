@@ -1,0 +1,21 @@
+---
+import '../styles/global.css';
+import Landing from '../components/organizer/landing/PromoterShowcaseLanding.astro';
+---
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex"/>
+  <title>Buat Event — AFTERGLOW</title>
+</head>
+<body>
+  <Landing />
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-org-login-trigger]").forEach(button => {
+      button.onclick = () => location.assign("/organizer");
+    });
+  </script>
+</body>
+</html>

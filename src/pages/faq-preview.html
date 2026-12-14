@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AFTERGLOW | Preview FAQ dan tipografi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}
+body{--bg:#faf7f9;--paper:#fff;--ink:#181217;--soft:#62575e;--line:#dfd6dc;--accent:#ac2868;--tint:#f9e6ef;margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.6 'Plus Jakarta Sans',Arial,sans-serif}
+body.dark{--bg:#0b090b;--paper:#191417;--ink:#fff7fb;--soft:#c8bac2;--line:#42343d;--accent:#f781bc;--tint:#38202e}
+nav,.tabs,.tools,.label,summary,a{display:flex;align-items:center}
+nav{justify-content:space-between;gap:14px;padding:14px 4%;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+.logo{font:1.7rem 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em}
+b,em{color:var(--accent);font-style:normal}
+.tabs,.tools{gap:4px}
+button,a{color:inherit;font:700 .875rem 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer}
+button{border:1px solid transparent;background:none;border-radius:4px;padding:11px 15px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:hover,a:hover,summary:hover{color:var(--accent)}
+button[aria-pressed=true]:hover{color:var(--paper)}
+#theme{border-color:var(--line)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{min-height:calc(100svh - 80px);display:grid;align-content:center;padding:clamp(48px,7vw,110px) 6%}
+section{width:min(100%,1152px);margin:auto}
+#faq{display:grid;grid-template-columns: .8fr 1.2fr;gap:clamp(36px,6vw,96px);align-items:center}
+.label,summary:before,th{font:600 .75rem/1.5 'JetBrains Mono',monospace;letter-spacing:.095em;text-transform:uppercase;color:var(--accent)}
+.label{gap:10px}
+.label:before{content:'';width:30px;height:2px;background:currentColor}
+h1,h2{font:400 clamp(2.25rem,4vw,3rem)/1.05 'Bebas Neue',Impact,'Arial Narrow',sans-serif;margin:19px 0 16px;text-transform:uppercase}
+p{color:var(--soft);margin:0;max-width:38ch}
+a{width:fit-content;text-decoration:none;gap:22px;padding:0 0 7px;margin-top:26px;border-bottom:2px solid var(--accent)}
+a span{font-size:1.25rem;color:var(--accent)}
+.list{counter-reset:row;border-top:1px solid var(--line)}
+details{counter-increment:row;border-bottom:1px solid var(--line)}
+summary{list-style:none;font-weight:700;line-height:1.5;gap:18px;cursor:pointer;padding:21px 0}
+summary::-webkit-details-marker{display:none}
+summary:before{content:counter(row,decimal-leading-zero);color:var(--soft);flex:0 0 24px}
+summary:after{content:'+';font:400 24px/28px Arial;text-align:center;margin-left:auto;flex:0 0 28px}
+details[open] summary:after{content:'\2212';background:var(--tint);border-radius:4px}
+details[open] summary:before,details[open] summary:after{color:var(--accent)}
+details[open] summary{padding-bottom:10px}
+details p{font-size:.9375rem;line-height:1.65;max-width:64ch;padding:0 34px 22px 42px}
+#faq.cards{align-items:start}
+.cards .list{border:none;display:grid;gap:10px}
+.cards details{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 20px}
+.cards details[open]{box-shadow:inset 3px 0 var(--accent)}
+.cards summary{padding:16px 0}
+.cards summary:before{display:none}
+.cards details p{padding-left:0}
+.cards aside{padding-top:18px}
+[hidden]{display:none!important}
+#plan{max-width:960px}
+#plan p{max-width:76ch}
+table{border-collapse:collapse;width:100%;margin:24px 0;font-size:.94rem}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+li{margin:9px 0}
+@media(max-width:850px){
+#faq{grid-template-columns:1fr;gap:36px}
+main{align-content:start}
+.tabs{order:3;width:100%;justify-content:center}
+button{padding:11px 9px;font-size:.8125rem}
+section{max-width:620px}
+.cards aside{padding-top:0}
+summary{gap:10px;padding:18px 0;font-size:.9375rem}
+details p{padding:0 4px 20px 34px}
+.cards details{padding:0 14px}
+table,th{font-size:.75rem;letter-spacing:0}
+th,td{padding:10px 3px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Kontrol preview">
+<div class="logo">AFTER<b>GLOW</b></div>
+<div class="tabs">
+<button aria-pressed="true">A / Garis</button>
+<button aria-pressed="false">B / Kartu</button>
+<button aria-pressed="false">Rencana font</button>
+</div>
+<button id="theme">Mode gelap</button>
+</nav>
+<main>
+<section id="faq">
+<aside>
+<div class="label">Tanya jawab</div>
+<h1>Pertama kali<br>di <em>Afterglow?</em></h1>
+<p>Dari cara masuk sampai jual tiket, temukan jawaban yang kamu butuhkan.</p>
+<a href="http://localhost:4321/faq">Lihat semua panduan <span aria-hidden="true">&#8599;</span></a>
+</aside>
+<div class="list">
+<details name="faq" open><summary>Perlu bikin password untuk masuk?</summary><p>Nggak perlu. Masukkan email kamu, lalu ketik kode OTP 6 digit yang dikirim ke email itu. Kalau ini pertama kalinya kamu masuk, akunmu otomatis dibuat.</p></details>
+<details name="faq"><summary>Di mana aku bisa lihat tiket setelah bayar?</summary><p>Buka Tiket Saya untuk melihat kode QR. Tiket dan kuitansi juga dikirim lewat email. Saat masuk, cukup tunjukkan kode QR dari HP.</p></details>
+<details name="faq"><summary>Kalau belum bayar dalam 15 menit, gimana?</summary><p>Kalau belum dibayar, pesanan otomatis batal dan tiket kembali tersedia. Kamu bisa pesan ulang selama kuota masih ada.</p></details>
+<details name="faq"><summary>Bisa jual tiket buat acara kampus atau gigs lokal?</summary><p>Bisa. Buka Buat Event, lalu lengkapi data penyelenggara dan rekening pencairan. Setelah verifikasi selesai, kamu bisa mulai jual tiket.</p></details>
+</div>
+</section>
+<section id="plan" hidden>
+<div class="label">AFTERGLOW / Rencana tipografi</div>
+<h2>Satu skala <em>untuk semua halaman</em></h2>
+<p>Gunakan Bebas Neue untuk judul besar, Plus Jakarta Sans untuk teks dan kontrol, serta JetBrains Mono untuk label pendek dan kode. Ukuran di bawah dalam piksel pada ukuran dasar 16 px. Implementasi memakai rem dan clamp().</p>
+<table>
+<thead><tr><th>Peran</th><th>HP</th><th>Desktop</th><th>Tinggi baris</th></tr></thead>
+<tbody>
+<tr><td>Hero</td><td>56</td><td>96</td><td>1.00</td></tr>
+<tr><td>Judul halaman</td><td>40</td><td>64</td><td>1.05</td></tr>
+<tr><td>Judul bagian</td><td>36</td><td>48</td><td>1.05</td></tr>
+<tr><td>Judul kartu</td><td>20</td><td>24</td><td>1.25</td></tr>
+<tr><td>Pertanyaan FAQ</td><td>15</td><td>16</td><td>1.50</td></tr>
+<tr><td>Isi / input</td><td>16</td><td>16</td><td>1.60</td></tr>
+<tr><td>Jawaban FAQ</td><td>15</td><td>15</td><td>1.65</td></tr>
+<tr><td>Tombol / navigasi</td><td>14</td><td>14</td><td>1.40</td></tr>
+<tr><td>Label / metadata</td><td>12</td><td>12</td><td>1.50</td></tr>
+</tbody></table>
+<h3>Urutan penerapan</h3>
+<ol>
+<li>Audit ukuran aktual di browser. Mulai dari 696 kemunculan kelas Tailwind di bawah 12 px dalam source Astro, CSS, dan TS. Pisahkan teks informatif dari dekorasi.</li>
+<li>Definisikan kelas berdasarkan peran di tailwind.config.mjs dan variabel di global.css. Pertahankan ukuran dasar browser agar zoom tetap bekerja.</li>
+<li>Uji skala di FAQ, navbar, kartu event, dan footer. Lanjutkan ke detail event, checkout, tiket, dan akun. Terakhir sesuaikan studio organizer, admin, serta scanner dengan kepadatan datanya.</li>
+<li>Bandingkan sebelum dan sesudah pada lebar 360, 768, 1280, dan 1920 px. Cek mode terang dan gelap, bahasa Indonesia dan Inggris, zoom 200%, teks panjang, harga, dan tombol. Pastikan tidak terpotong atau bertumpuk.</li>
+</ol>
+</section>
+</main>
+<script>
+const faq = document.querySelector('#faq');
+const plan = document.querySelector('#plan');
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach((tab,index) => tab.onclick = () => {
+  tabs.forEach(button => button.setAttribute('aria-pressed', String(button === tab)));
+  faq.hidden = index === 2;
+  plan.hidden = index !== 2;
+  faq.classList.toggle('cards', index === 1);
+});
+const theme = document.querySelector('#theme');
+theme.onclick = () => {
+  theme.textContent = document.body.classList.toggle('dark') ? 'Mode terang' : 'Mode gelap';
+};
+</script>
+</body>
+</html>
