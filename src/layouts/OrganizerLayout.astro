@@ -1,0 +1,478 @@
+---
+import RootLayout from './RootLayout.astro';
+import '../pages/organizer/studio.css';
+import Navbar from '../components/common/Navbar.astro';
+
+export type StudioTab = 'overview' | 'events' | 'promos' | 'sales' | 'gate' | 'finance';
+
+interface Props {
+  activeTab: StudioTab;
+  title?: string;
+  description?: string;
+  hasCreateModal?: boolean;
+}
+
+const {
+  activeTab,
+  title = 'Studio Promotor Konser — AFTERGLOW Organizer Console',
+  description = 'Kelola event konser, kuota kategori tiket, voucher promo, monitor gate scanner, dan pencairan dana escrow.',
+  hasCreateModal = false,
+} = Astro.props;
+
+const organizerNavGroups: Array<{
+  group: string;
+  groupKey: string;
+  items: Array<{ id: StudioTab; href: string; label: string; labelKey: string; badgeId: string }>;
+}> = [
+  {
+    group: 'MONITORING',
+    groupKey: 'organizerPage.navGroup.monitoring',
+    items: [
+      { id: 'overview', href: '/organizer', label: 'Ringkasan', labelKey: 'organizerPage.tabOverview', badgeId: '' },
+    ],
+  },
+  {
+    group: 'MANAJEMEN PANGGUNG',
+    groupKey: 'organizerPage.navGroup.stages',
+    items: [
+      { id: 'events', href: '/organizer/events', label: 'Daftar Konser', labelKey: 'organizerPage.tabEvents', badgeId: 'org-badge-events' },
+      { id: 'promos', href: '/organizer/promos', label: 'Promo & Voucher', labelKey: 'organizerPage.tabPromos', badgeId: 'org-badge-promos' },
+      { id: 'sales', href: '/organizer/sales', label: 'Laporan Penjualan', labelKey: 'organizerPage.tabOrders', badgeId: '' },
+    ],
+  },
+  {
+    group: 'OPERASIONAL VENUE',
+    groupKey: 'organizerPage.navGroup.gate',
+    items: [
+      { id: 'gate', href: '/organizer/gate', label: 'Gate & Kehadiran', labelKey: 'organizerPage.tabGate', badgeId: '' },
+    ],
+  },
+  {
+    group: 'TREASURY & PAYOUT',
+    groupKey: 'organizerPage.navGroup.treasury',
+    items: [
+      { id: 'finance', href: '/organizer/finance', label: 'Rekening & Payout', labelKey: 'organizerPage.tabFinance', badgeId: '' },
+    ],
+  },
+];
+
+const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id === activeTab);
+---
+
+<RootLayout title={title} description={description} consoleMode={true}>
+  <div slot="navigation" id="org-site-navigation" class="h-20 print:hidden">
+    <Navbar />
+  </div>
+
+  <div class="relative w-full">
+    <!-- Optional unauthenticated sales landing (rendered ONLY on /organizer) -->
+    <slot name="landing" />
+
+    <!-- Auth & Onboarding Container (Centered for non-verified authenticated states) -->
+    <div id="org-gatekeeper-container" class="relative min-h-[calc(100svh-5rem)] w-full flex flex-col justify-between items-center py-6 sm:py-10 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/15 blur-[140px]"></div>
+        <div class="absolute bottom-0 right-1/4 w-[420px] h-[320px] rounded-full bg-deep-magenta/10 dark:bg-deep-magenta/20 blur-[130px]"></div>
+        <div class="ghost-text absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[18vw] leading-none whitespace-nowrap opacity-60 dark:opacity-70">
+          PROMOTER STUDIO
+        </div>
+      </div>
+
+      <div class="relative z-10 w-full flex-1 flex flex-col justify-center items-center py-8 sm:py-12">
+        <!-- Admin Notice -->
+        <div id="org-admin-notice" class="hidden w-full max-w-xl">
+          <div class="studio-card relative text-center py-10 sm:py-12 px-6 sm:px-10 overflow-hidden" style="border-color: color-mix(in srgb, #f59e0b 45%, var(--rule));">
+            <span data-i18n="organizerPage.adminBadge" class="studio-eyebrow mb-2" style="color: var(--warn);">
+              AKUN ADMIN PLATFORM
+            </span>
+            <h2 data-i18n="organizerPage.adminTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white leading-[0.96] mb-3">
+              KAMU LOGIN SEBAGAI ADMINISTRATOR
+            </h2>
+            <p data-i18n="organizerPage.adminDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed mb-7">
+              Untuk mereview promotor, mempublikasikan event, menyetujui payout, atau memproses refund massal, gunakan Admin Command Center.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+              <a href="/admin" data-i18n="organizerPage.adminCta" class="studio-btn studio-btn-primary">
+                Buka Admin Command Center →
+              </a>
+              <a href="/" data-i18n="organizerPage.backHomeBtn" class="studio-btn studio-btn-secondary">
+                Kembali ke Beranda
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="org-loading" class="w-full max-w-4xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 studio-card overflow-hidden p-0">
+            <div class="lg:col-span-7 p-8 sm:p-10 space-y-5">
+              <div class="h-3 w-36 studio-skeleton"></div>
+              <div class="h-12 w-3/4 studio-skeleton"></div>
+              <div class="h-4 w-full studio-skeleton"></div>
+              <div class="h-4 w-2/3 studio-skeleton"></div>
+              <div class="flex gap-3 pt-4">
+                <div class="h-10 w-40 studio-skeleton"></div>
+                <div class="h-10 w-32 studio-skeleton"></div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 p-8 sm:p-10 space-y-4" style="background: var(--studio-bg);">
+              <div class="h-3 w-32 studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
+              <div class="h-14 w-full studio-skeleton"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE A: NOT APPLIED YET -->
+        <div id="org-apply-state" class="hidden w-full max-w-5xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5 space-y-5">
+              <span data-i18n="organizerPage.applyBadge" class="studio-eyebrow">
+                JADI PROMOTOR RESMI
+              </span>
+              <h1 data-i18n="organizerPage.applyHeroTitle" class="font-display text-5xl sm:text-6xl text-neutral-950 dark:text-soft-white leading-none">
+                GELAR KONSER BESARMU DI SINI
+              </h1>
+              <p data-i18n="organizerPage.applyHeroDesc" class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+                Tinggalkan pencatatan manual. AFTERGLOW mengunci kuota otomatis saat war tiket, menyediakan scan QR anti-screenshot di pintu masuk, dan mencairkan hasil tiket mulai H+1 pasca konser.
+              </p>
+              <div class="space-y-3 text-xs">
+                <div class="studio-card">
+                  <strong data-i18n="organizerPage.perkFeeTitle" class="block mb-1 text-sm" style="color: var(--ink);">Biaya Platform Transparan 5%</strong>
+                  <span data-i18n="organizerPage.perkFeeDesc" style="color: var(--subtle);">Ditanggung pada transaksi tiket. Dana tiket bersih masuk otomatis ke escrow organizer.</span>
+                </div>
+                <div class="studio-card">
+                  <strong data-i18n="organizerPage.perkAuditTitle" class="block mb-1 text-sm" style="color: var(--ink);">Anti-Calo &amp; Laporan Real-Time</strong>
+                  <span data-i18n="organizerPage.perkAuditDesc" style="color: var(--subtle);">Batas beli per akun, QR dinamis anti-screenshot, dan ekspor CSV penonton kapan saja.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 studio-card p-6 sm:p-8">
+              <h2 data-i18n="organizerPage.applyFormTitle" class="text-xl font-extrabold tracking-tight mb-1" style="color: var(--ink);">FORMULIR PENGAJUAN PROMOTOR</h2>
+              <p data-i18n="organizerPage.applyFormDesc" class="text-xs mb-6" style="color: var(--subtle);">Lengkapi nama organisasi promotor dan rekening bank resmi untuk pencairan hasil tiket.</p>
+
+              <form id="org-apply-form" class="space-y-4">
+                <div class="studio-field">
+                  <label for="apply-org-name" data-i18n="organizerPage.applyOrgLabel">Nama Brand / Organisasi Promotor (5–50 karakter)</label>
+                  <input id="apply-org-name" type="text" minlength="5" maxlength="50" required placeholder="Contoh: Afterglow Live Promotions" data-i18n-placeholder="organizerPage.applyOrgPlaceholder" class="studio-input" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="studio-field">
+                    <label for="apply-bank-name" data-i18n="organizerPage.applyBankLabel">Nama Bank Pencairan</label>
+                    <input id="apply-bank-name" type="text" minlength="2" maxlength="50" required placeholder="Bank Central Asia (BCA)" data-i18n-placeholder="organizerPage.applyBankPlaceholder" class="studio-input" />
+                  </div>
+                  <div class="studio-field">
+                    <label for="apply-acc-number" data-i18n="organizerPage.applyAccLabel">Nomor Rekening (Hanya Angka)</label>
+                    <input id="apply-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" inputmode="numeric" required placeholder="1234567890" class="studio-input studio-mono" />
+                  </div>
+                </div>
+
+                <div id="apply-feedback" class="hidden p-3.5 rounded-xl border text-xs"></div>
+
+                <button id="apply-submit-btn" data-i18n="organizerPage.applySubmitBtn" type="submit" class="studio-btn studio-btn-primary w-full min-h-[42px]">
+                  Ajukan Pendaftaran Promotor →
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE B: PENDING / REJECTED APPLICATION -->
+        <div id="org-status-state" class="hidden w-full max-w-2xl studio-card p-6 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span id="status-pill-badge" class="studio-eyebrow"></span>
+              <h2 id="status-headline" class="text-2xl font-extrabold tracking-tight mt-1.5" style="color: var(--ink);"></h2>
+            </div>
+            <button id="status-refresh-btn" data-i18n="organizerPage.statusRefreshBtn" type="button" class="studio-btn studio-btn-secondary studio-btn-sm">
+              Cek Status Terbaru
+            </button>
+          </div>
+
+          <div id="status-pending-tracker" class="hidden space-y-2.5">
+            <div class="studio-timeline" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+              <div class="studio-timeline__step is-done">
+                <span class="studio-timeline__num">✓</span>
+                <span data-i18n="organizerPage.pendingStep1">Diajukan</span>
+              </div>
+              <div class="studio-timeline__step is-active">
+                <span class="studio-timeline__num">2</span>
+                <span data-i18n="organizerPage.pendingStep2">Ditinjau Admin</span>
+              </div>
+              <div class="studio-timeline__step">
+                <span class="studio-timeline__num">3</span>
+                <span data-i18n="organizerPage.pendingStep3">Studio Terbuka</span>
+              </div>
+            </div>
+            <p data-i18n="organizerPage.pendingSlaNote" class="text-xs" style="color: var(--subtle);">
+              Verifikasi biasanya diproses dalam 1×24 jam kerja. Data rekeningmu tetap tersimpan aman.
+            </p>
+          </div>
+
+          <div id="status-rejection-box" class="hidden p-4 rounded-xl text-xs font-semibold" style="background: var(--danger-bg); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);"></div>
+
+          <div id="status-pending-info" class="hidden studio-subcard space-y-2 text-xs">
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.orgNameField" style="color: var(--subtle);">Organisasi:</span><strong id="pending-org-name" style="color: var(--ink);"></strong></div>
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.bankField" style="color: var(--subtle);">Bank:</span><strong id="pending-bank-name" style="color: var(--ink);"></strong></div>
+            <div class="flex justify-between gap-4"><span data-i18n="organizerPage.accField" style="color: var(--subtle);">No. Rekening:</span><strong id="pending-acc-num" class="studio-mono" style="color: var(--ink);"></strong></div>
+          </div>
+
+          <form id="org-resubmit-form" class="hidden space-y-4 pt-3" style="border-top: 1px solid var(--rule);">
+            <p data-i18n="organizerPage.resubmitDesc" class="text-xs" style="color: var(--subtle);">Perbaiki data profil/rekening di bawah lalu kirim ulang ke tim verifikasi Admin.</p>
+            <div class="studio-field">
+              <label for="resubmit-org-name" data-i18n="organizerPage.resubmitOrgLabel">Nama Organisasi</label>
+              <input id="resubmit-org-name" type="text" minlength="3" maxlength="50" required class="studio-input" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="studio-field">
+                <label for="resubmit-bank-name" data-i18n="organizerPage.resubmitBankLabel">Nama Bank</label>
+                <input id="resubmit-bank-name" type="text" minlength="2" maxlength="50" required class="studio-input" />
+              </div>
+              <div class="studio-field">
+                <label for="resubmit-acc-number" data-i18n="organizerPage.resubmitAccLabel">Nomor Rekening</label>
+                <input id="resubmit-acc-number" type="text" minlength="4" maxlength="20" pattern="[0-9]+" inputmode="numeric" required class="studio-input studio-mono" />
+              </div>
+            </div>
+            <div id="resubmit-feedback" class="hidden p-3.5 rounded-xl border text-xs"></div>
+            <button id="resubmit-submit-btn" data-i18n="organizerPage.resubmitBtn" type="submit" class="studio-btn studio-btn-primary w-full min-h-[42px]">
+              Perbaiki &amp; Ajukan Ulang →
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="relative z-10 w-full max-w-5xl text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-neutral-400 dark:text-muted-gray/60">
+          AFTERGLOW PROMOTER STUDIO
+        </span>
+      </div>
+    </div>
+
+    <!-- STATE C: VERIFIED ORGANIZER STUDIO WORKSPACE -->
+    <div id="org-studio-workspace" class="hidden min-h-screen flex-col md:flex-row">
+      <!-- Left Command Sidebar -->
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
+        <div class="space-y-4 md:space-y-6">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
+            <a href="/" class="flex items-center gap-2.5 group min-w-0">
+              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center group-hover:scale-105 transition-transform">
+                AG
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
+                </div>
+                <span data-i18n="organizerPage.brandSubtitle" class="text-[11px] text-electric-magenta font-bold uppercase tracking-widest block">Promotor Studio</span>
+              </div>
+            </a>
+          </div>
+
+          <nav id="org-sidebar-tabs" aria-label="Organizer Studio Navigation" class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            {organizerNavGroups.map((grp) => (
+              <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
+                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
+                  {grp.group}
+                </span>
+                {grp.items.map((item) => {
+                  const isActive = item.id === activeTab;
+                  return (
+                    <a
+                      href={item.href}
+                      data-tab={item.id}
+                      data-label={item.label}
+                      data-label-key={item.labelKey}
+                      aria-current={isActive ? 'page' : undefined}
+                      class={`org-tab-btn org-tab-link shrink-0 md:w-full px-3 py-2.5 rounded-lg border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all ${
+                        isActive ? '' : 'text-neutral-600 dark:text-muted-gray'
+                      }`}
+                    >
+                      <span class="flex items-center gap-2.5 min-w-0">
+                        {item.id === 'overview' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+                          </svg>
+                        )}
+                        {item.id === 'events' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                          </svg>
+                        )}
+                        {item.id === 'promos' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
+                          </svg>
+                        )}
+                        {item.id === 'sales' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 20h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                          </svg>
+                        )}
+                        {item.id === 'gate' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                          </svg>
+                        )}
+                        {item.id === 'finance' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        )}
+                        <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
+                      </span>
+
+                      {item.badgeId && (
+                        <span
+                          id={item.badgeId}
+                          class="hidden shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center font-mono"
+                          style="background: var(--wash); color: var(--accent);"
+                        >
+                          0
+                        </span>
+                      )}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <!-- Bottom Organizer Profile & Quick Action Panel -->
+        <div class="hidden md:block studio-subcard space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span id="studio-sidebar-org-name" data-i18n="organizerPage.loadingProfile" class="font-bold truncate max-w-[140px]" style="color: var(--ink);">
+              Memuat profil...
+            </span>
+            <span id="studio-sidebar-id-badge" class="studio-mono text-[11px] font-bold shrink-0" style="color: var(--accent);">
+              ORG #--
+            </span>
+          </div>
+          <div id="studio-sidebar-bank-info" class="studio-mono text-[11px] truncate" style="color: var(--subtle);">
+            Rekening: --
+          </div>
+          <div class="pt-2 grid gap-1.5" style="border-top: 1px solid var(--rule);">
+            <a id="studio-sidebar-public-link" href="/events" target="_blank" data-i18n="organizerPage.publicLink" class="studio-btn studio-btn-secondary studio-btn-sm w-full">
+              ↗ Profil Publik
+            </a>
+            <a href="/scanner" data-i18n="organizerPage.gateScannerBtn" class="studio-btn studio-btn-sm w-full" style="background: var(--wash); color: var(--accent);">
+              Gate Scanner →
+            </a>
+            <a href="/" data-i18n="organizerPage.openPublicSite" class="studio-btn studio-btn-ghost studio-btn-sm w-full">
+              ↗ Buka Situs Publik
+            </a>
+          </div>
+        </div>
+
+        <!-- Compact Mobile Identity & Quick Links Strip -->
+        <div class="flex md:hidden items-center justify-between gap-2 pt-2 text-[11px]" style="border-top: 1px solid var(--rule);">
+          <span id="studio-mobile-org-name" class="font-bold truncate" style="color: var(--ink);">Promotor Studio</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="studio-mobile-public-link" href="/events" target="_blank" data-i18n="organizerPage.publicLink" class="font-semibold hover:underline" style="color: var(--accent);">Profil publik</a>
+            <span style="color: var(--rule-strong);">·</span>
+            <a href="/" class="font-semibold hover:underline" style="color: var(--subtle);">Situs Publik</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Ultra-Wide Console Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                  <span data-i18n="organizerPage.consoleEyebrow" class="text-electric-magenta">Promotor Studio</span>
+                  <span class="text-neutral-400 dark:text-white/25">/</span>
+                  <span id="org-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">{activeItem?.label || 'Ringkasan'}</span>
+                </div>
+                <div class="flex items-center gap-3 mt-0.5">
+                  <h1 id="studio-org-title" data-i18n="organizerPage.title" class="text-lg sm:text-xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight">
+                    PROMOTOR STUDIO
+                  </h1>
+                  <span id="studio-org-id-badge" class="hidden text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
+                  <a id="studio-public-link" data-i18n="organizerPage.publicLink" href="/events" target="_blank" class="hidden text-[11px] font-mono text-electric-magenta hover:underline">
+                    Profil publik
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div
+                class="flex items-center p-0.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-[11px] font-bold"
+                role="group"
+                aria-label="Pilih Bahasa / Select Language"
+              >
+                <button type="button" data-lang-btn="id" class="px-2 py-1 rounded-md uppercase font-bold bg-electric-magenta text-white cursor-pointer">ID</button>
+                <button type="button" data-lang-btn="en" class="px-2 py-1 rounded-md uppercase font-bold text-neutral-500 dark:text-muted-gray cursor-pointer">EN</button>
+              </div>
+
+              <button
+                type="button"
+                data-theme-toggle
+                aria-label="Toggle Dark / Light Mode"
+                title="Toggle Dark / Light Mode"
+                class="studio-btn studio-btn-secondary w-9 h-9 p-0"
+              >
+                <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+                </svg>
+                <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              </button>
+
+              <button id="org-refresh-btn" type="button" data-i18n="organizerPage.refreshBtn" class="studio-btn studio-btn-secondary">
+                Refresh
+              </button>
+
+              {hasCreateModal ? (
+                <button id="open-create-event-btn" type="button" data-i18n="organizerPage.newEventBtn" class="studio-btn studio-btn-primary">
+                  + Buat konser
+                </button>
+              ) : (
+                <a href="/organizer/events?create=1" data-i18n="organizerPage.newEventBtn" class="studio-btn studio-btn-primary">
+                  + Buat konser
+                </a>
+              )}
+
+              <a href="/scanner" data-i18n="organizerPage.gateScannerBtn" class="studio-btn studio-btn-secondary hidden sm:inline-flex">
+                Gate Scanner
+              </a>
+
+              <button id="org-logout-btn" type="button" data-i18n="organizerPage.logoutBtn" class="studio-btn studio-btn-danger">
+                Keluar
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="studio-content flex-1 p-3 sm:p-5 lg:p-6 space-y-8 overflow-y-auto">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <slot name="modals" />
+
+    <!-- In-App Dialog, Slide-Over Drawer & Toast Hosts -->
+    <div id="studio-dialog-host">
+      <dialog id="studio-confirm-dialog" aria-modal="true"></dialog>
+    </div>
+    <div id="studio-drawer-host" hidden>
+      <div class="studio-drawer__backdrop" data-drawer-close></div>
+      <aside class="studio-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="studio-drawer-title">
+        <div class="studio-drawer__head">
+          <h2 id="studio-drawer-title" class="text-base font-extrabold tracking-tight">Detail</h2>
+          <button type="button" data-drawer-close class="studio-btn studio-btn-secondary studio-btn-sm" aria-label="Tutup panel">✕</button>
+        </div>
+        <div id="studio-drawer-body" class="studio-drawer__body"></div>
+      </aside>
+    </div>
+    <div id="studio-toast-host" aria-live="polite"></div>
+  </div>
+</RootLayout>
