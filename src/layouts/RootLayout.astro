@@ -96,8 +96,9 @@ const {
       ></canvas>
     )}
 
-    <!-- Global Persistent Navigation (hidden in dedicated consoleMode) -->
-    {!consoleMode && <Navbar />}
+    <slot name="navigation">
+      {!consoleMode && <Navbar />}
+    </slot>
 
     <!-- Main Content Area (no z-index stacking context so page modals can layer cleanly above Navbar) -->
     <main class="relative flex flex-col min-h-screen">

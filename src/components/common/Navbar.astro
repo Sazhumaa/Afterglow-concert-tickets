@@ -1,6 +1,7 @@
 ---
 // AFTERGLOW Minimalist Cinematic Navbar
 const pathname = Astro.url.pathname;
+const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer/');
 ---
 
 <header class="print:hidden fixed top-0 left-0 right-0 z-40 bg-white/85 dark:bg-void-black/85 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.06]">
@@ -14,7 +15,7 @@ const pathname = Astro.url.pathname;
     </a>
 
     <!-- Desktop Nav Links -->
-    <nav class="hidden md:flex items-center gap-5 lg:gap-7">
+    <nav class="hidden lg:flex items-center gap-7">
       <a 
         href="/events" 
         data-i18n="nav.discoverEvents"
@@ -32,14 +33,15 @@ const pathname = Astro.url.pathname;
       <a 
         href="/organizer" 
         data-i18n="nav.createEvent"
-        class={`min-w-[84px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/organizer') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        aria-current={onOrganizer ? 'page' : undefined}
+        class={`min-w-[84px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${onOrganizer ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Buat Event
       </a>
     </nav>
 
     <!-- Right Action CTA & Switchers -->
-    <div class="hidden md:flex items-center gap-3">
+    <div class="hidden lg:flex items-center gap-3">
       <!-- Bilingual Language Switcher (ID / EN) -->
       <div 
         class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-100/90 dark:bg-white/5 text-xs font-mono font-bold" 
@@ -192,7 +194,7 @@ const pathname = Astro.url.pathname;
     </div>
 
     <!-- Mobile Action Row: Lang Toggle + Theme toggle + Hamburger -->
-    <div class="md:hidden flex items-center gap-2">
+    <div class="lg:hidden flex items-center gap-2">
       <!-- Mobile Language Switcher Pill -->
       <div 
         class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-xs font-mono font-bold" 
@@ -231,6 +233,8 @@ const pathname = Astro.url.pathname;
 
       <button 
         id="mobile-menu-btn" 
+        aria-controls="mobile-menu-drawer"
+        aria-expanded="false"
         aria-label="Toggle Navigation Menu" 
         class="flex flex-col justify-center items-center w-10 h-10 gap-1.5 focus:outline-none"
       >
@@ -241,10 +245,12 @@ const pathname = Astro.url.pathname;
     </div>
   </div>
 
-  <!-- Mobile Drawer Menu Overlay -->
+</header>
+
+  <!-- Keep the fixed drawer outside the filtered header so it fills the viewport. -->
   <div 
     id="mobile-menu-drawer" 
-    class="md:hidden hidden fixed inset-0 top-20 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.08] flex-col p-8 gap-6 z-40 transition-all duration-300 overflow-y-auto"
+    class="lg:hidden hidden print:hidden fixed inset-0 top-20 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.08] flex-col p-8 gap-6 z-40 transition-all duration-300 overflow-y-auto"
   >
     <a href="/events" data-i18n="nav.discoverEvents" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
       Jelajahi Konser
@@ -252,7 +258,8 @@ const pathname = Astro.url.pathname;
     <a href="/tickets" data-i18n="nav.myTickets" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
       Tiket Saya
     </a>
-    <a href="/organizer" data-i18n="nav.createEvent" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
+    <a href="/organizer" data-i18n="nav.createEvent" aria-current={onOrganizer ? 'page' : undefined}
+      class={`font-display text-3xl transition-colors ${onOrganizer ? 'text-electric-magenta' : 'text-neutral-900 dark:text-soft-white hover:text-electric-magenta'}`}>
       Buat Event
     </a>
 
@@ -322,9 +329,13 @@ const pathname = Astro.url.pathname;
       </div>
     </div>
   </div>
-</header>
 
 <style>
+  @media (width < 64rem) {
+    :global(body:has(#mobile-menu-drawer.flex:not([hidden] *))) {
+      overflow: hidden;
+    }
+  }
   :global(html[data-auth="true"]) #nav-signin-btn,
   :global(html[data-auth="true"]) #mobile-signin-btn {
     display: none;
@@ -426,25 +437,14 @@ const pathname = Astro.url.pathname;
     const drawer = document.getElementById('mobile-menu-drawer');
     if (menuBtn && drawer && menuBtn.dataset.navBound !== '1') {
       menuBtn.dataset.navBound = '1';
-      menuBtn.addEventListener('click', () => {
-        const isHidden = drawer.classList.contains('hidden');
-        if (isHidden) {
-          drawer.classList.remove('hidden');
-          drawer.classList.add('flex');
-          document.body.style.overflow = 'hidden';
-        } else {
-          drawer.classList.add('hidden');
-          drawer.classList.remove('flex');
-          document.body.style.overflow = '';
-        }
-      });
-
+      const setOpen = (open: boolean) => {
+        menuBtn.setAttribute('aria-expanded', String(open));
+        drawer.classList.toggle('hidden', !open);
+        drawer.classList.toggle('flex', open);
+      };
+      menuBtn.addEventListener('click', () => setOpen(drawer.classList.contains('hidden')));
       drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          drawer.classList.add('hidden');
-          drawer.classList.remove('flex');
-          document.body.style.overflow = '';
-        });
+        link.addEventListener('click', () => setOpen(false));
       });
     }
 
@@ -459,16 +459,6 @@ const pathname = Astro.url.pathname;
 
     if (mobileSigninBtn) {
       mobileSigninBtn.href = loginHref;
-      if (mobileSigninBtn.dataset.navBound !== '1') {
-        mobileSigninBtn.dataset.navBound = '1';
-        mobileSigninBtn.addEventListener('click', () => {
-          if (drawer) {
-            drawer.classList.add('hidden');
-            drawer.classList.remove('flex');
-            document.body.style.overflow = '';
-          }
-        });
-      }
     }
 
     // User Dropdown Popover
