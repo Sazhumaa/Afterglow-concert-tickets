@@ -1,0 +1,1401 @@
+---
+import qrcode from 'qrcode-generator';
+import { organizerId } from '../../../i18n/modules/organizer';
+
+const qr = qrcode(0, 'M');
+qr.addData('AFTERGLOW-DEMO-ONLY');
+qr.make();
+const qrDataUrl = qr.createDataURL(4, 2);
+
+const tiers = [
+  { key: 'early', short: 'Early', name: 'Early Bird', price: 100000, sold: 100, cap: 100 },
+  { key: 'regular', short: 'Regular', name: 'Regular', price: 150000, sold: 162, cap: 300 },
+  { key: 'vip', short: 'VIP', name: 'VIP Pit', price: 250000, sold: 38, cap: 100 },
+];
+---
+
+<section id="studio-core" class="oh-section">
+  <div aria-hidden="true" class="oh-ambient"></div>
+  <div aria-hidden="true" class="oh-grid-bg"></div>
+
+  <organizer-demo class="oh-shell">
+    <!-- Top Row: Editorial Horizontal Header -->
+    <header class="oh-header">
+      <div class="oh-title-col">
+        <span data-i18n="showcase.intro" class="oh-eyebrow oh-rise">
+          {organizerId['showcase.intro']}
+        </span>
+        <h1 class="oh-headline oh-rise oh-rise-1">
+          <span data-i18n="showcase.stage">{organizerId['showcase.stage']}</span>
+          <span class="oh-headline-muted" data-i18n="showcase.rules">{organizerId['showcase.rules']}</span>
+        </h1>
+      </div>
+
+      <div class="oh-cta-col oh-rise oh-rise-2">
+        <p data-i18n="showcase.desc" class="oh-desc">
+          {organizerId['showcase.desc']}
+        </p>
+        <div class="oh-actions">
+          <a href="#studio-flow" class="oh-link-subtle">
+            <span data-i18n="showcase.flow">{organizerId['showcase.flow']}</span>
+          </a>
+          <button type="button" data-org-login-trigger class="oh-btn-primary">
+            <span data-i18n="nav.createEvent">Buat Event</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Minimal Die-Cut Ticket Strip -->
+    <div class="oh-ticket-wrap oh-rise oh-rise-3">
+      <div class="oh-ticket">
+        <!-- Ticket Printed Header Strip -->
+        <div class="oh-ticket-head">
+          <div class="oh-ticket-meta">
+            <strong class="oh-ticket-event">SENJA FESTIVAL</strong>
+            <span class="oh-sep" aria-hidden="true">•</span>
+            <span data-i18n="showcase.heroDateCity">{organizerId['showcase.heroDateCity']}</span>
+          </div>
+          <div class="oh-ticket-serial">
+            <span class="oh-tabular">
+              <span data-i18n="showcase.entered">{organizerId['showcase.entered']}</span>: <span data-gate-summary>482 / 500</span>
+            </span>
+            <span class="oh-barcode" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <!-- 3-Column Interactive Strip -->
+        <div class="oh-ticket-grid">
+          <!-- COL 1: Category & Quota Fader -->
+          <div class="oh-col">
+            <div class="oh-col-top">
+              <span class="oh-label" data-i18n="showcase.tier">{organizerId['showcase.tier']}</span>
+              <span class="oh-mono-val oh-tabular" data-unit-price>Rp 150.000</span>
+            </div>
+
+            <div class="oh-seg" role="tablist" aria-label="Pilih kategori tiket">
+              <div class="oh-seg-thumb" data-seg-thumb aria-hidden="true"></div>
+              {tiers.map((tier, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="oh-seg-btn"
+                  data-tier-btn={i}
+                  aria-selected={i === 1 ? 'true' : 'false'}
+                >
+                  {tier.short}
+                </button>
+              ))}
+            </div>
+
+            <div class="oh-quota-block">
+              <div class="oh-quota-row">
+                <span class="oh-muted-xs" data-i18n="showcase.sold">{organizerId['showcase.sold']}</span>
+                <div class="oh-stepper">
+                  <button type="button" class="oh-step-btn" data-qty-step="-10" aria-label="Kurangi tiket terjual">−</button>
+                  <span class="oh-qty-readout oh-tabular" data-qty-readout>162 / 300</span>
+                  <button type="button" class="oh-step-btn" data-qty-step="10" aria-label="Tambah tiket terjual">+</button>
+                </div>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="300"
+                step="1"
+                value="162"
+                class="oh-fader"
+                data-qty-slider
+                aria-label="Geser jumlah tiket terjual"
+              />
+              <div class="oh-quota-foot">
+                <span data-qty-left>Sisa 138</span>
+                <strong data-qty-status>{organizerId['showcase.statusAvailable']}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- COL 2: Revenue Tween & Interactive Hover Sparkline -->
+          <div class="oh-col">
+            <div class="oh-rev-top">
+              <div>
+                <span class="oh-label" data-i18n="showcase.tierGross">{organizerId['showcase.tierGross']}</span>
+                <strong class="oh-rev-num oh-tabular" data-rev-main>Rp 24,3 jt</strong>
+              </div>
+              <span class="oh-rev-pct oh-tabular" data-rev-pct>54%</span>
+            </div>
+
+            <div class="oh-chart-wrap" data-chart-wrap>
+              <div class="oh-chart-tip oh-tabular" data-chart-tip aria-hidden="true">H-1 · Rp 24,3 jt</div>
+              <svg viewBox="0 0 240 62" class="oh-chart-svg" data-rev-svg aria-label="Grafik penjualan">
+                <defs>
+                  <linearGradient id="oh-area-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.1" />
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="54" x2="240" y2="54" class="oh-gridline" stroke-dasharray="3 3" />
+                <path data-rev-area d="" fill="url(#oh-area-grad)" />
+                <path data-rev-line class="oh-curve" d="" fill="none" />
+                <line data-rev-guide x1="234" y1="4" x2="234" y2="54" class="oh-guide" stroke-dasharray="2 2" opacity="0" />
+                <circle data-rev-dot cx="234" cy="12" r="3.5" class="oh-dot" />
+              </svg>
+            </div>
+
+            <div class="oh-rev-foot">
+              <span data-i18n="showcase.allTiersTotal">{organizerId['showcase.allTiersTotal']}</span>
+              <span class="oh-rev-total oh-tabular" data-event-total>Rp 43,8 jt · 300/500</span>
+            </div>
+          </div>
+
+          <!-- COL 3: Tear-Off QR Gate Stub -->
+          <div class="oh-col">
+            <div class="oh-col-top">
+              <span class="oh-label" data-i18n="showcase.gate">{organizerId['showcase.gate']}</span>
+              <span class="oh-mono-muted oh-tabular" data-scan-id>#0482</span>
+            </div>
+
+            <div class="oh-gate-body">
+              <div class="oh-qr-frame" data-qr-wrap>
+                <img src={qrDataUrl} alt="QR demo" class="oh-qr-img" />
+                <div class="oh-scan-line" aria-hidden="true"></div>
+              </div>
+
+              <div class="oh-gate-info" aria-live="polite">
+                <span class="oh-status-pill" data-scan-pill>
+                  <span class="oh-status-dot" data-scan-dot aria-hidden="true"></span>
+                  <span data-scan-text>{organizerId['showcase.scanReady']}</span>
+                </span>
+                <p class="oh-gate-sub" data-scan-sub>{organizerId['showcase.scanHint']}</p>
+              </div>
+            </div>
+
+            <button type="button" class="oh-scan-btn" data-scan-btn>
+              <span data-scan-btn-text>{organizerId['showcase.scanBtn']}</span>
+              <span class="oh-scan-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiet Trust Metadata Line -->
+    <div class="oh-trust">
+      <div class="oh-trust-group">
+        <span data-i18n="showcase.trustHold">{organizerId['showcase.trustHold']}</span>
+        <span class="oh-sep" aria-hidden="true">•</span>
+        <span data-i18n="showcase.trustQr">{organizerId['showcase.trustQr']}</span>
+      </div>
+      <span data-i18n="showcase.trustPayout">{organizerId['showcase.trustPayout']}</span>
+    </div>
+  </organizer-demo>
+</section>
+
+<script>
+  import { getStoredLanguage, translate } from '../../../scripts/i18n';
+
+  interface TierState {
+    name: string;
+    price: number;
+    sold: number;
+    cap: number;
+    curve: number[];
+  }
+
+  interface ChartPoint {
+    x: number;
+    y: number;
+    day: string;
+    val: number;
+  }
+
+  class OrganizerDemo extends HTMLElement {
+    private langHandler: (() => void) | null = null;
+    private cleanupNav: (() => void) | null = null;
+    private tweenRaf = 0;
+
+    connectedCallback() {
+      if (this.dataset.ohBound === '1') return;
+      this.dataset.ohBound = '1';
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const tiers: TierState[] = [
+        { name: 'Early Bird', price: 100000, sold: 100, cap: 100, curve: [0.12, 0.34, 0.56, 0.78, 0.90, 0.98, 1.0] },
+        { name: 'Regular', price: 150000, sold: 162, cap: 300, curve: [0.10, 0.22, 0.31, 0.28, 0.62, 0.72, 1.0] },
+        { name: 'VIP Pit', price: 250000, sold: 38, cap: 100, curve: [0.08, 0.16, 0.24, 0.42, 0.48, 0.76, 1.0] },
+      ];
+
+      let activeIdx = 1;
+      let shownRev = tiers[1].sold * tiers[1].price;
+      let scanState = 0;
+      let entered = 482;
+      let currentPts: ChartPoint[] = [];
+
+      const segThumb = this.querySelector<HTMLElement>('[data-seg-thumb]');
+      const tierBtns = this.querySelectorAll<HTMLButtonElement>('[data-tier-btn]');
+      const unitPriceEl = this.querySelector<HTMLElement>('[data-unit-price]');
+      const qtyReadoutEl = this.querySelector<HTMLElement>('[data-qty-readout]');
+      const qtySlider = this.querySelector<HTMLInputElement>('[data-qty-slider]');
+      const qtyLeftEl = this.querySelector<HTMLElement>('[data-qty-left]');
+      const qtyStatusEl = this.querySelector<HTMLElement>('[data-qty-status]');
+      const revMainEl = this.querySelector<HTMLElement>('[data-rev-main]');
+      const revPctEl = this.querySelector<HTMLElement>('[data-rev-pct]');
+      const eventTotalEl = this.querySelector<HTMLElement>('[data-event-total]');
+
+      const svg = this.querySelector<SVGSVGElement>('[data-rev-svg]');
+      const revArea = this.querySelector<SVGPathElement>('[data-rev-area]');
+      const revLine = this.querySelector<SVGPathElement>('[data-rev-line]');
+      const revGuide = this.querySelector<SVGLineElement>('[data-rev-guide]');
+      const revDot = this.querySelector<SVGCircleElement>('[data-rev-dot]');
+      const chartTip = this.querySelector<HTMLElement>('[data-chart-tip]');
+
+      const qrWrap = this.querySelector<HTMLElement>('[data-qr-wrap]');
+      const scanPill = this.querySelector<HTMLElement>('[data-scan-pill]');
+      const scanText = this.querySelector<HTMLElement>('[data-scan-text]');
+      const scanSub = this.querySelector<HTMLElement>('[data-scan-sub]');
+      const scanBtn = this.querySelector<HTMLButtonElement>('[data-scan-btn]');
+      const scanBtnText = this.querySelector<HTMLElement>('[data-scan-btn-text]');
+      const gateSummary = this.querySelector<HTMLElement>('[data-gate-summary]');
+      const scanId = this.querySelector<HTMLElement>('[data-scan-id]');
+
+      const fmtRp = (val: number) => 'Rp ' + new Intl.NumberFormat('id-ID').format(val);
+      const fmtShortRev = (rp: number) => {
+        const lang = getStoredLanguage();
+        const jt = (rp / 1e6).toFixed(1);
+        return lang === 'en' ? `Rp ${jt}M` : `Rp ${jt.replace('.', ',')} jt`;
+      };
+
+      const tweenRevenue = (target: number) => {
+        if (!revMainEl) return;
+        if (reduced) {
+          shownRev = target;
+          revMainEl.textContent = fmtShortRev(target);
+          return;
+        }
+        cancelAnimationFrame(this.tweenRaf);
+        const start = shownRev;
+        const t0 = performance.now();
+        const dur = 240;
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          revMainEl.textContent = fmtShortRev(start + (target - start) * eased);
+          if (p < 1) {
+            this.tweenRaf = requestAnimationFrame(tick);
+          } else {
+            shownRev = target;
+          }
+        };
+        this.tweenRaf = requestAnimationFrame(tick);
+      };
+
+      const drawChart = (tier: TierState, animate = false) => {
+        if (!revLine || !revArea || !revDot) return;
+        const W = 232;
+        const H = 44;
+        const top = 8;
+        const x0 = 4;
+        const ratio = tier.sold / tier.cap;
+        currentPts = tier.curve.map((v, i) => {
+          const x = x0 + (W * i) / (tier.curve.length - 1);
+          const scale = 0.28 + 0.72 * ratio;
+          const y = top + H - v * scale * H;
+          return {
+            x,
+            y,
+            day: `H-${(tier.curve.length - i) * 2 - 1}`,
+            val: Math.round(tier.sold * v * tier.price),
+          };
+        });
+        const d = currentPts
+          .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+          .join(' ');
+        const last = currentPts[currentPts.length - 1];
+        revLine.setAttribute('d', d);
+        revArea.setAttribute('d', `${d} L${last.x},54 L${x0},54 Z`);
+        revDot.setAttribute('cx', String(last.x));
+        revDot.setAttribute('cy', String(last.y));
+
+        if (animate && !reduced) {
+          revLine.classList.remove('is-drawing');
+          void revLine.getBoundingClientRect();
+          revLine.classList.add('is-drawing');
+        }
+      };
+
+      const paintScanState = () => {
+        if (!qrWrap || !scanPill || !scanText || !scanSub || !scanBtnText) return;
+        qrWrap.classList.remove('state-ok', 'state-err');
+        scanPill.classList.remove('state-ok', 'state-err');
+        if (scanState === 0) {
+          scanText.textContent = translate('showcase.scanReady');
+          scanSub.textContent = translate('showcase.scanHint');
+          scanBtnText.textContent = translate('showcase.scanBtn');
+        } else if (scanState === 1) {
+          qrWrap.classList.add('state-ok');
+          scanPill.classList.add('state-ok');
+          scanText.textContent = translate('showcase.scanValidShort');
+          scanSub.textContent = translate('showcase.scanValidSub', { tier: tiers[activeIdx].name });
+          scanBtnText.textContent = translate('showcase.scanBtnDup');
+        } else {
+          qrWrap.classList.add('state-err');
+          scanPill.classList.add('state-err');
+          scanText.textContent = translate('showcase.scanUsedShort');
+          scanSub.textContent = translate('showcase.scanUsedSub');
+          scanBtnText.textContent = translate('showcase.scanBtnReset');
+        }
+      };
+
+      const render = (animateChart = false) => {
+        const tier = tiers[activeIdx];
+        if (segThumb) segThumb.style.transform = `translateX(${activeIdx * 100}%)`;
+        tierBtns.forEach((btn, i) => {
+          btn.setAttribute('aria-selected', String(i === activeIdx));
+        });
+        if (unitPriceEl) unitPriceEl.textContent = fmtRp(tier.price);
+        if (qtyReadoutEl) qtyReadoutEl.textContent = `${tier.sold} / ${tier.cap}`;
+        const pct = Math.round((tier.sold / tier.cap) * 100);
+        if (qtySlider) {
+          qtySlider.max = String(tier.cap);
+          qtySlider.value = String(tier.sold);
+          qtySlider.style.setProperty('--fill', `${pct}%`);
+        }
+
+        const rem = tier.cap - tier.sold;
+        if (qtyLeftEl) {
+          qtyLeftEl.textContent = rem === 0
+            ? translate('showcase.quotaFull')
+            : translate('showcase.remaining', { count: rem });
+        }
+        if (qtyStatusEl) {
+          qtyStatusEl.classList.remove('is-almost', 'is-ok', 'is-full');
+          if (rem === 0) {
+            qtyStatusEl.textContent = translate('showcase.statusSoldOut');
+            qtyStatusEl.classList.add('is-full');
+          } else if (pct >= 80) {
+            qtyStatusEl.textContent = translate('showcase.statusAlmost');
+            qtyStatusEl.classList.add('is-almost');
+          } else {
+            qtyStatusEl.textContent = translate('showcase.statusAvailable');
+            qtyStatusEl.classList.add('is-ok');
+          }
+        }
+
+        if (revPctEl) revPctEl.textContent = `${pct}%`;
+        tweenRevenue(tier.sold * tier.price);
+
+        if (eventTotalEl) {
+          const totalSold = tiers.reduce((sum, x) => sum + x.sold, 0);
+          const totalCap = tiers.reduce((sum, x) => sum + x.cap, 0);
+          const totalGross = tiers.reduce((sum, x) => sum + x.sold * x.price, 0);
+          eventTotalEl.textContent = `${fmtShortRev(totalGross)} · ${totalSold}/${totalCap}`;
+        }
+
+        drawChart(tier, animateChart);
+        paintScanState();
+      };
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeIdx = Number(btn.dataset.tierBtn || 0);
+          render(true);
+        });
+      });
+
+      qtySlider?.addEventListener('input', () => {
+        tiers[activeIdx].sold = Number(qtySlider.value);
+        render(false);
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-qty-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.qtyStep || 0);
+          const tier = tiers[activeIdx];
+          tier.sold = Math.max(0, Math.min(tier.cap, tier.sold + delta));
+          render(false);
+        });
+      });
+
+      svg?.addEventListener('pointermove', (e) => {
+        if (!currentPts.length || !revGuide || !revDot || !chartTip) return;
+        const rect = svg.getBoundingClientRect();
+        const vx = ((e.clientX - rect.left) / rect.width) * 240;
+        let nearest = currentPts[0];
+        let best = Infinity;
+        for (const pt of currentPts) {
+          const dist = Math.abs(pt.x - vx);
+          if (dist < best) {
+            best = dist;
+            nearest = pt;
+          }
+        }
+        revGuide.setAttribute('x1', String(nearest.x));
+        revGuide.setAttribute('x2', String(nearest.x));
+        revGuide.setAttribute('opacity', '1');
+        revDot.setAttribute('cx', String(nearest.x));
+        revDot.setAttribute('cy', String(nearest.y));
+        chartTip.textContent = `${nearest.day} · ${fmtShortRev(nearest.val)}`;
+        chartTip.classList.add('is-visible');
+      });
+
+      svg?.addEventListener('pointerleave', () => {
+        if (!revGuide || !revDot || !chartTip) return;
+        revGuide.setAttribute('opacity', '0');
+        chartTip.classList.remove('is-visible');
+        if (currentPts.length) {
+          const last = currentPts[currentPts.length - 1];
+          revDot.setAttribute('cx', String(last.x));
+          revDot.setAttribute('cy', String(last.y));
+        }
+      });
+
+      scanBtn?.addEventListener('click', () => {
+        scanState = (scanState + 1) % 3;
+        if (scanState === 0) {
+          paintScanState();
+          return;
+        }
+        if (qrWrap && !reduced) {
+          qrWrap.classList.remove('is-scanning');
+          void qrWrap.offsetWidth;
+          qrWrap.classList.add('is-scanning');
+        }
+        window.setTimeout(() => {
+          if (scanState === 1) {
+            entered = Math.min(500, entered + 1);
+            if (gateSummary) gateSummary.textContent = `${entered} / 500`;
+            if (scanId) scanId.textContent = `#0${entered}`;
+          }
+          if (scanPill && !reduced) {
+            scanPill.classList.remove('is-pop');
+            void scanPill.offsetWidth;
+            scanPill.classList.add('is-pop');
+          }
+          paintScanState();
+        }, reduced ? 0 : 380);
+      });
+
+      this.langHandler = () => render(false);
+      window.addEventListener('afterglow:langchange', this.langHandler);
+
+      // Sync navbar surface with hero backdrop (Light Mode: dark over hero, white after scrolling past)
+      const heroSection = this.closest<HTMLElement>('#studio-core');
+      const navWrap = document.getElementById('org-site-navigation');
+      const authGuard = document.getElementById('org-auth-guard');
+      if (heroSection && navWrap) {
+        let navRaf = 0;
+        const applyNavSurface = () => {
+          navRaf = 0;
+          const guardVisible = !authGuard || !authGuard.classList.contains('hidden');
+          const navHeight = 80;
+          const overHero = guardVisible && heroSection.getBoundingClientRect().bottom > navHeight;
+          if (overHero) {
+            navWrap.setAttribute('data-nav-surface', 'dark');
+          } else {
+            navWrap.removeAttribute('data-nav-surface');
+          }
+        };
+        const scheduleSync = () => {
+          if (!navRaf) navRaf = requestAnimationFrame(applyNavSurface);
+        };
+        const guardObserver = authGuard
+          ? new MutationObserver(scheduleSync)
+          : null;
+        guardObserver?.observe(authGuard!, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('scroll', scheduleSync, { passive: true });
+        window.addEventListener('resize', scheduleSync, { passive: true });
+        applyNavSurface();
+        this.cleanupNav = () => {
+          cancelAnimationFrame(navRaf);
+          guardObserver?.disconnect();
+          window.removeEventListener('scroll', scheduleSync);
+          window.removeEventListener('resize', scheduleSync);
+          navWrap.removeAttribute('data-nav-surface');
+        };
+      }
+
+      render(true);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.tweenRaf);
+      if (this.langHandler) {
+        window.removeEventListener('afterglow:langchange', this.langHandler);
+        this.langHandler = null;
+      }
+      if (this.cleanupNav) {
+        this.cleanupNav();
+        this.cleanupNav = null;
+      }
+      this.dataset.ohBound = '0';
+    }
+  }
+
+  if (!customElements.get('organizer-demo')) {
+    customElements.define('organizer-demo', OrganizerDemo);
+  }
+</script>
+
+<style>
+  /* Separate modern backgrounds:
+     - Light Mode: matte obsidian-charcoal stage + visible translucent gray/white grid + crisp white floating ticket
+     - Dark Mode: elevated translucent smoky plum-slate stage (richer than flat black) + silver grid + smoked-glass ticket */
+  .oh-section {
+    /* Stage tokens (for headline, buttons, eyebrow, trust strip, grid) */
+    --oh-bg: #141215;
+    --oh-grid-color: rgba(255, 255, 255, 0.095);
+    --oh-stage-border: rgba(255, 255, 255, 0.08);
+    --oh-stage-ink: #faf8fa;
+    --oh-stage-muted: #a69ca3;
+    --oh-stage-accent: #ec74b0;
+    --oh-btn-bg: #faf8fa;
+    --oh-btn-fg: #141215;
+    --oh-ambient-bg:
+      radial-gradient(ellipse 74% 58% at 50% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 66%),
+      radial-gradient(ellipse 52% 48% at 88% 92%, rgba(209, 77, 145, 0.11) 0%, transparent 70%);
+
+    /* Ticket card tokens (harmonious matte charcoal glass — blends cleanly into obsidian stage) */
+    --oh-surface: rgba(24, 21, 26, 0.72);
+    --oh-surface-blur: 14px;
+    --oh-subtle: rgba(255, 255, 255, 0.06);
+    --oh-seg-active: rgba(255, 255, 255, 0.11);
+    --oh-thumb-bg: #1a171c;
+    --oh-ink: #f5f2f4;
+    --oh-muted: #a1979e;
+    --oh-faint: rgba(255, 255, 255, 0.085);
+    --oh-line: rgba(255, 255, 255, 0.12);
+    --oh-line-strong: rgba(255, 255, 255, 0.24);
+    --oh-accent: #ec74b0;
+    --oh-ok: #58dba9;
+    --oh-ok-bg: rgba(88, 219, 169, 0.12);
+    --oh-err: #f48797;
+    --oh-err-bg: rgba(244, 135, 151, 0.12);
+    --oh-shadow: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.42));
+
+    position: relative;
+    overflow: hidden;
+    background: var(--oh-bg);
+    color: var(--oh-stage-ink);
+    border-bottom: 1px solid var(--oh-stage-border);
+    padding: clamp(52px, 5.5vw, 76px) 0 clamp(44px, 4.5vw, 62px);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  :global(html.dark) .oh-section {
+    /* Elevated smoky plum-slate stage — clearly richer & more luminous than pure #0B090B black */
+    --oh-bg: #1e1821;
+    --oh-grid-color: rgba(245, 234, 242, 0.105);
+    --oh-stage-border: rgba(255, 255, 255, 0.13);
+    --oh-stage-ink: #faf5f8;
+    --oh-stage-muted: #c6b7c2;
+    --oh-stage-accent: #ee7bb4;
+    --oh-btn-bg: #faf5f8;
+    --oh-btn-fg: #18121a;
+    --oh-ambient-bg:
+      linear-gradient(180deg, rgba(58, 43, 62, 0.34) 0%, rgba(42, 32, 46, 0.30) 48%, rgba(20, 15, 23, 0.54) 100%),
+      radial-gradient(ellipse 68% 54% at 18% 22%, rgba(226, 204, 220, 0.12) 0%, transparent 66%),
+      radial-gradient(ellipse 56% 50% at 84% 80%, rgba(209, 77, 145, 0.15) 0%, transparent 68%);
+
+    /* Smoked-glass translucent ticket card floating above the luminous grid */
+    --oh-surface: rgba(15, 11, 17, 0.68);
+    --oh-surface-blur: 14px;
+    --oh-subtle: rgba(255, 255, 255, 0.075);
+    --oh-seg-active: rgba(255, 255, 255, 0.13);
+    --oh-thumb-bg: #1c1520;
+    --oh-ink: #f8f2f6;
+    --oh-muted: #b0a0ab;
+    --oh-faint: rgba(255, 255, 255, 0.09);
+    --oh-line: rgba(255, 255, 255, 0.14);
+    --oh-line-strong: rgba(255, 255, 255, 0.28);
+    --oh-accent: #ec74b0;
+    --oh-ok: #58dba9;
+    --oh-ok-bg: rgba(88, 219, 169, 0.13);
+    --oh-err: #f48797;
+    --oh-err-bg: rgba(244, 135, 151, 0.13);
+    --oh-shadow: drop-shadow(0 28px 52px rgba(0, 0, 0, 0.56));
+  }
+
+  .oh-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--oh-ambient-bg);
+  }
+
+  :global(#org-site-navigation) {
+    background-color: transparent;
+    transition: background-color 0.25s ease;
+  }
+
+  :global(#org-site-navigation > header) {
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* Light Mode scroll-aware navbar: dark matte obsidian over hero, returns to white below */
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark']) {
+    background-color: #141215;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] > header) {
+    background-color: rgba(20, 18, 21, 0.90);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Dark Mode scroll-aware navbar: matches smoky plum-slate hero top, returns to void-black below */
+  :global(html.dark #org-site-navigation[data-nav-surface='dark']) {
+    background-color: #29202d;
+  }
+
+  :global(html.dark #org-site-navigation[data-nav-surface='dark'] > header) {
+    background-color: rgba(41, 32, 45, 0.92);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header a > span.font-display) {
+    color: #faf8fa;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header nav a:not([aria-current='page'])),
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] #nav-signin-btn) {
+    color: #b5abb2;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header nav a:not([aria-current='page']):hover),
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] #nav-signin-btn:hover) {
+    color: #faf8fa;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header nav a[aria-current='page']) {
+    color: #ec74b0;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header [role='group']),
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header [data-theme-toggle]) {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #faf8fa;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header [data-lang-btn][aria-pressed='false']) {
+    color: #b5abb2;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] header [data-lang-btn][aria-pressed='false']:hover) {
+    color: #faf8fa;
+  }
+
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] #mobile-menu-btn .line-top),
+  :global(html:not(.dark) #org-site-navigation[data-nav-surface='dark'] #mobile-menu-btn .line-bot) {
+    background-color: #faf8fa;
+  }
+
+  .oh-grid-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--oh-grid-color) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--oh-grid-color) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 32%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, #000 32%, rgba(0, 0, 0, 0.35) 78%, transparent 100%);
+  }
+
+  .oh-shell {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 3vw, 40px);
+    position: relative;
+    z-index: 1;
+    width: min(88%, 1160px);
+    margin: 0 auto;
+  }
+
+  .oh-tabular { font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  .oh-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .oh-title-col {
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .oh-eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--oh-stage-accent);
+  }
+
+  .oh-headline {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: clamp(34px, 4.4vw, 56px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: var(--oh-stage-ink);
+  }
+
+  .oh-headline-muted {
+    display: block;
+    color: var(--oh-stage-muted);
+    font-weight: 700;
+  }
+
+  .oh-cta-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 16px;
+    max-width: 380px;
+  }
+
+  .oh-desc {
+    margin: 0;
+    text-align: right;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--oh-stage-muted);
+  }
+
+  .oh-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .oh-link-subtle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--oh-stage-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: transparent;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+  }
+
+  .oh-link-subtle:hover,
+  .oh-link-subtle:focus-visible {
+    color: var(--oh-stage-ink);
+    text-decoration-color: currentColor;
+  }
+
+  .oh-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--oh-btn-bg);
+    color: var(--oh-btn-fg);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: opacity 0.18s ease, transform 0.15s ease;
+  }
+
+  .oh-btn-primary:hover { opacity: 0.88; }
+  .oh-btn-primary:active { transform: scale(0.98); }
+
+  .oh-btn-primary:focus-visible,
+  .oh-link-subtle:focus-visible,
+  .oh-seg-btn:focus-visible,
+  .oh-step-btn:focus-visible,
+  .oh-scan-btn:focus-visible,
+  .oh-fader:focus-visible {
+    outline: 2px solid var(--oh-accent);
+    outline-offset: 3px;
+  }
+
+  /* Die-Cut Ticket Strip (true alpha mask cutouts let the real stage gradient & grid shine through) */
+  .oh-ticket-wrap {
+    position: relative;
+    filter: var(--oh-shadow);
+  }
+
+  .oh-ticket {
+    position: relative;
+    border-radius: 18px;
+    border: 1px solid var(--oh-line);
+    background: var(--oh-surface);
+    -webkit-backdrop-filter: blur(var(--oh-surface-blur));
+    backdrop-filter: blur(var(--oh-surface-blur));
+    overflow: hidden;
+    -webkit-mask-image:
+      radial-gradient(circle 10px at 33.3333% 0, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 33.3333% 100%, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 66.6667% 0, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 66.6667% 100%, transparent 9.5px, #000 10px);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(circle 10px at 33.3333% 0, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 33.3333% 100%, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 66.6667% 0, transparent 9.5px, #000 10px),
+      radial-gradient(circle 10px at 66.6667% 100%, transparent 9.5px, #000 10px);
+    mask-composite: intersect;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .oh-ticket-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--oh-line);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--oh-muted);
+  }
+
+  .oh-ticket-meta,
+  .oh-ticket-serial {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .oh-ticket-event {
+    color: var(--oh-ink);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .oh-sep { opacity: 0.4; }
+
+  .oh-barcode {
+    width: 56px;
+    height: 14px;
+    background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 1.5px,
+      transparent 1.5px 3.5px,
+      currentColor 3.5px 4.5px,
+      transparent 4.5px 7px,
+      currentColor 7px 9px,
+      transparent 9px 11px
+    );
+    opacity: 0.25;
+  }
+
+  .oh-ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .oh-col {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .oh-col + .oh-col {
+    border-left: 1px dashed var(--oh-line);
+  }
+
+  .oh-col-top,
+  .oh-rev-top,
+  .oh-quota-row,
+  .oh-quota-foot,
+  .oh-rev-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .oh-rev-top { align-items: flex-start; }
+
+  .oh-label {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--oh-muted);
+  }
+
+  .oh-mono-val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--oh-ink);
+  }
+
+  .oh-mono-muted {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--oh-muted);
+  }
+
+  /* Sliding Segmented Selector */
+  .oh-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--oh-subtle);
+  }
+
+  .oh-seg-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 8px;
+    background: var(--oh-seg-active);
+    border: 1px solid var(--oh-line);
+    transform: translateX(100%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .oh-seg-btn {
+    position: relative;
+    z-index: 1;
+    padding: 7px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--oh-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+
+  .oh-seg-btn[aria-selected='true'] {
+    color: var(--oh-ink);
+  }
+
+  /* Quota Stepper & Hairline Fader */
+  .oh-quota-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .oh-muted-xs {
+    font-size: 12px;
+    color: var(--oh-muted);
+  }
+
+  .oh-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .oh-step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--oh-line);
+    background: transparent;
+    color: var(--oh-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .oh-step-btn:hover {
+    border-color: var(--oh-line-strong);
+    background: var(--oh-subtle);
+  }
+
+  .oh-qty-readout {
+    min-width: 64px;
+    text-align: center;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--oh-ink);
+  }
+
+  .oh-fader {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .oh-fader::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--oh-ink) 0%,
+      var(--oh-ink) var(--fill, 54%),
+      var(--oh-faint) var(--fill, 54%),
+      var(--oh-faint) 100%
+    );
+  }
+
+  .oh-fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    margin-top: -5.5px;
+    background: var(--oh-thumb-bg);
+    border: 2px solid var(--oh-ink);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .oh-fader:hover::-webkit-slider-thumb,
+  .oh-fader:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.15);
+    border-color: var(--oh-accent);
+  }
+
+  .oh-fader::-moz-range-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--oh-faint);
+  }
+
+  .oh-fader::-moz-range-progress {
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--oh-ink);
+  }
+
+  .oh-fader::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--oh-thumb-bg);
+    border: 2px solid var(--oh-ink);
+  }
+
+  .oh-quota-foot {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--oh-muted);
+  }
+
+  .oh-quota-foot strong.is-ok { color: var(--oh-ok); }
+  .oh-quota-foot strong.is-almost { color: var(--oh-accent); }
+  .oh-quota-foot strong.is-full { color: var(--oh-muted); }
+
+  /* Revenue & Interactive Sparkline */
+  .oh-rev-num {
+    display: block;
+    margin-top: 4px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--oh-ink);
+  }
+
+  .oh-rev-pct {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--oh-accent);
+  }
+
+  .oh-chart-wrap {
+    position: relative;
+    color: var(--oh-ink);
+  }
+
+  .oh-chart-tip {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--oh-subtle);
+    color: var(--oh-muted);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .oh-chart-tip.is-visible { opacity: 1; }
+
+  .oh-chart-svg {
+    width: 100%;
+    height: 62px;
+    overflow: visible;
+    cursor: crosshair;
+  }
+
+  .oh-gridline { stroke: var(--oh-line); stroke-width: 1; }
+  .oh-guide { stroke: var(--oh-line-strong); stroke-width: 1; }
+  .oh-curve {
+    stroke: var(--oh-ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 340;
+  }
+  .oh-dot { fill: var(--oh-accent); }
+
+  .oh-rev-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--oh-line);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--oh-muted);
+  }
+
+  .oh-rev-total {
+    font-weight: 600;
+    color: var(--oh-ink);
+  }
+
+  /* Tear-Off QR Gate Stub */
+  .oh-gate-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .oh-qr-frame {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    padding: 7px;
+    border-radius: 12px;
+    background: #ffffff;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .oh-qr-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    border: 1.5px solid var(--oh-line-strong);
+    -webkit-mask:
+      linear-gradient(90deg, #000 18px, transparent 18px calc(100% - 18px), #000 calc(100% - 18px)),
+      linear-gradient(#000 18px, transparent 18px calc(100% - 18px), #000 calc(100% - 18px));
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(90deg, #000 18px, transparent 18px calc(100% - 18px), #000 calc(100% - 18px)),
+      linear-gradient(#000 18px, transparent 18px calc(100% - 18px), #000 calc(100% - 18px));
+    mask-composite: intersect;
+    pointer-events: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .oh-qr-frame.state-ok::before { border-color: var(--oh-ok); }
+  .oh-qr-frame.state-err::before { border-color: var(--oh-err); }
+
+  .oh-qr-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .oh-scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--oh-accent);
+    opacity: 0;
+    transform: translateY(0);
+    pointer-events: none;
+  }
+
+  .oh-gate-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .oh-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--oh-subtle);
+    color: var(--oh-muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .oh-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .oh-status-pill.state-ok {
+    background: var(--oh-ok-bg);
+    color: var(--oh-ok);
+  }
+
+  .oh-status-pill.state-err {
+    background: var(--oh-err-bg);
+    color: var(--oh-err);
+  }
+
+  .oh-gate-sub {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--oh-muted);
+  }
+
+  .oh-scan-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--oh-line);
+    background: transparent;
+    color: var(--oh-ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .oh-scan-btn:hover {
+    border-color: var(--oh-line-strong);
+    background: var(--oh-subtle);
+  }
+
+  .oh-scan-arrow { color: var(--oh-accent); }
+
+  /* Trust Strip */
+  .oh-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--oh-stage-muted);
+  }
+
+  .oh-trust-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  /* Quiet Animations */
+  @keyframes ohRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ohDraw {
+    from { stroke-dashoffset: 340; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes ohScanPass {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(88px); opacity: 0; }
+  }
+  @keyframes ohPop {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .oh-rise { animation: ohRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .oh-rise-1 { animation-delay: 50ms; }
+  .oh-rise-2 { animation-delay: 110ms; }
+  .oh-rise-3 { animation-delay: 180ms; }
+  .oh-curve.is-drawing { animation: ohDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .oh-qr-frame.is-scanning .oh-scan-line { animation: ohScanPass 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .oh-status-pill.is-pop { animation: ohPop 0.22s ease both; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .oh-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .oh-cta-col {
+      align-items: flex-start;
+    }
+    .oh-desc {
+      text-align: left;
+    }
+    .oh-ticket {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .oh-ticket-grid {
+      grid-template-columns: 1fr;
+    }
+    .oh-col + .oh-col {
+      border-left: 0;
+      border-top: 1px dashed var(--oh-line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .oh-ticket-head { padding: 12px 18px; }
+    .oh-barcode { display: none; }
+    .oh-col { padding: 20px 18px; }
+    .oh-gate-body { gap: 12px; }
+    .oh-qr-frame { width: 82px; height: 82px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oh-rise,
+    .oh-curve.is-drawing,
+    .oh-qr-frame.is-scanning .oh-scan-line,
+    .oh-status-pill.is-pop {
+      animation: none !important;
+    }
+    .oh-seg-thumb,
+    .oh-ticket,
+    .oh-link-subtle,
+    .oh-btn-primary,
+    .oh-step-btn,
+    .oh-scan-btn,
+    .oh-status-pill,
+    .oh-chart-tip {
+      transition: none !important;
+    }
+  }
+</style>
