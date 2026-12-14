@@ -33,28 +33,34 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 
 <!-- Row A: Multi-Metric Daily Trend + Channel Mix & Checkout Funnel -->
 <div class="sales-analytics-grid">
-  <article class="studio-card">
-    <div class="panel-heading" style="margin-bottom: 8px;">
-      <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
-      <div class="studio-seg" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
+  <article class="studio-card flex flex-col gap-3">
+    <div class="panel-heading" style="margin-bottom: 0; align-items: flex-start;">
+      <div>
+        <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
+        <div id="sales-trend-summary" class="mt-1"></div>
+      </div>
+      <div class="studio-seg shrink-0" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
         <button type="button" data-metric="revenue" aria-pressed="true" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</button>
         <button type="button" data-metric="orders" aria-pressed="false" data-i18n="organizerPage.salesMetricOrders">Order Lunas</button>
       </div>
     </div>
-    <div id="sales-trend-summary" class="mb-2 text-xs" style="color: var(--subtle);"></div>
-    <div id="sales-trend-chart-wrap" style="overflow-x:auto;"></div>
+    <div id="sales-trend-chart-wrap" class="flex-1 flex flex-col justify-center" style="overflow-x:auto;"></div>
+    <div id="sales-trend-insights" class="sales-insights-strip"></div>
   </article>
 
-  <article class="studio-card space-y-4">
-    <div>
-      <h2 data-i18n="organizerPage.salesChannelTitle" style="margin-bottom: 8px;">Channel Pembayaran</h2>
+  <article class="studio-card flex flex-col justify-between gap-5">
+    <div class="space-y-3">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 data-i18n="organizerPage.salesChannelTitle">Channel Pembayaran</h2>
+        <span id="sales-channel-count" class="text-[11px] font-medium" style="color: var(--subtle);"></span>
+      </div>
       <div id="sales-channel-wrap"></div>
     </div>
-    <div style="border-top: 1px solid var(--rule); padding-top: 12px;">
-      <h2 data-i18n="organizerPage.salesFunnelTitle" style="margin-bottom: 8px;">Status Checkout</h2>
+    <div class="space-y-2.5" style="border-top: 1px solid var(--rule); padding-top: 14px;">
+      <h2 data-i18n="organizerPage.salesFunnelTitle">Status Checkout</h2>
       <div id="sales-funnel-wrap"></div>
+      <p id="sales-sample-note" class="text-[11px] pt-1" style="color: var(--subtle);"></p>
     </div>
-    <p id="sales-sample-note" class="text-[11px]" style="color: var(--subtle);"></p>
   </article>
 </div>
 
@@ -161,9 +167,12 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
   import { api } from '../../lib/api';
   import {
     bindInteractiveChartTooltips,
+    bindInteractiveDonut,
+    formatPaymentChannelLabel,
     renderDailyRevenueChartSvg,
+    renderDonutBreakdown,
     renderEventRevenueComparison,
-    renderHorizontalBreakdown,
+    renderSegmentedStatusBar,
   } from '../../lib/charts';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import {
@@ -200,7 +209,9 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
   const salesTrendWrap = document.getElementById('sales-trend-chart-wrap');
   const salesTrendSummary = document.getElementById('sales-trend-summary');
   const salesTrendTitle = document.getElementById('sales-trend-title');
+  const salesTrendInsights = document.getElementById('sales-trend-insights');
   const salesChannelWrap = document.getElementById('sales-channel-wrap');
+  const salesChannelCount = document.getElementById('sales-channel-count');
   const salesFunnelWrap = document.getElementById('sales-funnel-wrap');
   const salesSampleNote = document.getElementById('sales-sample-note');
   const salesCompareWrap = document.getElementById('sales-compare-wrap');
@@ -255,7 +266,14 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
       salesTrendTitle.textContent = salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue');
     }
     if (salesTrendSummary) {
-      salesTrendSummary.textContent = `${formatRupiah(totalNetPeriod)} · ${translate('organizerPage.revSummary', { orders: totalOrdPeriod })}`;
+      const heroVal = salesMetric === 'orders' ? `${totalOrdPeriod} order` : formatRupiah(totalNetPeriod);
+      const subText = salesMetric === 'orders'
+        ? `${formatRupiah(totalNetPeriod)} · ${salesDays} hari terakhir`
+        : `${translate('organizerPage.revSummary', { orders: totalOrdPeriod })} · ${salesDays} hari terakhir`;
+      salesTrendSummary.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+        <strong style="font-size:clamp(20px,2vw,26px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;">${escapeHtml(heroVal)}</strong>
+        <span class="text-xs" style="color:var(--subtle);">${escapeHtml(subText)}</span>
+      </div>`;
     }
     if (salesTrendWrap) {
       salesTrendWrap.innerHTML = renderDailyRevenueChartSvg(
@@ -267,12 +285,38 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         {
           primaryLabel: salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue'),
           valueFormat: salesMetric === 'orders' ? 'count' : 'currency',
+          heightClass: 'h-[268px]',
         }
       );
       bindInteractiveChartTooltips(salesTrendWrap);
     }
+    if (salesTrendInsights) {
+      const values = sliced.map((d: any) => (salesMetric === 'orders' ? Number(d.orders_count || 0) : Number(d.net_revenue || 0)));
+      const sum = values.reduce((s: number, v: number) => s + v, 0);
+      const activeDays = values.filter((v: number) => v > 0).length;
+      const avgDaily = sliced.length > 0 ? sum / sliced.length : 0;
+      const peakIdx = values.reduce((best: number, v: number, i: number) => (v > values[best] ? i : best), 0);
+      const peakVal = values[peakIdx] || 0;
+      const peakLabel = sliced[peakIdx]?.label || String(sliced[peakIdx]?.date || '').slice(5) || '—';
+      const peakShare = sum > 0 ? Math.round((peakVal / sum) * 100) : 0;
+      const fmtMetric = (v: number) => (salesMetric === 'orders' ? `${v.toFixed(v % 1 ? 1 : 0).replace('.', ',')} order` : formatRupiah(Math.round(v)));
+      salesTrendInsights.innerHTML = [
+        { label: 'Hari Puncak', val: peakVal > 0 ? fmtMetric(peakVal) : '—', sub: peakVal > 0 ? peakLabel : 'Belum ada data' },
+        { label: 'Rata-rata / Hari', val: fmtMetric(avgDaily), sub: `${sliced.length} hari` },
+        { label: 'Hari Aktif', val: `${activeDays}/${sliced.length}`, sub: 'Dengan transaksi' },
+        { label: 'Porsi Puncak', val: `${peakShare}%`, sub: 'Dari total periode' },
+      ]
+        .map(
+          (item) => `<div class="sales-insight-item">
+            <span>${escapeHtml(item.label)}</span>
+            <strong>${escapeHtml(item.val)}</strong>
+            <small>${escapeHtml(item.sub)}</small>
+          </div>`
+        )
+        .join('');
+    }
 
-    // Payment channel mix & checkout funnel (honestly labeled from current loaded order page)
+    // Payment channel mix (interactive SVG donut) & checkout funnel (proportional segmented bar)
     if (salesChannelWrap) {
       const chMap = new Map<string, { amt: number; count: number }>();
       paidOrders.forEach((o) => {
@@ -283,16 +327,24 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         chMap.set(key, cur);
       });
       const colors = ['#d14d91', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'];
-      const chItems = Array.from(chMap.entries())
-        .sort((a, b) => b[1].amt - a[1].amt)
+      const sortedChannels = Array.from(chMap.entries()).sort((a, b) => b[1].amt - a[1].amt);
+      const chItems = sortedChannels
         .slice(0, 5)
-        .map(([label, v], i) => ({
-          label,
+        .map(([rawKey, v], i) => ({
+          label: formatPaymentChannelLabel(rawKey),
           value: v.amt,
+          count: v.count,
           sublabel: `${v.count} ${translate('common.chartOrdersUnit')}`,
           color: colors[i % colors.length],
         }));
-      salesChannelWrap.innerHTML = renderHorizontalBreakdown(chItems, { showPct: true, valueFormat: 'currency' });
+      if (salesChannelCount) {
+        salesChannelCount.textContent = chItems.length > 0 ? `${chItems.length} kanal aktif` : '';
+      }
+      salesChannelWrap.innerHTML = renderDonutBreakdown(chItems, {
+        valueFormat: 'currency',
+        centerLabel: `${paidOrders.length} ${translate('common.chartOrdersUnit')} lunas`,
+      });
+      bindInteractiveDonut(salesChannelWrap);
     }
 
     if (salesFunnelWrap) {
@@ -302,12 +354,12 @@ import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
         stCounts[st] = (stCounts[st] || 0) + 1;
       });
       const funnelItems = [
-        { label: 'Lunas (Paid)', value: stCounts.paid, color: '#10b981' },
+        { label: 'Lunas', value: stCounts.paid, color: '#10b981' },
         { label: 'Pending', value: stCounts.pending, color: '#f59e0b' },
-        { label: 'Expired / Dibatalkan', value: stCounts.expired + stCounts.cancelled, color: '#94a3b8' },
+        { label: 'Expired / Batal', value: stCounts.expired + stCounts.cancelled, color: '#94a3b8' },
         { label: 'Refunded', value: stCounts.refunded, color: '#06b6d4' },
-      ].filter((x) => x.value > 0 || x.label === 'Lunas (Paid)');
-      salesFunnelWrap.innerHTML = renderHorizontalBreakdown(funnelItems, { showPct: true, valueFormat: 'count' });
+      ];
+      salesFunnelWrap.innerHTML = renderSegmentedStatusBar(funnelItems);
     }
     if (salesSampleNote) {
       salesSampleNote.textContent = translate('organizerPage.salesSampleNote', { count: ordersList.length });
