@@ -1131,7 +1131,7 @@ const organizerNavGroups = [
         <!-- Auto-Advance Toast Banner with instant 1-click Undo / Back -->
         <div id="ev-wizard-toast" class="hidden mt-2.5 px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
             <span id="ev-wizard-toast-msg" class="font-medium text-emerald-800 dark:text-emerald-200 truncate">Step tersimpan.</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -1146,18 +1146,27 @@ const organizerNavGroups = [
       <div id="ev-modal-scroll-body" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1" data-lenis-prevent>
         <!-- SUBTAB 1: BASIC INFO + POSTER -->
         <div id="ev-subpanel-info" class="ev-subpanel space-y-6">
-          <!-- Poster Upload Box (only when editing existing event) -->
-          <div id="ev-poster-upload-box" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row items-center gap-4">
-            <img id="ev-poster-preview" src="" alt="Poster Preview" class="w-24 h-24 rounded-xl object-cover bg-neutral-100 dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shrink-0" />
-            <div class="flex-1 space-y-2">
-              <span data-i18n="organizerPage.posterTitle" class="text-xs font-bold text-neutral-950 dark:text-soft-white block">Unggah Poster Resmi Konser (JPG/PNG/WEBP, Maks 2MB)</span>
+          <!-- Pre-draft poster hint (explains why upload opens after draft save) -->
+          <div id="ev-poster-predraft-hint" class="studio-subcard text-xs" style="color: var(--subtle);" data-i18n="organizerPage.posterPreDraftHint">
+            Simpan informasi konser dulu untuk membuka unggahan poster resmi (JPG/PNG/WEBP, maks 2MB, rasio 16:10).
+          </div>
+
+          <!-- Poster Upload Dropzone (16:10 matching public catalog cards) -->
+          <div id="ev-poster-upload-box" class="hidden studio-dropzone flex flex-col sm:flex-row items-center gap-4">
+            <div class="ev-poster-frame w-44 shrink-0">
+              <img id="ev-poster-preview" src="" alt="Poster Preview" hidden />
+              <span id="ev-poster-empty-label" data-i18n="organizerPage.evNoPoster">Belum ada poster</span>
+            </div>
+            <div class="flex-1 space-y-2 min-w-0 w-full">
+              <span data-i18n="organizerPage.posterTitle" class="text-xs font-bold block" style="color: var(--ink);">Unggah Poster Resmi Konser (JPG/PNG/WEBP, Maks 2MB)</span>
+              <p data-i18n="organizerPage.posterDropHint" class="text-[11.5px]" style="color: var(--subtle);">Seret poster ke sini atau pilih file (maks 2MB, rasio 16:10).</p>
               <div class="flex flex-wrap items-center gap-2">
                 <input id="ev-poster-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="text-xs text-neutral-600 dark:text-muted-gray file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-electric-magenta file:text-white file:text-xs file:font-bold" />
-                <button id="ev-poster-upload-btn" data-i18n="organizerPage.posterUploadBtn" type="button" class="px-4 py-1.5 rounded-lg bg-neutral-900 hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-xs font-bold uppercase text-white dark:text-soft-white transition-all">
+                <button id="ev-poster-upload-btn" data-i18n="organizerPage.posterUploadBtn" type="button" class="studio-btn studio-btn-primary studio-btn-sm">
                   Upload Poster
                 </button>
               </div>
-              <p id="ev-poster-msg" class="text-[11px] font-mono hidden"></p>
+              <p id="ev-poster-msg" class="text-[11.5px] hidden"></p>
             </div>
           </div>
 
@@ -1277,16 +1286,22 @@ const organizerNavGroups = [
           <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2">
-                <span data-i18n="organizerPage.capBadge" class="px-2 py-0.5 rounded-full bg-electric-magenta/10 border border-electric-magenta/30 text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold">Kuota Panggung</span>
-                <span data-i18n="organizerPage.capTitle" class="font-medium text-neutral-700 dark:text-soft-white">Alokasi Kategori vs Kapasitas Venue</span>
+                <span data-i18n="organizerPage.capBadge" class="studio-eyebrow">Kuota Panggung</span>
+                <span style="color: var(--rule-strong);">•</span>
+                <span data-i18n="organizerPage.capTitle" class="font-medium text-xs" style="color: var(--ink);">Alokasi Kategori vs Kapasitas Venue</span>
               </div>
               <div class="flex items-center gap-3 font-mono text-[11px]">
                 <span id="ev-cat-count-badge" class="text-neutral-500 dark:text-muted-gray">0 tier aktif</span>
                 <span class="font-bold text-neutral-950 dark:text-soft-white"><span id="ev-cap-used">0</span> / <span id="ev-cap-total">0</span> <span data-i18n="organizerPage.capSeatsUnit">kursi</span></span>
               </div>
             </div>
-            <div class="w-full h-2 rounded-full bg-neutral-200 dark:bg-white/10 overflow-hidden">
-              <div id="ev-cap-bar" class="h-full bg-electric-magenta transition-all duration-300" style="width: 0%"></div>
+            <div class="studio-stacked-bar">
+              <i id="ev-cap-bar" class="studio-bar-sold" style="width: 0%"></i>
+              <i id="ev-cap-bar-comp" class="studio-bar-comp" style="width: 0%"></i>
+            </div>
+            <div class="flex flex-wrap gap-4 text-[11px]" style="color: var(--subtle);">
+              <span style="display:inline-flex;align-items:center;gap:5px;"><i class="w-2.5 h-2.5 rounded-sm inline-block studio-bar-sold"></i>Publik: <strong id="ev-cap-pub-num" style="color:var(--ink);">0</strong></span>
+              <span style="display:inline-flex;align-items:center;gap:5px;"><i class="w-2.5 h-2.5 rounded-sm inline-block studio-bar-comp"></i>Komplimen: <strong id="ev-cap-comp-num" style="color:var(--ink);">0</strong></span>
             </div>
             <p data-i18n="organizerPage.capTip" class="text-[11px] text-neutral-500 dark:text-muted-gray">
               Tip war tiket: pisahkan kuota penjualan publik &amp; kuota undangan (komplimen) agar stok gate tetap aman.
@@ -1317,8 +1332,9 @@ const organizerNavGroups = [
                 <input id="edit-cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white disabled:opacity-50" />
               </div>
               <div>
-                <label for="edit-cat-f-quota" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
+                <label for="edit-cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
                 <input id="edit-cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+                <span data-i18n="organizerPage.catQuotaHelper" class="text-[11px] block mt-0.5" style="color:var(--subtle);">Sudah termasuk kuota komplimen/undangan.</span>
               </div>
               <div>
                 <label for="edit-cat-f-compliment" data-i18n="organizerPage.catComplimentLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Komplimen</label>
@@ -1375,8 +1391,9 @@ const organizerNavGroups = [
                 <input id="cat-f-price" type="number" min="0" step="1000" required placeholder="300000" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
               <div>
-                <label for="cat-f-quota" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
+                <label for="cat-f-quota" data-i18n="organizerPage.catQuotaLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Kuota Total *</label>
                 <input id="cat-f-quota" type="number" min="1" required placeholder="100" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+                <span data-i18n="organizerPage.catQuotaHelper" class="text-[11px] block mt-0.5" style="color:var(--subtle);">Sudah termasuk kuota komplimen/undangan.</span>
               </div>
               <div>
                 <label for="cat-f-compliment" data-i18n="organizerPage.catComplimentLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Komplimen</label>
@@ -1408,7 +1425,15 @@ const organizerNavGroups = [
                 </select>
               </div>
             </div>
-            <div id="cat-feedback" class="hidden p-2.5 rounded-xl border text-xs font-mono"></div>
+            <!-- Inline Mini SVG Zone Preview (synced with zone_code dropdown & preset) -->
+            <div class="studio-subcard" id="cat-zone-preview-wrap">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="studio-eyebrow" data-i18n="organizerPage.catZonePreviewLabel">Preview Zona Panggung</span>
+                <span id="cat-zone-preview-code" class="studio-mono text-[11px]" style="color:var(--subtle);">-</span>
+              </div>
+              <div id="cat-zone-preview-svg" style="max-width:340px;margin:0 auto;"></div>
+            </div>
+            <div id="cat-feedback" class="hidden p-2.5 rounded-xl border text-xs"></div>
             <div class="flex flex-wrap items-center gap-2.5">
               <button id="cat-add-stay-btn" data-i18n="organizerPage.catAddStayBtn" type="submit" data-cat-mode="stay" class="px-4 py-2.5 rounded-xl bg-white dark:bg-white/5 border border-neutral-300 dark:border-white/20 text-neutral-900 dark:text-soft-white hover:border-electric-magenta text-xs font-bold uppercase tracking-wider transition-all">
                 + Tambah &amp; Buat Tier Lain
@@ -1426,10 +1451,10 @@ const organizerNavGroups = [
           <div class="p-4 sm:p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span data-i18n="organizerPage.readyTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Publish Checklist</span>
-                <h4 data-i18n="organizerPage.readyTitle" class="font-display text-xl text-neutral-950 dark:text-soft-white">KESIAPAN KONSER MENUJU STAGE</h4>
+                <span data-i18n="organizerPage.readyTag" class="studio-eyebrow">Publish Checklist</span>
+                <h4 data-i18n="organizerPage.readyTitle" class="text-base font-extrabold mt-0.5" style="color:var(--ink);">KESIAPAN KONSER MENUJU STAGE</h4>
               </div>
-              <span id="ev-ready-summary-badge" class="px-2.5 py-1 rounded-full border border-neutral-300 dark:border-white/15 bg-white dark:bg-void-black text-[11px] font-mono text-neutral-600 dark:text-muted-gray">
+              <span id="ev-ready-summary-badge" class="studio-status-tag">
                 Cek kelengkapan
               </span>
             </div>
@@ -1468,6 +1493,15 @@ const organizerNavGroups = [
             </div>
           </div>
 
+          <!-- Live Public Catalog Card Preview before submitting for review -->
+          <div class="studio-subcard flex flex-col sm:flex-row sm:items-center gap-4">
+            <div id="ev-live-public-preview" class="studio-public-preview w-full sm:w-64 shrink-0"></div>
+            <div class="space-y-1.5 text-xs">
+              <span class="studio-eyebrow" data-i18n="organizerPage.livePreviewTitle">Preview Kartu Katalog Publik</span>
+              <p style="color:var(--subtle);">Begini tampilan konsermu saat dilihat pembeli di halaman katalog publik.</p>
+            </div>
+          </div>
+
           <div id="ev-vouchers-list" class="space-y-3"></div>
 
           <!-- Inline Edit Voucher Form -->
@@ -1477,21 +1511,21 @@ const organizerNavGroups = [
               <button id="edit-vch-cancel-btn" data-i18n="organizerPage.catCancelEditBtn" type="button" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal Edit</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div>
-                <label data-i18n="organizerPage.vchQuotaLabel" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block mb-1">Kuota Klaim</label>
-                <input id="edit-vch-f-quota" type="number" min="1" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              <div class="studio-field">
+                <label for="edit-vch-f-quota" data-i18n="organizerPage.vchQuotaLabel">Kuota Klaim</label>
+                <input id="edit-vch-f-quota" type="number" min="1" required class="studio-input studio-mono" />
               </div>
-              <div>
-                <label data-i18n="organizerPage.vchMinTxLabel" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block mb-1">Min Transaksi (Rp)</label>
-                <input id="edit-vch-f-min" type="number" min="0" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              <div class="studio-field">
+                <label for="edit-vch-f-min" data-i18n="organizerPage.vchMinTxLabel">Min Transaksi (Rp)</label>
+                <input id="edit-vch-f-min" type="number" min="0" class="studio-input studio-mono" />
               </div>
-              <div>
-                <label data-i18n="organizerPage.vchMaxDiscZeroLabel" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block mb-1">Maks Potongan (Rp, 0=Tanpa Batas)</label>
-                <input id="edit-vch-f-max-disc" type="number" min="0" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+              <div class="studio-field">
+                <label for="edit-vch-f-max-disc" data-i18n="organizerPage.vchMaxDiscZeroLabel">Maks Potongan (Rp, 0=Tanpa Batas)</label>
+                <input id="edit-vch-f-max-disc" type="number" min="0" class="studio-input studio-mono" />
               </div>
-              <div>
-                <label data-i18n="organizerPage.vchEndAtLabel" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block mb-1">Berlaku Sampai</label>
-                <input id="edit-vch-f-end" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+              <div class="studio-field">
+                <label for="edit-vch-f-end" data-i18n="organizerPage.vchEndAtLabel">Berlaku Sampai</label>
+                <input id="edit-vch-f-end" type="datetime-local" required class="studio-input" />
               </div>
             </div>
             <button type="submit" data-i18n="organizerPage.vchSaveEditBtn" class="px-5 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase">
@@ -1525,8 +1559,8 @@ const organizerNavGroups = [
                 </div>
                 <input id="vch-f-val" type="number" min="1" required placeholder="20 atau 50000" data-i18n-placeholder="organizerPage.vchValuePh" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
-              <div>
-                <label for="vch-f-max-disc" data-i18n="organizerPage.vchMaxDiscLabel" class="block text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks. Diskon (Rp)</label>
+              <div id="vch-max-disc-wrap">
+                <label for="vch-f-max-disc" data-i18n="organizerPage.vchMaxDiscLabel" class="block text-[11px] font-semibold text-neutral-700 dark:text-soft-white mb-1">Maks. Diskon (Rp)</label>
                 <input id="vch-f-max-disc" type="number" min="0" placeholder="Opsional (cth. 100000)" data-i18n-placeholder="organizerPage.vchMaxDiscPh" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/20 text-xs font-mono text-neutral-950 dark:text-soft-white" />
               </div>
             </div>
