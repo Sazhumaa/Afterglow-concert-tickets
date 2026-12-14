@@ -1,0 +1,408 @@
+---
+export const prerender = false;
+
+import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+---
+
+<OrganizerLayout
+  activeTab="promos"
+  title="Promo & Voucher — AFTERGLOW Promotor Studio"
+  description="Kelola kode promo, diskon nominal maupun persentase, dan pemakaian kuota lintas konser."
+>
+        <section id="org-panel-promos" class="org-panel studio-panel-stack">
+<div class="studio-section-head">
+  <div>
+    <span class="studio-eyebrow" data-i18n="organizerPage.tabPromos">Promo &amp; Voucher</span>
+    <h2 data-i18n="organizerPage.promosTitle">Promo &amp; Voucher Hub</h2>
+    <p data-i18n="organizerPage.promosDesc">Pantau, buat, dan hentikan kode promo lintas konser dari satu tempat.</p>
+  </div>
+  <button type="button" id="promos-toggle-create-btn" class="studio-btn studio-btn-primary">
+    + Buat Voucher
+  </button>
+</div>
+
+<div id="promos-kpi-grid" class="promos-kpi-grid"></div>
+
+<!-- Cross-Event Create Voucher Card -->
+<form id="promos-create-form" class="studio-card hidden space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <h3 data-i18n="organizerPage.promosCreateHeading">Buat Voucher Lintas Konser</h3>
+    <button type="button" id="promos-cancel-create-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.dialogClose">Tutup</button>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="studio-field lg:col-span-2">
+      <label for="ph-event-select" data-i18n="organizerPage.promosEventLabel">Pilih Konser *</label>
+      <select id="ph-event-select" required class="studio-select"></select>
+    </div>
+    <div class="studio-field">
+      <label for="ph-code" data-i18n="organizerPage.vchCodeLabel">Kode Voucher *</label>
+      <input id="ph-code" type="text" minlength="3" maxlength="50" required placeholder="cth. WAR20" class="studio-input studio-mono uppercase" />
+    </div>
+    <div class="studio-field">
+      <label for="ph-type" data-i18n="organizerPage.vchTypeLabel">Tipe Diskon *</label>
+      <select id="ph-type" class="studio-select">
+        <option value="persen" data-i18n="organizerPage.vchTypePercent">Persen (%)</option>
+        <option value="nominal" data-i18n="organizerPage.vchTypeFixed">Nominal Tetap (Rp)</option>
+      </select>
+    </div>
+    <div class="studio-field">
+      <label for="ph-val" data-i18n="organizerPage.vchValueLabel">Nilai Potongan *</label>
+      <input id="ph-val" type="number" min="1" required placeholder="20 atau 50000" class="studio-input studio-mono" />
+    </div>
+    <div class="studio-field" id="ph-max-disc-wrap">
+      <label for="ph-max-disc" data-i18n="organizerPage.vchMaxDiscLabel">Maks. Diskon (Rp)</label>
+      <input id="ph-max-disc" type="number" min="0" placeholder="Opsional" class="studio-input studio-mono" />
+    </div>
+    <div class="studio-field">
+      <label for="ph-quota" data-i18n="organizerPage.vchQuotaReqLabel">Kuota Klaim *</label>
+      <input id="ph-quota" type="number" min="1" value="50" required class="studio-input studio-mono" />
+    </div>
+    <div class="studio-field">
+      <label for="ph-min" data-i18n="organizerPage.vchMinReqLabel">Min. Transaksi (Rp)</label>
+      <input id="ph-min" type="number" min="0" value="0" class="studio-input studio-mono" />
+    </div>
+    <div class="studio-field lg:col-span-2">
+      <label for="ph-start" data-i18n="organizerPage.vchStartLabel">Mulai Berlaku *</label>
+      <input id="ph-start" type="datetime-local" required class="studio-input" />
+    </div>
+    <div class="studio-field lg:col-span-2">
+      <label for="ph-end" data-i18n="organizerPage.vchEndLabel">Berakhir Pada *</label>
+      <input id="ph-end" type="datetime-local" required class="studio-input" />
+    </div>
+  </div>
+  <div id="ph-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+  <div class="flex justify-end gap-2">
+    <button type="submit" id="ph-submit-btn" class="studio-btn studio-btn-primary" data-i18n="organizerPage.vchSaveAddBtn">+ Simpan Voucher Promo</button>
+  </div>
+</form>
+
+<!-- Filter & Unified Table -->
+<div class="studio-card" style="padding:0;overflow:hidden;">
+  <div class="flex flex-wrap items-center justify-between gap-3 p-4" style="border-bottom: 1px solid var(--rule);">
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="promos-filter-event" class="studio-select" style="width:auto;min-width:190px;"></select>
+      <select id="promos-filter-status" class="studio-select" style="width:auto;min-width:150px;">
+        <option value="" data-i18n="organizerPage.promosAllStatus">Semua Status</option>
+        <option value="active" data-i18n="organizerPage.vchActive">AKTIF</option>
+        <option value="inactive" data-i18n="organizerPage.vchInactive">NONAKTIF</option>
+        <option value="expired" data-i18n="organizerPage.promosExpiredStatus">Kedaluwarsa</option>
+      </select>
+    </div>
+    <input id="promos-search" type="search" placeholder="Cari kode atau konser..." class="studio-input" style="max-width:250px;" />
+  </div>
+  <div class="studio-table-wrap">
+    <table class="studio-table">
+      <thead>
+        <tr>
+          <th>Kode &amp; Konser</th>
+          <th>Potongan</th>
+          <th>Pemakaian</th>
+          <th>Berlaku Sampai</th>
+          <th>Status</th>
+          <th class="studio-num">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="promos-tbody"></tbody>
+    </table>
+  </div>
+</div>
+      </section>
+</OrganizerLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import {
+    mountOrganizerShell,
+    registerOrganizerPage,
+    setStudioBadge,
+    showInlineMsg,
+    toLocalInputValue,
+    type OrganizerShellContext,
+  } from '../../lib/organizerShell';
+  import { confirmStudioDialog, copyToClipboard, showStudioToast } from '../../lib/studioDialogs';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initPromosPage() {
+    if (!document.getElementById('org-panel-promos')) return undefined;
+
+    let myEvents: any[] = [];
+    let ctxRef: OrganizerShellContext | null = null;
+    const ctx = { isDisposed: () => (ctxRef ? ctxRef.isDisposed() : true) };
+
+  // TAB 2B: PROMO & VOUCHER HUB (Cross-Event)
+  let allPromosCache: Array<any & { _eventId: number; _eventName: string }> = [];
+  const promosKpiGrid = document.getElementById('promos-kpi-grid');
+  const promosTbody = document.getElementById('promos-tbody');
+  const promosFilterEv = document.getElementById('promos-filter-event') as HTMLSelectElement | null;
+  const promosFilterSt = document.getElementById('promos-filter-status') as HTMLSelectElement | null;
+  const promosSearch = document.getElementById('promos-search') as HTMLInputElement | null;
+  const promosCreateForm = document.getElementById('promos-create-form') as HTMLFormElement | null;
+  const phEventSelect = document.getElementById('ph-event-select') as HTMLSelectElement | null;
+  const phType = document.getElementById('ph-type') as HTMLSelectElement | null;
+  const phMaxDiscWrap = document.getElementById('ph-max-disc-wrap');
+
+  function syncPhTypeVisibility() {
+    if (phMaxDiscWrap && phType) {
+      phMaxDiscWrap.style.display = phType.value === 'nominal' ? 'none' : '';
+    }
+  }
+  phType?.addEventListener('change', syncPhTypeVisibility);
+
+  document.getElementById('promos-toggle-create-btn')?.addEventListener('click', () => {
+    promosCreateForm?.classList.toggle('hidden');
+    const s = document.getElementById('ph-start') as HTMLInputElement | null;
+    const e = document.getElementById('ph-end') as HTMLInputElement | null;
+    if (s && !s.value) s.value = toLocalInputValue(new Date().toISOString());
+    if (e && !e.value) e.value = toLocalInputValue(new Date(Date.now() + 14 * 86400000).toISOString());
+    syncPhTypeVisibility();
+  });
+  document.getElementById('promos-cancel-create-btn')?.addEventListener('click', () => {
+    promosCreateForm?.classList.add('hidden');
+  });
+
+  function paintPromosHub() {
+    if (!promosKpiGrid || !promosTbody) return;
+    const now = Date.now();
+    const isExp = (v: any) => Boolean(v.berlaku_sampai && Date.parse(v.berlaku_sampai) < now);
+    const isLow = (v: any) => {
+      const tot = Number(v.kuota_total || 0);
+      const rem = Math.max(0, tot - Number(v.kuota_terpakai || 0));
+      return !isExp(v) && v.is_active && tot > 0 && rem / tot <= 0.2;
+    };
+
+    const activeCount = allPromosCache.filter((v) => v.is_active && !isExp(v)).length;
+    const lowCount = allPromosCache.filter(isLow).length;
+    const expiredCount = allPromosCache.filter(isExp).length;
+    const totalClaims = allPromosCache.reduce((s, v) => s + Number(v.kuota_terpakai || 0), 0);
+
+    setStudioBadge('org-badge-promos', activeCount);
+
+    promosKpiGrid.innerHTML = [
+      { label: translate('organizerPage.promosActiveKpi'), val: activeCount, cls: 'studio-status-tag--ok' },
+      { label: translate('organizerPage.promosLowKpi'), val: lowCount, cls: lowCount > 0 ? 'studio-status-tag--warn' : '' },
+      { label: translate('organizerPage.promosExpiredKpi'), val: expiredCount, cls: expiredCount > 0 ? 'studio-status-tag--danger' : '' },
+      { label: translate('organizerPage.promosClaimsKpi'), val: totalClaims.toLocaleString('id-ID'), cls: '' },
+    ]
+      .map(
+        (k) => `
+        <div class="studio-card metric">
+          <span class="text-xs font-semibold" style="color:var(--subtle);">${escapeHtml(k.label)}</span>
+          <strong style="font-size:24px;font-weight:800;color:var(--ink);">${escapeHtml(k.val)}</strong>
+        </div>`
+      )
+      .join('');
+
+    const evFilter = promosFilterEv?.value || '';
+    const stFilter = promosFilterSt?.value || '';
+    const q = (promosSearch?.value || '').trim().toLowerCase();
+    const rows = allPromosCache.filter((v) => {
+      if (evFilter && String(v._eventId) !== evFilter) return false;
+      const expired = isExp(v);
+      if (stFilter === 'active' && (!v.is_active || expired)) return false;
+      if (stFilter === 'inactive' && (v.is_active || expired)) return false;
+      if (stFilter === 'expired' && !expired) return false;
+      if (q && !`${v.kode_voucher} ${v._eventName}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (rows.length === 0) {
+      promosTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.promosEmpty'))}</td></tr>`;
+      return;
+    }
+
+    promosTbody.innerHTML = rows
+      .map((v) => {
+        const expired = isExp(v);
+        const used = Number(v.kuota_terpakai || 0);
+        const total = Math.max(1, Number(v.kuota_total || 1));
+        const pct = Math.min(100, Math.round((used / total) * 100));
+        const disc = v.diskon_persen ? `${v.diskon_persen}%` : formatRupiah(v.diskon_nominal || 0);
+        const cap = Number(v.max_diskon || 0) > 0 ? ` · maks ${formatRupiah(v.max_diskon)}` : '';
+        const tagCls = expired ? 'studio-status-tag--danger' : v.is_active ? 'studio-status-tag--ok' : '';
+        const tagLbl = expired ? translate('organizerPage.vchExpired') : v.is_active ? translate('organizerPage.vchActive') : translate('organizerPage.vchInactive');
+        return `
+          <tr>
+            <td>
+              <strong class="studio-mono" style="color:var(--accent);">${escapeHtml(v.kode_voucher)}</strong>
+              <span class="block text-xs" style="color:var(--subtle);">${escapeHtml(v._eventName)}</span>
+            </td>
+            <td>
+              <strong style="color:var(--ink);">${escapeHtml(disc)}</strong>
+              <span class="block text-[11px]" style="color:var(--subtle);">Min ${escapeHtml(formatRupiah(v.min_transaksi || 0))}${escapeHtml(cap)}</span>
+            </td>
+            <td style="min-width:130px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
+                <span>${used} / ${Number(v.kuota_total)}</span>
+                <span style="color:var(--subtle);">${pct}%</span>
+              </div>
+              <div class="studio-progress"><i class="${pct >= 80 ? 'is-almost' : ''}" style="width:${pct}%;"></i></div>
+            </td>
+            <td style="white-space:nowrap;">${escapeHtml(formatDateIndo(v.berlaku_sampai, { showTime: false }))}</td>
+            <td><span class="studio-status-tag ${tagCls}">${escapeHtml(tagLbl)}</span></td>
+            <td class="studio-num">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-ph-copy="${escapeHtml(v.kode_voucher)}" class="studio-btn studio-btn-ghost studio-btn-sm">${escapeHtml(translate('organizerPage.promosCopyCode'))}</button>
+                <button type="button" data-ph-toggle="${v.id}" data-ph-ev="${v._eventId}" data-ph-active="${v.is_active ? '1' : '0'}" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(v.is_active ? translate('organizerPage.vchDisableBtn') : translate('organizerPage.vchEnableBtn'))}</button>
+                <button type="button" data-ph-del="${v.id}" data-ph-ev="${v._eventId}" class="studio-btn studio-btn-danger studio-btn-sm">${escapeHtml(translate('organizerPage.catDeleteBtn'))}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadPromosTab(preferredEventId?: number) {
+    if (!promosTbody || !promosKpiGrid) return;
+    promosTbody.innerHTML = Array.from({ length: 4 })
+      .map(() => `<tr><td colspan="6"><div class="h-8 studio-skeleton"></div></td></tr>`)
+      .join('');
+    try {
+      const events = myEvents.length > 0 ? myEvents : await api.get<any[]>('/events');
+      if (ctx.isDisposed()) return;
+      myEvents = Array.isArray(events) ? events : [];
+      if (promosFilterEv) {
+        const prev = preferredEventId ? String(preferredEventId) : promosFilterEv.value;
+        promosFilterEv.innerHTML =
+          `<option value="">${escapeHtml(translate('organizerPage.ordersAllEvents'))}</option>` +
+          myEvents.map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)}</option>`).join('');
+        if (prev) promosFilterEv.value = prev;
+      }
+      if (phEventSelect) {
+        phEventSelect.innerHTML = myEvents
+          .map((ev) => `<option value="${ev.id}">#${ev.id} — ${escapeHtml(ev.nama_event)}</option>`)
+          .join('');
+        if (preferredEventId) phEventSelect.value = String(preferredEventId);
+      }
+
+      const results = await Promise.allSettled(
+        myEvents.map((ev) =>
+          api.get<any[]>(`/events/${ev.id}/vouchers`).then((list) =>
+            (Array.isArray(list) ? list : []).map((v) => ({
+              ...v,
+              _eventId: Number(ev.id),
+              _eventName: String(ev.nama_event || `Event #${ev.id}`),
+            }))
+          )
+        )
+      );
+      if (ctx.isDisposed()) return;
+      allPromosCache = [];
+      results.forEach((r) => {
+        if (r.status === 'fulfilled') allPromosCache.push(...r.value);
+      });
+      paintPromosHub();
+    } catch (err: any) {
+      promosTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'organizerPage.vchLoadErr'))}</td></tr>`;
+    }
+  }
+
+  promosFilterEv?.addEventListener('change', paintPromosHub);
+  promosFilterSt?.addEventListener('change', paintPromosHub);
+  let promosSearchTimer: number | undefined;
+  promosSearch?.addEventListener('input', () => {
+    window.clearTimeout(promosSearchTimer);
+    promosSearchTimer = window.setTimeout(paintPromosHub, 200);
+  });
+
+  promosCreateForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const evId = Number(phEventSelect?.value || 0);
+    if (!evId) return;
+    const vType = phType?.value || 'persen';
+    const vVal = Number((document.getElementById('ph-val') as HTMLInputElement).value);
+    const maxDisc = Number((document.getElementById('ph-max-disc') as HTMLInputElement).value || 0);
+    const startVal = (document.getElementById('ph-start') as HTMLInputElement).value;
+    const endVal = (document.getElementById('ph-end') as HTMLInputElement).value;
+    const fb = document.getElementById('ph-feedback');
+    const btn = document.getElementById('ph-submit-btn') as HTMLButtonElement | null;
+    if (btn) btn.disabled = true;
+    try {
+      await api.post(`/events/${evId}/vouchers`, {
+        kode_voucher: (document.getElementById('ph-code') as HTMLInputElement).value.trim().toUpperCase(),
+        ...(vType === 'persen' ? { diskon_persen: vVal } : { diskon_nominal: vVal }),
+        kuota_total: Number((document.getElementById('ph-quota') as HTMLInputElement).value),
+        min_transaksi: Number((document.getElementById('ph-min') as HTMLInputElement).value || 0),
+        ...(vType === 'persen' && maxDisc > 0 ? { max_diskon: maxDisc } : {}),
+        berlaku_mulai: new Date(startVal).toISOString(),
+        berlaku_sampai: new Date(endVal).toISOString(),
+      });
+      promosCreateForm.reset();
+      promosCreateForm.classList.add('hidden');
+      showStudioToast(translate('organizerPage.vchCreateSuccess'), 'ok');
+      await loadPromosTab();
+    } catch (err: any) {
+      showInlineMsg(fb, localizeApiError(err?.message, 'organizerPage.vchCreateErr'), true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  promosTbody?.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement;
+    const copyEl = target.closest<HTMLElement>('[data-ph-copy]');
+    if (copyEl) {
+      void copyToClipboard(copyEl.dataset.phCopy || '');
+      return;
+    }
+    const toggleEl = target.closest<HTMLButtonElement>('[data-ph-toggle]');
+    if (toggleEl) {
+      const vid = Number(toggleEl.dataset.phToggle);
+      const evId = Number(toggleEl.dataset.phEv);
+      const curActive = toggleEl.dataset.phActive === '1';
+      toggleEl.disabled = true;
+      try {
+        await api.patch(`/events/${evId}/vouchers/${vid}`, { is_active: !curActive });
+        showStudioToast(translate('organizerPage.vchUpdateSuccess'), 'ok');
+        await loadPromosTab();
+      } catch (err: any) {
+        showStudioToast(localizeApiError(err?.message, 'organizerPage.vchUpdateErr'), 'err');
+        toggleEl.disabled = false;
+      }
+      return;
+    }
+    const delEl = target.closest<HTMLButtonElement>('[data-ph-del]');
+    if (delEl) {
+      const vid = Number(delEl.dataset.phDel);
+      const evId = Number(delEl.dataset.phEv);
+      const ok = await confirmStudioDialog({
+        title: translate('organizerPage.vchDeleteModalTitle'),
+        description: translate('organizerPage.vchDeleteConfirm'),
+        confirmLabel: translate('organizerPage.catDeleteBtn'),
+        destructive: true,
+      });
+      if (!ok) return;
+      try {
+        await api.delete(`/events/${evId}/vouchers/${vid}`);
+        showStudioToast('Voucher dihapus.', 'ok');
+        await loadPromosTab();
+      } catch (err: any) {
+        showStudioToast(localizeApiError(err?.message, 'organizerPage.vchDeleteErr'), 'err');
+      }
+    }
+  });
+
+
+    return mountOrganizerShell({
+      activeTab: 'promos',
+      rootPanelId: 'org-panel-promos',
+      onVerified: async (shellCtx) => {
+        ctxRef = shellCtx;
+        const preferredEventId = Number(new URLSearchParams(window.location.search).get('event_id') || 0) || undefined;
+        await loadPromosTab(preferredEventId);
+      },
+      onRefresh: async () => {
+        await loadPromosTab();
+      },
+      onLangChange: () => {
+        if (allPromosCache) paintPromosHub();
+      },
+      onDispose: () => {
+        window.clearTimeout(promosSearchTimer);
+      },
+    });
+  }
+
+  registerOrganizerPage(initPromosPage);
+</script>
