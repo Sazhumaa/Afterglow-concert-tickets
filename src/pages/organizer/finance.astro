@@ -72,35 +72,35 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
   </div>
 
   <!-- Connected Escrow H+1 Stepper (Top Rail + Text Below) -->
-  <div class="studio-card space-y-2" style="padding:13px 18px;">
-    <span class="studio-eyebrow" data-i18n="organizerPage.escrowFlowTitle">Alur Pencairan Escrow H+1</span>
+  <div class="studio-card fin-flow-card">
+    <h2 data-i18n="organizerPage.escrowFlowTitle">Alur Pencairan Escrow H+1</h2>
     <div class="fin-stepper" id="fin-escrow-stepper">
       <div class="fin-step is-done" data-step="1">
         <div class="fin-step__rail"><span class="fin-step__dot">✓</span><span class="fin-step__line"></span></div>
         <div class="fin-step__body">
           <strong data-i18n="organizerPage.escrowStep1">Tiket Terjual</strong>
-          <small>Dana masuk ke escrow</small>
+          <small data-i18n="organizerPage.escrowHint1">Dana masuk ke escrow</small>
         </div>
       </div>
       <div class="fin-step is-active" data-step="2">
         <div class="fin-step__rail"><span class="fin-step__dot">2</span><span class="fin-step__line"></span></div>
         <div class="fin-step__body">
           <strong data-i18n="organizerPage.escrowStep2">Konser Selesai</strong>
-          <small>Menunggu tutup buku H+1</small>
+          <small data-i18n="organizerPage.escrowHint2">Menunggu tutup buku H+1</small>
         </div>
       </div>
       <div class="fin-step" data-step="3">
         <div class="fin-step__rail"><span class="fin-step__dot">3</span><span class="fin-step__line"></span></div>
         <div class="fin-step__body">
           <strong data-i18n="organizerPage.escrowStep3">Settled H+1</strong>
-          <small>Saldo siap diajukan</small>
+          <small data-i18n="organizerPage.escrowHint3">Saldo siap diajukan</small>
         </div>
       </div>
       <div class="fin-step" data-step="4">
         <div class="fin-step__rail"><span class="fin-step__dot">4</span><span class="fin-step__line"></span></div>
         <div class="fin-step__body">
           <strong data-i18n="organizerPage.escrowStep4">Ditransfer</strong>
-          <small>Masuk rekening promotor</small>
+          <small data-i18n="organizerPage.escrowHint4">Masuk rekening promotor</small>
         </div>
       </div>
     </div>

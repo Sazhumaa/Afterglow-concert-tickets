@@ -2,6 +2,7 @@
 import RootLayout from './RootLayout.astro';
 import '../pages/organizer/studio.css';
 import Navbar from '../components/common/Navbar.astro';
+import StudioAccount from '../components/organizer/StudioAccount.astro';
 
 export type StudioTab = 'overview' | 'events' | 'promos' | 'sales' | 'gate' | 'finance';
 
@@ -346,41 +347,7 @@ const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id =
           </nav>
         </div>
 
-        <!-- Bottom Organizer Profile & Quick Action Panel -->
-        <div class="hidden md:block studio-subcard space-y-2.5">
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span id="studio-sidebar-org-name" data-i18n="organizerPage.loadingProfile" class="font-bold truncate max-w-[140px]" style="color: var(--ink);">
-              Memuat profil...
-            </span>
-            <span id="studio-sidebar-id-badge" class="studio-mono text-[11px] font-bold shrink-0" style="color: var(--accent);">
-              ORG #--
-            </span>
-          </div>
-          <div id="studio-sidebar-bank-info" class="studio-mono text-[11px] truncate" style="color: var(--subtle);">
-            Rekening: --
-          </div>
-          <div class="pt-2 grid gap-1.5" style="border-top: 1px solid var(--rule);">
-            <a id="studio-sidebar-public-link" href="/events" target="_blank" data-i18n="organizerPage.publicLink" class="studio-btn studio-btn-secondary studio-btn-sm w-full">
-              ↗ Profil Publik
-            </a>
-            <a href="/scanner" data-i18n="organizerPage.gateScannerBtn" class="studio-btn studio-btn-sm w-full" style="background: var(--wash); color: var(--accent);">
-              Gate Scanner →
-            </a>
-            <a href="/" data-i18n="organizerPage.openPublicSite" class="studio-btn studio-btn-ghost studio-btn-sm w-full">
-              ↗ Buka Situs Publik
-            </a>
-          </div>
-        </div>
-
-        <!-- Compact Mobile Identity & Quick Links Strip -->
-        <div class="flex md:hidden items-center justify-between gap-2 pt-2 text-[11px]" style="border-top: 1px solid var(--rule);">
-          <span id="studio-mobile-org-name" class="font-bold truncate" style="color: var(--ink);">Promotor Studio</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <a id="studio-mobile-public-link" href="/events" target="_blank" data-i18n="organizerPage.publicLink" class="font-semibold hover:underline" style="color: var(--accent);">Profil publik</a>
-            <span style="color: var(--rule-strong);">·</span>
-            <a href="/" class="font-semibold hover:underline" style="color: var(--subtle);">Situs Publik</a>
-          </div>
-        </div>
+        <StudioAccount />
       </aside>
 
       <!-- Main Ultra-Wide Console Column -->
@@ -450,9 +417,7 @@ const activeItem = organizerNavGroups.flatMap((g) => g.items).find((i) => i.id =
                 Gate Scanner
               </a>
 
-              <button id="org-logout-btn" type="button" data-i18n="organizerPage.logoutBtn" class="studio-btn studio-btn-danger">
-                Keluar
-              </button>
+
             </div>
           </div>
         </header>

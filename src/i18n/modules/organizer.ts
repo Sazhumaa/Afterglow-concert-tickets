@@ -1,4 +1,15 @@
 export const organizerId = {
+  'organizerPage.escrowHint1': 'Dana masuk ke escrow',
+  'organizerPage.escrowHint2': 'Menunggu tutup buku H+1',
+  'organizerPage.escrowHint3': 'Saldo siap diajukan',
+  'organizerPage.escrowHint4': 'Masuk rekening promotor',
+
+  'organizerPage.accountMenu': 'Menu akun',
+  'organizerPage.signedInAs': 'Masuk sebagai',
+  'organizerPage.accountDetails': 'Lihat profil lengkap',
+  'organizerPage.editAccount': 'Edit profil akun',
+  'organizerPage.organizationSettings': 'Pengaturan organisasi',
+
   'showcase.nav': 'Panduan promotor',
   'showcase.flow': 'Cara kerja',
   'showcase.plans': 'Paket',
@@ -815,6 +826,17 @@ export const organizerId = {
 } as const;
 
 export const organizerEn: Record<keyof typeof organizerId, string> = {
+  'organizerPage.escrowHint1': 'Funds held in escrow',
+  'organizerPage.escrowHint2': 'Awaiting H+1 settlement',
+  'organizerPage.escrowHint3': 'Balance ready to withdraw',
+  'organizerPage.escrowHint4': 'Sent to promoter bank account',
+
+  'organizerPage.accountMenu': 'Account menu',
+  'organizerPage.signedInAs': 'Signed in as',
+  'organizerPage.accountDetails': 'View full profile',
+  'organizerPage.editAccount': 'Edit account profile',
+  'organizerPage.organizationSettings': 'Organization settings',
+
   'showcase.nav': 'Promoter guide',
   'showcase.flow': 'How it works',
   'showcase.plans': 'Plans',
