@@ -1,0 +1,281 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeTab="escrow"
+  title="Escrow & Payouts — AFTERGLOW Admin Console"
+  description="Release dana escrow H+1 pasca konser dan persetujuan transfer pencairan dana promotor."
+>
+  <section id="adm-panel-escrow" class="adm-panel studio-panel-stack">
+    <!-- Settlement-Ready Events Queue -->
+    <div class="studio-card space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span data-i18n="adminPage.escrow.releaseEyebrow" class="studio-eyebrow block">Antrean Release H+1 (Unsettled Orders)</span>
+          <h2 data-i18n="adminPage.escrow.releaseTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Konser Siap Settle Escrow</h2>
+          <p data-i18n="adminPage.escrow.releaseDesc" class="text-xs mt-0.5" style="color: var(--subtle);">Konser berstatus selesai yang masih memiliki dana net tertahan pada pending balance promotor.</p>
+        </div>
+        <form id="adm-manual-settle-form" class="flex items-center gap-2 shrink-0">
+          <input id="adm-settle-ev-id" type="number" min="1" required data-i18n-placeholder="adminPage.escrow.manualIdPlaceholder" placeholder="Manual ID" class="studio-input studio-mono w-28" />
+          <button type="submit" data-i18n="adminPage.escrow.settleIdBtn" class="studio-btn studio-btn-secondary">
+            Settle ID
+          </button>
+        </form>
+      </div>
+      <div id="adm-settle-candidates-list" class="grid grid-cols-1 gap-2.5"></div>
+    </div>
+
+    <div class="studio-card" style="padding: 0; overflow: visible;">
+      <div class="px-4 pt-3 pb-0">
+        <div class="studio-underline-tabs" data-sync-select="adm-payout-filter" role="tablist" aria-label="Filter status payout">
+          {[
+            { val: 'pending', label: 'Pending Approval' },
+            { val: '', label: 'Semua Status' },
+            { val: 'completed', label: 'Completed' },
+            { val: 'failed', label: 'Failed / Rejected' },
+          ].map((t) => (
+            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <span data-i18n="adminPage.payouts.eyebrow" class="studio-eyebrow block">Disbursement Approval</span>
+          <h2 data-i18n="adminPage.payouts.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Antrean Pencairan Dana (Payouts)</h2>
+        </div>
+        <select id="adm-payout-filter" class="studio-select w-auto min-w-[180px]">
+          <option value="pending" data-i18n="adminPage.payouts.filterPending">Pending Approval</option>
+          <option value="" data-i18n="adminPage.payouts.filterAll">Semua Status</option>
+          <option value="completed" data-i18n="adminPage.payouts.filterCompleted">Completed</option>
+          <option value="failed" data-i18n="adminPage.payouts.filterFailed">Failed / Rejected</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="adm-payouts-list" class="grid grid-cols-1 gap-3.5"></div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    evStatusTone,
+    fmtAdminStatus,
+    mountAdminShell,
+    openAdminReasonPrompt,
+    refreshBadgesAfterMutation,
+    registerAdminPage,
+    renderRowNum,
+    renderStatusTag,
+    renderSymmetricalGrid,
+    showAdminToast,
+    syncUnderlineTabsForSelect,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initEscrowPage() {
+    if (!document.getElementById('adm-panel-escrow')) return undefined;
+    const payoutFilter = document.getElementById('adm-payout-filter') as HTMLSelectElement | null;
+    const candidatesBox = document.getElementById('adm-settle-candidates-list');
+    const payoutsBox = document.getElementById('adm-payouts-list');
+
+    const urlStatus = new URLSearchParams(window.location.search).get('status');
+    if (payoutFilter && urlStatus !== null && ['pending', '', 'completed', 'failed'].includes(urlStatus)) {
+      payoutFilter.value = urlStatus;
+      syncUnderlineTabsForSelect('adm-payout-filter');
+    }
+
+    let isDisposed = false;
+    let cachedCandidates: any[] | null = null;
+    let cachedPayouts: any[] | null = null;
+
+    function paintSettleCandidates(list: any[]) {
+      if (!candidatesBox) return;
+      renderSymmetricalGrid(
+        candidatesBox,
+        list,
+        (c: any, spanClass: string) => `
+          <div class="${spanClass} studio-subcard h-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                ${renderRowNum(c.event_id, true)}
+                ${renderStatusTag(fmtAdminStatus(c.status), 'ok')}
+                <span class="font-semibold" style="color:var(--accent);">${escapeHtml(c.organization_name || '-')}</span>
+              </div>
+              <h4 class="font-bold text-sm mt-1 truncate" style="color:var(--ink);">${escapeHtml(c.nama_event)}</h4>
+              <p class="text-xs mt-0.5" style="color:var(--subtle);">
+                ${escapeHtml(translate('adminPage.escrow.candidateStats', {
+                  count: Number(c.unsettled_orders_count || 0),
+                  gross: formatRupiah(c.total_gross || 0),
+                  fee: formatRupiah(c.total_platform_fee || 0),
+                }))}
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <span class="text-[10px] font-mono uppercase block" style="color:var(--subtle);">${escapeHtml(translate('adminPage.escrow.netReadyLabel'))}</span>
+                <strong class="text-lg font-extrabold tracking-tight studio-mono" style="color:var(--ok);">${escapeHtml(formatRupiah(c.organizer_net_ready || 0))}</strong>
+              </div>
+              <button type="button" data-candidate-settle="${c.event_id}" class="studio-btn studio-btn-primary studio-btn-sm">
+                ${escapeHtml(translate('adminPage.escrow.settleNowBtn'))}
+              </button>
+            </div>
+          </div>
+        `,
+        `<div class="studio-subcard text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.escrow.noCandidates'))}</div>`
+      );
+    }
+
+    async function loadSettleCandidates() {
+      if (!candidatesBox) return;
+      candidatesBox.innerHTML = `<p class="text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.escrow.loadingCandidates'))}</p>`;
+      try {
+        const rows = await api.get<any[]>('/admin/escrow/settle-candidates');
+        if (isDisposed) return;
+        cachedCandidates = Array.isArray(rows) ? rows : [];
+        paintSettleCandidates(cachedCandidates);
+      } catch (err: any) {
+        candidatesBox.innerHTML = `<p class="text-xs font-mono" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.escrow.candidatesError'))}</p>`;
+      }
+    }
+
+    function paintPayouts(list: any[]) {
+      if (!payoutsBox) return;
+      renderSymmetricalGrid(
+        payoutsBox,
+        list,
+        (p, spanClass) => `
+          <article class="${spanClass} studio-card h-full flex flex-col justify-between gap-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${renderRowNum(p.id, true)}
+                  ${renderStatusTag(fmtAdminStatus(p.status), evStatusTone(p.status))}
+                </div>
+                <h3 class="font-extrabold text-sm tracking-tight" style="color:var(--ink);">${escapeHtml(p.nama_organizer || `Org #${p.organizer_id}`)} — ${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</h3>
+                <p class="text-xs" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.dest', { bank: p.bank_account }))} · <span class="studio-mono">${escapeHtml(p.account_number)}</span></p>
+                <p class="text-[11px]" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.submitted', { date: formatDateIndo(p.created_at) }))}</p>
+                ${p.rejection_reason ? `<div class="ev-note-wrap mt-2"><p class="ev-note-text">${escapeHtml(translate('adminPage.payouts.rejectionReason', { reason: p.rejection_reason }))}</p></div>` : ''}
+              </div>
+              <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
+                <strong class="text-xl font-extrabold tracking-tight studio-mono" style="color:var(--accent);">${escapeHtml(formatRupiah(p.amount))}</strong>
+                ${p.status === 'pending' ? `
+                  <div class="flex gap-2">
+                    <button type="button" data-payout-approve="${p.id}" class="studio-btn studio-btn-primary studio-btn-sm">${escapeHtml(translate('adminPage.payouts.approveBtn'))}</button>
+                    <button type="button" data-payout-reject="${p.id}" class="studio-btn studio-btn-danger studio-btn-sm">${escapeHtml(translate('adminPage.payouts.rejectBtn'))}</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `,
+        `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.empty'))}</div>`
+      );
+    }
+
+    async function loadPayouts() {
+      if (!payoutsBox) return;
+      const st = payoutFilter?.value || '';
+      const q = st ? `?status=${encodeURIComponent(st)}` : '';
+      payoutsBox.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.loading'))}</div>`;
+      try {
+        const rows = await api.get<any[]>(`/admin/payouts${q}`);
+        if (isDisposed) return;
+        cachedPayouts = Array.isArray(rows) ? rows : [];
+        paintPayouts(cachedPayouts);
+      } catch (err: any) {
+        payoutsBox.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--danger);background:var(--danger-bg);">${escapeHtml(localizeApiError(err?.message, 'adminPage.payouts.loadError'))}</div>`;
+      }
+    }
+
+    candidatesBox?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-candidate-settle]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const id = Number(btn.dataset.candidateSettle);
+      if (!id || !confirm(translate('adminPage.escrow.confirmCandidateSettle', { id }))) return;
+      btn.disabled = true;
+      try {
+        await api.post(`/admin/events/${id}/settle`, {});
+        showAdminToast(translate('adminPage.escrow.candidateSettledToast', { id }));
+        await loadSettleCandidates();
+      } catch (err: any) {
+        showAdminToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('adm-manual-settle-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('adm-settle-ev-id') as HTMLInputElement;
+      const id = Number(input.value);
+      if (!id) return;
+      try {
+        await api.post(`/admin/events/${id}/settle`, {});
+        input.value = '';
+        showAdminToast(translate('adminPage.escrow.manualSettledToast', { id }));
+        await loadSettleCandidates();
+      } catch (err: any) {
+        showAdminToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
+      }
+    });
+
+    payoutFilter?.addEventListener('change', () => void loadPayouts());
+    payoutsBox?.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      const appBtn = target.closest('[data-payout-approve]') as HTMLButtonElement | null;
+      if (appBtn) {
+        const id = Number(appBtn.dataset.payoutApprove);
+        if (!confirm(translate('adminPage.payouts.confirmApprove', { id }))) return;
+        try {
+          await api.post(`/admin/payouts/${id}/approve`, {});
+          showAdminToast(translate('adminPage.payouts.approvedToast', { id }));
+          await loadPayouts();
+          void refreshBadgesAfterMutation();
+        } catch (err: any) {
+          showAdminToast(localizeApiError(err?.message, 'adminPage.payouts.approveError'), true);
+        }
+        return;
+      }
+      const rejBtn = target.closest('[data-payout-reject]') as HTMLButtonElement | null;
+      if (rejBtn) {
+        const id = Number(rejBtn.dataset.payoutReject);
+        openAdminReasonPrompt(
+          translate('adminPage.payouts.rejectPromptTitle', { id }),
+          translate('adminPage.payouts.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.post(`/admin/payouts/${id}/reject`, { rejection_reason: reason });
+              showAdminToast(translate('adminPage.payouts.rejectedToast', { id }));
+              await loadPayouts();
+              void refreshBadgesAfterMutation();
+            } catch (err: any) {
+              showAdminToast(localizeApiError(err?.message, 'adminPage.payouts.rejectError'), true);
+            }
+          }
+        );
+      }
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'escrow',
+      onRefresh: () => { void loadSettleCandidates(); void loadPayouts(); },
+      onLangChange: () => {
+        if (cachedCandidates) paintSettleCandidates(cachedCandidates);
+        if (cachedPayouts) paintPayouts(cachedPayouts);
+      },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initEscrowPage);
+</script>

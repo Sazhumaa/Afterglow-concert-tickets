@@ -1,0 +1,329 @@
+---
+import RootLayout from './RootLayout.astro';
+import '../pages/organizer/studio.css';
+import type { AdminTab } from '../lib/adminShell';
+
+interface Props {
+  activeTab: AdminTab;
+  title?: string;
+  description?: string;
+}
+
+const {
+  activeTab,
+  title = 'Admin Command Center — AFTERGLOW',
+  description = 'Pusat kendali platform AFTERGLOW: verifikasi promotor, kurasi konser, persetujuan payout escrow, refund, dan audit trail.',
+} = Astro.props;
+
+const adminNavGroups: Array<{
+  group: string;
+  groupKey: string;
+  items: Array<{ id: AdminTab; href: string; label: string; labelKey: string; badgeId: string }>;
+}> = [
+  {
+    group: 'MONITORING',
+    groupKey: 'adminPage.navGroup.monitoring',
+    items: [
+      { id: 'pulse', href: '/admin', label: 'Command Pulse', labelKey: 'adminPage.tab.pulse', badgeId: '' },
+    ],
+  },
+  {
+    group: 'KURASI & ANTREAN',
+    groupKey: 'adminPage.navGroup.curation',
+    items: [
+      { id: 'organizers', href: '/admin/organizers', label: 'Promotor Queue', labelKey: 'adminPage.tab.organizers', badgeId: 'adm-badge-organizers' },
+      { id: 'events', href: '/admin/events', label: 'Event Curation', labelKey: 'adminPage.tab.events', badgeId: 'adm-badge-events' },
+      { id: 'refunds', href: '/admin/refunds', label: 'Refund Queue', labelKey: 'adminPage.tab.refunds', badgeId: 'adm-badge-refunds' },
+    ],
+  },
+  {
+    group: 'TREASURY & SISTEM',
+    groupKey: 'adminPage.navGroup.treasury',
+    items: [
+      { id: 'escrow', href: '/admin/escrow', label: 'Escrow & Payouts', labelKey: 'adminPage.tab.escrow', badgeId: 'adm-badge-escrow' },
+      { id: 'orders', href: '/admin/orders', label: 'Orders & Payments', labelKey: 'adminPage.tab.orders', badgeId: '' },
+      { id: 'users', href: '/admin/users', label: 'Users Directory', labelKey: 'adminPage.tab.users', badgeId: '' },
+      { id: 'radar', href: '/admin/radar', label: 'Fraud & Anomaly Radar', labelKey: 'adminPage.tab.radar', badgeId: '' },
+      { id: 'audit', href: '/admin/audit', label: 'Audit & Cron Jobs', labelKey: 'adminPage.tab.audit', badgeId: '' },
+    ],
+  },
+];
+
+const activeItem = adminNavGroups.flatMap((g) => g.items).find((i) => i.id === activeTab);
+---
+
+<RootLayout title={title} description={description} consoleMode={true}>
+  <div class="relative min-h-screen w-full">
+
+    <!-- Access Guard -->
+    <div id="admin-access-guard" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div class="studio-card w-full max-w-xl text-center py-12 sm:py-14 px-6 sm:px-10" style="border-color: color-mix(in srgb, var(--danger) 35%, var(--rule));">
+        <span data-i18n="adminPage.guard.eyebrow" class="studio-eyebrow mb-2" style="color: var(--danger);">
+          KHUSUS ADMIN PLATFORM
+        </span>
+        <h1 id="admin-guard-title" data-i18n="adminPage.guard.loginTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mt-1 mb-2 leading-[0.96]">
+          AKSES KHUSUS ADMINISTRATOR
+        </h1>
+        <p id="admin-guard-desc" data-i18n="adminPage.guard.loginDesc" class="text-sm max-w-md mx-auto mb-7 leading-relaxed" style="color: var(--subtle);">
+          Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol operasional AFTERGLOW.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="admin-login-btn" type="button" data-i18n="adminPage.guard.loginBtn" class="studio-btn studio-btn-primary">
+            Masuk Akun Admin
+          </button>
+          <a href="/" data-i18n="adminPage.guard.homeBtn" class="studio-btn studio-btn-secondary">
+            Kembali ke Beranda
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Workspace (Matched to Promoter Studio Shell) -->
+    <div id="admin-workspace" class="hidden min-h-screen flex-col md:flex-row">
+
+      <!-- Left Command Sidebar -->
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
+        <div class="space-y-4 md:space-y-6">
+          <!-- Console Brand Header -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-200 dark:border-white/10">
+            <a href="/" class="flex items-center gap-2.5 group min-w-0">
+              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center group-hover:scale-105 transition-transform">
+                AG
+              </span>
+              <div class="min-w-0">
+                <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none block">AFTERGLOW</span>
+                <span data-i18n="adminPage.brandSubtitle" class="text-[11px] text-electric-magenta font-bold uppercase tracking-widest block">Admin Studio</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Grouped Multi-Page Navigation -->
+          <nav id="admin-tabs" aria-label="Admin Console Navigation" class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            {adminNavGroups.map((grp) => (
+              <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
+                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
+                  {grp.group}
+                </span>
+                {grp.items.map((item) => {
+                  const isActive = item.id === activeTab;
+                  return (
+                    <a
+                      href={item.href}
+                      data-tab={item.id}
+                      aria-current={isActive ? 'page' : undefined}
+                      class={`adm-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-lg border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all ${
+                        isActive ? '' : 'text-neutral-600 dark:text-muted-gray'
+                      }`}
+                    >
+                      <span class="flex items-center gap-2.5 min-w-0">
+                        {item.id === 'pulse' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+                          </svg>
+                        )}
+                        {item.id === 'organizers' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          </svg>
+                        )}
+                        {item.id === 'events' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                          </svg>
+                        )}
+                        {item.id === 'escrow' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        )}
+                        {item.id === 'refunds' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                          </svg>
+                        )}
+                        {item.id === 'orders' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                          </svg>
+                        )}
+                        {item.id === 'users' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        )}
+                        {item.id === 'radar' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1.75 1.75 0 004.41 19.3h15.18a1.75 1.75 0 001.52-2.62l-7.4-12.82a1.75 1.75 0 00-3.42 0z" />
+                          </svg>
+                        )}
+                        {item.id === 'audit' && (
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        )}
+                        <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
+                      </span>
+
+                      {item.badgeId && (
+                        <span
+                          id={item.badgeId}
+                          class="hidden shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center font-mono"
+                          style="background: var(--wash); color: var(--accent);"
+                        >
+                          0
+                        </span>
+                      )}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <!-- Bottom Operator & Infra Health Footer (Matched to StudioAccount) -->
+        <div class="hidden md:flex flex-col gap-2.5 pt-3.5 mt-auto" style="border-top: 1px solid var(--rule);">
+          <div class="studio-subcard space-y-2" style="padding: 10px 12px;">
+            <div class="flex items-center justify-between gap-2 text-[10.5px]">
+              <button
+                id="adm-health-refresh-btn"
+                type="button"
+                data-i18n-title="adminPage.healthCheckTitle"
+                title="Periksa ulang konektivitas Postgres & Redis"
+                class="flex items-center gap-1.5 font-bold hover:text-electric-magenta transition-colors cursor-pointer"
+                style="color: var(--subtle);"
+              >
+                <span id="adm-health-dot" class="w-1.5 h-1.5 rounded-full" style="background: var(--warn);"></span>
+                <span id="adm-health-label" data-i18n="adminPage.healthChecking">CEK INFRA...</span>
+              </button>
+              <span class="font-mono" style="color: var(--subtle);">v2.0</span>
+            </div>
+            <div id="adm-health-checks" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span id="adm-health-db" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">DB: --</span>
+              <span id="adm-health-redis" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">REDIS: --</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="shrink-0 w-9 h-9 rounded-[10px] grid place-items-center text-xs font-extrabold" style="background: var(--wash); color: var(--accent); border: 1px solid var(--rule);">AD</span>
+            <div class="min-w-0 flex-1">
+              <strong class="block text-xs font-bold truncate" style="color: var(--ink);">Administrator</strong>
+              <span id="adm-sidebar-operator" class="block text-[11px] font-mono truncate" style="color: var(--subtle);">admin@soundtix.id</span>
+            </div>
+          </div>
+          <a
+            href="/"
+            data-i18n="adminPage.openPublicSite"
+            class="studio-btn studio-btn-secondary studio-btn-sm w-full justify-center"
+          >
+            ↗ Buka Situs Publik
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Studio Console Column (Fluid Width Matched to Promoter Studio) -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="sticky top-0 z-20 bg-white/92 dark:bg-void-black/92 backdrop-blur-md border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                <span data-i18n="adminPage.consoleEyebrow" class="text-electric-magenta">Platform Command Center</span>
+                <span class="text-neutral-400 dark:text-white/25">/</span>
+                <span id="adm-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">{activeItem?.label || 'Command Pulse'}</span>
+              </div>
+              <h1 data-i18n="adminPage.title" class="text-lg sm:text-xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight mt-0.5">
+                Afterglow Admin Console
+              </h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="admin-operator-badge" class="hidden xl:inline-flex px-2.5 py-1.5 rounded-lg text-[11px] font-mono" style="background: var(--surface); border: 1px solid var(--rule); color: var(--subtle);"></span>
+
+              <div
+                class="flex items-center p-0.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-[11px] font-bold"
+                role="group"
+                aria-label="Pilih Bahasa / Select Language"
+              >
+                <button type="button" data-lang-btn="id" class="px-2 py-1 rounded-md uppercase font-bold bg-electric-magenta text-white cursor-pointer">ID</button>
+                <button type="button" data-lang-btn="en" class="px-2 py-1 rounded-md uppercase font-bold text-neutral-500 dark:text-muted-gray cursor-pointer">EN</button>
+              </div>
+
+              <button
+                type="button"
+                data-theme-toggle
+                aria-label="Toggle Dark / Light Mode"
+                title="Toggle Dark / Light Mode"
+                class="studio-btn studio-btn-secondary w-9 h-9 p-0"
+              >
+                <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+                </svg>
+                <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              </button>
+
+              <button id="admin-refresh-current-btn" type="button" data-i18n="adminPage.refreshBtn" class="studio-btn studio-btn-secondary">
+                Refresh Data
+              </button>
+
+              <button id="admin-logout-btn" type="button" data-i18n="adminPage.logoutBtn" data-i18n-title="adminPage.logoutTitle" title="Keluar Sesi Admin" class="studio-btn studio-btn-danger">
+                Logout
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="px-4 sm:px-5 lg:px-6 py-5 space-y-4 flex-1 studio-content">
+          <div id="admin-toast" class="hidden" role="status" aria-live="polite"></div>
+          <slot />
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Reason Input Modal -->
+  <div id="admin-reason-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md">
+    <div class="studio-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div>
+        <span data-i18n="adminPage.reasonModal.eyebrow" class="studio-eyebrow block">Konfirmasi Tindakan Admin</span>
+        <h3 id="adm-reason-title" data-i18n="adminPage.reasonModal.defaultTitle" class="text-lg font-extrabold mt-1" style="color: var(--ink);">Alasan Penolakan</h3>
+        <p id="adm-reason-desc" class="text-xs mt-1" style="color: var(--subtle);"></p>
+      </div>
+      <form id="adm-reason-form" class="space-y-4">
+        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="200" required data-i18n-placeholder="adminPage.reasonModal.placeholder" placeholder="Masukkan alasan resmi minimal 5 karakter..." class="studio-input"></textarea>
+        <p id="adm-reason-char-hint" class="text-[11px] font-mono text-right" style="color: var(--subtle);">0 / 200</p>
+        <div class="flex gap-2.5">
+          <button type="button" id="adm-reason-cancel" data-i18n="adminPage.reasonModal.cancel" class="studio-btn studio-btn-secondary flex-1">Batal</button>
+          <button type="submit" id="adm-reason-confirm" data-i18n="adminPage.reasonModal.confirm" class="studio-btn studio-btn-danger flex-1">Konfirmasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <slot name="modals" />
+</RootLayout>
+
+<style is:global>
+  #admin-workspace .adm-tab-btn[aria-current="page"] {
+    background: var(--wash);
+    color: var(--accent);
+    box-shadow: inset 3px 0 var(--color-electric-magenta);
+  }
+  #admin-tabs { scrollbar-width: none; }
+  #admin-tabs .adm-tab-btn { font-size: 13px; }
+  #adm-revenue-chart-wrap { overflow: visible; width: 100%; min-width: 0; }
+  #adm-revenue-chart-wrap svg { display: block; width: 100%; height: auto; min-width: 0; max-height: 296px; }
+  #admin-workspace .studio-underline-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #admin-workspace .studio-underline-tabs button[aria-pressed="true"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 700;
+  }
+</style>

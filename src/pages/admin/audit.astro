@@ -1,0 +1,315 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeTab="audit"
+  title="Audit & Cron Jobs — AFTERGLOW Admin Console"
+  description="Trigger worker manual, monitor antrean Email Outbox, dan telusuri jejak audit finansial."
+>
+  <section id="adm-panel-audit" class="adm-panel studio-panel-stack">
+    <!-- Manual Worker Triggers -->
+    <div class="studio-card space-y-4">
+      <div>
+        <span data-i18n="adminPage.audit.jobsEyebrow" class="studio-eyebrow block">Automation &amp; UKK Demo Workers</span>
+        <h2 data-i18n="adminPage.audit.jobsTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Trigger Background Cron Jobs Manual</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="adm-jobs-buttons">
+        {[
+          { num: '01', name: 'expire-orders', label: 'Expire Orders (>15m)', key: 'adminPage.audit.jobExpireOrders' },
+          { num: '02', name: 'transition-events', label: 'Transition Event Lifecycle', key: 'adminPage.audit.jobTransitionEvents' },
+          { num: '03', name: 'settle-escrow', label: 'Auto-Settle Escrow H+1', key: 'adminPage.audit.jobSettleEscrow' },
+          { num: '04', name: 'dispatch-emails', label: 'Dispatch Email Outbox', key: 'adminPage.audit.jobDispatchEmails' },
+          { num: '05', name: 'cleanup-auth', label: 'Cleanup Expired OTP/Tokens', key: 'adminPage.audit.jobCleanupAuth' },
+        ].map((j) => (
+          <button
+            type="button"
+            data-trigger-job={j.name}
+            class="adm-job-btn studio-btn studio-btn-secondary justify-start text-left gap-2.5"
+            style="padding: 10px 12px; white-space: normal; line-height: 1.35;"
+          >
+            <span class="studio-row-num shrink-0">{j.num}</span>
+            <span data-i18n={j.key}>{j.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <pre id="adm-job-output" class="hidden p-4 rounded-xl text-[11px] font-mono overflow-x-auto" style="background: var(--ok-bg); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);"></pre>
+    </div>
+
+    <!-- Email Outbox Monitor & Retry Queue -->
+    <div class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+        <div>
+          <span data-i18n="adminPage.outbox.eyebrow" class="studio-eyebrow block">Relay Notifikasi Transaksi &amp; OTP</span>
+          <h2 data-i18n="adminPage.outbox.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Monitor Antrean Email Outbox</h2>
+          <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono"></div>
+        </div>
+        <select id="adm-outbox-filter" class="studio-select w-auto">
+          <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
+          <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
+          <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
+          <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
+        </select>
+      </div>
+
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th data-i18n="adminPage.outbox.colRecipient">Penerima &amp; Subjek</th>
+              <th data-i18n="adminPage.outbox.colStatus">Status</th>
+              <th data-i18n="adminPage.outbox.colRetry">Percobaan &amp; Error</th>
+              <th data-i18n="adminPage.outbox.colAction" class="studio-num">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adm-outbox-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Audit Logs Explorer -->
+    <div class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+        <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight" style="color: var(--ink);">Jejak Audit Finansial &amp; Keamanan</h2>
+        <form id="adm-audit-filter-form" class="flex flex-wrap items-center gap-2">
+          <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="studio-input w-48" />
+          <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Target (mis. orders)" class="studio-input w-40" />
+          <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary">Filter Logs</button>
+        </form>
+      </div>
+
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th class="studio-num-col">No</th>
+              <th data-i18n="adminPage.audit.colTime">Waktu</th>
+              <th data-i18n="adminPage.audit.colAction">Aksi</th>
+              <th data-i18n="adminPage.audit.colTarget">Target</th>
+              <th data-i18n="adminPage.audit.colActor">Pelaku</th>
+              <th data-i18n="adminPage.audit.colDetail">IP &amp; Detail</th>
+            </tr>
+          </thead>
+          <tbody id="adm-audit-tbody"></tbody>
+        </table>
+      </div>
+      <div id="adm-audit-pagination" class="studio-table-foot">
+        <span id="adm-audit-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
+        <div class="flex items-center gap-2">
+          <button id="adm-audit-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
+            ← Sebelumnya
+          </button>
+          <button id="adm-audit-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="studio-btn studio-btn-secondary studio-btn-sm">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    evStatusTone,
+    mountAdminShell,
+    registerAdminPage,
+    renderRowNum,
+    renderStatusTag,
+    showAdminToast,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initAuditPage() {
+    if (!document.getElementById('adm-panel-audit')) return undefined;
+    const ADM_PAGE_LIMIT = 50;
+    let admAuditOffset = 0;
+    let isDisposed = false;
+    let cachedOutbox: { summary?: any; items?: any[] } | null = null;
+    let cachedAuditLogs: any[] | null = null;
+
+    document.getElementById('adm-jobs-buttons')?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-trigger-job]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const jobName = btn.dataset.triggerJob;
+      if (!jobName) return;
+      const outEl = document.getElementById('adm-job-output');
+      btn.disabled = true;
+      try {
+        const res = await api.post(`/admin/jobs/trigger/${jobName}`, {});
+        if (outEl) {
+          outEl.textContent = JSON.stringify({ job: jobName, timestamp: new Date().toISOString(), result: res }, null, 2);
+          outEl.classList.remove('hidden');
+        }
+        showAdminToast(translate('adminPage.audit.jobSuccessToast', { job: jobName }));
+      } catch (err: any) {
+        showAdminToast(localizeApiError(err?.message, 'adminPage.audit.jobErrorToast').replace('{{job}}', jobName), true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function paintEmailOutbox(data: { summary?: any; items?: any[] }) {
+      const summaryEl = document.getElementById('adm-outbox-summary');
+      const tbody = document.getElementById('adm-outbox-tbody');
+      const s = data?.summary || {};
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          ${renderStatusTag(`FAILED: ${Number(s.failed || 0)}`, 'danger')}
+          ${renderStatusTag(`PENDING: ${Number(s.pending || 0)}`, 'warn')}
+          ${renderStatusTag(`SENT: ${Number(s.sent || 0)}`, 'ok')}
+        `;
+      }
+      if (!tbody) return;
+      const items = Array.isArray(data?.items) ? data.items : [];
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.outbox.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map((row) => {
+        const isFailed = row.status === 'failed';
+        const isPending = row.status === 'pending';
+        return `
+          <tr>
+            <td class="pr-3">
+              <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(row.recipient)}</strong>
+              <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(row.subject)}</span>
+            </td>
+            <td class="pr-3">${renderStatusTag(String(row.status || '').toUpperCase(), evStatusTone(row.status))}</td>
+            <td class="pr-3 studio-mono text-[11px] max-w-xs truncate" style="color:var(--subtle);">
+              try=${Number(row.retry_count || 0)}/3 • ${escapeHtml(row.last_error || formatDateIndo(row.sent_at || row.created_at))}
+            </td>
+            <td class="studio-num">
+              ${isFailed || isPending
+                ? `<button type="button" data-retry-outbox-id="${Number(row.id)}" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('adminPage.outbox.retryBtn'))}</button>`
+                : `<span class="studio-zero">—</span>`}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function loadEmailOutbox() {
+      const tbody = document.getElementById('adm-outbox-tbody');
+      if (!tbody) return;
+      const filterEl = document.getElementById('adm-outbox-filter') as HTMLSelectElement | null;
+      const params = new URLSearchParams({ limit: '25' });
+      if (filterEl?.value) params.set('status', filterEl.value);
+      tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.outbox.loading'))}</td></tr>`;
+      try {
+        const res = await api.get<{ summary?: any; items?: any[] }>(`/admin/email-outbox?${params.toString()}`);
+        if (isDisposed) return;
+        cachedOutbox = res;
+        paintEmailOutbox(res);
+      } catch (err: any) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.outbox.loadError'))}</td></tr>`;
+      }
+    }
+
+    document.getElementById('adm-outbox-filter')?.addEventListener('change', () => void loadEmailOutbox());
+    document.getElementById('adm-outbox-tbody')?.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-retry-outbox-id]') as HTMLButtonElement | null;
+      if (!btn) return;
+      const id = Number(btn.dataset.retryOutboxId || 0);
+      if (!id) return;
+      btn.disabled = true;
+      btn.textContent = translate('adminPage.outbox.retrying');
+      try {
+        await api.post(`/admin/email-outbox/${id}/retry`, {});
+        showAdminToast(translate('adminPage.outbox.retryOk', { id }));
+        await loadEmailOutbox();
+      } catch (err: any) {
+        showAdminToast(localizeApiError(err?.message, 'adminPage.outbox.retryErr'), true);
+        btn.disabled = false;
+        btn.textContent = translate('adminPage.outbox.retryBtn');
+      }
+    });
+
+    function paintAuditLogs(list: any[]) {
+      const tbody = document.getElementById('adm-audit-tbody');
+      if (!tbody) return;
+      const prevBtn = document.getElementById('adm-audit-prev-btn') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('adm-audit-next-btn') as HTMLButtonElement | null;
+      const pageInfo = document.getElementById('adm-audit-page-info');
+      const currentPage = Math.floor(admAuditOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admAuditOffset + 1, to: admAuditOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.audit.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((l, idx) => `
+        <tr>
+          <td class="studio-num-col">${renderRowNum(admAuditOffset + idx + 1)}</td>
+          <td class="whitespace-nowrap studio-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(formatDateIndo(l.created_at))}</td>
+          <td><span class="studio-status-tag studio-status-tag--accent studio-mono" style="font-size:10px;">${escapeHtml(l.action)}</span></td>
+          <td class="studio-mono text-[11.5px]" style="color:var(--ink);">${escapeHtml(l.target_type)}${l.target_id ? `#${l.target_id}` : ''}</td>
+          <td class="text-xs" style="color:var(--subtle);">${escapeHtml(l.username || l.email || (l.user_id ? `User #${l.user_id}` : 'SYSTEM'))}</td>
+          <td class="studio-mono text-[11px] max-w-xs truncate" style="color:var(--subtle);">${escapeHtml(l.ip_address || '-')} • ${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
+        </tr>`).join('');
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('adm-audit-tbody');
+      if (!tbody) return;
+      const action = (document.getElementById('audit-action-input') as HTMLInputElement | null)?.value.trim() || '';
+      const target = (document.getElementById('audit-target-input') as HTMLInputElement | null)?.value.trim() || '';
+      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admAuditOffset) });
+      if (action) params.set('action', action);
+      if (target) params.set('target_type', target);
+
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.audit.loading'))}</td></tr>`;
+      try {
+        const rows = await api.get<any[]>(`/admin/audit-logs?${params.toString()}`);
+        if (isDisposed) return;
+        cachedAuditLogs = Array.isArray(rows) ? rows : [];
+        paintAuditLogs(cachedAuditLogs);
+      } catch (err: any) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.audit.loadError'))}</td></tr>`;
+      }
+    }
+
+    document.getElementById('adm-audit-filter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      admAuditOffset = 0;
+      void loadAuditLogs();
+    });
+    document.getElementById('adm-audit-prev-btn')?.addEventListener('click', () => {
+      if (admAuditOffset >= ADM_PAGE_LIMIT) {
+        admAuditOffset -= ADM_PAGE_LIMIT;
+        void loadAuditLogs();
+      }
+    });
+    document.getElementById('adm-audit-next-btn')?.addEventListener('click', () => {
+      admAuditOffset += ADM_PAGE_LIMIT;
+      void loadAuditLogs();
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'audit',
+      onRefresh: () => { void loadEmailOutbox(); void loadAuditLogs(); },
+      onLangChange: () => {
+        if (cachedOutbox) paintEmailOutbox(cachedOutbox);
+        if (cachedAuditLogs) paintAuditLogs(cachedAuditLogs);
+      },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initAuditPage);
+</script>

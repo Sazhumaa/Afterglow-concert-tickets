@@ -1,0 +1,471 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { buildEventsSkeleton } from '../../lib/studioSkeletons';
+---
+
+<AdminLayout
+  activeTab="events"
+  title="Event Curation — AFTERGLOW Admin Console"
+  description="Kurasi, inspeksi kategori & lineup, publikasikan, tolak, atau batalkan konser lintas promotor."
+>
+  <section id="adm-panel-events" class="adm-panel studio-panel-stack">
+    <div class="studio-card" style="padding: 0; overflow: visible;">
+      <div class="px-4 pt-3 pb-0">
+        <div class="studio-underline-tabs" data-sync-select="adm-ev-filter" role="tablist" aria-label="Filter status konser">
+          {[
+            { val: 'pending', label: 'Pending' },
+            { val: '', label: 'Semua' },
+            { val: 'published', label: 'Published' },
+            { val: 'ongoing', label: 'Ongoing' },
+            { val: 'selesai', label: 'Selesai' },
+            { val: 'rejected', label: 'Rejected' },
+            { val: 'dibatalkan', label: 'Dibatalkan' },
+            { val: 'draft', label: 'Draft' },
+          ].map((t) => (
+            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <span data-i18n="adminPage.events.eyebrow" class="studio-eyebrow block">Immutable Pricing &amp; Line-Up Guard</span>
+          <h2 data-i18n="adminPage.events.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Kurasi &amp; Moderasi Event Konser</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="adm-ev-filter" class="studio-select w-auto min-w-[200px]">
+            <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Persetujuan (Pending)</option>
+            <option value="" data-i18n="adminPage.events.filterAll">Semua Status</option>
+            <option value="published" data-i18n="adminPage.events.filterPublished">Published</option>
+            <option value="ongoing" data-i18n="adminPage.events.filterOngoing">Ongoing</option>
+            <option value="selesai" data-i18n="adminPage.events.filterCompleted">Selesai</option>
+            <option value="rejected" data-i18n="adminPage.events.filterRejected">Rejected</option>
+            <option value="dibatalkan" data-i18n="adminPage.events.filterCancelled">Dibatalkan</option>
+            <option value="draft" data-i18n="adminPage.events.filterDraft">Draft</option>
+          </select>
+          <div class="studio-seg" id="adm-events-view-toggle" role="group" aria-label="Mode tampilan">
+            <button type="button" data-view="list" aria-pressed="true">Daftar</button>
+            <button type="button" data-view="grid" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="adm-events-list" class="ev-list-wrap" set:html={buildEventsSkeleton('list', 4)}></div>
+  </section>
+
+  <!-- Event Inspection Modal (only loaded on /admin/events) -->
+  <div slot="modals" id="admin-event-inspect-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/65 dark:bg-black/85 backdrop-blur-md">
+    <div class="studio-card w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl" style="padding: 0; overflow: hidden;">
+      <div class="flex items-center justify-between gap-4 px-6 py-4 shrink-0" style="border-bottom: 1px solid var(--rule);">
+        <div class="min-w-0">
+          <span class="studio-eyebrow block">Inspeksi Moderasi Event</span>
+          <h3 id="adm-inspect-title" class="text-base font-extrabold truncate mt-0.5" style="color: var(--ink);">Memuat detail event...</h3>
+        </div>
+        <button type="button" id="adm-inspect-close" aria-label="Tutup" class="studio-btn studio-btn-secondary studio-btn-sm shrink-0">×</button>
+      </div>
+      <div id="adm-inspect-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs"></div>
+      <div id="adm-inspect-footer" class="px-6 py-4 flex flex-wrap items-center justify-end gap-2 shrink-0" style="border-top: 1px solid var(--rule); background: var(--surface-alt);"></div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { api, resolveAssetUrl } from '../../lib/api';
+  import {
+    evStatusTone,
+    fmtAdminStatus,
+    mountAdminShell,
+    openAdminReasonPrompt,
+    refreshBadgesAfterMutation,
+    registerAdminPage,
+    renderStatusTag,
+    showAdminToast,
+    syncUnderlineTabsForSelect,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initEventsPage() {
+    if (!document.getElementById('adm-panel-events')) return undefined;
+    const evFilter = document.getElementById('adm-ev-filter') as HTMLSelectElement | null;
+    const listEl = document.getElementById('adm-events-list');
+    const viewBtns = document.querySelectorAll<HTMLButtonElement>('#adm-events-view-toggle button');
+
+    const urlStatus = new URLSearchParams(window.location.search).get('status');
+    if (evFilter && urlStatus !== null && ['pending', '', 'published', 'ongoing', 'selesai', 'rejected', 'dibatalkan', 'draft'].includes(urlStatus)) {
+      evFilter.value = urlStatus;
+      syncUnderlineTabsForSelect('adm-ev-filter');
+    }
+
+    let isDisposed = false;
+    let cachedEvents: any[] | null = null;
+    let viewMode: 'list' | 'grid' = localStorage.getItem('afterglow_adm_ev_view') === 'grid' ? 'grid' : 'list';
+
+    function syncViewButtons() {
+      if (listEl) listEl.classList.toggle('is-grid', viewMode === 'grid');
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === viewMode)));
+    }
+    viewBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view === 'grid' ? 'grid' : 'list';
+        localStorage.setItem('afterglow_adm_ev_view', viewMode);
+        syncViewButtons();
+      })
+    );
+    syncViewButtons();
+
+    function paintEvents(list: any[]) {
+      if (!listEl) return;
+      syncViewButtons();
+      if (list.length === 0) {
+        listEl.classList.remove('is-grid');
+        listEl.innerHTML = `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.events.empty'))}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list
+        .map((ev) => {
+          const st = String(ev.status || '').toLowerCase();
+          const canApprove = st === 'pending';
+          const canSettle = st === 'selesai' && !ev.escrow_settled_at;
+          const canCancel = st === 'published' || st === 'ongoing';
+          const isPublicStatus = ['published', 'ongoing', 'selesai', 'dibatalkan'].includes(st);
+          const sold = Number(ev.sold_quota || 0);
+          const total = Number(ev.total_quota || 0);
+          const pct = total > 0 ? Math.min(100, Math.round((sold / total) * 100)) : 0;
+          const barState = total > 0 && sold >= total ? 'is-full' : pct >= 85 ? 'is-almost' : '';
+          const posterHtml = ev.poster_url
+            ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" loading="lazy" onerror="this.remove();" />`
+            : '';
+          const initials = String(ev.nama_event || 'AG').split(/\s+/).slice(0, 2).map((w: string) => w[0] || '').join('').toUpperCase();
+          const overlayBadgeCls =
+            st === 'published' || st === 'ongoing' || st === 'selesai' ? 'is-ok' :
+            st === 'pending' ? 'is-warn' :
+            st === 'rejected' || st === 'dibatalkan' ? 'is-danger' : '';
+          const subLine = `${ev.artis || '-'} · ${formatDateIndo(ev.tanggal_mulai)} · ${ev.alamat || '-'}`;
+          const gridMetaLine = `${formatDateIndo(ev.tanggal_mulai, { showTime: false })} · ${ev.organization_name || `Org #${ev.organizer_id}`}`;
+          const hasMenuItems = isPublicStatus || canSettle || canApprove || canCancel;
+
+          return `
+            <article class="ev-clean-card">
+              <div class="ev-clean-row">
+                <div class="ev-poster-frame">
+                  <span class="ev-poster-fallback">${escapeHtml(initials)}</span>
+                  ${posterHtml}
+                  <div class="ev-poster-overlay">
+                    <div class="ev-poster-badges">
+                      <span class="ev-ov-badge ${overlayBadgeCls}"><i></i>${escapeHtml(fmtAdminStatus(st))}</span>
+                      ${ev.is_paused ? `<span class="ev-ov-badge is-warn">DIJEDA</span>` : ''}
+                    </div>
+                    <span class="ev-ov-id">#${ev.id}</span>
+                  </div>
+                </div>
+                <div class="ev-body-col min-w-0">
+                  <div class="ev-meta-line">
+                    <span class="studio-dot-meta" data-state="${escapeHtml(st)}"><i></i>${escapeHtml(fmtAdminStatus(st))}</span>
+                    ${ev.is_paused ? renderStatusTag('PENJUALAN DIJEDA', 'warn') : ''}
+                    ${ev.escrow_settled_at ? renderStatusTag(translate('adminPage.events.escrowSettledBadge'), 'ok') : ''}
+                    <span>·</span>
+                    <span style="color:var(--accent);font-weight:600;">${escapeHtml(ev.organization_name || `Org #${ev.organizer_id}`)}</span>
+                    <span>·</span>
+                    <span>#${ev.id}</span>
+                  </div>
+                  <button type="button" data-ev-inspect="${ev.id}" class="ev-title-btn" title="${escapeHtml(ev.nama_event)}">${escapeHtml(ev.nama_event)}</button>
+                  <div class="ev-sub-line ev-sub-list">${escapeHtml(subLine)}</div>
+                  <div class="ev-sub-line ev-sub-grid" title="${escapeHtml(subLine)}">${escapeHtml(gridMetaLine)}</div>
+                  ${ev.rejection_reason ? `<div class="ev-note-wrap"><p class="ev-note-text is-clamped">${escapeHtml(ev.rejection_reason)}</p></div>` : ''}
+                </div>
+                <div class="ev-quota-col">
+                  <div class="ev-quota-top">
+                    <span><strong style="color:var(--ink);">${sold.toLocaleString('id-ID')}</strong><span style="color:var(--subtle);"> / ${total.toLocaleString('id-ID')} · ${pct}%</span></span>
+                    <strong class="ev-price-inline">${escapeHtml(formatRupiah(ev.min_price || 0))}</strong>
+                  </div>
+                  <div class="studio-progress" style="height:4px;"><i class="${barState}" style="width:${pct}%;"></i></div>
+                </div>
+                <div class="ev-actions-col">
+                  ${canApprove
+                    ? `<button type="button" data-ev-publish="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">${escapeHtml(translate('adminPage.events.publish'))}</button>`
+                    : `<button type="button" data-ev-inspect="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">Inspeksi</button>`}
+                  ${canApprove
+                    ? `<button type="button" data-ev-inspect="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Detail</button>`
+                    : isPublicStatus
+                    ? `<a href="/events/${ev.id}" target="_blank" class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('adminPage.events.preview'))}</a>`
+                    : ''}
+                  ${hasMenuItems ? `
+                    <details class="studio-menu">
+                      <summary class="studio-btn studio-btn-secondary studio-btn-sm" aria-label="Aksi lainnya">•••</summary>
+                      <div class="studio-menu__panel">
+                        ${isPublicStatus ? `<a href="/events/${ev.id}" target="_blank">${escapeHtml(translate('adminPage.events.preview'))} ↗</a>` : ''}
+                        ${canSettle ? `<button type="button" data-ev-settle="${ev.id}">${escapeHtml(translate('adminPage.events.settle'))}</button>` : ''}
+                        ${(canApprove || canCancel) ? `<div class="studio-menu__sep"></div>` : ''}
+                        ${canApprove ? `<button type="button" data-ev-reject="${ev.id}" class="studio-menu__danger">${escapeHtml(translate('adminPage.events.reject'))}</button>` : ''}
+                        ${canCancel ? `<button type="button" data-ev-cancel="${ev.id}" class="studio-menu__danger">${escapeHtml(translate('adminPage.events.cancelRefund'))}</button>` : ''}
+                      </div>
+                    </details>
+                  ` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadEvents() {
+      if (!listEl) return;
+      const st = evFilter?.value || '';
+      const q = st ? `?status=${encodeURIComponent(st)}` : '';
+      listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.events.loading'))}</div>`;
+      try {
+        const rows = await api.get<any[]>(`/events${q}`);
+        if (isDisposed) return;
+        cachedEvents = Array.isArray(rows) ? rows : [];
+        paintEvents(cachedEvents);
+      } catch (err: any) {
+        listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--danger);background:var(--danger-bg);">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</div>`;
+      }
+    }
+
+    const inspectModal = document.getElementById('admin-event-inspect-modal');
+    const inspectTitle = document.getElementById('adm-inspect-title');
+    const inspectBody = document.getElementById('adm-inspect-body');
+    const inspectFooter = document.getElementById('adm-inspect-footer');
+    const inspectClose = document.getElementById('adm-inspect-close');
+    const closeInspect = () => {
+      inspectModal?.classList.add('hidden');
+      inspectModal?.classList.remove('flex');
+    };
+    inspectClose?.addEventListener('click', closeInspect);
+    inspectModal?.addEventListener('click', (e) => { if (e.target === inspectModal) closeInspect(); });
+
+    const toArraySafe = (val: any): any[] => {
+      if (Array.isArray(val)) return val;
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    };
+
+    async function openEventInspectModal(eventId: number) {
+      if (!inspectModal || !inspectTitle || !inspectBody || !inspectFooter) return;
+      inspectModal.classList.remove('hidden');
+      inspectModal.classList.add('flex');
+      inspectTitle.textContent = `Event #${eventId}`;
+      inspectBody.innerHTML = `<p class="font-mono text-xs" style="color:var(--subtle);">Memuat data lengkap event dari server...</p>`;
+      inspectFooter.innerHTML = '';
+
+      try {
+        const d = await api.get<any>(`/events/${eventId}`);
+        inspectTitle.textContent = `#${d.id} — ${d.nama_event}`;
+        const cats = Array.isArray(d.categories) ? d.categories : [];
+        const lineup = toArraySafe(d.lineup);
+        const rundown = toArraySafe(d.rundown);
+        const facilities = toArraySafe(d.facilities);
+        const rules = toArraySafe(d.rules);
+
+        inspectBody.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <img src="${escapeHtml(resolveAssetUrl(d.poster_url))}" alt="${escapeHtml(d.nama_event)}" class="w-full aspect-[4/3] object-cover rounded-xl" style="border:1px solid var(--rule);background:var(--surface-alt);" />
+            <div class="md:col-span-2 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${renderStatusTag(fmtAdminStatus(d.status), evStatusTone(d.status))}
+                <span class="text-xs font-semibold" style="color:var(--accent);">${escapeHtml(d.organization_name || `Org #${d.organizer_id}`)}</span>
+                ${d.is_paused ? renderStatusTag('PAUSED', 'warn') : ''}
+              </div>
+              <p class="text-sm font-bold" style="color:var(--ink);">${escapeHtml(d.artis || '-')}</p>
+              <p class="leading-relaxed" style="color:var(--subtle);">${escapeHtml(d.deskripsi || 'Tidak ada deskripsi.')}</p>
+              <div class="grid grid-cols-2 gap-2 pt-2 font-mono text-[11px]">
+                <div><span class="block" style="color:var(--subtle);">Jadwal</span><strong style="color:var(--ink);">${escapeHtml(formatDateIndo(d.tanggal_mulai))}</strong></div>
+                <div><span class="block" style="color:var(--subtle);">Genre / Kota</span><strong style="color:var(--ink);">${escapeHtml(d.genre || '-')} • ${escapeHtml(d.kota || '-')}</strong></div>
+                <div><span class="block" style="color:var(--subtle);">Kapasitas Venue</span><strong style="color:var(--ink);">${Number(d.kapasitas_venue || 0).toLocaleString('id-ID')}</strong></div>
+                <div><span class="block" style="color:var(--subtle);">Preset Peta / Koordinat</span><strong style="color:var(--ink);">${escapeHtml(d.venue_layout_preset || '-')} (${d.lat ?? '-'}, ${d.lng ?? '-'})</strong></div>
+              </div>
+              <p class="font-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(d.alamat || '-')}</p>
+              ${d.rejection_reason ? `<div class="ev-note-wrap"><p class="ev-note-text"><strong>Catatan Penolakan / Pembatalan:</strong> ${escapeHtml(d.rejection_reason)}</p></div>` : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="studio-eyebrow">Kategori Tiket (${cats.length})</h4>
+            ${cats.length === 0 ? `<p class="font-mono" style="color:var(--danger);">Belum ada kategori tiket — event tidak bisa dipublikasikan sebelum memiliki minimal 1 kategori.</p>` : `
+              <div class="studio-table-wrap rounded-xl" style="border:1px solid var(--rule);">
+                <table class="studio-table">
+                  <thead>
+                    <tr><th>Kategori</th><th class="studio-num">Harga</th><th class="studio-num">Terjual / Hold / Total</th><th>Zona</th><th>Status Window</th></tr>
+                  </thead>
+                  <tbody>
+                    ${cats.map((c: any) => `
+                      <tr>
+                        <td class="font-semibold" style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</td>
+                        <td class="studio-num studio-mono">${escapeHtml(formatRupiah(c.harga))}</td>
+                        <td class="studio-num studio-mono">${Number(c.kuota_terjual || 0)} / ${Number(c.kuota_hold || 0)} / ${Number(c.kuota_total || 0)}</td>
+                        <td class="studio-mono">${escapeHtml(c.zone_code || '-')}</td>
+                        <td>${renderStatusTag(String(c.sale_state || 'on_sale').toUpperCase(), c.sale_state === 'sold_out' ? 'danger' : 'ok')}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="studio-subcard space-y-1.5">
+              <h4 class="studio-eyebrow" style="font-size:10px;">Lineup (${lineup.length})</h4>
+              ${lineup.length ? lineup.map((l: any) => `<p style="color:var(--ink);"><strong>${escapeHtml(l.name || l)}</strong> ${l.role ? `• ${escapeHtml(l.role)}` : ''} ${l.time ? `<span style="color:var(--subtle);">(${escapeHtml(l.time)})</span>` : ''}</p>`).join('') : `<p style="color:var(--subtle);">Belum diisi.</p>`}
+            </div>
+            <div class="studio-subcard space-y-1.5">
+              <h4 class="studio-eyebrow" style="font-size:10px;">Rundown (${rundown.length})</h4>
+              ${rundown.length ? rundown.map((r: any) => `<p style="color:var(--ink);"><span class="studio-mono" style="color:var(--accent);">${escapeHtml(r.time || '-')}</span> — <strong>${escapeHtml(r.title || '-')}</strong></p>`).join('') : `<p style="color:var(--subtle);">Belum diisi.</p>`}
+            </div>
+            <div class="studio-subcard space-y-1">
+              <h4 class="studio-eyebrow" style="font-size:10px;">Fasilitas (${facilities.length})</h4>
+              <p style="color:var(--subtle);">${facilities.length ? facilities.map((f: any) => escapeHtml(String(f))).join(' • ') : 'Belum diisi.'}</p>
+            </div>
+            <div class="studio-subcard space-y-1">
+              <h4 class="studio-eyebrow" style="font-size:10px;">Aturan (${rules.length})</h4>
+              ${rules.length ? `<ul class="list-disc pl-4 space-y-0.5" style="color:var(--subtle);">${rules.map((r: any) => `<li>${escapeHtml(String(r))}</li>`).join('')}</ul>` : `<p style="color:var(--subtle);">Belum diisi.</p>`}
+            </div>
+          </div>
+        `;
+
+        const canApprove = d.status === 'pending';
+        inspectFooter.innerHTML = `
+          <button type="button" id="adm-inspect-close-footer" class="studio-btn studio-btn-secondary">Tutup</button>
+          ${canApprove ? `
+            <button type="button" id="adm-inspect-reject" class="studio-btn studio-btn-danger">Tolak Event</button>
+            <button type="button" id="adm-inspect-publish" class="studio-btn studio-btn-primary" ${cats.length === 0 ? 'disabled title="Event belum memiliki kategori tiket"' : ''}>Setujui &amp; Tayangkan</button>
+          ` : ''}
+        `;
+        document.getElementById('adm-inspect-close-footer')?.addEventListener('click', closeInspect);
+        document.getElementById('adm-inspect-publish')?.addEventListener('click', async () => {
+          try {
+            await api.patch(`/update/verification-event/${d.id}`, { status: 'published' });
+            showAdminToast(translate('adminPage.events.publishedToast', { id: d.id }));
+            closeInspect();
+            await loadEvents();
+            void refreshBadgesAfterMutation();
+          } catch (err: any) {
+            showAdminToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
+          }
+        });
+        document.getElementById('adm-inspect-reject')?.addEventListener('click', () => {
+          openAdminReasonPrompt(
+            translate('adminPage.events.rejectPromptTitle', { id: d.id }),
+            translate('adminPage.events.rejectPromptDesc'),
+            async (reason) => {
+              try {
+                await api.patch(`/update/verification-event/${d.id}`, { status: 'rejected', rejection_reason: reason });
+                showAdminToast(translate('adminPage.events.rejectedToast', { id: d.id }));
+                closeInspect();
+                await loadEvents();
+                void refreshBadgesAfterMutation();
+              } catch (err: any) {
+                showAdminToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
+              }
+            },
+            200
+          );
+        });
+      } catch (err: any) {
+        inspectBody.innerHTML = `<div class="ev-note-wrap font-mono"><p class="ev-note-text">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</p></div>`;
+      }
+    }
+
+    evFilter?.addEventListener('change', () => void loadEvents());
+    listEl?.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('.studio-menu__panel button, .studio-menu__panel a')) {
+        const menu = target.closest('details.studio-menu') as HTMLDetailsElement | null;
+        if (menu) menu.open = false;
+      }
+      const inspectBtn = target.closest('[data-ev-inspect]') as HTMLButtonElement | null;
+      if (inspectBtn) { await openEventInspectModal(Number(inspectBtn.dataset.evInspect)); return; }
+      const pubBtn = target.closest('[data-ev-publish]') as HTMLButtonElement | null;
+      if (pubBtn) {
+        const id = Number(pubBtn.dataset.evPublish);
+        if (!confirm(translate('adminPage.events.confirmPublish', { id }))) return;
+        try {
+          await api.patch(`/update/verification-event/${id}`, { status: 'published' });
+          showAdminToast(translate('adminPage.events.publishedToast', { id }));
+          await loadEvents();
+          void refreshBadgesAfterMutation();
+        } catch (err: any) {
+          showAdminToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
+        }
+        return;
+      }
+      const rejBtn = target.closest('[data-ev-reject]') as HTMLButtonElement | null;
+      if (rejBtn) {
+        const id = Number(rejBtn.dataset.evReject);
+        openAdminReasonPrompt(
+          translate('adminPage.events.rejectPromptTitle', { id }),
+          translate('adminPage.events.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.patch(`/update/verification-event/${id}`, { status: 'rejected', rejection_reason: reason });
+              showAdminToast(translate('adminPage.events.rejectedToast', { id }));
+              await loadEvents();
+              void refreshBadgesAfterMutation();
+            } catch (err: any) {
+              showAdminToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
+            }
+          }
+        );
+        return;
+      }
+      const settleBtn = target.closest('[data-ev-settle]') as HTMLButtonElement | null;
+      if (settleBtn) {
+        const id = Number(settleBtn.dataset.evSettle);
+        if (!confirm(translate('adminPage.events.confirmSettle', { id }))) return;
+        try {
+          await api.post(`/admin/events/${id}/settle`, {});
+          showAdminToast(translate('adminPage.events.settledToast', { id }));
+          await loadEvents();
+        } catch (err: any) {
+          showAdminToast(localizeApiError(err?.message, 'adminPage.events.settleError'), true);
+        }
+        return;
+      }
+      const cancelBtn = target.closest('[data-ev-cancel]') as HTMLButtonElement | null;
+      if (cancelBtn) {
+        const id = Number(cancelBtn.dataset.evCancel);
+        openAdminReasonPrompt(
+          translate('adminPage.events.cancelPromptTitle', { id }),
+          translate('adminPage.events.cancelPromptDesc'),
+          async (reason) => {
+            try {
+              await api.post(`/events/${id}/cancel`, { reason });
+              showAdminToast(translate('adminPage.events.cancelledToast', { id }));
+              await loadEvents();
+              void refreshBadgesAfterMutation();
+            } catch (err: any) {
+              showAdminToast(localizeApiError(err?.message, 'adminPage.events.cancelError'), true);
+            }
+          }
+        );
+      }
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'events',
+      onRefresh: loadEvents,
+      onLangChange: () => { if (cachedEvents) paintEvents(cachedEvents); },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initEventsPage);
+</script>

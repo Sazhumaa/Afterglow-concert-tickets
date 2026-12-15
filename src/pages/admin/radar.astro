@@ -1,0 +1,231 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeTab="radar"
+  title="Fraud & Anomaly Radar — AFTERGLOW Admin Console"
+  description="Deteksi percobaan scan QR invalid berulang, churn hold kuota, dan anomali late payment."
+>
+  <section id="adm-panel-radar" class="adm-panel studio-panel-stack">
+    <div class="studio-section-head">
+      <div>
+        <span data-i18n="adminPage.radar.eyebrow" class="studio-eyebrow block">Deteksi Anti-Scalper &amp; Keamanan Gate</span>
+        <h2 data-i18n="adminPage.radar.title">Fraud &amp; Anomaly Radar</h2>
+        <p data-i18n="adminPage.radar.desc">Memantau percobaan scan QR palsu berulang, penimbunan kuota hold kedaluwarsa, serta anomali late payment dalam jendela waktu.</p>
+      </div>
+      <select id="adm-radar-window" class="studio-select studio-mono w-auto">
+        <option value="24" data-i18n="adminPage.radar.window24h">24 Jam Terakhir</option>
+        <option value="72" data-i18n="adminPage.radar.window72h">72 Jam Terakhir</option>
+        <option value="168" data-i18n="adminPage.radar.window7d">7 Hari Terakhir</option>
+      </select>
+    </div>
+
+    <div id="adm-radar-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <article class="studio-stat-de is-compact" style="--st-accent:#e11d48;--st-tag-ink:#fff;--st-meta-ink:var(--danger);">
+        <div class="studio-stat-de__glow" aria-hidden="true"></div>
+        <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86l-7.4 12.82A1.75 1.75 0 004.41 19.3h15.18a1.75 1.75 0 001.52-2.62l-7.4-12.82a1.75 1.75 0 00-3.42 0z"/></svg>
+        <div class="studio-stat-de__top">
+          <span class="studio-stat-de__tag">SCAN</span>
+          <span data-i18n="adminPage.radar.kpiScans" class="studio-stat-de__label">Gate Scan Ditolak</span>
+        </div>
+        <strong id="adm-radar-kpi-scans" class="studio-stat-de__val">0</strong>
+        <div class="studio-stat-de__foot">
+          <span>Percobaan QR invalid/duplikat</span>
+          <em class="studio-stat-de__meta">ALERT</em>
+        </div>
+      </article>
+      <article class="studio-stat-de is-compact" style="--st-accent:#f59e0b;--st-tag-ink:#1a1206;--st-meta-ink:var(--warn);">
+        <div class="studio-stat-de__glow" aria-hidden="true"></div>
+        <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <div class="studio-stat-de__top">
+          <span class="studio-stat-de__tag">CHURN</span>
+          <span data-i18n="adminPage.radar.kpiChurn" class="studio-stat-de__label">Akun Penimbun Hold (≥3)</span>
+        </div>
+        <strong id="adm-radar-kpi-churn" class="studio-stat-de__val">0</strong>
+        <div class="studio-stat-de__foot">
+          <span>Potensi bot hold kuota</span>
+          <em class="studio-stat-de__meta">WATCH</em>
+        </div>
+      </article>
+      <article class="studio-stat-de is-compact" style="--st-accent:#b52e75;--st-tag-ink:#fff;--st-meta-ink:var(--accent);">
+        <div class="studio-stat-de__glow" aria-hidden="true"></div>
+        <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+        <div class="studio-stat-de__top">
+          <span class="studio-stat-de__tag">LATE</span>
+          <span data-i18n="adminPage.radar.kpiLate" class="studio-stat-de__label">Late Payment Flagged</span>
+        </div>
+        <strong id="adm-radar-kpi-late" class="studio-stat-de__val">0</strong>
+        <div class="studio-stat-de__foot">
+          <span>Masuk antrean refund</span>
+          <em class="studio-stat-de__meta">FLAG</em>
+        </div>
+      </article>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div class="studio-card" style="padding: 0; overflow: hidden;">
+        <div class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
+          <h3 data-i18n="adminPage.radar.scansTitle" class="text-sm font-extrabold" style="color: var(--ink);">Anomali Gate Scan (TICKET_SCAN_REJECTED)</h3>
+        </div>
+        <div class="studio-table-wrap">
+          <table class="studio-table">
+            <thead>
+              <tr>
+                <th data-i18n="adminPage.radar.colTicketGate">Kode Tiket &amp; Gate</th>
+                <th data-i18n="adminPage.radar.colReason">Kode Alasan</th>
+                <th data-i18n="adminPage.radar.colHits" class="studio-num">Frekuensi &amp; IP</th>
+              </tr>
+            </thead>
+            <tbody id="adm-radar-scans-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="studio-card" style="padding: 0; overflow: hidden;">
+        <div class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
+          <h3 data-i18n="adminPage.radar.churnTitle" class="text-sm font-extrabold" style="color: var(--ink);">Churn Hold Kuota / Potensi Bot War</h3>
+        </div>
+        <div class="studio-table-wrap">
+          <table class="studio-table">
+            <thead>
+              <tr>
+                <th data-i18n="adminPage.radar.colAccount">Akun Pembeli</th>
+                <th data-i18n="adminPage.radar.colHolds" class="studio-num">Hold Batal/Expired</th>
+              </tr>
+            </thead>
+            <tbody id="adm-radar-churn-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
+        <h3 data-i18n="adminPage.radar.lateTitle" class="text-sm font-extrabold" style="color: var(--ink);">Webhook Late Payment (Antrean Refund)</h3>
+      </div>
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th data-i18n="adminPage.radar.colOrder">Order &amp; Konser</th>
+              <th data-i18n="adminPage.radar.colAmount" class="studio-num">Nominal &amp; Metode</th>
+            </tr>
+          </thead>
+          <tbody id="adm-radar-late-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import { mountAdminShell, registerAdminPage, renderStatusTag } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initRadarPage() {
+    if (!document.getElementById('adm-panel-radar')) return undefined;
+    let isDisposed = false;
+    let cachedRadar: any = null;
+
+    function paintFraudRadar(data: any) {
+      const s = data?.summary || {};
+      const kpiScans = document.getElementById('adm-radar-kpi-scans');
+      const kpiChurn = document.getElementById('adm-radar-kpi-churn');
+      const kpiLate = document.getElementById('adm-radar-kpi-late');
+      if (kpiScans) kpiScans.textContent = String(Number(s.rejected_scans_count || 0));
+      if (kpiChurn) kpiChurn.textContent = String(Number(s.churn_accounts_count || 0));
+      if (kpiLate) kpiLate.textContent = String(Number(s.late_payments_count || 0));
+
+      const scansTbody = document.getElementById('adm-radar-scans-tbody');
+      const scans = Array.isArray(data?.rejected_scans) ? data.rejected_scans : [];
+      if (scansTbody) {
+        scansTbody.innerHTML = scans.length
+          ? scans.map((r: any) => `
+              <tr>
+                <td class="pr-3">
+                  <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(r.ticket_code)}</strong>
+                  <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(r.gate)} • ${escapeHtml(formatDateIndo(r.last_seen_at))}</span>
+                </td>
+                <td class="pr-3">${renderStatusTag(String(r.reason_code || '-'), 'danger')}</td>
+                <td class="studio-num studio-mono text-[11px]">
+                  <strong style="color:var(--ink);">${Number(r.occurrences || 0)}x</strong>
+                  <span class="block" style="color:var(--subtle);">${escapeHtml(r.ip_address || '-')}</span>
+                </td>
+              </tr>`).join('')
+          : `<tr><td colspan="3" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.emptyScans'))}</td></tr>`;
+      }
+
+      const churnTbody = document.getElementById('adm-radar-churn-tbody');
+      const churn = Array.isArray(data?.hold_churn_accounts) ? data.hold_churn_accounts : [];
+      if (churnTbody) {
+        churnTbody.innerHTML = churn.length
+          ? churn.map((r: any) => `
+              <tr>
+                <td class="pr-3">
+                  <strong class="block" style="color:var(--ink);">${escapeHtml(r.nama)}</strong>
+                  <span class="studio-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(r.email)}</span>
+                </td>
+                <td class="studio-num">${renderStatusTag(`${Number(r.hold_count || 0)}x (${Number(r.total_tickets_held || 0)} tix)`, 'warn')}</td>
+              </tr>`).join('')
+          : `<tr><td colspan="2" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.emptyChurn'))}</td></tr>`;
+      }
+
+      const lateTbody = document.getElementById('adm-radar-late-tbody');
+      const late = Array.isArray(data?.late_payments) ? data.late_payments : [];
+      if (lateTbody) {
+        lateTbody.innerHTML = late.length
+          ? late.map((r: any) => `
+              <tr>
+                <td class="pr-3">
+                  <strong class="studio-mono block" style="color:var(--accent);">${escapeHtml(r.order_code)}</strong>
+                  <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(r.event_nama)} • ${escapeHtml(r.user_email)}</span>
+                </td>
+                <td class="studio-num studio-mono text-[11px]">
+                  <strong class="block" style="color:var(--ink);">${escapeHtml(formatRupiah(Number(r.amount || 0)))}</strong>
+                  <span style="color:var(--subtle);">${escapeHtml(r.payment_method)} • ${escapeHtml(formatDateIndo(r.created_at))}</span>
+                </td>
+              </tr>`).join('')
+          : `<tr><td colspan="2" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.emptyLate'))}</td></tr>`;
+      }
+    }
+
+    async function loadFraudRadar() {
+      const scansTbody = document.getElementById('adm-radar-scans-tbody');
+      const winEl = document.getElementById('adm-radar-window') as HTMLSelectElement | null;
+      const hours = Number(winEl?.value || 24);
+      if (scansTbody) {
+        scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.loading'))}</td></tr>`;
+      }
+      try {
+        const res = await api.get<any>(`/admin/fraud-radar?hours=${hours}`);
+        if (isDisposed) return;
+        cachedRadar = res;
+        paintFraudRadar(res);
+      } catch (err: any) {
+        if (scansTbody) {
+          scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.radar.loadError'))}</td></tr>`;
+        }
+      }
+    }
+
+    document.getElementById('adm-radar-window')?.addEventListener('change', () => void loadFraudRadar());
+
+    const unmount = mountAdminShell({
+      activeTab: 'radar',
+      onRefresh: loadFraudRadar,
+      onLangChange: () => { if (cachedRadar) paintFraudRadar(cachedRadar); },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initRadarPage);
+</script>

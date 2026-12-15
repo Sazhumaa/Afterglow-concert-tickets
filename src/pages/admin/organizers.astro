@@ -1,0 +1,215 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeTab="organizers"
+  title="Promotor Queue — AFTERGLOW Admin Console"
+  description="Verifikasi pendaftaran promotor baru, tinjau dokumen KYB, dan rekening pencairan."
+>
+  <section id="adm-panel-organizers" class="adm-panel studio-panel-stack">
+    <div class="studio-card" style="padding: 0; overflow: visible;">
+      <div class="px-4 pt-3 pb-0">
+        <div class="studio-underline-tabs" data-sync-select="adm-org-filter" role="tablist" aria-label="Filter status promotor">
+          {[
+            { val: 'pending', label: 'Pending Review' },
+            { val: '', label: 'Semua Status' },
+            { val: 'verified', label: 'Verified' },
+            { val: 'rejected', label: 'Rejected' },
+          ].map((t) => (
+            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <span data-i18n="adminPage.orgs.eyebrow" class="studio-eyebrow block">KYB &amp; Rekening Pencairan</span>
+          <h2 data-i18n="adminPage.orgs.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Verifikasi Pendaftaran Promotor</h2>
+        </div>
+        <select id="adm-org-filter" class="studio-select w-auto min-w-[180px]">
+          <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
+          <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
+          <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
+          <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+    <div id="adm-organizers-list" class="grid grid-cols-1 gap-3.5"></div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    evStatusTone,
+    fmtAdminStatus,
+    mountAdminShell,
+    openAdminReasonPrompt,
+    refreshBadgesAfterMutation,
+    registerAdminPage,
+    renderRowNum,
+    renderStatusTag,
+    renderSymmetricalGrid,
+    showAdminToast,
+    syncUnderlineTabsForSelect,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initOrganizersPage() {
+    if (!document.getElementById('adm-panel-organizers')) return undefined;
+    const orgFilter = document.getElementById('adm-org-filter') as HTMLSelectElement | null;
+    const listEl = document.getElementById('adm-organizers-list');
+    const urlStatus = new URLSearchParams(window.location.search).get('status');
+    if (orgFilter && urlStatus !== null && ['pending', '', 'verified', 'rejected'].includes(urlStatus)) {
+      orgFilter.value = urlStatus;
+      syncUnderlineTabsForSelect('adm-org-filter');
+    }
+
+    let isDisposed = false;
+    let cachedOrganizers: any[] | null = null;
+    const bankCache = new Map<number, any>();
+
+    function paintOrgDetailBox(id: number, d: any) {
+      const box = document.getElementById(`org-detail-box-${id}`);
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><span class="block text-[10px] font-mono uppercase tracking-wider" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.ownerLabel'))}</span><strong style="color:var(--ink);">${escapeHtml(d.user_username || '-')} (${escapeHtml(d.user_email || '-')})</strong></div>
+          <div><span class="block text-[10px] font-mono uppercase tracking-wider" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.bankLabel'))}</span><strong style="color:var(--ink);">${escapeHtml(d.bank_account || '-')}</strong></div>
+          <div><span class="block text-[10px] font-mono uppercase tracking-wider" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.accountLabel'))}</span><strong class="studio-mono" style="color:var(--accent);">${escapeHtml(d.account_number || '-')}</strong></div>
+        </div>
+      `;
+    }
+
+    function paintOrganizers(list: any[]) {
+      if (!listEl) return;
+      renderSymmetricalGrid(
+        listEl,
+        list,
+        (o, spanClass) => `
+          <article class="${spanClass} studio-card h-full flex flex-col justify-between gap-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  ${renderRowNum(o.id, true)}
+                  ${renderStatusTag(fmtAdminStatus(o.verification_status), evStatusTone(o.verification_status))}
+                  <span class="font-mono text-[11px]" style="color:var(--subtle);">User #${o.user_id}</span>
+                </div>
+                <h3 class="text-base font-extrabold tracking-tight" style="color:var(--ink);">${escapeHtml(o.organization_name)}</h3>
+                <p class="text-xs mt-0.5" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.submitted', { date: formatDateIndo(o.created_at) }))}</p>
+                ${o.rejection_reason ? `<div class="ev-note-wrap mt-2"><p class="ev-note-text">${escapeHtml(translate('adminPage.orgs.rejectionReason', { reason: o.rejection_reason }))}</p></div>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button type="button" data-org-detail="${o.id}" class="studio-btn studio-btn-secondary studio-btn-sm">
+                  ${escapeHtml(translate('adminPage.orgs.viewDetail'))}
+                </button>
+                ${o.verification_status === 'pending' ? `
+                  <button type="button" data-org-approve="${o.id}" class="studio-btn studio-btn-primary studio-btn-sm">
+                    ${escapeHtml(translate('adminPage.orgs.approve'))}
+                  </button>
+                  <button type="button" data-org-reject="${o.id}" class="studio-btn studio-btn-danger studio-btn-sm">
+                    ${escapeHtml(translate('adminPage.orgs.reject'))}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div id="org-detail-box-${o.id}" class="hidden studio-subcard text-xs" style="color:var(--subtle);"></div>
+          </article>
+        `,
+        `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.empty'))}</div>`
+      );
+      list.forEach((o) => {
+        const cached = bankCache.get(Number(o.id));
+        if (cached) paintOrgDetailBox(Number(o.id), cached);
+      });
+    }
+
+    async function loadOrganizers() {
+      if (!listEl) return;
+      const st = orgFilter?.value || '';
+      const q = st ? `?verification_status=${encodeURIComponent(st)}` : '';
+      listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.loading'))}</div>`;
+      try {
+        const rows = await api.get<any[]>(`/get/organizer${q}`);
+        if (isDisposed) return;
+        cachedOrganizers = Array.isArray(rows) ? rows : [];
+        paintOrganizers(cachedOrganizers);
+      } catch (err: any) {
+        listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--danger);background:var(--danger-bg);">${escapeHtml(localizeApiError(err?.message, 'adminPage.orgs.loadError'))}</div>`;
+      }
+    }
+
+    orgFilter?.addEventListener('change', () => void loadOrganizers());
+    listEl?.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+      const detailBtn = target.closest('[data-org-detail]') as HTMLButtonElement | null;
+      if (detailBtn) {
+        const id = Number(detailBtn.dataset.orgDetail);
+        const box = document.getElementById(`org-detail-box-${id}`);
+        if (!box) return;
+        box.classList.remove('hidden');
+        box.textContent = translate('adminPage.orgs.loadingBank');
+        try {
+          const d = await api.get<any>(`/get/organizer/${id}`);
+          bankCache.set(id, d);
+          paintOrgDetailBox(id, d);
+        } catch (err: any) {
+          box.textContent = localizeApiError(err?.message, 'adminPage.orgs.detailError');
+        }
+        return;
+      }
+      const appBtn = target.closest('[data-org-approve]') as HTMLButtonElement | null;
+      if (appBtn) {
+        const id = Number(appBtn.dataset.orgApprove);
+        if (!confirm(translate('adminPage.orgs.confirmApprove', { id }))) return;
+        try {
+          await api.patch(`/update-organizer-status/${id}`, { verification_status: 'verified' });
+          showAdminToast(translate('adminPage.orgs.approvedToast', { id }));
+          await loadOrganizers();
+          void refreshBadgesAfterMutation();
+        } catch (err: any) {
+          showAdminToast(localizeApiError(err?.message, 'adminPage.orgs.approveError'), true);
+        }
+        return;
+      }
+      const rejBtn = target.closest('[data-org-reject]') as HTMLButtonElement | null;
+      if (rejBtn) {
+        const id = Number(rejBtn.dataset.orgReject);
+        openAdminReasonPrompt(
+          translate('adminPage.orgs.rejectPromptTitle', { id }),
+          translate('adminPage.orgs.rejectPromptDesc'),
+          async (reason) => {
+            try {
+              await api.patch(`/update-organizer-status/${id}`, { verification_status: 'rejected', rejection_reason: reason });
+              showAdminToast(translate('adminPage.orgs.rejectedToast', { id }));
+              await loadOrganizers();
+              void refreshBadgesAfterMutation();
+            } catch (err: any) {
+              showAdminToast(localizeApiError(err?.message, 'adminPage.orgs.rejectError'), true);
+            }
+          },
+          100
+        );
+      }
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'organizers',
+      onRefresh: loadOrganizers,
+      onLangChange: () => { if (cachedOrganizers) paintOrganizers(cachedOrganizers); },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initOrganizersPage);
+</script>

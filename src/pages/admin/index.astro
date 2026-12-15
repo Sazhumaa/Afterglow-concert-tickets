@@ -1,952 +1,157 @@
 ---
 export const prerender = false;
 
-import RootLayout from '../../layouts/RootLayout.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import {
+  buildActionListSkeleton,
+  buildBarChartSkeleton,
+  buildEventFinRowsSkeleton,
+  buildInsightsStripSkeleton,
+  buildKpiSkeletons,
+  buildTrendSummarySkeleton,
+} from '../../lib/studioSkeletons';
 
-const rawTab = Astro.url.searchParams.get('tab') || 'pulse';
-const initialTab = ['pulse', 'organizers', 'events', 'escrow', 'refunds', 'orders', 'users', 'radar', 'audit'].includes(rawTab)
-  ? rawTab
-  : 'pulse';
-
-const adminNavGroups = [
-  {
-    group: 'MONITORING',
-    groupKey: 'adminPage.navGroup.monitoring',
-    items: [
-      { id: 'pulse', label: 'Command Pulse', labelKey: 'adminPage.tab.pulse', badgeId: '' },
-    ],
-  },
-  {
-    group: 'KURASI & ANTREAN',
-    groupKey: 'adminPage.navGroup.curation',
-    items: [
-      { id: 'organizers', label: 'Promotor Queue', labelKey: 'adminPage.tab.organizers', badgeId: 'adm-badge-organizers' },
-      { id: 'events', label: 'Event Curation', labelKey: 'adminPage.tab.events', badgeId: 'adm-badge-events' },
-      { id: 'refunds', label: 'Refund Queue', labelKey: 'adminPage.tab.refunds', badgeId: 'adm-badge-refunds' },
-    ],
-  },
-  {
-    group: 'TREASURY & SISTEM',
-    groupKey: 'adminPage.navGroup.treasury',
-    items: [
-      { id: 'escrow', label: 'Escrow & Payouts', labelKey: 'adminPage.tab.escrow', badgeId: 'adm-badge-escrow' },
-      { id: 'orders', label: 'Orders & Payments', labelKey: 'adminPage.tab.orders', badgeId: '' },
-      { id: 'users', label: 'Users Directory', labelKey: 'adminPage.tab.users', badgeId: '' },
-      { id: 'radar', label: 'Fraud & Anomaly Radar', labelKey: 'adminPage.tab.radar', badgeId: '' },
-      { id: 'audit', label: 'Audit & Cron Jobs', labelKey: 'adminPage.tab.audit', badgeId: '' },
-    ],
-  },
-];
+const rawTab = Astro.url.searchParams.get('tab');
+if (rawTab && rawTab !== 'pulse') {
+  const targetMap: Record<string, string> = {
+    organizers: '/admin/organizers',
+    events: '/admin/events',
+    refunds: '/admin/refunds',
+    escrow: '/admin/escrow',
+    orders: '/admin/orders',
+    users: '/admin/users',
+    radar: '/admin/radar',
+    audit: '/admin/audit',
+  };
+  const dest = targetMap[rawTab];
+  if (dest) {
+    const params = new URLSearchParams(Astro.url.searchParams);
+    params.delete('tab');
+    const qs = params.toString();
+    return Astro.redirect(qs ? `${dest}?${qs}` : dest, 302);
+  }
+}
 ---
 
-<RootLayout
-  title="Admin Command Center — AFTERGLOW"
-  description="Pusat kendali platform AFTERGLOW: verifikasi promotor, kurasi konser, persetujuan payout escrow, refund, dan audit trail."
-  consoleMode={true}
+<AdminLayout
+  activeTab="pulse"
+  title="Command Pulse — AFTERGLOW Admin Console"
+  description="Ringkasan GMV platform, pendapatan fee 5%, neraca escrow, grafik 14 hari, dan antrean aksi prioritas."
 >
-  <div class="relative min-h-screen w-full">
+  <section id="adm-panel-pulse" class="adm-panel studio-panel-stack">
+    <!-- Top 3 Hybrid D+E KPI Strip (FEE highlighted .is-hero) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="adm-pulse-kpis" set:html={buildKpiSkeletons(3, { highlightIndex: 1 })}></div>
 
-    <!-- Access Guard -->
-    <div id="admin-access-guard" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
-      <div class="w-full max-w-xl text-center py-16 px-6 rounded-3xl bg-white dark:bg-dark-plum/70 border border-red-200 dark:border-red-500/30 shadow-sm dark:shadow-none">
-        <span data-i18n="adminPage.guard.eyebrow" class="px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-300 font-mono text-[10px] font-bold uppercase">
-          KHUSUS ADMIN PLATFORM
-        </span>
-        <h1 id="admin-guard-title" data-i18n="adminPage.guard.loginTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mt-3 mb-2">
-          AKSES KHUSUS ADMINISTRATOR
-        </h1>
-        <p id="admin-guard-desc" data-i18n="adminPage.guard.loginDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
-          Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol operasional AFTERGLOW.
-        </p>
-        <div class="flex flex-wrap justify-center gap-3">
-          <button id="admin-login-btn" type="button" data-i18n="adminPage.guard.loginBtn" class="px-7 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-            Masuk Akun Admin
-          </button>
-          <a href="/" data-i18n="adminPage.guard.homeBtn" class="px-7 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
-            Kembali ke Beranda
-          </a>
+    <!-- Escrow Liability Telemetry Row (4 compact D+E + allocation ribbon) -->
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <span data-i18n="adminPage.pulse.escrowEyebrow" class="studio-eyebrow">Neraca Penampungan Escrow Platform</span>
+        <h2 data-i18n="adminPage.pulse.escrowTitle" class="text-xs font-bold tracking-tight" style="color: var(--subtle);">Liabilitas Dana &amp; Pencairan Promotor</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="adm-escrow-summary-grid" set:html={buildKpiSkeletons(4, { compact: true })}></div>
+      <div class="fin-alloc-card" id="adm-escrow-alloc-card">
+        <div class="fin-alloc-head">
+          <div class="fin-alloc-legend" id="adm-escrow-alloc-legend">
+            <span class="fin-alloc-item"><i style="background:#f59e0b;"></i>Tertahan <b>—</b></span>
+            <span class="fin-alloc-item"><i style="background:#10b981;"></i>Siap Tarik <b>—</b></span>
+            <span class="fin-alloc-item"><i style="background:#64748b;"></i>Sudah Cair <b>—</b></span>
+            <span class="fin-alloc-item"><i style="background:#c83780;"></i>Refund <b>—</b></span>
+          </div>
+          <span>Total Dana Terkelola: <strong id="adm-escrow-alloc-total" class="studio-mono" style="color:var(--ink);">—</strong></span>
+        </div>
+        <div class="fin-alloc-bar" id="adm-escrow-alloc-bar">
+          <i style="width:100%;background:var(--rule);"></i>
         </div>
       </div>
     </div>
 
-    <!-- Admin Workspace (Full Command Sidebar + Symmetrical Console Grid) -->
-    <div id="admin-workspace" class="hidden min-h-screen flex-col md:flex-row">
-
-      <!-- Left Command Sidebar -->
-      <aside class="w-full md:w-64 lg:w-[272px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-5 gap-4 md:overflow-y-auto">
-        <div class="space-y-4 md:space-y-6">
-          <!-- Console Brand Header -->
-          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
-            <a href="/" class="flex items-center gap-2.5 group min-w-0">
-              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
-                AG
-              </span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-electric-magenta animate-pulse"></span>
-                </div>
-                <span data-i18n="adminPage.brandSubtitle" class="text-[10px] text-electric-magenta font-bold uppercase tracking-widest block">Backstage Ops</span>
-              </div>
-            </a>
-            <span data-i18n="adminPage.adminTag" class="px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-white/10 text-[10px] font-bold text-neutral-700 dark:text-soft-white">ADMIN</span>
-          </div>
-
-          <!-- Grouped Navigation -->
-          <nav id="admin-tabs" aria-label="Admin Console Navigation" class="flex md:flex-col gap-2 md:gap-5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
-            {adminNavGroups.map((grp) => (
-              <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
-                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
-                  {grp.group}
-                </span>
-                {grp.items.map((item) => (
-                  <button
-                    type="button"
-                    data-tab={item.id}
-                    data-label={item.label}
-                    data-label-key={item.labelKey}
-                    class="adm-tab-btn shrink-0 md:w-full px-3 py-2.5 rounded-xl border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all cursor-pointer"
-                  >
-                    <span class="flex items-center gap-2.5 min-w-0">
-                      {item.id === 'pulse' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
-                        </svg>
-                      )}
-                      {item.id === 'organizers' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                      )}
-                      {item.id === 'events' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                        </svg>
-                      )}
-                      {item.id === 'escrow' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      )}
-                      {item.id === 'refunds' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                        </svg>
-                      )}
-                      {item.id === 'orders' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                      )}
-                      {item.id === 'users' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                      )}
-                      {item.id === 'radar' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1.75 1.75 0 004.41 19.3h15.18a1.75 1.75 0 001.52-2.62l-7.4-12.82a1.75 1.75 0 00-3.42 0z" />
-                        </svg>
-                      )}
-                      {item.id === 'audit' && (
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      )}
-                      <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
-                    </span>
-
-                    {item.badgeId && (
-                      <span
-                        id={item.badgeId}
-                        class="hidden shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-electric-magenta text-white text-[10px] font-bold flex items-center justify-center"
-                      >
-                        0
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <!-- Bottom Operator & Quick Switch Panel -->
-        <div class="hidden md:block p-3.5 rounded-2xl bg-neutral-50 dark:bg-dark-plum/70 border border-neutral-200 dark:border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between text-[10px]">
-            <button
-              id="adm-health-refresh-btn"
-              type="button"
-              data-i18n-title="adminPage.healthCheckTitle"
-              title="Periksa ulang konektivitas Postgres & Redis"
-              class="flex items-center gap-1.5 font-bold text-neutral-500 dark:text-muted-gray hover:text-electric-magenta transition-colors cursor-pointer"
-            >
-              <span id="adm-health-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="adm-health-label" data-i18n="adminPage.healthChecking">CEK INFRA...</span>
-            </button>
-            <span class="font-mono text-neutral-400 dark:text-muted-gray">v2.0</span>
-          </div>
-          <div id="adm-health-checks" class="flex items-center gap-1.5 text-[10px] font-mono">
-            <span id="adm-health-db" class="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray">DB: --</span>
-            <span id="adm-health-redis" class="px-1.5 py-0.5 rounded bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray">REDIS: --</span>
-          </div>
-          <div id="adm-sidebar-operator" class="text-xs font-medium text-neutral-700 dark:text-soft-white truncate">
-            admin@soundtix.id
-          </div>
-          <a
-            href="/"
-            data-i18n="adminPage.openPublicSite"
-            class="w-full py-2 px-3 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta text-center text-xs font-semibold text-neutral-700 dark:text-soft-white hover:text-electric-magenta transition-colors block"
-          >
-            ↗ Buka Situs Publik
-          </a>
-        </div>
-      </aside>
-
-      <!-- Main Ultra-Wide Console Column -->
-      <div class="flex-1 min-w-0 flex flex-col">
-        <!-- Sticky Top Console Control Bar -->
-        <header class="sticky top-0 z-20 bg-white/85 dark:bg-void-black/85 backdrop-blur-xl border-b border-neutral-200 dark:border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div>
-                <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
-                  <span data-i18n="adminPage.consoleEyebrow" class="text-electric-magenta">Platform Command Center</span>
-                  <span class="text-neutral-400 dark:text-white/25">/</span>
-                  <span id="adm-active-breadcrumb" class="text-neutral-600 dark:text-muted-gray">Command Pulse</span>
-                </div>
-                <h1 data-i18n="adminPage.title" class="text-xl sm:text-2xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight mt-0.5">
-                  Afterglow Admin Console
-                </h1>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="admin-operator-badge" class="hidden xl:inline-flex px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-medium text-neutral-600 dark:text-muted-gray"></span>
-
-              <!-- Bilingual Switcher (ID / EN) -->
-              <div
-                class="flex items-center p-0.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-[11px] font-bold"
-                role="group"
-                aria-label="Pilih Bahasa / Select Language"
-              >
-                <button type="button" data-lang-btn="id" class="px-2.5 py-1 rounded-lg uppercase font-bold bg-electric-magenta text-white shadow-sm cursor-pointer">ID</button>
-                <button type="button" data-lang-btn="en" class="px-2.5 py-1 rounded-lg uppercase font-bold text-neutral-500 dark:text-muted-gray cursor-pointer">EN</button>
-              </div>
-
-              <!-- Dark / Light Theme Toggle -->
-              <button
-                type="button"
-                data-theme-toggle
-                aria-label="Toggle Dark / Light Mode"
-                title="Toggle Dark / Light Mode"
-                class="w-9 h-9 rounded-xl flex items-center justify-center border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all cursor-pointer"
-              >
-                <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="4"></circle>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
-                </svg>
-                <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              </button>
-
-              <button id="admin-refresh-current-btn" type="button" data-i18n="adminPage.refreshBtn" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-all cursor-pointer">
-                Refresh Data Aktif
-              </button>
-
-              <button id="admin-logout-btn" type="button" data-i18n="adminPage.logoutBtn" data-i18n-title="adminPage.logoutTitle" title="Keluar Sesi Admin" class="px-3.5 py-2 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold transition-all cursor-pointer">
-                Logout
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <!-- Console Body -->
-        <div class="px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
-          <!-- Global Action Toast Banner -->
-          <div id="admin-toast" class="hidden p-4 rounded-2xl border text-xs font-medium"></div>
-
-          <!-- TAB 1: COMMAND PULSE -->
-          <section id="adm-panel-pulse" class="adm-panel hidden space-y-5">
-            <!-- Slim Telemetry Strip (3 equal-height symmetrical cols) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="adm-pulse-kpis"></div>
-
-            <!-- Escrow Liability Telemetry Row (4 equal-height symmetrical cols) -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span data-i18n="adminPage.pulse.escrowEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold">Neraca Penampungan Escrow Platform</span>
-                <h2 data-i18n="adminPage.pulse.escrowTitle" class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">Liabilitas Dana &amp; Pencairan Promotor</h2>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5" id="adm-escrow-summary-grid"></div>
-            </div>
-
-            <!-- Symmetrical Bento: 14-Day Chart (8 cols) + Action Center Queue (4 cols), equal height -->
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-              <div class="xl:col-span-8 p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                  <div>
-                    <span data-i18n="adminPage.pulse.chartEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Performa Penjualan 14 Hari Terakhir</span>
-                    <h2 data-i18n="adminPage.pulse.chartTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
-                  </div>
-                  <div id="adm-revenue-summary" class="text-xs font-medium text-neutral-600 dark:text-muted-gray"></div>
-                </div>
-                <div id="adm-revenue-chart-wrap" class="w-full overflow-x-auto my-auto"></div>
-              </div>
-
-              <div class="xl:col-span-4 p-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col gap-3.5">
-                <div>
-                  <span data-i18n="adminPage.pulse.actionEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Action Center</span>
-                  <h2 data-i18n="adminPage.pulse.actionTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Butuh Tindakan</h2>
-                </div>
-                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3" id="adm-action-center"></div>
-              </div>
-            </div>
-
-            <!-- Top Grossing Events -->
-            <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none">
-              <h2 data-i18n="adminPage.pulse.topEventsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mb-4">Top Konser Berdasarkan GMV</h2>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs">
-                  <thead>
-                    <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                      <th data-i18n="adminPage.pulse.colConcert" class="pb-3">Konser &amp; Promotor</th>
-                      <th data-i18n="adminPage.pulse.colStatus" class="pb-3">Status</th>
-                      <th data-i18n="adminPage.pulse.colPaidOrders" class="pb-3 text-right">Order Lunas</th>
-                      <th data-i18n="adminPage.pulse.colSoldQuota" class="pb-3 text-right">Terjual / Kuota</th>
-                      <th data-i18n="adminPage.pulse.colGmv" class="pb-3 text-right">GMV</th>
-                      <th data-i18n="adminPage.pulse.colFee" class="pb-3 text-right">Fee Platform</th>
-                    </tr>
-                  </thead>
-                  <tbody id="adm-top-events-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-      <!-- TAB 2: ORGANIZERS REVIEW -->
-      <section id="adm-panel-organizers" class="adm-panel hidden space-y-5">
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
+    <!-- Symmetrical Bento: 14-Day Chart + Insights Strip (8 cols) + Action Center (4 cols) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+      <article class="xl:col-span-8 studio-card flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div>
-            <span data-i18n="adminPage.orgs.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">KYB &amp; Rekening Pencairan</span>
-            <h2 data-i18n="adminPage.orgs.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Verifikasi Pendaftaran Promotor</h2>
+            <span data-i18n="adminPage.pulse.chartEyebrow" class="studio-eyebrow block">Performa Penjualan 14 Hari Terakhir</span>
+            <h2 data-i18n="adminPage.pulse.chartTitle" class="mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
           </div>
-          <select id="adm-org-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
-            <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
-            <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
-            <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
-          </select>
+          <div id="adm-revenue-summary" class="text-right" set:html={buildTrendSummarySkeleton()}></div>
         </div>
-        <div id="adm-organizers-list" class="grid grid-cols-1 gap-4"></div>
-      </section>
+        <div id="adm-revenue-chart-wrap" class="flex-1 flex flex-col min-w-0" set:html={buildBarChartSkeleton(12, 240)}></div>
+        <div id="adm-revenue-insights" class="sales-insights-strip" set:html={buildInsightsStripSkeleton()}></div>
+      </article>
 
-      <!-- TAB 3: EVENT CURATION -->
-      <section id="adm-panel-events" class="adm-panel hidden space-y-5">
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
+      <article class="xl:col-span-4 studio-card flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <span data-i18n="adminPage.events.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Immutable Pricing &amp; Line-Up Guard</span>
-            <h2 data-i18n="adminPage.events.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Kurasi &amp; Moderasi Event Konser</h2>
+            <span data-i18n="adminPage.pulse.actionEyebrow" class="studio-eyebrow block">Action Center</span>
+            <h2 data-i18n="adminPage.pulse.actionTitle" class="mt-0.5">Antrean Butuh Tindakan</h2>
           </div>
-          <select id="adm-ev-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Persetujuan (Pending)</option>
-            <option value="" data-i18n="adminPage.events.filterAll">Semua Status</option>
-            <option value="published" data-i18n="adminPage.events.filterPublished">Published</option>
-            <option value="ongoing" data-i18n="adminPage.events.filterOngoing">Ongoing</option>
-            <option value="selesai" data-i18n="adminPage.events.filterCompleted">Selesai</option>
-            <option value="rejected" data-i18n="adminPage.events.filterRejected">Rejected</option>
-            <option value="dibatalkan" data-i18n="adminPage.events.filterCancelled">Dibatalkan</option>
-            <option value="draft" data-i18n="adminPage.events.filterDraft">Draft</option>
-          </select>
+          <span id="adm-action-total" class="gate-count-tag">0</span>
         </div>
-        <div id="adm-events-list" class="grid grid-cols-1 gap-4"></div>
-      </section>
+        <div class="flex-1 studio-action-list" id="adm-action-center" set:html={buildActionListSkeleton(4)}></div>
+      </article>
+    </div>
 
-      <!-- TAB 4: ESCROW & PAYOUTS -->
-      <section id="adm-panel-escrow" class="adm-panel hidden space-y-5">
-        <!-- Settlement-Ready Events Queue -->
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="adminPage.escrow.releaseEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Antrean Release H+1 (Unsettled Orders)</span>
-              <h3 data-i18n="adminPage.escrow.releaseTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Konser Siap Settle Escrow</h3>
-              <p data-i18n="adminPage.escrow.releaseDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Konser berstatus selesai yang masih memiliki dana net tertahan pada pending balance promotor.</p>
-            </div>
-            <form id="adm-manual-settle-form" class="flex items-center gap-2 shrink-0">
-              <input id="adm-settle-ev-id" type="number" min="1" required data-i18n-placeholder="adminPage.escrow.manualIdPlaceholder" placeholder="Manual ID" class="w-28 px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" data-i18n="adminPage.escrow.settleIdBtn" class="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-semibold transition-colors">
-                Settle ID
-              </button>
-            </form>
-          </div>
-          <div id="adm-settle-candidates-list" class="grid grid-cols-1 gap-3"></div>
-        </div>
-
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span data-i18n="adminPage.payouts.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Disbursement Approval</span>
-            <h2 data-i18n="adminPage.payouts.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pencairan Dana (Payouts)</h2>
-          </div>
-          <select id="adm-payout-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending" data-i18n="adminPage.payouts.filterPending">Pending Approval</option>
-            <option value="" data-i18n="adminPage.payouts.filterAll">Semua Status</option>
-            <option value="completed" data-i18n="adminPage.payouts.filterCompleted">Completed</option>
-            <option value="failed" data-i18n="adminPage.payouts.filterFailed">Failed / Rejected</option>
-          </select>
-        </div>
-
-        <div id="adm-payouts-list" class="grid grid-cols-1 gap-4"></div>
-      </section>
-
-      <!-- TAB 5: REFUND QUEUE -->
-      <section id="adm-panel-refunds" class="adm-panel hidden space-y-5">
-        <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span data-i18n="adminPage.refunds.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Dispute &amp; Event Cancellation</span>
-            <h2 data-i18n="adminPage.refunds.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Antrean Pengembalian Dana (Refunds)</h2>
-          </div>
-          <select id="adm-refund-filter" class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="pending" data-i18n="adminPage.refunds.filterPending">Pending Transfer</option>
-            <option value="" data-i18n="adminPage.refunds.filterAll">Semua Status</option>
-            <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Completed</option>
-          </select>
-        </div>
-        <div id="adm-refunds-list" class="grid grid-cols-1 gap-4"></div>
-      </section>
-
-      <!-- TAB 6: ORDERS & PAYMENTS MONITOR -->
-      <section id="adm-panel-orders" class="adm-panel hidden space-y-5">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="adminPage.orders.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Monitor Global Gateway &amp; Escrow</span>
-              <h2 data-i18n="adminPage.orders.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Seluruh Transaksi &amp; Invoice Xendit</h2>
-            </div>
-            <form id="adm-orders-filter-form" class="flex flex-wrap items-center gap-2">
-              <select id="adm-orders-status" class="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white">
-                <option value="" data-i18n="adminPage.orders.filterAll">Semua Status</option>
-                <option value="paid" data-i18n="adminPage.orders.filterPaid">Paid</option>
-                <option value="pending" data-i18n="adminPage.orders.filterPending">Pending</option>
-                <option value="expired" data-i18n="adminPage.orders.filterExpired">Expired</option>
-                <option value="cancelled" data-i18n="adminPage.orders.filterCancelled">Cancelled</option>
-                <option value="refunded" data-i18n="adminPage.orders.filterRefunded">Refunded</option>
-              </select>
-              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer">
-                <input id="adm-orders-late-only" type="checkbox" class="accent-electric-magenta" />
-                <span data-i18n="adminPage.orders.lateOnly">Late Payment Saja</span>
-              </label>
-              <input id="adm-orders-search" type="text" data-i18n-placeholder="adminPage.orders.searchPlaceholder" placeholder="Cari order / email / invoice..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" data-i18n="adminPage.orders.filterBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Filter</button>
-            </form>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="adminPage.orders.colOrder" class="pb-3">Order &amp; Invoice Xendit</th>
-                  <th data-i18n="adminPage.orders.colBuyer" class="pb-3">Pembeli</th>
-                  <th data-i18n="adminPage.orders.colConcert" class="pb-3">Konser</th>
-                  <th data-i18n="adminPage.orders.colAmount" class="pb-3 text-right">Nominal</th>
-                  <th data-i18n="adminPage.orders.colStatus" class="pb-3 text-right">Status &amp; Escrow</th>
-                </tr>
-              </thead>
-              <tbody id="adm-orders-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-          <div id="adm-orders-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
-            <span id="adm-orders-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
-            <div class="flex items-center gap-2">
-              <button id="adm-orders-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                ← Sebelumnya
-              </button>
-              <button id="adm-orders-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                Berikutnya →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 7: USERS DIRECTORY -->
-      <section id="adm-panel-users" class="adm-panel hidden space-y-5">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="adminPage.users.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Direktori Pengguna Platform</span>
-              <h2 data-i18n="adminPage.users.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Akun Penonton, Promotor &amp; Admin</h2>
-            </div>
-            <form id="adm-users-filter-form" class="flex flex-wrap items-center gap-2">
-              <select id="adm-users-role" class="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-medium text-neutral-950 dark:text-soft-white">
-                <option value="" data-i18n="adminPage.users.filterAll">Semua Role</option>
-                <option value="1" data-i18n="adminPage.users.filterUser">Penonton (USER)</option>
-                <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor (ORGANIZER)</option>
-                <option value="3" data-i18n="adminPage.users.filterAdmin">Admin (ADMIN)</option>
-              </select>
-              <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" data-i18n="adminPage.users.searchBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">Cari</button>
-            </form>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-500 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="adminPage.users.colUser" class="pb-3">User</th>
-                  <th data-i18n="adminPage.users.colRole" class="pb-3">Role</th>
-                  <th data-i18n="adminPage.users.colVerification" class="pb-3">Verifikasi</th>
-                  <th data-i18n="adminPage.users.colOrg" class="pb-3">Organisasi Promotor</th>
-                  <th data-i18n="adminPage.users.colPaidOrders" class="pb-3 text-right">Order Paid</th>
-                  <th data-i18n="adminPage.users.colJoined" class="pb-3 text-right">Bergabung</th>
-                </tr>
-              </thead>
-              <tbody id="adm-users-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-          <div id="adm-users-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
-            <span id="adm-users-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
-            <div class="flex items-center gap-2">
-              <button id="adm-users-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                ← Sebelumnya
-              </button>
-              <button id="adm-users-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                Berikutnya →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 7B: FRAUD & ANOMALY RADAR -->
-      <section id="adm-panel-radar" class="adm-panel hidden space-y-6">
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="adminPage.radar.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block mb-1">Deteksi Anti-Scalper &amp; Keamanan Gate</span>
-              <h2 data-i18n="adminPage.radar.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white">Fraud &amp; Anomaly Radar</h2>
-              <p data-i18n="adminPage.radar.desc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1 max-w-2xl">Memantau percobaan scan QR palsu berulang, penimbunan kuota hold kedaluwarsa, serta anomali late payment dalam jendela waktu.</p>
-            </div>
-            <select id="adm-radar-window" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white">
-              <option value="24" data-i18n="adminPage.radar.window24h">24 Jam Terakhir</option>
-              <option value="72" data-i18n="adminPage.radar.window72h">72 Jam Terakhir</option>
-              <option value="168" data-i18n="adminPage.radar.window7d">7 Hari Terakhir</option>
-            </select>
-          </div>
-
-          <div id="adm-radar-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-              <span data-i18n="adminPage.radar.kpiScans" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">Gate Scan Ditolak</span>
-              <strong id="adm-radar-kpi-scans" class="text-2xl font-bold text-red-600 dark:text-red-300 font-mono mt-1 block">0</strong>
-            </div>
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-              <span data-i18n="adminPage.radar.kpiChurn" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">Akun Penimbun Hold (≥3)</span>
-              <strong id="adm-radar-kpi-churn" class="text-2xl font-bold text-amber-600 dark:text-amber-300 font-mono mt-1 block">0</strong>
-            </div>
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-              <span data-i18n="adminPage.radar.kpiLate" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">Late Payment Flagged</span>
-              <strong id="adm-radar-kpi-late" class="text-2xl font-bold text-electric-magenta font-mono mt-1 block">0</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-            <h3 data-i18n="adminPage.radar.scansTitle" class="text-base font-bold text-neutral-950 dark:text-soft-white">Anomali Gate Scan (TICKET_SCAN_REJECTED)</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                    <th data-i18n="adminPage.radar.colTicketGate" class="pb-3">Kode Tiket &amp; Gate</th>
-                    <th data-i18n="adminPage.radar.colReason" class="pb-3">Kode Alasan</th>
-                    <th data-i18n="adminPage.radar.colHits" class="pb-3 text-right">Frekuensi &amp; IP</th>
-                  </tr>
-                </thead>
-                <tbody id="adm-radar-scans-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-            <h3 data-i18n="adminPage.radar.churnTitle" class="text-base font-bold text-neutral-950 dark:text-soft-white">Churn Hold Kuota / Potensi Bot War</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                    <th data-i18n="adminPage.radar.colAccount" class="pb-3">Akun Pembeli</th>
-                    <th data-i18n="adminPage.radar.colHolds" class="pb-3 text-right">Hold Batal/Expired</th>
-                  </tr>
-                </thead>
-                <tbody id="adm-radar-churn-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <h3 data-i18n="adminPage.radar.lateTitle" class="text-base font-bold text-neutral-950 dark:text-soft-white">Webhook Late Payment (Antrean Refund)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="adminPage.radar.colOrder" class="pb-3">Order &amp; Konser</th>
-                  <th data-i18n="adminPage.radar.colAmount" class="pb-3 text-right">Nominal &amp; Metode</th>
-                </tr>
-              </thead>
-              <tbody id="adm-radar-late-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 8: AUDIT LOGS & CRON JOBS -->
-      <section id="adm-panel-audit" class="adm-panel hidden space-y-6">
-        <!-- Manual Worker Triggers -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-4">
-          <div>
-            <span data-i18n="adminPage.audit.jobsEyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Automation &amp; UKK Demo Workers</span>
-            <h2 data-i18n="adminPage.audit.jobsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Trigger Background Cron Jobs Manual</h2>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="adm-jobs-buttons">
-            {[
-              { name: 'expire-orders', label: '1. Expire Orders (>15m)', key: 'adminPage.audit.jobExpireOrders' },
-              { name: 'transition-events', label: '2. Transition Event Lifecycle', key: 'adminPage.audit.jobTransitionEvents' },
-              { name: 'settle-escrow', label: '3. Auto-Settle Escrow H+1', key: 'adminPage.audit.jobSettleEscrow' },
-              { name: 'dispatch-emails', label: '4. Dispatch Email Outbox', key: 'adminPage.audit.jobDispatchEmails' },
-              { name: 'cleanup-auth', label: '5. Cleanup Expired OTP/Tokens', key: 'adminPage.audit.jobCleanupAuth' },
-            ].map((j) => (
-              <button
-                type="button"
-                data-trigger-job={j.name}
-                data-i18n={j.key}
-                class="adm-job-btn px-3.5 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 hover:border-electric-magenta hover:text-electric-magenta text-xs font-semibold text-neutral-950 dark:text-soft-white transition-all text-left"
-              >
-                {j.label}
-              </button>
-            ))}
-          </div>
-
-          <pre id="adm-job-output" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono text-emerald-800 dark:text-emerald-300 overflow-x-auto"></pre>
-        </div>
-
-        <!-- Email Outbox Monitor & Retry Queue -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span data-i18n="adminPage.outbox.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Relay Notifikasi Transaksi &amp; OTP</span>
-              <h2 data-i18n="adminPage.outbox.title" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white mt-0.5">Monitor Antrean Email Outbox</h2>
-              <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono"></div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="adm-outbox-filter" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white">
-                <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
-                <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
-                <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
-                <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="adminPage.outbox.colRecipient" class="pb-3">Penerima &amp; Subjek</th>
-                  <th data-i18n="adminPage.outbox.colStatus" class="pb-3">Status</th>
-                  <th data-i18n="adminPage.outbox.colRetry" class="pb-3">Percobaan &amp; Error</th>
-                  <th data-i18n="adminPage.outbox.colAction" class="pb-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="adm-outbox-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Audit Logs Explorer -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none space-y-5">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <h2 data-i18n="adminPage.audit.logsTitle" class="text-xl font-bold tracking-tight text-neutral-950 dark:text-soft-white">Jejak Audit Finansial &amp; Keamanan</h2>
-            <form id="adm-audit-filter-form" class="flex flex-wrap items-center gap-2">
-              <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Target (mis. orders)" class="px-3.5 py-2 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400" />
-              <button type="submit" data-i18n="adminPage.audit.filterBtn" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
-                Filter Logs
-              </button>
-            </form>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="text-left text-neutral-600 dark:text-muted-gray font-semibold uppercase tracking-wider text-[11px] border-b border-neutral-200 dark:border-white/10">
-                  <th data-i18n="adminPage.audit.colTime" class="pb-3">Waktu</th>
-                  <th data-i18n="adminPage.audit.colAction" class="pb-3">Aksi</th>
-                  <th data-i18n="adminPage.audit.colTarget" class="pb-3">Target</th>
-                  <th data-i18n="adminPage.audit.colActor" class="pb-3">Pelaku</th>
-                  <th data-i18n="adminPage.audit.colDetail" class="pb-3">IP &amp; Detail</th>
-                </tr>
-              </thead>
-              <tbody id="adm-audit-tbody" class="divide-y divide-neutral-200 dark:divide-white/5"></tbody>
-            </table>
-          </div>
-          <div id="adm-audit-pagination" class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200 dark:border-white/10 text-xs">
-            <span id="adm-audit-page-info" class="text-neutral-500 dark:text-muted-gray font-medium">Halaman 1</span>
-            <div class="flex items-center gap-2">
-              <button id="adm-audit-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                ← Sebelumnya
-              </button>
-              <button id="adm-audit-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="px-3.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-neutral-800 dark:text-soft-white font-medium hover:border-electric-magenta disabled:opacity-40 disabled:pointer-events-none transition-all">
-                Berikutnya →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+    <!-- Top Grossing Events -->
+    <article class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom: 1px solid var(--rule);">
+        <div>
+          <h2 data-i18n="adminPage.pulse.topEventsTitle" style="margin: 0;">Top Konser Berdasarkan GMV</h2>
+          <p class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Diurutkan dari GMV tertinggi lintas promotor. Klik nama konser untuk membuka halaman publik.</p>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- REASON INPUT MODAL (Reject / Cancel Actions) -->
-  <div id="admin-reason-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 space-y-4 shadow-2xl">
-      <div>
-        <span data-i18n="adminPage.reasonModal.eyebrow" class="text-[11px] uppercase tracking-wider text-electric-magenta font-bold block">Konfirmasi Tindakan Admin</span>
-        <h3 id="adm-reason-title" data-i18n="adminPage.reasonModal.defaultTitle" class="text-xl font-bold text-neutral-950 dark:text-soft-white mt-1">Alasan Penolakan</h3>
-        <p id="adm-reason-desc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1"></p>
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th class="studio-num-col">No</th>
+              <th data-i18n="adminPage.pulse.colConcert">Konser &amp; Promotor</th>
+              <th data-i18n="adminPage.pulse.colStatus">Status</th>
+              <th data-i18n="adminPage.pulse.colPaidOrders" class="studio-num">Order Lunas</th>
+              <th data-i18n="adminPage.pulse.colSoldQuota" class="studio-num">Terjual / Kuota</th>
+              <th data-i18n="adminPage.pulse.colGmv" class="studio-num">GMV</th>
+              <th data-i18n="adminPage.pulse.colFee" class="studio-num">Fee Platform</th>
+            </tr>
+          </thead>
+          <tbody id="adm-top-events-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
+        </table>
       </div>
-      <form id="adm-reason-form" class="space-y-4">
-        <textarea id="adm-reason-input" rows="3" minlength="5" maxlength="200" required data-i18n-placeholder="adminPage.reasonModal.placeholder" placeholder="Masukkan alasan resmi minimal 5 karakter..." class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"></textarea>
-        <p id="adm-reason-char-hint" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray text-right">0 / 200</p>
-        <div class="flex gap-3">
-          <button type="button" id="adm-reason-cancel" data-i18n="adminPage.reasonModal.cancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-semibold text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">Batal</button>
-          <button type="submit" id="adm-reason-confirm" data-i18n="adminPage.reasonModal.confirm" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white">Konfirmasi</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADMIN EVENT INSPECTION MODAL (Full Moderation Preview) -->
-  <div id="admin-event-inspect-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/65 dark:bg-black/85 backdrop-blur-md">
-    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-neutral-200 dark:border-white/10 shrink-0">
-        <div class="min-w-0">
-          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta block">Inspeksi Moderasi Event</span>
-          <h3 id="adm-inspect-title" class="text-lg font-bold text-neutral-950 dark:text-soft-white truncate">Memuat detail event...</h3>
-        </div>
-        <button type="button" id="adm-inspect-close" aria-label="Tutup" class="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white hover:bg-neutral-200 dark:hover:bg-white/20 flex items-center justify-center font-bold shrink-0">×</button>
-      </div>
-      <div id="adm-inspect-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs"></div>
-      <div id="adm-inspect-footer" class="px-6 py-4 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-end gap-2 shrink-0 bg-neutral-50/70 dark:bg-void-black/40"></div>
-    </div>
-  </div>
-</RootLayout>
-
-<script define:vars={{ initialTab }}>
-  window.__adminInitialTab = initialTab;
-</script>
+    </article>
+  </section>
+</AdminLayout>
 
 <script>
-  import { API_BASE_URL, api, resolveAssetUrl } from '../../lib/api';
-  import { renderDailyRevenueChartSvg } from '../../lib/charts';
-  import { getStoredUser, isAdmin, isAuthenticated, logout, redirectToLogin } from '../../lib/auth';
-  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { api } from '../../lib/api';
+  import { bindInteractiveChartTooltips, renderDailyRevenueChartSvg } from '../../lib/charts';
+  import {
+    evStatusTone,
+    fmtAdminStatus,
+    mountAdminShell,
+    navigateAdminRoute,
+    registerAdminPage,
+    renderRowNum,
+    renderStatDE,
+    renderStatusTag,
+    setAdminBadge,
+    showAdminToast,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatRupiah } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
-  import type { TranslationKey } from '../../i18n/translations';
 
-  function fmtAdminStatus(rawStatus: unknown): string {
-    const norm = String(rawStatus || '').trim().toLowerCase();
-    const key = `adminPage.status.${norm}` as TranslationKey;
-    const translated = translate(key);
-    return translated !== key ? translated : String(rawStatus || '-');
-  }
-
-  function initAdminCommandCenter() {
-    const accessGuard = document.getElementById('admin-access-guard');
-    const guardTitle = document.getElementById('admin-guard-title');
-    const guardDesc = document.getElementById('admin-guard-desc');
-    const loginBtn = document.getElementById('admin-login-btn');
-    const workspace = document.getElementById('admin-workspace');
-    const operatorBadge = document.getElementById('admin-operator-badge');
-    const breadcrumbEl = document.getElementById('adm-active-breadcrumb');
-    const refreshBtn = document.getElementById('admin-refresh-current-btn');
-    const logoutBtn = document.getElementById('admin-logout-btn');
-    const toastEl = document.getElementById('admin-toast');
-
-    const tabBtns = document.querySelectorAll<HTMLButtonElement>('.adm-tab-btn');
-    const panels = document.querySelectorAll<HTMLElement>('.adm-panel');
-
-    const orgFilter = document.getElementById('adm-org-filter') as HTMLSelectElement | null;
-    const evFilter = document.getElementById('adm-ev-filter') as HTMLSelectElement | null;
-    const payoutFilter = document.getElementById('adm-payout-filter') as HTMLSelectElement | null;
-    const refundFilter = document.getElementById('adm-refund-filter') as HTMLSelectElement | null;
-
-    // Reason modal
-    const reasonModal = document.getElementById('admin-reason-modal');
-    const reasonTitle = document.getElementById('adm-reason-title');
-    const reasonDesc = document.getElementById('adm-reason-desc');
-    const reasonForm = document.getElementById('adm-reason-form') as HTMLFormElement | null;
-    const reasonInput = document.getElementById('adm-reason-input') as HTMLTextAreaElement | null;
-    const reasonCancel = document.getElementById('adm-reason-cancel');
-
-    let currentTab: string = (window as any).__adminInitialTab || 'pulse';
-    let pendingReasonHandler: ((reason: string) => Promise<void>) | null = null;
+  function initPulsePage() {
+    if (!document.getElementById('adm-panel-pulse')) return undefined;
     let isDisposed = false;
+    let cachedDash: any = null;
 
-    // Cached snapshots for instant re-render on language change
-    let cachedPulseDash: any = null;
-    let cachedOrganizers: any[] | null = null;
-    let cachedEvents: any[] | null = null;
-    let cachedSettleCandidates: any[] | null = null;
-    let cachedPayouts: any[] | null = null;
-    let cachedOrders: any[] | null = null;
-    let cachedRefunds: any[] | null = null;
-    let cachedUsers: any[] | null = null;
-    let cachedAuditLogs: any[] | null = null;
-    let cachedEmailOutbox: { summary?: any; items?: any[] } | null = null;
-    let cachedFraudRadar: any = null;
-    const orgBankDetailsCache = new Map<number, any>();
+    const icons = {
+      gmv: 'M3 17l6-6 4 4 8-10m-7 0h7v7',
+      fee: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4',
+      users: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+      hold: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 3',
+      wallet: 'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5v4h5',
+      paid: 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01',
+      refund: 'M3 10h10a8 8 0 0 1 8 8v2M3 10l6 6m-6-6 6-6',
+    };
 
-    loginBtn?.addEventListener('click', () => {
-      redirectToLogin();
-    });
-
-    logoutBtn?.addEventListener('click', async () => {
-      await logout();
-      syncAdminAccess();
-    });
-
-    function showToast(msg: string, isErr = false) {
-      if (!toastEl) return;
-      toastEl.textContent = msg;
-      toastEl.className = `p-4 rounded-2xl border text-xs font-mono ${
-        isErr
-          ? 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300'
-          : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-      }`;
-      toastEl.classList.remove('hidden');
-      setTimeout(() => {
-        if (!isDisposed) toastEl.classList.add('hidden');
-      }, 5000);
-    }
-
-    const reasonCharHint = document.getElementById('adm-reason-char-hint');
-    function syncReasonCount() {
-      if (reasonCharHint && reasonInput) {
-        reasonCharHint.textContent = `${reasonInput.value.length} / ${reasonInput.maxLength || 200}`;
-      }
-    }
-    reasonInput?.addEventListener('input', syncReasonCount);
-
-    function openReasonPrompt(title: string, desc: string, onConfirm: (reason: string) => Promise<void>, maxLen = 200) {
-      if (reasonTitle) reasonTitle.textContent = title;
-      if (reasonDesc) reasonDesc.textContent = desc;
-      if (reasonInput) {
-        reasonInput.maxLength = maxLen;
-        reasonInput.value = '';
-      }
-      syncReasonCount();
-      pendingReasonHandler = onConfirm;
-      reasonModal?.classList.remove('hidden');
-      reasonModal?.classList.add('flex');
-      reasonInput?.focus();
-    }
-
-    reasonCancel?.addEventListener('click', () => {
-      pendingReasonHandler = null;
-      reasonModal?.classList.add('hidden');
-      reasonModal?.classList.remove('flex');
-    });
-
-    reasonForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const val = reasonInput?.value.trim() || '';
-      if (val.length < 5 || !pendingReasonHandler) return;
-      const handler = pendingReasonHandler;
-      pendingReasonHandler = null;
-      reasonModal?.classList.add('hidden');
-      reasonModal?.classList.remove('flex');
-      await handler(val);
-    });
-
-    function setDockBadge(id: string, count: number) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const n = Number(count || 0);
-      el.textContent = n > 99 ? '99+' : String(n);
-      el.classList.toggle('hidden', n <= 0);
-    }
-
-    /**
-     * Render list cards in a symmetrical grid with zero half-empty trailing rows:
-     * 0 or 1 item -> 1 full-width column; >= 2 items -> 2 columns on xl, with odd trailing item spanning 2 cols.
-     */
-    function renderSymmetricalGrid<T>(
-      container: HTMLElement,
-      items: T[],
-      renderCard: (item: T, spanClass: string) => string,
-      emptyHtml: string
-    ) {
-      if (items.length === 0) {
-        container.className = 'grid grid-cols-1 gap-4';
-        container.innerHTML = emptyHtml;
-        return;
-      }
-      const twoCols = items.length > 1;
-      container.className = twoCols ? 'grid grid-cols-1 xl:grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4';
-      container.innerHTML = items
-        .map((item, idx) => {
-          const isOddLast = twoCols && items.length % 2 === 1 && idx === items.length - 1;
-          return renderCard(item, isOddLast ? 'xl:col-span-2' : '');
-        })
-        .join('');
-    }
-
-    function syncBreadcrumb() {
-      const tabKey = `adminPage.tab.${currentTab}` as TranslationKey;
-      const translated = translate(tabKey);
-      const activeLabel = translated !== tabKey ? translated.toUpperCase() : currentTab.toUpperCase();
-      if (breadcrumbEl) breadcrumbEl.textContent = activeLabel;
-    }
-
-    function activateTab(tab: string) {
-      currentTab = tab;
-      window.history.replaceState(null, '', `${window.location.pathname}?tab=${encodeURIComponent(tab)}`);
-      tabBtns.forEach((b) => {
-        const active = b.dataset.tab === tab;
-        b.classList.toggle('bg-electric-magenta/15', active);
-        b.classList.toggle('text-electric-magenta', active);
-        b.classList.toggle('border-electric-magenta/50', active);
-        b.classList.toggle('shadow-sm', active);
-        b.classList.toggle('border-transparent', !active);
-        b.classList.toggle('text-neutral-600', !active);
-        b.classList.toggle('dark:text-muted-gray', !active);
-      });
-      syncBreadcrumb();
-      panels.forEach((p) => p.classList.toggle('hidden', p.id !== `adm-panel-${tab}`));
-      loadActiveTab();
-    }
-
-    function loadActiveTab() {
-      if (currentTab === 'pulse') loadPulse();
-      if (currentTab === 'organizers') loadOrganizers();
-      if (currentTab === 'events') loadEvents();
-      if (currentTab === 'escrow') {
-        loadSettleCandidates();
-        loadPayouts();
-      }
-      if (currentTab === 'refunds') loadRefunds();
-      if (currentTab === 'orders') loadAdminOrders();
-      if (currentTab === 'users') loadAdminUsers();
-      if (currentTab === 'radar') loadFraudRadar();
-      if (currentTab === 'audit') {
-        loadEmailOutbox();
-        loadAuditLogs();
-      }
-    }
-
-    tabBtns.forEach((b) => b.addEventListener('click', () => activateTab(b.dataset.tab || 'pulse')));
-    refreshBtn?.addEventListener('click', loadActiveTab);
-
-    // TAB 1: PULSE
     function paintPulse(dash: any) {
       const kpiWrap = document.getElementById('adm-pulse-kpis');
       const escrowWrap = document.getElementById('adm-escrow-summary-grid');
@@ -965,80 +170,97 @@ const adminNavGroups = [
 
       kpiWrap.innerHTML = [
         {
+          tag: 'GMV', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', icon: icons.gmv,
           label: translate('adminPage.kpi.gmvLabel'),
           val: formatRupiah(fin.total_gmv || 0),
           sub: translate('adminPage.kpi.gmvSub', { amount: formatRupiah(fin.total_discounts || 0) }),
+          meta: 'OMZET',
         },
         {
+          tag: 'FEE', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', icon: icons.fee, hero: true,
           label: translate('adminPage.kpi.feeLabel'),
           val: formatRupiah(fin.total_platform_fee || 0),
           sub: translate('adminPage.kpi.feeSub'),
-          accent: true,
+          meta: '5%',
         },
         {
+          tag: 'USERS', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)', icon: icons.users,
           label: translate('adminPage.kpi.usersLabel'),
           val: translate('adminPage.kpi.usersVal', { count: Number(stats.total_users || 0) }),
           sub: translate('adminPage.kpi.usersSub', {
             organizers: Number(stats.total_verified_organizers || 0),
             events: Number(stats.total_events || 0),
           }),
+          meta: 'AKTIF',
         },
-      ]
-        .map(
-          (k) => `
-          <div class="px-5 py-4 rounded-2xl bg-white dark:bg-dark-plum/90 border shadow-sm dark:shadow-none flex items-center justify-between gap-4 ${k.accent ? 'border-electric-magenta/50' : 'border-neutral-200 dark:border-white/15'}">
-            <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-muted-gray block">${escapeHtml(k.label)}</span>
-              <strong class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-soft-white mt-1 block leading-none">${escapeHtml(k.val)}</strong>
-            </div>
-            <span class="text-xs font-medium text-electric-magenta text-right">${escapeHtml(k.sub)}</span>
-          </div>
-        `
-        )
-        .join('');
+      ].map(renderStatDE).join('');
 
-      setDockBadge('adm-badge-organizers', ac.pending_organizers || 0);
-      setDockBadge('adm-badge-events', ac.pending_events || 0);
-      setDockBadge('adm-badge-escrow', ac.pending_payouts || 0);
-      setDockBadge('adm-badge-refunds', ac.pending_refunds || 0);
+      setAdminBadge('adm-badge-organizers', ac.pending_organizers || 0);
+      setAdminBadge('adm-badge-events', ac.pending_events || 0);
+      setAdminBadge('adm-badge-escrow', ac.pending_payouts || 0);
+      setAdminBadge('adm-badge-refunds', ac.pending_refunds || 0);
+
+      const holdVal = Math.max(0, Number(es.total_pending_balance || 0));
+      const readyVal = Math.max(0, Number(es.total_withdrawable_balance || 0));
+      const paidVal = Math.max(0, Number(es.completed_payouts_amount || 0));
+      const refundVal = Math.max(0, Number(es.pending_refunds_amount || 0));
+      const escrowTotal = holdVal + readyVal + paidVal + refundVal;
+      const pctOf = (v: number) => (escrowTotal > 0 ? Math.round((v / escrowTotal) * 100) : 0);
 
       if (escrowWrap) {
         escrowWrap.innerHTML = [
           {
+            tag: 'HOLD', compact: true, accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)', icon: icons.hold,
             label: translate('adminPage.escrowBox.pendingLabel'),
-            val: formatRupiah(es.total_pending_balance || 0),
+            val: formatRupiah(holdVal),
             sub: translate('adminPage.escrowBox.pendingSub'),
-            tone: 'text-amber-600 dark:text-amber-300',
+            meta: `${pctOf(holdVal)}%`,
           },
           {
+            tag: 'READY', compact: true, accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)', icon: icons.wallet,
             label: translate('adminPage.escrowBox.withdrawableLabel'),
-            val: formatRupiah(es.total_withdrawable_balance || 0),
+            val: formatRupiah(readyVal),
             sub: translate('adminPage.escrowBox.withdrawableSub', { amount: formatRupiah(es.pending_payouts_amount || 0) }),
-            tone: 'text-emerald-600 dark:text-emerald-400',
+            meta: `${pctOf(readyVal)}%`,
           },
           {
+            tag: 'PAID', compact: true, accent: '#475569', tagInk: '#fff', metaInk: 'var(--ink)', icon: icons.paid,
             label: translate('adminPage.escrowBox.releasedLabel'),
-            val: formatRupiah(es.completed_payouts_amount || 0),
+            val: formatRupiah(paidVal),
             sub: translate('adminPage.escrowBox.releasedSub', { amount: formatRupiah(es.total_withdrawn_amount || 0) }),
-            tone: 'text-neutral-950 dark:text-soft-white',
+            meta: `${pctOf(paidVal)}%`,
           },
           {
+            tag: 'REFUND', compact: true, accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', icon: icons.refund,
             label: translate('adminPage.escrowBox.refundsLabel'),
-            val: formatRupiah(es.pending_refunds_amount || 0),
+            val: formatRupiah(refundVal),
             sub: translate('adminPage.escrowBox.refundsSub', { amount: formatRupiah(es.completed_refunds_amount || 0) }),
-            tone: 'text-electric-magenta',
+            meta: `${pctOf(refundVal)}%`,
           },
-        ]
-          .map(
-            (c) => `
-            <div class="px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-              <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-muted-gray block">${escapeHtml(c.label)}</span>
-              <strong class="text-xl font-extrabold tracking-tight ${c.tone} mt-1 block leading-tight">${escapeHtml(c.val)}</strong>
-              <span class="text-[11px] text-neutral-600 dark:text-muted-gray mt-1 block">${escapeHtml(c.sub)}</span>
-            </div>
-          `
-          )
-          .join('');
+        ].map(renderStatDE).join('');
+      }
+
+      const allocLegend = document.getElementById('adm-escrow-alloc-legend');
+      const allocBar = document.getElementById('adm-escrow-alloc-bar');
+      const allocTotal = document.getElementById('adm-escrow-alloc-total');
+      if (allocTotal) allocTotal.textContent = formatRupiah(escrowTotal);
+      if (allocLegend) {
+        allocLegend.innerHTML = [
+          { label: 'Tertahan', color: '#f59e0b', val: holdVal },
+          { label: 'Siap Tarik', color: '#10b981', val: readyVal },
+          { label: 'Sudah Cair', color: '#64748b', val: paidVal },
+          { label: 'Refund', color: '#c83780', val: refundVal },
+        ].map((s) => `<span class="fin-alloc-item"><i style="background:${s.color};"></i>${escapeHtml(s.label)} <b>${escapeHtml(formatRupiah(s.val))}</b></span>`).join('');
+      }
+      if (allocBar) {
+        allocBar.innerHTML = escrowTotal > 0
+          ? [
+              { color: '#f59e0b', w: (holdVal / escrowTotal) * 100 },
+              { color: '#10b981', w: (readyVal / escrowTotal) * 100 },
+              { color: '#64748b', w: (paidVal / escrowTotal) * 100 },
+              { color: '#c83780', w: (refundVal / escrowTotal) * 100 },
+            ].filter((s) => s.w > 0).map((s) => `<i style="width:${s.w.toFixed(2)}%;background:${s.color};"></i>`).join('')
+          : `<i style="width:100%;background:var(--rule);"></i>`;
       }
 
       if (chartWrap) {
@@ -1046,11 +268,10 @@ const adminNavGroups = [
         const fee14 = revSeries.reduce((s: number, d: any) => s + Number(d.platform_fee_total || 0), 0);
         const ord14 = revSeries.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
         if (chartSummary) {
-          chartSummary.textContent = translate('adminPage.pulse.chartSummary', {
-            orders: ord14,
-            gmv: formatRupiah(gmv14),
-            fee: formatRupiah(fee14),
-          });
+          chartSummary.innerHTML = `<div class="flex flex-wrap items-baseline justify-end gap-x-2.5 gap-y-0.5">
+            <strong style="font-size:clamp(18px,1.8vw,22px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;">${escapeHtml(formatRupiah(gmv14))}</strong>
+            <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(translate('adminPage.pulse.chartSummary', { orders: ord14, gmv: formatRupiah(gmv14), fee: formatRupiah(fee14) }))}</span>
+          </div>`;
         }
         chartWrap.innerHTML = renderDailyRevenueChartSvg(
           revSeries.map((d: any) => ({
@@ -1062,1401 +283,121 @@ const adminNavGroups = [
           {
             primaryLabel: translate('adminPage.pulse.chartGmvLabel'),
             secondaryLabel: translate('adminPage.pulse.chartFeeLabel'),
+            showTrendLine: true,
+            svgHeight: 340,
+            heightClass: 'h-auto max-h-[296px]',
           }
         );
+        bindInteractiveChartTooltips(chartWrap);
+
+        const insightsEl = document.getElementById('adm-revenue-insights');
+        if (insightsEl) {
+          const vals = revSeries.map((d: any) => Number(d.gmv_total || 0));
+          const sum = vals.reduce((s: number, v: number) => s + v, 0);
+          const activeDays = vals.filter((v: number) => v > 0).length;
+          const avgDaily = revSeries.length > 0 ? sum / revSeries.length : 0;
+          const peakIdx = vals.reduce((best: number, v: number, i: number) => (v > vals[best] ? i : best), 0);
+          const peakVal = vals[peakIdx] || 0;
+          const peakLabel = revSeries[peakIdx]?.label || String(revSeries[peakIdx]?.date || '').slice(5) || '—';
+          const peakShare = sum > 0 ? Math.round((peakVal / sum) * 100) : 0;
+          insightsEl.innerHTML = [
+            { label: 'Hari Puncak', val: peakVal > 0 ? formatRupiah(peakVal) : '—', sub: peakVal > 0 ? peakLabel : 'Belum ada data' },
+            { label: 'Rata-rata / Hari', val: formatRupiah(Math.round(avgDaily)), sub: `${revSeries.length || 14} hari` },
+            { label: 'Hari Aktif', val: `${activeDays}/${revSeries.length || 14}`, sub: 'Dengan transaksi' },
+            { label: 'Porsi Puncak', val: `${peakShare}%`, sub: 'Dari total periode' },
+          ].map((item) => `<div class="sales-insight-item"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.val)}</strong><small>${escapeHtml(item.sub)}</small></div>`).join('');
+        }
       }
 
-      acWrap.innerHTML = [
-        { tab: 'organizers', count: ac.pending_organizers || 0, title: translate('adminPage.action.orgTitle'), desc: translate('adminPage.action.orgDesc') },
-        { tab: 'events', count: ac.pending_events || 0, title: translate('adminPage.action.evTitle'), desc: translate('adminPage.action.evDesc') },
-        { tab: 'escrow', count: ac.pending_payouts || 0, title: translate('adminPage.action.payoutTitle'), desc: translate('adminPage.action.payoutDesc') },
-        { tab: 'refunds', count: ac.pending_refunds || 0, title: translate('adminPage.action.refundTitle'), desc: translate('adminPage.action.refundDesc') },
-      ]
+      const actionItems = [
+        { tab: 'organizers', count: Number(ac.pending_organizers || 0), title: translate('adminPage.action.orgTitle'), desc: translate('adminPage.action.orgDesc'), cta: 'Tinjau' },
+        { tab: 'events', count: Number(ac.pending_events || 0), title: translate('adminPage.action.evTitle'), desc: translate('adminPage.action.evDesc'), cta: 'Kurasi' },
+        { tab: 'escrow', count: Number(ac.pending_payouts || 0), title: translate('adminPage.action.payoutTitle'), desc: translate('adminPage.action.payoutDesc'), cta: 'Setujui' },
+        { tab: 'refunds', count: Number(ac.pending_refunds || 0), title: translate('adminPage.action.refundTitle'), desc: translate('adminPage.action.refundDesc'), cta: 'Proses' },
+      ];
+      const totalActionEl = document.getElementById('adm-action-total');
+      if (totalActionEl) totalActionEl.textContent = String(actionItems.reduce((s, it) => s + it.count, 0));
+
+      acWrap.innerHTML = actionItems
         .map(
           (item) => `
-          <button
-            type="button"
-            data-jump-tab="${item.tab}"
-            class="h-full flex flex-col justify-between text-left p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border ${Number(item.count) > 0 ? 'border-amber-400 dark:border-amber-500/45 hover:border-electric-magenta' : 'border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/25'} transition-all group cursor-pointer"
-          >
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[11px] font-semibold uppercase tracking-wide text-neutral-600 dark:text-muted-gray">${escapeHtml(item.title)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${Number(item.count) > 0 ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray'}">
-                ${Number(item.count)}
-              </span>
+          <div class="studio-action-item">
+            <div class="min-w-0">
+              <strong>${escapeHtml(item.title)}</strong>
+              <span>${escapeHtml(item.desc)} · <b class="studio-mono" style="color:${item.count > 0 ? 'var(--accent)' : 'var(--subtle)'};">${item.count}</b></span>
             </div>
-            <p class="text-xs font-medium text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors">${escapeHtml(item.desc)} →</p>
-          </button>
+            <button type="button" data-jump-tab="${item.tab}" class="studio-btn ${item.count > 0 ? 'studio-btn-primary' : 'studio-btn-secondary'} studio-btn-sm shrink-0">
+              ${escapeHtml(item.cta)}
+            </button>
+          </div>
         `
         )
         .join('');
 
       acWrap.querySelectorAll<HTMLButtonElement>('[data-jump-tab]').forEach((b) => {
         b.addEventListener('click', () => {
-          const targetTab = b.dataset.jumpTab || 'pulse';
-          if (targetTab === 'organizers' && orgFilter) orgFilter.value = 'pending';
-          if (targetTab === 'events' && evFilter) evFilter.value = 'pending';
-          if (targetTab === 'escrow' && payoutFilter) payoutFilter.value = 'pending';
-          if (targetTab === 'refunds' && refundFilter) refundFilter.value = 'pending';
-          activateTab(targetTab);
+          navigateAdminRoute(b.dataset.jumpTab || 'pulse', { status: 'pending' });
         });
       });
 
       if (topEventsTbody) {
         topEventsTbody.innerHTML =
           topEvents.length === 0
-            ? `<tr><td colspan="6" class="py-6 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.pulse.topEventsEmpty'))}</td></tr>`
+            ? `<tr><td colspan="7" class="py-8 text-center" style="color: var(--subtle);">${escapeHtml(translate('adminPage.pulse.topEventsEmpty'))}</td></tr>`
             : topEvents
-                .map(
-                  (ev: any) => `
-                <tr>
-                  <td class="py-3">
-                    <a href="/events/${ev.event_id}" target="_blank" class="font-bold text-neutral-950 dark:text-soft-white hover:text-electric-magenta block">${escapeHtml(ev.nama_event)}</a>
-                    <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(ev.organization_name || '-')}</span>
-                  </td>
-                  <td class="py-3 text-[11px] font-semibold uppercase text-electric-magenta">${escapeHtml(fmtAdminStatus(ev.status))}</td>
-                  <td class="py-3 text-right font-medium text-neutral-950 dark:text-soft-white">${Number(ev.paid_orders_count || 0)}</td>
-                  <td class="py-3 text-right text-neutral-600 dark:text-muted-gray">${Number(ev.sold_quota || 0)} / ${Number(ev.total_quota || 0)}</td>
-                  <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(ev.gmv_total || 0))}</td>
-                  <td class="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(ev.platform_fee_total || 0))}</td>
-                </tr>
-              `
-                )
+                .map((ev: any, idx: number) => {
+                  const sold = Number(ev.sold_quota || 0);
+                  const total = Number(ev.total_quota || 0);
+                  const pct = total > 0 ? Math.min(100, Math.round((sold / total) * 100)) : 0;
+                  const gmvVal = Number(ev.gmv_total || 0);
+                  const feeVal = Number(ev.platform_fee_total || 0);
+                  return `
+                    <tr>
+                      <td class="studio-num-col">${renderRowNum(idx + 1)}</td>
+                      <td>
+                        <a href="/events/${ev.event_id}" target="_blank" class="font-bold hover:text-electric-magenta block" style="color: var(--ink);">${escapeHtml(ev.nama_event)}</a>
+                        <span class="text-[11px]" style="color: var(--subtle);">${escapeHtml(ev.organization_name || '-')}</span>
+                      </td>
+                      <td>${renderStatusTag(fmtAdminStatus(ev.status), evStatusTone(ev.status))}</td>
+                      <td class="studio-num">${Number(ev.paid_orders_count || 0) > 0 ? `<span class="studio-mono font-semibold">${Number(ev.paid_orders_count)}</span>` : '<span class="studio-zero">—</span>'}</td>
+                      <td class="studio-num">
+                        <div class="inline-flex flex-col items-end gap-1 min-w-[78px]">
+                          <span class="studio-mono text-[11.5px]"><b>${sold}</b><span style="color:var(--subtle);"> / ${total}</span></span>
+                          <div class="studio-progress w-full" style="height:4px;"><i style="width:${pct}%;"></i></div>
+                        </div>
+                      </td>
+                      <td class="studio-num">${gmvVal > 0 ? `<span class="studio-mono font-bold">${escapeHtml(formatRupiah(gmvVal))}</span>` : '<span class="studio-zero">—</span>'}</td>
+                      <td class="studio-num">${feeVal > 0 ? `<span class="studio-mono font-bold" style="color: var(--ok);">${escapeHtml(formatRupiah(feeVal))}</span>` : '<span class="studio-zero">—</span>'}</td>
+                    </tr>
+                  `;
+                })
                 .join('');
       }
     }
 
     async function loadPulse() {
-      const kpiWrap = document.getElementById('adm-pulse-kpis');
-      const acWrap = document.getElementById('adm-action-center');
-      if (!kpiWrap || !acWrap) return;
-
       try {
         const dash = await api.get<any>('/admin/dashboard');
         if (isDisposed) return;
-        cachedPulseDash = dash;
+        cachedDash = dash;
         paintPulse(dash);
       } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.pulse.loadError'), true);
+        showAdminToast(localizeApiError(err?.message, 'adminPage.pulse.loadError'), true);
       }
     }
 
-    // TAB 2: ORGANIZERS
-    function paintOrgDetailBox(id: number, d: any) {
-      const box = document.getElementById(`org-detail-box-${id}`);
-      if (!box) return;
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.ownerLabel'))}</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.user_username || '-')} (${escapeHtml(d.user_email || '-')})</strong></div>
-          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.bankLabel'))}</span><strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(d.bank_account || '-')}</strong></div>
-          <div><span class="block text-[10px]">${escapeHtml(translate('adminPage.orgs.accountLabel'))}</span><strong class="text-electric-magenta">${escapeHtml(d.account_number || '-')}</strong></div>
-        </div>
-      `;
-    }
-
-    function paintOrganizers(list: any[]) {
-      const listEl = document.getElementById('adm-organizers-list');
-      if (!listEl) return;
-      renderSymmetricalGrid(
-        listEl,
-        list,
-        (o, spanClass) => `
-          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="font-mono text-xs text-neutral-500 dark:text-muted-gray">ORG #${o.id} (User #${o.user_id})</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                    o.verification_status === 'verified' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : o.verification_status === 'rejected' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                  }">${escapeHtml(fmtAdminStatus(o.verification_status))}</span>
-                </div>
-                <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(o.organization_name)}</h3>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">${escapeHtml(translate('adminPage.orgs.submitted', { date: formatDateIndo(o.created_at) }))}</p>
-                ${o.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300 mt-1">${escapeHtml(translate('adminPage.orgs.rejectionReason', { reason: o.rejection_reason }))}</p>` : ''}
-              </div>
-              <div class="flex flex-wrap gap-2 shrink-0">
-                <button type="button" data-org-detail="${o.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">
-                  ${escapeHtml(translate('adminPage.orgs.viewDetail'))}
-                </button>
-                ${o.verification_status === 'pending' ? `
-                  <button type="button" data-org-approve="${o.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                    ${escapeHtml(translate('adminPage.orgs.approve'))}
-                  </button>
-                ` : ''}
-                ${o.verification_status === 'pending' ? `
-                  <button type="button" data-org-reject="${o.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
-                    ${escapeHtml(translate('adminPage.orgs.reject'))}
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-            <div id="org-detail-box-${o.id}" class="hidden p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-muted-gray"></div>
-          </div>
-        `,
-        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orgs.empty'))}</div>`
-      );
-      list.forEach((o) => {
-        const cachedDetail = orgBankDetailsCache.get(Number(o.id));
-        if (cachedDetail) paintOrgDetailBox(Number(o.id), cachedDetail);
-      });
-    }
-
-    async function loadOrganizers() {
-      const listEl = document.getElementById('adm-organizers-list');
-      if (!listEl) return;
-      const st = orgFilter?.value || '';
-      const q = st ? `?verification_status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orgs.loading'))}</div>`;
-      try {
-        const rows = await api.get<any[]>(`/get/organizer${q}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedOrganizers = list;
-        paintOrganizers(list);
-      } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.orgs.loadError'))}</div>`;
-      }
-    }
-
-    orgFilter?.addEventListener('change', loadOrganizers);
-    document.getElementById('adm-organizers-list')?.addEventListener('click', async (e) => {
-      const target = e.target as HTMLElement;
-      const detailBtn = target.closest('[data-org-detail]') as HTMLButtonElement | null;
-      if (detailBtn) {
-        const id = Number(detailBtn.dataset.orgDetail);
-        const box = document.getElementById(`org-detail-box-${id}`);
-        if (!box) return;
-        box.classList.remove('hidden');
-        box.textContent = translate('adminPage.orgs.loadingBank');
-        try {
-          const d = await api.get<any>(`/get/organizer/${id}`);
-          orgBankDetailsCache.set(id, d);
-          paintOrgDetailBox(id, d);
-        } catch (err: any) {
-          box.textContent = localizeApiError(err?.message, 'adminPage.orgs.detailError');
-        }
-        return;
-      }
-
-      const appBtn = target.closest('[data-org-approve]') as HTMLButtonElement | null;
-      if (appBtn) {
-        const id = Number(appBtn.dataset.orgApprove);
-        if (!confirm(translate('adminPage.orgs.confirmApprove', { id }))) return;
-        try {
-          await api.patch(`/update-organizer-status/${id}`, { verification_status: 'verified' });
-          showToast(translate('adminPage.orgs.approvedToast', { id }));
-          await loadOrganizers();
-        } catch (err: any) {
-          showToast(localizeApiError(err?.message, 'adminPage.orgs.approveError'), true);
-        }
-        return;
-      }
-
-      const rejBtn = target.closest('[data-org-reject]') as HTMLButtonElement | null;
-      if (rejBtn) {
-        const id = Number(rejBtn.dataset.orgReject);
-        openReasonPrompt(
-          translate('adminPage.orgs.rejectPromptTitle', { id }),
-          translate('adminPage.orgs.rejectPromptDesc'),
-          async (reason) => {
-            try {
-              await api.patch(`/update-organizer-status/${id}`, { verification_status: 'rejected', rejection_reason: reason });
-              showToast(translate('adminPage.orgs.rejectedToast', { id }));
-              await loadOrganizers();
-            } catch (err: any) {
-              showToast(localizeApiError(err?.message, 'adminPage.orgs.rejectError'), true);
-            }
-          },
-          100
-        );
-      }
+    const unmount = mountAdminShell({
+      activeTab: 'pulse',
+      fetchBadgesOnMount: false,
+      onRefresh: loadPulse,
+      onLangChange: () => { if (cachedDash) paintPulse(cachedDash); },
     });
-
-    // TAB 3: EVENT CURATION
-    function paintEvents(list: any[]) {
-      const listEl = document.getElementById('adm-events-list');
-      if (!listEl) return;
-      renderSymmetricalGrid(
-        listEl,
-        list,
-        (ev, spanClass) => {
-          const canApprove = ev.status === 'pending';
-          const canSettle = ev.status === 'selesai' && !ev.escrow_settled_at;
-          const canCancel = ev.status === 'published' || ev.status === 'ongoing';
-          const isPublicStatus = ['published', 'ongoing', 'selesai', 'dibatalkan'].includes(ev.status);
-
-          return `
-            <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-              <div class="flex items-start gap-4">
-                <img src="${escapeHtml(resolveAssetUrl(ev.poster_url))}" alt="${escapeHtml(ev.nama_event)}" class="w-20 h-20 rounded-2xl object-cover bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0" />
-                <div class="space-y-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-soft-white">${escapeHtml(fmtAdminStatus(ev.status))}</span>
-                    <span class="text-xs font-medium text-electric-magenta">${escapeHtml(ev.organization_name || `Org #${ev.organizer_id}`)}</span>
-                    <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">#${ev.id}</span>
-                    ${ev.escrow_settled_at ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">${escapeHtml(translate('adminPage.events.escrowSettledBadge'))}</span>` : ''}
-                  </div>
-                  <h3 class="text-lg font-bold tracking-tight text-neutral-950 dark:text-soft-white">${escapeHtml(ev.nama_event)}</h3>
-                  <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(ev.artis)} • ${escapeHtml(formatDateIndo(ev.tanggal_mulai))} • ${escapeHtml(ev.alamat)}</p>
-                  <p class="text-xs font-medium text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.salesLine', { sold: Number(ev.sold_quota || 0), quota: Number(ev.total_quota || 0), price: formatRupiah(ev.min_price || 0) }))}</p>
-                </div>
-              </div>
-              <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
-                <button type="button" data-ev-inspect="${ev.id}" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-semibold transition-colors">Inspeksi Detail</button>
-                ${isPublicStatus ? `<a href="/events/${ev.id}" target="_blank" class="px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-white/15 text-neutral-700 dark:text-soft-white hover:border-electric-magenta text-xs font-semibold transition-colors">${escapeHtml(translate('adminPage.events.preview'))}</a>` : ''}
-                ${canApprove ? `
-                  <button type="button" data-ev-publish="${ev.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.publish'))}</button>
-                  <button type="button" data-ev-reject="${ev.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.reject'))}</button>
-                ` : ''}
-                ${canSettle ? `<button type="button" data-ev-settle="${ev.id}" class="px-3.5 py-2 rounded-xl bg-cyan-50 dark:bg-cyan-500/15 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.settle'))}</button>` : ''}
-                ${canCancel ? `<button type="button" data-ev-cancel="${ev.id}" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">${escapeHtml(translate('adminPage.events.cancelRefund'))}</button>` : ''}
-              </div>
-            </div>
-          `;
-        },
-        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.empty'))}</div>`
-      );
-    }
-
-    async function loadEvents() {
-      const listEl = document.getElementById('adm-events-list');
-      if (!listEl) return;
-      const st = evFilter?.value || '';
-      const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.events.loading'))}</div>`;
-      try {
-        const rows = await api.get<any[]>(`/events${q}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedEvents = list;
-        paintEvents(list);
-      } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</div>`;
-      }
-    }
-
-    const inspectModal = document.getElementById('admin-event-inspect-modal');
-    const inspectTitle = document.getElementById('adm-inspect-title');
-    const inspectBody = document.getElementById('adm-inspect-body');
-    const inspectFooter = document.getElementById('adm-inspect-footer');
-    const inspectClose = document.getElementById('adm-inspect-close');
-
-    function closeEventInspect() {
-      inspectModal?.classList.add('hidden');
-      inspectModal?.classList.remove('flex');
-    }
-    inspectClose?.addEventListener('click', closeEventInspect);
-    inspectModal?.addEventListener('click', (e) => {
-      if (e.target === inspectModal) closeEventInspect();
-    });
-
-    function toArraySafe(val: any): any[] {
-      if (Array.isArray(val)) return val;
-      if (typeof val === 'string') {
-        try {
-          const parsed = JSON.parse(val);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
-      return [];
-    }
-
-    async function openEventInspectModal(eventId: number) {
-      if (!inspectModal || !inspectTitle || !inspectBody || !inspectFooter) return;
-      inspectModal.classList.remove('hidden');
-      inspectModal.classList.add('flex');
-      inspectTitle.textContent = `Event #${eventId}`;
-      inspectBody.innerHTML = `<p class="font-mono text-xs text-neutral-500 dark:text-muted-gray">Memuat data lengkap event dari server...</p>`;
-      inspectFooter.innerHTML = '';
-
-      try {
-        const d = await api.get<any>(`/events/${eventId}`);
-        inspectTitle.textContent = `#${d.id} — ${d.nama_event}`;
-        const cats = Array.isArray(d.categories) ? d.categories : [];
-        const lineup = toArraySafe(d.lineup);
-        const rundown = toArraySafe(d.rundown);
-        const facilities = toArraySafe(d.facilities);
-        const rules = toArraySafe(d.rules);
-
-        inspectBody.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <img src="${escapeHtml(resolveAssetUrl(d.poster_url))}" alt="${escapeHtml(d.nama_event)}" class="w-full aspect-[4/3] object-cover rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-void-black" />
-            <div class="md:col-span-2 space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-electric-magenta/15 text-electric-magenta">${escapeHtml(fmtAdminStatus(d.status))}</span>
-                <span class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(d.organization_name || `Org #${d.organizer_id}`)}</span>
-                ${d.is_paused ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase">PAUSED</span>` : ''}
-              </div>
-              <p class="text-sm font-semibold text-neutral-950 dark:text-soft-white">${escapeHtml(d.artis || '-')}</p>
-              <p class="text-neutral-600 dark:text-muted-gray leading-relaxed">${escapeHtml(d.deskripsi || 'Tidak ada deskripsi.')}</p>
-              <div class="grid grid-cols-2 gap-2 pt-2 font-mono text-[11px]">
-                <div><span class="text-neutral-500 dark:text-muted-gray block">Jadwal</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(formatDateIndo(d.tanggal_mulai))}</strong></div>
-                <div><span class="text-neutral-500 dark:text-muted-gray block">Genre / Kota</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(d.genre || '-')} • ${escapeHtml(d.kota || '-')}</strong></div>
-                <div><span class="text-neutral-500 dark:text-muted-gray block">Kapasitas Venue</span><strong class="text-neutral-900 dark:text-soft-white">${Number(d.kapasitas_venue || 0).toLocaleString('id-ID')}</strong></div>
-                <div><span class="text-neutral-500 dark:text-muted-gray block">Preset Peta / Koordinat</span><strong class="text-neutral-900 dark:text-soft-white">${escapeHtml(d.venue_layout_preset || '-')} (${d.lat ?? '-'}, ${d.lng ?? '-'})</strong></div>
-              </div>
-              <p class="font-mono text-[11px] text-neutral-600 dark:text-muted-gray">${escapeHtml(d.alamat || '-')}</p>
-              ${d.rejection_reason ? `<div class="p-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300"><strong>Catatan Penolakan / Pembatalan:</strong> ${escapeHtml(d.rejection_reason)}</div>` : ''}
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-electric-magenta">Kategori Tiket (${cats.length})</h4>
-            ${cats.length === 0 ? `<p class="text-red-600 dark:text-red-300 font-mono">Belum ada kategori tiket — event tidak bisa dipublikasikan sebelum memiliki minimal 1 kategori.</p>` : `
-              <div class="overflow-x-auto rounded-xl border border-neutral-200 dark:border-white/10">
-                <table class="w-full text-left font-mono text-[11px]">
-                  <thead class="bg-neutral-50 dark:bg-white/5 text-neutral-500 dark:text-muted-gray">
-                    <tr><th class="p-2.5">Kategori</th><th class="p-2.5">Harga</th><th class="p-2.5">Terjual / Hold / Total</th><th class="p-2.5">Zona</th><th class="p-2.5">Status Window</th></tr>
-                  </thead>
-                  <tbody class="divide-y divide-neutral-200 dark:divide-white/5">
-                    ${cats.map((c: any) => `
-                      <tr>
-                        <td class="p-2.5 font-semibold text-neutral-900 dark:text-soft-white">${escapeHtml(c.nama_kategori)}</td>
-                        <td class="p-2.5">${escapeHtml(formatRupiah(c.harga))}</td>
-                        <td class="p-2.5">${Number(c.kuota_terjual || 0)} / ${Number(c.kuota_hold || 0)} / ${Number(c.kuota_total || 0)}</td>
-                        <td class="p-2.5">${escapeHtml(c.zone_code || '-')}</td>
-                        <td class="p-2.5 uppercase">${escapeHtml(c.sale_state || 'on_sale')}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            `}
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1.5">
-              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Lineup (${lineup.length})</h4>
-              ${lineup.length ? lineup.map((l: any) => `<p class="text-neutral-800 dark:text-soft-white"><strong>${escapeHtml(l.name || l)}</strong> ${l.role ? `• ${escapeHtml(l.role)}` : ''} ${l.time ? `<span class="text-neutral-500">(${escapeHtml(l.time)})</span>` : ''}</p>`).join('') : `<p class="text-neutral-500">Belum diisi.</p>`}
-            </div>
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1.5">
-              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Rundown (${rundown.length})</h4>
-              ${rundown.length ? rundown.map((r: any) => `<p class="text-neutral-800 dark:text-soft-white"><span class="font-mono text-electric-magenta">${escapeHtml(r.time || '-')}</span> — <strong>${escapeHtml(r.title || '-')}</strong></p>`).join('') : `<p class="text-neutral-500">Belum diisi.</p>`}
-            </div>
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1">
-              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Fasilitas (${facilities.length})</h4>
-              <p class="text-neutral-700 dark:text-muted-gray">${facilities.length ? facilities.map((f: any) => escapeHtml(String(f))).join(' • ') : 'Belum diisi.'}</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 space-y-1">
-              <h4 class="font-mono text-[10px] font-bold uppercase tracking-wider text-electric-magenta">Aturan (${rules.length})</h4>
-              ${rules.length ? `<ul class="list-disc pl-4 space-y-0.5 text-neutral-700 dark:text-muted-gray">${rules.map((r: any) => `<li>${escapeHtml(String(r))}</li>`).join('')}</ul>` : `<p class="text-neutral-500">Belum diisi.</p>`}
-            </div>
-          </div>
-        `;
-
-        const canApprove = d.status === 'pending';
-        inspectFooter.innerHTML = `
-          <button type="button" id="adm-inspect-close-footer" class="px-4 py-2 rounded-xl bg-neutral-200 dark:bg-white/10 text-neutral-800 dark:text-soft-white text-xs font-semibold">Tutup</button>
-          ${canApprove ? `
-            <button type="button" id="adm-inspect-reject" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Tolak Event</button>
-            <button type="button" id="adm-inspect-publish" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold" ${cats.length === 0 ? 'disabled title="Event belum memiliki kategori tiket"' : ''}>Setujui & Tayangkan</button>
-          ` : ''}
-        `;
-        document.getElementById('adm-inspect-close-footer')?.addEventListener('click', closeEventInspect);
-        document.getElementById('adm-inspect-publish')?.addEventListener('click', async () => {
-          try {
-            await api.patch(`/update/verification-event/${d.id}`, { status: 'published' });
-            showToast(translate('adminPage.events.publishedToast', { id: d.id }));
-            closeEventInspect();
-            await loadEvents();
-          } catch (err: any) {
-            showToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
-          }
-        });
-        document.getElementById('adm-inspect-reject')?.addEventListener('click', () => {
-          openReasonPrompt(
-            translate('adminPage.events.rejectPromptTitle', { id: d.id }),
-            translate('adminPage.events.rejectPromptDesc'),
-            async (reason) => {
-              try {
-                await api.patch(`/update/verification-event/${d.id}`, { status: 'rejected', rejection_reason: reason });
-                showToast(translate('adminPage.events.rejectedToast', { id: d.id }));
-                closeEventInspect();
-                await loadEvents();
-              } catch (err: any) {
-                showToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
-              }
-            },
-            200
-          );
-        });
-      } catch (err: any) {
-        inspectBody.innerHTML = `<div class="p-4 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 font-mono">${escapeHtml(localizeApiError(err?.message, 'adminPage.events.loadError'))}</div>`;
-      }
-    }
-
-    evFilter?.addEventListener('change', loadEvents);
-    document.getElementById('adm-events-list')?.addEventListener('click', async (e) => {
-      const target = e.target as HTMLElement;
-      const inspectBtn = target.closest('[data-ev-inspect]') as HTMLButtonElement | null;
-      if (inspectBtn) {
-        await openEventInspectModal(Number(inspectBtn.dataset.evInspect));
-        return;
-      }
-      const pubBtn = target.closest('[data-ev-publish]') as HTMLButtonElement | null;
-      if (pubBtn) {
-        const id = Number(pubBtn.dataset.evPublish);
-        if (!confirm(translate('adminPage.events.confirmPublish', { id }))) return;
-        try {
-          await api.patch(`/update/verification-event/${id}`, { status: 'published' });
-          showToast(translate('adminPage.events.publishedToast', { id }));
-          await loadEvents();
-        } catch (err: any) {
-          showToast(localizeApiError(err?.message, 'adminPage.events.publishError'), true);
-        }
-        return;
-      }
-
-      const rejBtn = target.closest('[data-ev-reject]') as HTMLButtonElement | null;
-      if (rejBtn) {
-        const id = Number(rejBtn.dataset.evReject);
-        openReasonPrompt(
-          translate('adminPage.events.rejectPromptTitle', { id }),
-          translate('adminPage.events.rejectPromptDesc'),
-          async (reason) => {
-            try {
-              await api.patch(`/update/verification-event/${id}`, { status: 'rejected', rejection_reason: reason });
-              showToast(translate('adminPage.events.rejectedToast', { id }));
-              await loadEvents();
-            } catch (err: any) {
-              showToast(localizeApiError(err?.message, 'adminPage.events.rejectError'), true);
-            }
-          }
-        );
-        return;
-      }
-
-      const settleBtn = target.closest('[data-ev-settle]') as HTMLButtonElement | null;
-      if (settleBtn) {
-        const id = Number(settleBtn.dataset.evSettle);
-        if (!confirm(translate('adminPage.events.confirmSettle', { id }))) return;
-        try {
-          await api.post(`/admin/events/${id}/settle`, {});
-          showToast(translate('adminPage.events.settledToast', { id }));
-          await loadEvents();
-        } catch (err: any) {
-          showToast(localizeApiError(err?.message, 'adminPage.events.settleError'), true);
-        }
-        return;
-      }
-
-      const cancelBtn = target.closest('[data-ev-cancel]') as HTMLButtonElement | null;
-      if (cancelBtn) {
-        const id = Number(cancelBtn.dataset.evCancel);
-        openReasonPrompt(
-          translate('adminPage.events.cancelPromptTitle', { id }),
-          translate('adminPage.events.cancelPromptDesc'),
-          async (reason) => {
-            try {
-              await api.post(`/events/${id}/cancel`, { reason });
-              showToast(translate('adminPage.events.cancelledToast', { id }));
-              await loadEvents();
-            } catch (err: any) {
-              showToast(localizeApiError(err?.message, 'adminPage.events.cancelError'), true);
-            }
-          }
-        );
-      }
-    });
-
-    // TAB 4: ESCROW & PAYOUTS
-    function paintSettleCandidates(list: any[]) {
-      const box = document.getElementById('adm-settle-candidates-list');
-      if (!box) return;
-      renderSymmetricalGrid(
-        box,
-        list,
-        (c: any, spanClass: string) => `
-          <div class="${spanClass} h-full p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-mono font-bold text-neutral-950 dark:text-soft-white">Event #${c.event_id}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(fmtAdminStatus(c.status))}</span>
-                <span class="font-medium text-electric-magenta">${escapeHtml(c.organization_name || '-')}</span>
-              </div>
-              <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white mt-0.5">${escapeHtml(c.nama_event)}</h4>
-              <p class="text-xs text-neutral-600 dark:text-muted-gray">
-                ${escapeHtml(translate('adminPage.escrow.candidateStats', {
-                  count: Number(c.unsettled_orders_count || 0),
-                  gross: formatRupiah(c.total_gross || 0),
-                  fee: formatRupiah(c.total_platform_fee || 0),
-                }))}
-              </p>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <div class="text-right">
-                <span class="text-[10px] font-semibold uppercase text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('adminPage.escrow.netReadyLabel'))}</span>
-                <strong class="text-xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(c.organizer_net_ready || 0))}</strong>
-              </div>
-              <button type="button" data-candidate-settle="${c.event_id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/30 text-xs font-semibold">
-                ${escapeHtml(translate('adminPage.escrow.settleNowBtn'))}
-              </button>
-            </div>
-          </div>
-        `,
-        `<div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/50 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.escrow.noCandidates'))}</div>`
-      );
-    }
-
-    async function loadSettleCandidates() {
-      const box = document.getElementById('adm-settle-candidates-list');
-      if (!box) return;
-      box.innerHTML = `<p class="text-xs font-mono text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.escrow.loadingCandidates'))}</p>`;
-      try {
-        const rows = await api.get<any[]>('/admin/escrow/settle-candidates');
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedSettleCandidates = list;
-        paintSettleCandidates(list);
-      } catch (err: any) {
-        box.innerHTML = `<p class="text-xs font-mono text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.escrow.candidatesError'))}</p>`;
-      }
-    }
-
-    document.getElementById('adm-settle-candidates-list')?.addEventListener('click', async (e) => {
-      const btn = (e.target as HTMLElement).closest('[data-candidate-settle]') as HTMLButtonElement | null;
-      if (!btn) return;
-      const id = Number(btn.dataset.candidateSettle);
-      if (!id || !confirm(translate('adminPage.escrow.confirmCandidateSettle', { id }))) return;
-      btn.disabled = true;
-      try {
-        await api.post(`/admin/events/${id}/settle`, {});
-        showToast(translate('adminPage.escrow.candidateSettledToast', { id }));
-        await loadSettleCandidates();
-      } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById('adm-manual-settle-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('adm-settle-ev-id') as HTMLInputElement;
-      const id = Number(input.value);
-      if (!id) return;
-      try {
-        await api.post(`/admin/events/${id}/settle`, {});
-        input.value = '';
-        showToast(translate('adminPage.escrow.manualSettledToast', { id }));
-        await loadSettleCandidates();
-      } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.escrow.settleFailed'), true);
-      }
-    });
-
-    function paintPayouts(list: any[]) {
-      const listEl = document.getElementById('adm-payouts-list');
-      if (!listEl) return;
-      renderSymmetricalGrid(
-        listEl,
-        list,
-        (p, spanClass) => `
-          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">PAYOUT #${p.id}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                    p.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : p.status === 'failed' ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                  }">${escapeHtml(fmtAdminStatus(p.status))}</span>
-                </div>
-                <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(p.nama_organizer || `Org #${p.organizer_id}`)} — ${escapeHtml(p.nama_event || `Event #${p.event_id}`)}</h3>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.dest', { bank: p.bank_account }))} • <span class="font-mono">${escapeHtml(p.account_number)}</span></p>
-                <p class="text-xs text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.submitted', { date: formatDateIndo(p.created_at) }))}</p>
-                ${p.rejection_reason ? `<p class="text-xs text-red-600 dark:text-red-300">${escapeHtml(translate('adminPage.payouts.rejectionReason', { reason: p.rejection_reason }))}</p>` : ''}
-              </div>
-
-              <div class="flex flex-col sm:items-end gap-3 shrink-0">
-                <strong class="text-2xl font-extrabold tracking-tight text-electric-magenta">${escapeHtml(formatRupiah(p.amount))}</strong>
-                ${p.status === 'pending' ? `
-                  <div class="flex gap-2">
-                    <button type="button" data-payout-approve="${p.id}" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                      ${escapeHtml(translate('adminPage.payouts.approveBtn'))}
-                    </button>
-                    <button type="button" data-payout-reject="${p.id}" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">
-                      ${escapeHtml(translate('adminPage.payouts.rejectBtn'))}
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-        `,
-        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.empty'))}</div>`
-      );
-    }
-
-    async function loadPayouts() {
-      const listEl = document.getElementById('adm-payouts-list');
-      if (!listEl) return;
-      const st = payoutFilter?.value || '';
-      const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.payouts.loading'))}</div>`;
-      try {
-        const rows = await api.get<any[]>(`/admin/payouts${q}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedPayouts = list;
-        paintPayouts(list);
-      } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.payouts.loadError'))}</div>`;
-      }
-    }
-
-    payoutFilter?.addEventListener('change', loadPayouts);
-    document.getElementById('adm-payouts-list')?.addEventListener('click', async (e) => {
-      const target = e.target as HTMLElement;
-      const appBtn = target.closest('[data-payout-approve]') as HTMLButtonElement | null;
-      if (appBtn) {
-        const id = Number(appBtn.dataset.payoutApprove);
-        if (!confirm(translate('adminPage.payouts.confirmApprove', { id }))) return;
-        try {
-          await api.post(`/admin/payouts/${id}/approve`, {});
-          showToast(translate('adminPage.payouts.approvedToast', { id }));
-          await loadPayouts();
-        } catch (err: any) {
-          showToast(localizeApiError(err?.message, 'adminPage.payouts.approveError'), true);
-        }
-        return;
-      }
-
-      const rejBtn = target.closest('[data-payout-reject]') as HTMLButtonElement | null;
-      if (rejBtn) {
-        const id = Number(rejBtn.dataset.payoutReject);
-        openReasonPrompt(
-          translate('adminPage.payouts.rejectPromptTitle', { id }),
-          translate('adminPage.payouts.rejectPromptDesc'),
-          async (reason) => {
-            try {
-              await api.post(`/admin/payouts/${id}/reject`, { rejection_reason: reason });
-              showToast(translate('adminPage.payouts.rejectedToast', { id }));
-              await loadPayouts();
-            } catch (err: any) {
-              showToast(localizeApiError(err?.message, 'adminPage.payouts.rejectError'), true);
-            }
-          }
-        );
-      }
-    });
-
-    // TAB 5: REFUNDS
-    function paintRefunds(list: any[]) {
-      const listEl = document.getElementById('adm-refunds-list');
-      if (!listEl) return;
-      renderSymmetricalGrid(
-        listEl,
-        list,
-        (r, spanClass) => `
-          <div class="${spanClass} h-full p-5 sm:p-6 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/12 shadow-sm dark:shadow-none flex flex-col justify-between gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-mono text-xs font-bold text-neutral-950 dark:text-soft-white">REFUND #${r.id} • ${escapeHtml(r.order_code)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                    r.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                  }">${escapeHtml(fmtAdminStatus(r.status))}</span>
-                </div>
-                <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(r.nama_event)}</h3>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.buyer', { buyer: r.user_email || `User #${r.user_id}` }))}</p>
-                <p class="text-xs text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.reason', { reason: r.alasan || '-' }))}</p>
-              </div>
-              <div class="flex flex-col sm:items-end gap-3 shrink-0">
-                <strong class="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">${escapeHtml(formatRupiah(r.amount))}</strong>
-                ${r.status === 'pending' ? `
-                  <button type="button" data-refund-process="${r.id}" class="px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-semibold">
-                    ${escapeHtml(translate('adminPage.refunds.processBtn'))}
-                  </button>
-                ` : `<span class="text-xs text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.processedAt', { date: formatDateIndo(r.processed_at) }))}</span>`}
-              </div>
-            </div>
-          </div>
-        `,
-        `<div class="p-10 rounded-3xl bg-white dark:bg-dark-plum/50 border border-neutral-200 dark:border-white/10 text-center text-sm text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.empty'))}</div>`
-      );
-    }
-
-    async function loadRefunds() {
-      const listEl = document.getElementById('adm-refunds-list');
-      if (!listEl) return;
-      const st = refundFilter?.value || '';
-      const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.refunds.loading'))}</div>`;
-      try {
-        const rows = await api.get<any[]>(`/admin/refunds${q}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedRefunds = list;
-        paintRefunds(list);
-      } catch (err: any) {
-        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.refunds.loadError'))}</div>`;
-      }
-    }
-
-    refundFilter?.addEventListener('change', loadRefunds);
-    document.getElementById('adm-refunds-list')?.addEventListener('click', async (e) => {
-      const btn = (e.target as HTMLElement).closest('[data-refund-process]') as HTMLButtonElement | null;
-      if (!btn) return;
-      const id = Number(btn.dataset.refundProcess);
-      if (!confirm(translate('adminPage.refunds.confirmProcess', { id }))) return;
-      btn.disabled = true;
-      try {
-        await api.post(`/admin/refunds/${id}/process`, {});
-        showToast(translate('adminPage.refunds.processedToast', { id }));
-        await loadRefunds();
-      } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.refunds.processError'), true);
-        btn.disabled = false;
-      }
-    });
-
-    // TAB 6: GLOBAL ORDERS & PAYMENTS MONITOR
-    let admOrdersOffset = 0;
-    const ADM_PAGE_LIMIT = 50;
-
-    function paintAdminOrders(list: any[]) {
-      const tbody = document.getElementById('adm-orders-tbody');
-      if (!tbody) return;
-      const prevBtn = document.getElementById('adm-orders-prev-btn') as HTMLButtonElement | null;
-      const nextBtn = document.getElementById('adm-orders-next-btn') as HTMLButtonElement | null;
-      const pageInfo = document.getElementById('adm-orders-page-info');
-      const currentPage = Math.floor(admOrdersOffset / ADM_PAGE_LIMIT) + 1;
-
-      if (pageInfo) {
-        pageInfo.textContent =
-          list.length > 0
-            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admOrdersOffset + 1, to: admOrdersOffset + list.length })
-            : translate('adminPage.pagination.pageOnly', { page: currentPage });
-      }
-      if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
-      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orders.empty'))}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list
-        .map((o: any) => {
-          const stCls =
-            o.status === 'paid'
-              ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-              : o.status === 'pending'
-              ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
-              : o.status === 'refunded'
-              ? 'bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
-              : 'bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray';
-
-          return `
-            <tr>
-              <td class="py-3">
-                <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(o.order_code)}</strong>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray block">
-                  ${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}${o.xendit_invoice_id ? ` • <span class="font-mono">${escapeHtml(o.xendit_invoice_id)}</span>` : ''}
-                </span>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(formatDateIndo(o.paid_at || o.created_at))}</span>
-              </td>
-              <td class="py-3">
-                <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.buyer_username || '-')}</span>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.buyer_email || '-')}</span>
-              </td>
-              <td class="py-3">
-                <span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(o.nama_event || '-')}</span>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(o.organization_name || '-')}</span>
-              </td>
-              <td class="py-3 text-right">
-                <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(formatRupiah(o.final_amount || 0))}</strong>
-                <span class="text-[10px] text-electric-magenta">${escapeHtml(translate('adminPage.orders.feeLine', { fee: formatRupiah(o.platform_fee || 0) }))}</span>
-              </td>
-              <td class="py-3 text-right">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${stCls}">${escapeHtml(fmtAdminStatus(o.status))}</span>
-                ${o.is_late_payment ? `<span class="block text-[10px] font-bold text-amber-600 dark:text-amber-300 mt-1">${escapeHtml(translate('adminPage.orders.lateBadge', { status: fmtAdminStatus(o.refund_status || 'pending') }))}</span>` : ''}
-                ${o.status === 'paid' ? `<span class="block text-[10px] mt-1 ${o.escrow_settled_at ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-muted-gray'}">${escapeHtml(o.escrow_settled_at ? translate('adminPage.orders.settledBadge') : translate('adminPage.orders.escrowPendingBadge'))}</span>` : ''}
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    async function loadAdminOrders() {
-      const tbody = document.getElementById('adm-orders-tbody');
-      if (!tbody) return;
-      const status = (document.getElementById('adm-orders-status') as HTMLSelectElement | null)?.value || '';
-      const lateOnly = Boolean((document.getElementById('adm-orders-late-only') as HTMLInputElement | null)?.checked);
-      const q = (document.getElementById('adm-orders-search') as HTMLInputElement | null)?.value.trim() || '';
-
-      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admOrdersOffset) });
-      if (status) params.set('status', status);
-      if (lateOnly) params.set('late_only', 'true');
-      if (q) params.set('q', q);
-
-      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.orders.loading'))}</td></tr>`;
-      try {
-        const rows = await api.get<any[]>(`/admin/orders?${params.toString()}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedOrders = list;
-        paintAdminOrders(list);
-      } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.orders.loadError'))}</td></tr>`;
-      }
-    }
-
-    document.getElementById('adm-orders-filter-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      admOrdersOffset = 0;
-      loadAdminOrders();
-    });
-    document.getElementById('adm-orders-status')?.addEventListener('change', () => {
-      admOrdersOffset = 0;
-      loadAdminOrders();
-    });
-    document.getElementById('adm-orders-late-only')?.addEventListener('change', () => {
-      admOrdersOffset = 0;
-      loadAdminOrders();
-    });
-    document.getElementById('adm-orders-prev-btn')?.addEventListener('click', () => {
-      if (admOrdersOffset >= ADM_PAGE_LIMIT) {
-        admOrdersOffset -= ADM_PAGE_LIMIT;
-        loadAdminOrders();
-      }
-    });
-    document.getElementById('adm-orders-next-btn')?.addEventListener('click', () => {
-      admOrdersOffset += ADM_PAGE_LIMIT;
-      loadAdminOrders();
-    });
-
-    // TAB 7: USERS DIRECTORY
-    let admUsersOffset = 0;
-
-    function paintAdminUsers(list: any[]) {
-      const tbody = document.getElementById('adm-users-tbody');
-      if (!tbody) return;
-      const prevBtn = document.getElementById('adm-users-prev-btn') as HTMLButtonElement | null;
-      const nextBtn = document.getElementById('adm-users-next-btn') as HTMLButtonElement | null;
-      const pageInfo = document.getElementById('adm-users-page-info');
-      const currentPage = Math.floor(admUsersOffset / ADM_PAGE_LIMIT) + 1;
-
-      if (pageInfo) {
-        pageInfo.textContent =
-          list.length > 0
-            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admUsersOffset + 1, to: admUsersOffset + list.length })
-            : translate('adminPage.pagination.pageOnly', { page: currentPage });
-      }
-      if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
-      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.users.empty'))}</td></tr>`;
-        return;
-      }
-      const roleLabel = (id: number) =>
-        id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER';
-
-      tbody.innerHTML = list
-        .map((u: any) => {
-          const rLabel = roleLabel(Number(u.role_id));
-          const rCls =
-            Number(u.role_id) === 3
-              ? 'bg-electric-magenta/15 text-electric-magenta border-electric-magenta/40'
-              : Number(u.role_id) === 2
-              ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30'
-              : 'bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-soft-white border-neutral-200 dark:border-white/15';
-
-          return `
-            <tr>
-              <td class="py-3">
-                <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.username || '-')}</strong>
-                <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(u.email)}</span>
-              </td>
-              <td class="py-3">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rCls}">${rLabel}</span>
-              </td>
-              <td class="py-3">
-                <span class="${u.is_verified ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300'} font-bold">
-                  ${escapeHtml(u.is_verified ? translate('adminPage.users.verified') : translate('adminPage.users.unverified'))}
-                </span>
-              </td>
-              <td class="py-3">
-                ${u.organization_name
-                  ? `<span class="text-neutral-950 dark:text-soft-white block">${escapeHtml(u.organization_name)}</span><span class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase">${escapeHtml(u.organizer_status ? fmtAdminStatus(u.organizer_status) : '-')}</span>`
-                  : `<span class="text-neutral-400 dark:text-muted-gray">-</span>`}
-              </td>
-              <td class="py-3 text-right font-bold text-neutral-950 dark:text-soft-white">${Number(u.paid_orders_count || 0)}</td>
-              <td class="py-3 text-right text-neutral-500 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(u.created_at, { showTime: false }))}</td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    async function loadAdminUsers() {
-      const tbody = document.getElementById('adm-users-tbody');
-      if (!tbody) return;
-      const roleId = (document.getElementById('adm-users-role') as HTMLSelectElement | null)?.value || '';
-      const q = (document.getElementById('adm-users-search') as HTMLInputElement | null)?.value.trim() || '';
-
-      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admUsersOffset) });
-      if (roleId) params.set('role_id', roleId);
-      if (q) params.set('q', q);
-
-      tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.users.loading'))}</td></tr>`;
-      try {
-        const rows = await api.get<any[]>(`/admin/users?${params.toString()}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedUsers = list;
-        paintAdminUsers(list);
-      } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.users.loadError'))}</td></tr>`;
-      }
-    }
-
-    document.getElementById('adm-users-filter-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      admUsersOffset = 0;
-      loadAdminUsers();
-    });
-    document.getElementById('adm-users-role')?.addEventListener('change', () => {
-      admUsersOffset = 0;
-      loadAdminUsers();
-    });
-    document.getElementById('adm-users-prev-btn')?.addEventListener('click', () => {
-      if (admUsersOffset >= ADM_PAGE_LIMIT) {
-        admUsersOffset -= ADM_PAGE_LIMIT;
-        loadAdminUsers();
-      }
-    });
-    document.getElementById('adm-users-next-btn')?.addEventListener('click', () => {
-      admUsersOffset += ADM_PAGE_LIMIT;
-      loadAdminUsers();
-    });
-
-    // TAB 8: AUDIT LOGS & CRON JOBS
-    document.getElementById('adm-jobs-buttons')?.addEventListener('click', async (e) => {
-      const btn = (e.target as HTMLElement).closest('[data-trigger-job]') as HTMLButtonElement | null;
-      if (!btn) return;
-      const jobName = btn.dataset.triggerJob;
-      if (!jobName) return;
-      const outEl = document.getElementById('adm-job-output');
-      btn.disabled = true;
-      try {
-        const res = await api.post(`/admin/jobs/trigger/${jobName}`, {});
-        if (outEl) {
-          outEl.textContent = JSON.stringify({ job: jobName, timestamp: new Date().toISOString(), result: res }, null, 2);
-          outEl.classList.remove('hidden');
-        }
-        showToast(translate('adminPage.audit.jobSuccessToast', { job: jobName }));
-      } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.audit.jobErrorToast').replace('{{job}}', jobName), true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    let admAuditOffset = 0;
-
-    function paintAuditLogs(list: any[]) {
-      const tbody = document.getElementById('adm-audit-tbody');
-      if (!tbody) return;
-      const prevBtn = document.getElementById('adm-audit-prev-btn') as HTMLButtonElement | null;
-      const nextBtn = document.getElementById('adm-audit-next-btn') as HTMLButtonElement | null;
-      const pageInfo = document.getElementById('adm-audit-page-info');
-      const currentPage = Math.floor(admAuditOffset / ADM_PAGE_LIMIT) + 1;
-
-      if (pageInfo) {
-        pageInfo.textContent =
-          list.length > 0
-            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admAuditOffset + 1, to: admAuditOffset + list.length })
-            : translate('adminPage.pagination.pageOnly', { page: currentPage });
-      }
-      if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
-      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.audit.empty'))}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = list
-        .map(
-          (l) => `
-          <tr>
-            <td class="py-2.5 text-neutral-600 dark:text-muted-gray whitespace-nowrap">${escapeHtml(formatDateIndo(l.created_at))}</td>
-            <td class="py-2.5 font-mono text-electric-magenta font-bold">${escapeHtml(l.action)}</td>
-            <td class="py-2.5 font-mono text-neutral-950 dark:text-soft-white">${escapeHtml(l.target_type)}${l.target_id ? `#${l.target_id}` : ''}</td>
-            <td class="py-2.5 text-neutral-600 dark:text-muted-gray">${escapeHtml(l.username || l.email || (l.user_id ? `User #${l.user_id}` : 'SYSTEM'))}</td>
-            <td class="py-2.5 font-mono text-neutral-600 dark:text-muted-gray max-w-xs truncate">${escapeHtml(l.ip_address || '-')} • ${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>
-          </tr>
-        `
-        )
-        .join('');
-    }
-
-    async function loadAuditLogs() {
-      const tbody = document.getElementById('adm-audit-tbody');
-      if (!tbody) return;
-      const action = (document.getElementById('audit-action-input') as HTMLInputElement | null)?.value.trim() || '';
-      const target = (document.getElementById('audit-target-input') as HTMLInputElement | null)?.value.trim() || '';
-      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admAuditOffset) });
-      if (action) params.set('action', action);
-      if (target) params.set('target_type', target);
-
-      tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.audit.loading'))}</td></tr>`;
-      try {
-        const rows = await api.get<any[]>(`/admin/audit-logs?${params.toString()}`);
-        if (isDisposed) return;
-        const list = Array.isArray(rows) ? rows : [];
-        cachedAuditLogs = list;
-        paintAuditLogs(list);
-      } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.audit.loadError'))}</td></tr>`;
-      }
-    }
-
-    document.getElementById('adm-audit-filter-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      admAuditOffset = 0;
-      loadAuditLogs();
-    });
-    document.getElementById('adm-audit-prev-btn')?.addEventListener('click', () => {
-      if (admAuditOffset >= ADM_PAGE_LIMIT) {
-        admAuditOffset -= ADM_PAGE_LIMIT;
-        loadAuditLogs();
-      }
-    });
-    document.getElementById('adm-audit-next-btn')?.addEventListener('click', () => {
-      admAuditOffset += ADM_PAGE_LIMIT;
-      loadAuditLogs();
-    });
-
-    function paintEmailOutbox(data: { summary?: any; items?: any[] }) {
-      const summaryEl = document.getElementById('adm-outbox-summary');
-      const tbody = document.getElementById('adm-outbox-tbody');
-      const s = data?.summary || {};
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-300 border border-red-500/25">FAILED: ${Number(s.failed || 0)}</span>
-          <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">PENDING: ${Number(s.pending || 0)}</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">SENT: ${Number(s.sent || 0)}</span>
-        `;
-      }
-      if (!tbody) return;
-      const items = Array.isArray(data?.items) ? data.items : [];
-      if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.outbox.empty'))}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = items
-        .map((row) => {
-          const isFailed = row.status === 'failed';
-          const isPending = row.status === 'pending';
-          const pillCls = isFailed
-            ? 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/30'
-            : isPending
-            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-            : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-          return `
-            <tr>
-              <td class="py-3 pr-3">
-                <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(row.recipient)}</strong>
-                <span class="text-[11px] text-neutral-600 dark:text-muted-gray">${escapeHtml(row.subject)}</span>
-              </td>
-              <td class="py-3 pr-3">
-                <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${pillCls}">${escapeHtml(row.status)}</span>
-              </td>
-              <td class="py-3 pr-3 font-mono text-[11px] text-neutral-600 dark:text-muted-gray max-w-xs truncate">
-                try=${Number(row.retry_count || 0)}/3 • ${escapeHtml(row.last_error || formatDateIndo(row.sent_at || row.created_at))}
-              </td>
-              <td class="py-3 text-right">
-                ${
-                  isFailed || isPending
-                    ? `<button type="button" data-retry-outbox-id="${Number(row.id)}" class="px-3 py-1.5 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-electric-magenta hover:bg-electric-magenta hover:text-white font-mono text-[10px] font-bold uppercase transition-all">${escapeHtml(translate('adminPage.outbox.retryBtn'))}</button>`
-                    : `<span class="text-[10px] font-mono text-neutral-400">—</span>`
-                }
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    async function loadEmailOutbox() {
-      const tbody = document.getElementById('adm-outbox-tbody');
-      if (!tbody) return;
-      const filterEl = document.getElementById('adm-outbox-filter') as HTMLSelectElement | null;
-      const params = new URLSearchParams({ limit: '25' });
-      if (filterEl?.value) params.set('status', filterEl.value);
-      tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('adminPage.outbox.loading'))}</td></tr>`;
-      try {
-        const res = await api.get<{ summary?: any; items?: any[] }>(`/admin/email-outbox?${params.toString()}`);
-        if (isDisposed) return;
-        cachedEmailOutbox = res;
-        paintEmailOutbox(res);
-      } catch (err: any) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.outbox.loadError'))}</td></tr>`;
-      }
-    }
-
-    document.getElementById('adm-outbox-filter')?.addEventListener('change', () => loadEmailOutbox());
-    document.getElementById('adm-outbox-tbody')?.addEventListener('click', async (e) => {
-      const btn = (e.target as HTMLElement).closest('[data-retry-outbox-id]') as HTMLButtonElement | null;
-      if (!btn) return;
-      const id = Number(btn.dataset.retryOutboxId || 0);
-      if (!id) return;
-      btn.disabled = true;
-      btn.textContent = translate('adminPage.outbox.retrying');
-      try {
-        await api.post(`/admin/email-outbox/${id}/retry`, {});
-        showToast(translate('adminPage.outbox.retryOk', { id }));
-        await loadEmailOutbox();
-      } catch (err: any) {
-        showToast(localizeApiError(err?.message, 'adminPage.outbox.retryErr'), true);
-        btn.disabled = false;
-        btn.textContent = translate('adminPage.outbox.retryBtn');
-      }
-    });
-
-    function paintFraudRadar(data: any) {
-      const s = data?.summary || {};
-      const kpiScans = document.getElementById('adm-radar-kpi-scans');
-      const kpiChurn = document.getElementById('adm-radar-kpi-churn');
-      const kpiLate = document.getElementById('adm-radar-kpi-late');
-      if (kpiScans) kpiScans.textContent = String(Number(s.rejected_scans_count || 0));
-      if (kpiChurn) kpiChurn.textContent = String(Number(s.churn_accounts_count || 0));
-      if (kpiLate) kpiLate.textContent = String(Number(s.late_payments_count || 0));
-
-      const scansTbody = document.getElementById('adm-radar-scans-tbody');
-      const scans = Array.isArray(data?.rejected_scans) ? data.rejected_scans : [];
-      if (scansTbody) {
-        scansTbody.innerHTML = scans.length
-          ? scans
-              .map(
-                (r: any) => `
-              <tr>
-                <td class="py-2.5 pr-3">
-                  <strong class="font-mono text-neutral-950 dark:text-soft-white block">${escapeHtml(r.ticket_code)}</strong>
-                  <span class="text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(r.gate)} • ${escapeHtml(formatDateIndo(r.last_seen_at))}</span>
-                </td>
-                <td class="py-2.5 pr-3">
-                  <span class="px-2 py-0.5 rounded bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-300 font-mono text-[10px] font-bold">${escapeHtml(r.reason_code)}</span>
-                </td>
-                <td class="py-2.5 text-right font-mono text-[11px]">
-                  <strong class="text-neutral-950 dark:text-soft-white">${Number(r.occurrences || 0)}x</strong>
-                  <span class="text-neutral-500 dark:text-muted-gray block">${escapeHtml(r.ip_address || '-')}</span>
-                </td>
-              </tr>`
-              )
-              .join('')
-          : `<tr><td colspan="3" class="py-5 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.radar.emptyScans'))}</td></tr>`;
-      }
-
-      const churnTbody = document.getElementById('adm-radar-churn-tbody');
-      const churn = Array.isArray(data?.hold_churn_accounts) ? data.hold_churn_accounts : [];
-      if (churnTbody) {
-        churnTbody.innerHTML = churn.length
-          ? churn
-              .map(
-                (r: any) => `
-              <tr>
-                <td class="py-2.5 pr-3">
-                  <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(r.nama)}</strong>
-                  <span class="font-mono text-[11px] text-neutral-500 dark:text-muted-gray">${escapeHtml(r.email)}</span>
-                </td>
-                <td class="py-2.5 text-right font-mono">
-                  <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold">${Number(r.hold_count || 0)}x (${Number(r.total_tickets_held || 0)} tix)</span>
-                </td>
-              </tr>`
-              )
-              .join('')
-          : `<tr><td colspan="2" class="py-5 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.radar.emptyChurn'))}</td></tr>`;
-      }
-
-      const lateTbody = document.getElementById('adm-radar-late-tbody');
-      const late = Array.isArray(data?.late_payments) ? data.late_payments : [];
-      if (lateTbody) {
-        lateTbody.innerHTML = late.length
-          ? late
-              .map(
-                (r: any) => `
-              <tr>
-                <td class="py-2.5 pr-3">
-                  <strong class="font-mono text-electric-magenta block">${escapeHtml(r.order_code)}</strong>
-                  <span class="text-[11px] text-neutral-600 dark:text-muted-gray">${escapeHtml(r.event_nama)} • ${escapeHtml(r.user_email)}</span>
-                </td>
-                <td class="py-2.5 text-right font-mono text-[11px]">
-                  <strong class="text-neutral-950 dark:text-soft-white block">${escapeHtml(formatRupiah(Number(r.amount || 0)))}</strong>
-                  <span class="text-neutral-500 dark:text-muted-gray">${escapeHtml(r.payment_method)} • ${escapeHtml(formatDateIndo(r.created_at))}</span>
-                </td>
-              </tr>`
-              )
-              .join('')
-          : `<tr><td colspan="2" class="py-5 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.radar.emptyLate'))}</td></tr>`;
-      }
-    }
-
-    async function loadFraudRadar() {
-      const scansTbody = document.getElementById('adm-radar-scans-tbody');
-      const winEl = document.getElementById('adm-radar-window') as HTMLSelectElement | null;
-      const hours = Number(winEl?.value || 24);
-      if (scansTbody) {
-        scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center text-neutral-500 dark:text-muted-gray">${escapeHtml(translate('adminPage.radar.loading'))}</td></tr>`;
-      }
-      try {
-        const res = await api.get<any>(`/admin/fraud-radar?hours=${hours}`);
-        if (isDisposed) return;
-        cachedFraudRadar = res;
-        paintFraudRadar(res);
-      } catch (err: any) {
-        if (scansTbody) {
-          scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center text-red-600 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'adminPage.radar.loadError'))}</td></tr>`;
-        }
-      }
-    }
-
-    document.getElementById('adm-radar-window')?.addEventListener('change', () => loadFraudRadar());
-
-    function syncGuardCopy() {
-      const loggedIn = isAuthenticated();
-      if (loggedIn) {
-        if (guardTitle) guardTitle.textContent = translate('adminPage.guard.deniedTitle');
-        if (guardDesc) guardDesc.textContent = translate('adminPage.guard.deniedDesc');
-        loginBtn?.classList.add('hidden');
-      } else {
-        if (guardTitle) guardTitle.textContent = translate('adminPage.guard.loginTitle');
-        if (guardDesc) guardDesc.textContent = translate('adminPage.guard.loginDesc');
-        loginBtn?.classList.remove('hidden');
-      }
-    }
-
-    function syncAdminAccess() {
-      const loggedIn = isAuthenticated();
-      const adminOk = loggedIn && isAdmin();
-      if (!adminOk) {
-        workspace?.classList.add('hidden');
-        workspace?.classList.remove('flex');
-        accessGuard?.classList.remove('hidden');
-        accessGuard?.classList.add('flex');
-        syncGuardCopy();
-        return;
-      }
-
-      accessGuard?.classList.add('hidden');
-      accessGuard?.classList.remove('flex');
-      workspace?.classList.remove('hidden');
-      workspace?.classList.add('flex');
-      const user = getStoredUser();
-      if (operatorBadge && user) operatorBadge.textContent = translate('adminPage.operatorPrefix', { email: user.email });
-      const sidebarOp = document.getElementById('adm-sidebar-operator');
-      if (sidebarOp && user) sidebarOp.textContent = user.email;
-      activateTab(currentTab);
-      checkHealthReady();
-    }
-
-    let cachedHealth: { state: 'ready' | 'degraded' | 'offline'; dbOk: boolean; redisOk: boolean } | null = null;
-
-    function paintHealthReady(state: 'checking' | 'ready' | 'degraded' | 'offline', dbOk = false, redisOk = false) {
-      const btn = document.getElementById('adm-health-refresh-btn');
-      const dot = document.getElementById('adm-health-dot');
-      const label = document.getElementById('adm-health-label');
-      const dbBadge = document.getElementById('adm-health-db');
-      const redisBadge = document.getElementById('adm-health-redis');
-      if (!btn || !dot || !label) return;
-
-      if (state === 'checking') {
-        btn.className = 'flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400 hover:text-electric-magenta transition-colors cursor-pointer';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
-        label.textContent = translate('adminPage.healthChecking');
-        return;
-      }
-
-      if (state === 'ready') {
-        btn.className = 'flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 hover:text-electric-magenta transition-colors cursor-pointer';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-        label.textContent = translate('adminPage.healthReady');
-      } else if (state === 'degraded') {
-        btn.className = 'flex items-center gap-1.5 font-bold text-amber-600 dark:text-amber-400 hover:text-electric-magenta transition-colors cursor-pointer';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-        label.textContent = translate('adminPage.healthDegraded');
-      } else {
-        btn.className = 'flex items-center gap-1.5 font-bold text-red-600 dark:text-red-400 hover:text-electric-magenta transition-colors cursor-pointer';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
-        label.textContent = translate('adminPage.healthOffline');
-      }
-
-      if (dbBadge) {
-        dbBadge.textContent = `DB: ${dbOk ? 'OK' : 'ERR'}`;
-        dbBadge.className = dbOk
-          ? 'px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
-          : 'px-1.5 py-0.5 rounded bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20';
-      }
-      if (redisBadge) {
-        redisBadge.textContent = `REDIS: ${redisOk ? 'OK' : 'WARN'}`;
-        redisBadge.className = redisOk
-          ? 'px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
-          : 'px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20';
-      }
-    }
-
-    async function checkHealthReady() {
-      paintHealthReady('checking');
-      try {
-        const res = await fetch(`${API_BASE_URL}/health/ready`, { cache: 'no-store' });
-        const json = await res.json().catch(() => null);
-        if (isDisposed) return;
-        const dbOk = json?.checks?.database === 'ok';
-        const redisOk = json?.checks?.redis === 'ok';
-        const state: 'ready' | 'degraded' = res.ok && dbOk && redisOk ? 'ready' : 'degraded';
-        cachedHealth = { state, dbOk, redisOk };
-        paintHealthReady(state, dbOk, redisOk);
-      } catch {
-        if (isDisposed) return;
-        cachedHealth = { state: 'offline', dbOk: false, redisOk: false };
-        paintHealthReady('offline', false, false);
-      }
-    }
-
-    const healthRefreshBtn = document.getElementById('adm-health-refresh-btn');
-    healthRefreshBtn?.addEventListener('click', () => checkHealthReady());
-    const healthTimer = window.setInterval(() => {
-      if (!isDisposed && isAdmin()) checkHealthReady();
-    }, 45000);
-
-    const onAuthChanged = () => syncAdminAccess();
-    const onLangChange = () => {
-      document.title = translate('adminPage.pageTitle');
-      syncGuardCopy();
-      syncBreadcrumb();
-      if (cachedHealth) paintHealthReady(cachedHealth.state, cachedHealth.dbOk, cachedHealth.redisOk);
-      const user = getStoredUser();
-      if (operatorBadge && user) operatorBadge.textContent = translate('adminPage.operatorPrefix', { email: user.email });
-      if (cachedPulseDash) paintPulse(cachedPulseDash);
-      if (cachedOrganizers) paintOrganizers(cachedOrganizers);
-      if (cachedEvents) paintEvents(cachedEvents);
-      if (cachedSettleCandidates) paintSettleCandidates(cachedSettleCandidates);
-      if (cachedPayouts) paintPayouts(cachedPayouts);
-      if (cachedRefunds) paintRefunds(cachedRefunds);
-      if (cachedOrders) paintAdminOrders(cachedOrders);
-      if (cachedUsers) paintAdminUsers(cachedUsers);
-      if (cachedEmailOutbox) paintEmailOutbox(cachedEmailOutbox);
-      if (cachedFraudRadar) paintFraudRadar(cachedFraudRadar);
-      if (cachedAuditLogs) paintAuditLogs(cachedAuditLogs);
-    };
-
-    window.addEventListener('afterglow-auth-changed', onAuthChanged);
-    window.addEventListener('afterglow:langchange', onLangChange);
-    document.title = translate('adminPage.pageTitle');
-    syncAdminAccess();
 
     return () => {
       isDisposed = true;
-      window.clearInterval(healthTimer);
-      window.removeEventListener('afterglow-auth-changed', onAuthChanged);
-      window.removeEventListener('afterglow:langchange', onLangChange);
+      unmount();
     };
   }
 
-  let adminCleanup: (() => void) | undefined;
-  document.addEventListener('astro:page-load', () => {
-    if (adminCleanup) adminCleanup();
-    adminCleanup = initAdminCommandCenter();
-  });
+  registerAdminPage(initPulsePage);
 </script>

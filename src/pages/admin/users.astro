@@ -1,0 +1,184 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout
+  activeTab="users"
+  title="Users Directory — AFTERGLOW Admin Console"
+  description="Direktori seluruh akun penonton, promotor, dan administrator platform."
+>
+  <section id="adm-panel-users" class="adm-panel studio-panel-stack">
+    <div class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+        <div>
+          <span data-i18n="adminPage.users.eyebrow" class="studio-eyebrow block">Direktori Pengguna Platform</span>
+          <h2 data-i18n="adminPage.users.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Akun Penonton, Promotor &amp; Admin</h2>
+        </div>
+        <form id="adm-users-filter-form" class="flex flex-wrap items-center gap-2">
+          <select id="adm-users-role" class="studio-select w-auto">
+            <option value="" data-i18n="adminPage.users.filterAll">Semua Role</option>
+            <option value="1" data-i18n="adminPage.users.filterUser">Penonton (USER)</option>
+            <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor (ORGANIZER)</option>
+            <option value="3" data-i18n="adminPage.users.filterAdmin">Admin (ADMIN)</option>
+          </select>
+          <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="studio-input w-48" />
+          <button type="submit" data-i18n="adminPage.users.searchBtn" class="studio-btn studio-btn-primary">Cari</button>
+        </form>
+      </div>
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th class="studio-num-col">No</th>
+              <th data-i18n="adminPage.users.colUser">User</th>
+              <th data-i18n="adminPage.users.colRole">Role</th>
+              <th data-i18n="adminPage.users.colVerification">Verifikasi</th>
+              <th data-i18n="adminPage.users.colOrg">Organisasi Promotor</th>
+              <th data-i18n="adminPage.users.colPaidOrders" class="studio-num">Order Paid</th>
+              <th data-i18n="adminPage.users.colJoined" class="studio-num">Bergabung</th>
+            </tr>
+          </thead>
+          <tbody id="adm-users-tbody"></tbody>
+        </table>
+      </div>
+      <div id="adm-users-pagination" class="studio-table-foot">
+        <span id="adm-users-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
+        <div class="flex items-center gap-2">
+          <button id="adm-users-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
+            ← Sebelumnya
+          </button>
+          <button id="adm-users-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="studio-btn studio-btn-secondary studio-btn-sm">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    fmtAdminStatus,
+    mountAdminShell,
+    registerAdminPage,
+    renderRowNum,
+    renderStatusTag,
+    type TagTone,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initUsersPage() {
+    if (!document.getElementById('adm-panel-users')) return undefined;
+    const ADM_PAGE_LIMIT = 50;
+    let admUsersOffset = 0;
+    let isDisposed = false;
+    let cachedUsers: any[] | null = null;
+
+    function paintAdminUsers(list: any[]) {
+      const tbody = document.getElementById('adm-users-tbody');
+      if (!tbody) return;
+      const prevBtn = document.getElementById('adm-users-prev-btn') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('adm-users-next-btn') as HTMLButtonElement | null;
+      const pageInfo = document.getElementById('adm-users-page-info');
+      const currentPage = Math.floor(admUsersOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admUsersOffset + 1, to: admUsersOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.users.empty'))}</td></tr>`;
+        return;
+      }
+      const roleLabel = (id: number) => (id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER');
+
+      tbody.innerHTML = list
+        .map((u: any, idx: number) => {
+          const rId = Number(u.role_id);
+          const rTone: TagTone = rId === 3 ? 'accent' : rId === 2 ? 'info' : '';
+          const paidCount = Number(u.paid_orders_count || 0);
+          return `
+            <tr>
+              <td class="studio-num-col">${renderRowNum(admUsersOffset + idx + 1)}</td>
+              <td>
+                <strong class="block" style="color:var(--ink);">${escapeHtml(u.username || '-')}</strong>
+                <span class="text-[11px] studio-mono" style="color:var(--subtle);">${escapeHtml(u.email)}</span>
+              </td>
+              <td>${renderStatusTag(roleLabel(rId), rTone)}</td>
+              <td>${renderStatusTag(u.is_verified ? translate('adminPage.users.verified') : translate('adminPage.users.unverified'), u.is_verified ? 'ok' : 'warn')}</td>
+              <td>
+                ${u.organization_name
+                  ? `<span class="block font-medium" style="color:var(--ink);">${escapeHtml(u.organization_name)}</span><span class="studio-dot-meta" data-state="${escapeHtml(u.organizer_status || '')}"><i></i>${escapeHtml(u.organizer_status ? fmtAdminStatus(u.organizer_status) : '-')}</span>`
+                  : `<span class="studio-zero">—</span>`}
+              </td>
+              <td class="studio-num">${paidCount > 0 ? `<strong class="studio-mono" style="color:var(--ink);">${paidCount}</strong>` : '<span class="studio-zero">—</span>'}</td>
+              <td class="studio-num whitespace-nowrap studio-mono text-[11.5px]" style="color:var(--subtle);">${escapeHtml(formatDateIndo(u.created_at, { showTime: false }))}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadAdminUsers() {
+      const tbody = document.getElementById('adm-users-tbody');
+      if (!tbody) return;
+      const roleId = (document.getElementById('adm-users-role') as HTMLSelectElement | null)?.value || '';
+      const q = (document.getElementById('adm-users-search') as HTMLInputElement | null)?.value.trim() || '';
+
+      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admUsersOffset) });
+      if (roleId) params.set('role_id', roleId);
+      if (q) params.set('q', q);
+
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.users.loading'))}</td></tr>`;
+      try {
+        const rows = await api.get<any[]>(`/admin/users?${params.toString()}`);
+        if (isDisposed) return;
+        cachedUsers = Array.isArray(rows) ? rows : [];
+        paintAdminUsers(cachedUsers);
+      } catch (err: any) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.users.loadError'))}</td></tr>`;
+      }
+    }
+
+    document.getElementById('adm-users-filter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      admUsersOffset = 0;
+      void loadAdminUsers();
+    });
+    document.getElementById('adm-users-role')?.addEventListener('change', () => {
+      admUsersOffset = 0;
+      void loadAdminUsers();
+    });
+    document.getElementById('adm-users-prev-btn')?.addEventListener('click', () => {
+      if (admUsersOffset >= ADM_PAGE_LIMIT) {
+        admUsersOffset -= ADM_PAGE_LIMIT;
+        void loadAdminUsers();
+      }
+    });
+    document.getElementById('adm-users-next-btn')?.addEventListener('click', () => {
+      admUsersOffset += ADM_PAGE_LIMIT;
+      void loadAdminUsers();
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'users',
+      onRefresh: loadAdminUsers,
+      onLangChange: () => { if (cachedUsers) paintAdminUsers(cachedUsers); },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initUsersPage);
+</script>

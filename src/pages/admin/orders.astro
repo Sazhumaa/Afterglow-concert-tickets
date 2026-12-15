@@ -1,0 +1,221 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
+---
+
+<AdminLayout
+  activeTab="orders"
+  title="Orders & Payments — AFTERGLOW Admin Console"
+  description="Monitor seluruh transaksi, invoice gateway Xendit, status pembayaran, dan escrow platform."
+>
+  <section id="adm-panel-orders" class="adm-panel studio-panel-stack">
+    <div class="studio-card" style="padding: 0; overflow: hidden;">
+      <div class="px-4 pt-4 pb-0 space-y-3" style="border-bottom: 1px solid var(--rule);">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span data-i18n="adminPage.orders.eyebrow" class="studio-eyebrow block">Monitor Global Gateway &amp; Escrow</span>
+            <h2 data-i18n="adminPage.orders.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Seluruh Transaksi &amp; Invoice Xendit</h2>
+          </div>
+          <form id="adm-orders-filter-form" class="flex flex-wrap items-center gap-2">
+            <select id="adm-orders-status" class="studio-select w-auto">
+              <option value="" data-i18n="adminPage.orders.filterAll">Semua Status</option>
+              <option value="paid" data-i18n="adminPage.orders.filterPaid">Paid</option>
+              <option value="pending" data-i18n="adminPage.orders.filterPending">Pending</option>
+              <option value="expired" data-i18n="adminPage.orders.filterExpired">Expired</option>
+              <option value="cancelled" data-i18n="adminPage.orders.filterCancelled">Cancelled</option>
+              <option value="refunded" data-i18n="adminPage.orders.filterRefunded">Refunded</option>
+            </select>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--warn-bg); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);">
+              <input id="adm-orders-late-only" type="checkbox" class="accent-electric-magenta" />
+              <span data-i18n="adminPage.orders.lateOnly">Late Payment Saja</span>
+            </label>
+            <input id="adm-orders-search" type="text" data-i18n-placeholder="adminPage.orders.searchPlaceholder" placeholder="Cari order / email / invoice..." class="studio-input w-48 sm:w-56" />
+            <button type="submit" data-i18n="adminPage.orders.filterBtn" class="studio-btn studio-btn-primary">Filter</button>
+          </form>
+        </div>
+        <div class="studio-underline-tabs" data-sync-select="adm-orders-status" role="tablist" aria-label="Filter status order">
+          {[
+            { val: '', label: 'Semua' },
+            { val: 'paid', label: 'Paid' },
+            { val: 'pending', label: 'Pending' },
+            { val: 'expired', label: 'Expired' },
+            { val: 'cancelled', label: 'Cancelled' },
+            { val: 'refunded', label: 'Refunded' },
+          ].map((t) => (
+            <button type="button" data-tab-val={t.val} aria-pressed={t.val === ''}>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="studio-table-wrap">
+        <table class="studio-table">
+          <thead>
+            <tr>
+              <th class="studio-num-col">No</th>
+              <th data-i18n="adminPage.orders.colOrder">Order &amp; Invoice Xendit</th>
+              <th data-i18n="adminPage.orders.colBuyer">Pembeli</th>
+              <th data-i18n="adminPage.orders.colConcert">Konser</th>
+              <th data-i18n="adminPage.orders.colAmount" class="studio-num">Nominal</th>
+              <th data-i18n="adminPage.orders.colStatus" class="studio-num">Status &amp; Escrow</th>
+            </tr>
+          </thead>
+          <tbody id="adm-orders-tbody" set:html={buildOrderRowsSkeleton(6)}></tbody>
+        </table>
+      </div>
+      <div id="adm-orders-pagination" class="studio-table-foot">
+        <span id="adm-orders-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
+        <div class="flex items-center gap-2">
+          <button id="adm-orders-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
+            ← Sebelumnya
+          </button>
+          <button id="adm-orders-next-btn" type="button" disabled data-i18n="adminPage.pagination.next" class="studio-btn studio-btn-secondary studio-btn-sm">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</AdminLayout>
+
+<script>
+  import { api } from '../../lib/api';
+  import {
+    evStatusTone,
+    fmtAdminStatus,
+    mountAdminShell,
+    registerAdminPage,
+    renderRowNum,
+    renderStatusTag,
+  } from '../../lib/adminShell';
+  import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { localizeApiError, translate } from '../../scripts/i18n';
+
+  function initOrdersPage() {
+    if (!document.getElementById('adm-panel-orders')) return undefined;
+    const ADM_PAGE_LIMIT = 50;
+    let admOrdersOffset = 0;
+    let isDisposed = false;
+    let cachedOrders: any[] | null = null;
+
+    function paintAdminOrders(list: any[]) {
+      const tbody = document.getElementById('adm-orders-tbody');
+      if (!tbody) return;
+      const prevBtn = document.getElementById('adm-orders-prev-btn') as HTMLButtonElement | null;
+      const nextBtn = document.getElementById('adm-orders-next-btn') as HTMLButtonElement | null;
+      const pageInfo = document.getElementById('adm-orders-page-info');
+      const currentPage = Math.floor(admOrdersOffset / ADM_PAGE_LIMIT) + 1;
+
+      if (pageInfo) {
+        pageInfo.textContent =
+          list.length > 0
+            ? translate('adminPage.pagination.pageRange', { page: currentPage, from: admOrdersOffset + 1, to: admOrdersOffset + list.length })
+            : translate('adminPage.pagination.pageOnly', { page: currentPage });
+      }
+      if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
+      if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orders.empty'))}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list
+        .map((o: any, idx: number) => {
+          const amt = Number(o.final_amount || 0);
+          return `
+            <tr>
+              <td class="studio-num-col">${renderRowNum(admOrdersOffset + idx + 1)}</td>
+              <td>
+                <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(o.order_code)}</strong>
+                <span class="text-[11px] block" style="color:var(--subtle);">
+                  ${escapeHtml((o.payment_channel || o.payment_method || 'ONLINE').toUpperCase())}${o.xendit_invoice_id ? ` • <span class="studio-mono">${escapeHtml(o.xendit_invoice_id)}</span>` : ''}
+                </span>
+                <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(formatDateIndo(o.paid_at || o.created_at))}</span>
+              </td>
+              <td>
+                <span class="block font-medium" style="color:var(--ink);">${escapeHtml(o.buyer_username || '-')}</span>
+                <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.buyer_email || '-')}</span>
+              </td>
+              <td>
+                <span class="block font-medium" style="color:var(--ink);">${escapeHtml(o.nama_event || '-')}</span>
+                <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(o.organization_name || '-')}</span>
+              </td>
+              <td class="studio-num">
+                ${amt > 0 ? `<strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(formatRupiah(amt))}</strong>` : '<span class="studio-zero block">—</span>'}
+                <span class="text-[10.5px] studio-mono" style="color:var(--accent);">${escapeHtml(translate('adminPage.orders.feeLine', { fee: formatRupiah(o.platform_fee || 0) }))}</span>
+              </td>
+              <td class="studio-num">
+                <div class="inline-flex flex-col items-end gap-1">
+                  ${renderStatusTag(fmtAdminStatus(o.status), evStatusTone(o.status))}
+                  ${o.is_late_payment ? renderStatusTag(translate('adminPage.orders.lateBadge', { status: fmtAdminStatus(o.refund_status || 'pending') }), 'warn') : ''}
+                  ${o.status === 'paid' ? `<span class="studio-dot-meta" data-state="${o.escrow_settled_at ? 'selesai' : 'pending'}"><i></i>${escapeHtml(o.escrow_settled_at ? translate('adminPage.orders.settledBadge') : translate('adminPage.orders.escrowPendingBadge'))}</span>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadAdminOrders() {
+      const tbody = document.getElementById('adm-orders-tbody');
+      if (!tbody) return;
+      const status = (document.getElementById('adm-orders-status') as HTMLSelectElement | null)?.value || '';
+      const lateOnly = Boolean((document.getElementById('adm-orders-late-only') as HTMLInputElement | null)?.checked);
+      const q = (document.getElementById('adm-orders-search') as HTMLInputElement | null)?.value.trim() || '';
+
+      const params = new URLSearchParams({ limit: String(ADM_PAGE_LIMIT), offset: String(admOrdersOffset) });
+      if (status) params.set('status', status);
+      if (lateOnly) params.set('late_only', 'true');
+      if (q) params.set('q', q);
+
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orders.loading'))}</td></tr>`;
+      try {
+        const rows = await api.get<any[]>(`/admin/orders?${params.toString()}`);
+        if (isDisposed) return;
+        cachedOrders = Array.isArray(rows) ? rows : [];
+        paintAdminOrders(cachedOrders);
+      } catch (err: any) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.orders.loadError'))}</td></tr>`;
+      }
+    }
+
+    document.getElementById('adm-orders-filter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      admOrdersOffset = 0;
+      void loadAdminOrders();
+    });
+    document.getElementById('adm-orders-status')?.addEventListener('change', () => {
+      admOrdersOffset = 0;
+      void loadAdminOrders();
+    });
+    document.getElementById('adm-orders-late-only')?.addEventListener('change', () => {
+      admOrdersOffset = 0;
+      void loadAdminOrders();
+    });
+    document.getElementById('adm-orders-prev-btn')?.addEventListener('click', () => {
+      if (admOrdersOffset >= ADM_PAGE_LIMIT) {
+        admOrdersOffset -= ADM_PAGE_LIMIT;
+        void loadAdminOrders();
+      }
+    });
+    document.getElementById('adm-orders-next-btn')?.addEventListener('click', () => {
+      admOrdersOffset += ADM_PAGE_LIMIT;
+      void loadAdminOrders();
+    });
+
+    const unmount = mountAdminShell({
+      activeTab: 'orders',
+      onRefresh: loadAdminOrders,
+      onLangChange: () => { if (cachedOrders) paintAdminOrders(cachedOrders); },
+    });
+
+    return () => {
+      isDisposed = true;
+      unmount();
+    };
+  }
+
+  registerAdminPage(initOrdersPage);
+</script>
