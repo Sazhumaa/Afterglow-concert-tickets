@@ -3,6 +3,7 @@ export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 ---
 
 <AdminLayout
@@ -12,20 +13,20 @@ import DataTableCard from '../../components/ui/DataTableCard.astro';
 >
   <section id="adm-panel-users" class="adm-panel studio-panel-stack">
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
-      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
-        <div>
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+        <div class="shrink-0">
           <span data-i18n="adminPage.users.eyebrow" class="studio-eyebrow block">Direktori Pengguna Platform</span>
           <h2 data-i18n="adminPage.users.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Akun Penonton, Promotor &amp; Admin</h2>
         </div>
-        <form id="adm-users-filter-form" class="flex flex-wrap items-center gap-2">
-          <select id="adm-users-role" class="studio-select w-auto">
+        <form id="adm-users-filter-form" class="studio-toolbar-filters">
+          <Select id="adm-users-role" variant="studio" searchable="auto" class="w-auto min-w-[180px]" ariaLabel="Filter role pengguna">
             <option value="" data-i18n="adminPage.users.filterAll">Semua Role</option>
             <option value="1" data-i18n="adminPage.users.filterUser">Penonton (USER)</option>
             <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor (ORGANIZER)</option>
             <option value="3" data-i18n="adminPage.users.filterAdmin">Admin (ADMIN)</option>
-          </select>
-          <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="studio-input w-48" />
-          <button type="submit" data-i18n="adminPage.users.searchBtn" class="studio-btn studio-btn-primary">Cari</button>
+          </Select>
+          <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="studio-input w-48 sm:w-56" />
+          <button type="submit" data-i18n="adminPage.users.searchBtn" class="studio-btn studio-btn-primary shrink-0">Cari</button>
         </form>
       </div>
       <thead slot="head">

@@ -4,6 +4,7 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
+import Select from '../../components/ui/Select.astro';
 import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -36,8 +37,8 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
           <span data-i18n="adminPage.events.eyebrow" class="studio-eyebrow block">Immutable Pricing &amp; Line-Up Guard</span>
           <h2 data-i18n="adminPage.events.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Kurasi &amp; Moderasi Event Konser</h2>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="adm-ev-filter" class="studio-select w-auto min-w-[200px]">
+        <div class="studio-toolbar-filters">
+          <Select id="adm-ev-filter" variant="studio" searchable="always" class="w-auto min-w-[210px]" ariaLabel="Filter status konser">
             <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Persetujuan (Pending)</option>
             <option value="" data-i18n="adminPage.events.filterAll">Semua Status</option>
             <option value="published" data-i18n="adminPage.events.filterPublished">Published</option>
@@ -46,7 +47,8 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
             <option value="rejected" data-i18n="adminPage.events.filterRejected">Rejected</option>
             <option value="dibatalkan" data-i18n="adminPage.events.filterCancelled">Dibatalkan</option>
             <option value="draft" data-i18n="adminPage.events.filterDraft">Draft</option>
-          </select>
+          </Select>
+          <input id="adm-ev-search" type="search" data-i18n-placeholder="adminPage.events.searchPlaceholder" placeholder="Cari konser / promotor / kota..." class="studio-input w-48 sm:w-56" />
           <SegmentedControl
             id="adm-events-view-toggle"
             ariaLabel="Mode tampilan"
@@ -127,13 +129,21 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
     function paintEvents(list: any[]) {
       if (!listEl) return;
       syncViewButtons();
-      if (list.length === 0) {
+      const q = (document.getElementById('adm-ev-search') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+      const filtered = q
+        ? list.filter((ev) =>
+            `${ev.id || ''} ${ev.nama_event || ''} ${ev.artis || ''} ${ev.organization_name || ''} ${ev.kota || ''} ${ev.alamat || ''}`
+              .toLowerCase()
+              .includes(q)
+          )
+        : list;
+      if (filtered.length === 0) {
         listEl.classList.remove('is-grid');
         listEl.innerHTML = `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.events.empty'))}</div>`;
         return;
       }
 
-      listEl.innerHTML = list
+      listEl.innerHTML = filtered
         .map((ev) => {
           const st = String(ev.status || '').toLowerCase();
           const canApprove = st === 'pending';
@@ -369,6 +379,9 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
     }
 
     evFilter?.addEventListener('change', () => void loadEvents());
+    document.getElementById('adm-ev-search')?.addEventListener('input', () => {
+      if (cachedEvents) paintEvents(cachedEvents);
+    });
     listEl?.addEventListener('click', async (e) => {
       const target = e.target as HTMLElement;
       if (target.closest('.studio-menu__panel button, .studio-menu__panel a')) {

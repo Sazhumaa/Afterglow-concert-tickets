@@ -2,6 +2,7 @@ import { navigate } from 'astro:transitions/client';
 import { API_BASE_URL, api } from './api';
 import { getStoredUser, isAdmin, isAuthenticated, logout, redirectToLogin } from './auth';
 import { showStudioToast } from './studioDialogs';
+import { syncCustomSelect } from './customSelect';
 import { renderRowNum, renderStatusTag, type TagTone } from './ui';
 import { translate } from '../scripts/i18n';
 import type { TranslationKey } from '../i18n/translations';
@@ -149,6 +150,7 @@ export function syncUnderlineTabsForSelect(selectId: string): void {
   document.querySelectorAll<HTMLElement>(`.studio-underline-tabs[data-sync-select="${selectId}"] button`).forEach((btn) => {
     btn.setAttribute('aria-pressed', String((btn.dataset.tabVal ?? '') === sel.value));
   });
+  syncCustomSelect(sel);
 }
 
 export function bindUnderlineTabs(): void {

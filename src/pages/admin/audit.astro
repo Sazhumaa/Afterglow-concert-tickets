@@ -4,6 +4,7 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import RowNum from '../../components/ui/RowNum.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 ---
 
 <AdminLayout
@@ -44,18 +45,21 @@ import DataTableCard from '../../components/ui/DataTableCard.astro';
 
     <!-- Email Outbox Monitor & Retry Queue -->
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
-      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
         <div>
           <span data-i18n="adminPage.outbox.eyebrow" class="studio-eyebrow block">Relay Notifikasi Transaksi &amp; OTP</span>
           <h2 data-i18n="adminPage.outbox.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Monitor Antrean Email Outbox</h2>
           <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono"></div>
         </div>
-        <select id="adm-outbox-filter" class="studio-select w-auto">
-          <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
-          <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
-          <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
-          <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
-        </select>
+        <div class="studio-toolbar-filters shrink-0">
+          <Select id="adm-outbox-filter" variant="studio" searchable="auto" class="w-auto min-w-[165px]" ariaLabel="Filter status email outbox">
+            <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
+            <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
+            <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
+            <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
+          </Select>
+          <input id="adm-outbox-search" type="search" data-i18n-placeholder="adminPage.outbox.searchPlaceholder" placeholder="Cari penerima / subjek..." class="studio-input w-48 sm:w-56" />
+        </div>
       </div>
       <thead slot="head">
         <tr>
@@ -70,12 +74,12 @@ import DataTableCard from '../../components/ui/DataTableCard.astro';
 
     <!-- Audit Logs Explorer -->
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
-      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
-        <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight" style="color: var(--ink);">Jejak Audit Finansial &amp; Keamanan</h2>
-        <form id="adm-audit-filter-form" class="flex flex-wrap items-center gap-2">
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+        <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight shrink-0" style="color: var(--ink);">Jejak Audit Finansial &amp; Keamanan</h2>
+        <form id="adm-audit-filter-form" class="studio-toolbar-filters">
           <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="studio-input w-48" />
           <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Target (mis. orders)" class="studio-input w-40" />
-          <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary">Filter Logs</button>
+          <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary shrink-0">Filter Logs</button>
         </form>
       </div>
       <thead slot="head">
@@ -159,7 +163,13 @@ import DataTableCard from '../../components/ui/DataTableCard.astro';
         `;
       }
       if (!tbody) return;
-      const items = Array.isArray(data?.items) ? data.items : [];
+      const allItems = Array.isArray(data?.items) ? data.items : [];
+      const q = (document.getElementById('adm-outbox-search') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+      const items = q
+        ? allItems.filter((row) =>
+            `${row.recipient || ''} ${row.subject || ''} ${row.last_error || ''}`.toLowerCase().includes(q)
+          )
+        : allItems;
       if (items.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.outbox.empty'))}</td></tr>`;
         return;
@@ -204,6 +214,9 @@ import DataTableCard from '../../components/ui/DataTableCard.astro';
     }
 
     document.getElementById('adm-outbox-filter')?.addEventListener('change', () => void loadEmailOutbox());
+    document.getElementById('adm-outbox-search')?.addEventListener('input', () => {
+      if (cachedOutbox) paintEmailOutbox(cachedOutbox);
+    });
     document.getElementById('adm-outbox-tbody')?.addEventListener('click', async (e) => {
       const btn = (e.target as HTMLElement).closest('[data-retry-outbox-id]') as HTMLButtonElement | null;
       if (!btn) return;

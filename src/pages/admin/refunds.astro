@@ -3,6 +3,7 @@ export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
+import Select from '../../components/ui/Select.astro';
 ---
 
 <AdminLayout
@@ -29,11 +30,14 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
           <span data-i18n="adminPage.refunds.eyebrow" class="studio-eyebrow block">Dispute &amp; Event Cancellation</span>
           <h2 data-i18n="adminPage.refunds.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Antrean Pengembalian Dana (Refunds)</h2>
         </div>
-        <select id="adm-refund-filter" class="studio-select w-auto min-w-[180px]">
-          <option value="pending" data-i18n="adminPage.refunds.filterPending">Pending Transfer</option>
-          <option value="" data-i18n="adminPage.refunds.filterAll">Semua Status</option>
-          <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Completed</option>
-        </select>
+        <div class="studio-toolbar-filters">
+          <Select id="adm-refund-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status refund">
+            <option value="pending" data-i18n="adminPage.refunds.filterPending">Pending Transfer</option>
+            <option value="" data-i18n="adminPage.refunds.filterAll">Semua Status</option>
+            <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Completed</option>
+          </Select>
+          <input id="adm-refund-search" type="search" data-i18n-placeholder="adminPage.refunds.searchPlaceholder" placeholder="Cari order / konser / email..." class="studio-input w-48 sm:w-56" />
+        </div>
       </div>
     </div>
     <div id="adm-refunds-list" class="grid grid-cols-1 gap-3.5"></div>
@@ -73,9 +77,17 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 
     function paintRefunds(list: any[]) {
       if (!listEl) return;
+      const q = (document.getElementById('adm-refund-search') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+      const filtered = q
+        ? list.filter((r) =>
+            `${r.id || ''} ${r.order_code || ''} ${r.nama_event || ''} ${r.user_email || ''} ${r.alasan || ''}`
+              .toLowerCase()
+              .includes(q)
+          )
+        : list;
       renderSymmetricalGrid(
         listEl,
-        list,
+        filtered,
         (r, spanClass) => `
           <article class="${spanClass} studio-card h-full flex flex-col justify-between gap-3.5">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -120,6 +132,9 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
     }
 
     refundFilter?.addEventListener('change', () => void loadRefunds());
+    document.getElementById('adm-refund-search')?.addEventListener('input', () => {
+      if (cachedRefunds) paintRefunds(cachedRefunds);
+    });
     listEl?.addEventListener('click', async (e) => {
       const btn = (e.target as HTMLElement).closest('[data-refund-process]') as HTMLButtonElement | null;
       if (!btn) return;

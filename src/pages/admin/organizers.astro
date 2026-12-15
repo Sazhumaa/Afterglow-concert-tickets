@@ -3,6 +3,7 @@ export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
+import Select from '../../components/ui/Select.astro';
 ---
 
 <AdminLayout
@@ -30,12 +31,15 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
           <span data-i18n="adminPage.orgs.eyebrow" class="studio-eyebrow block">KYB &amp; Rekening Pencairan</span>
           <h2 data-i18n="adminPage.orgs.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Verifikasi Pendaftaran Promotor</h2>
         </div>
-        <select id="adm-org-filter" class="studio-select w-auto min-w-[180px]">
-          <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
-          <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
-          <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
-          <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
-        </select>
+        <div class="studio-toolbar-filters">
+          <Select id="adm-org-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status promotor">
+            <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
+            <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
+            <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
+            <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
+          </Select>
+          <input id="adm-org-search" type="search" data-i18n-placeholder="adminPage.orgs.searchPlaceholder" placeholder="Cari organisasi / email..." class="studio-input w-48 sm:w-56" />
+        </div>
       </div>
     </div>
     <div id="adm-organizers-list" class="grid grid-cols-1 gap-3.5"></div>
@@ -90,9 +94,17 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 
     function paintOrganizers(list: any[]) {
       if (!listEl) return;
+      const q = (document.getElementById('adm-org-search') as HTMLInputElement | null)?.value.trim().toLowerCase() || '';
+      const filtered = q
+        ? list.filter((o) =>
+            `${o.id || ''} ${o.user_id || ''} ${o.organization_name || ''} ${o.user_email || ''} ${o.user_username || ''}`
+              .toLowerCase()
+              .includes(q)
+          )
+        : list;
       renderSymmetricalGrid(
         listEl,
-        list,
+        filtered,
         (o, spanClass) => `
           <article class="${spanClass} studio-card h-full flex flex-col justify-between gap-3.5">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -125,7 +137,7 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
         `,
         `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.empty'))}</div>`
       );
-      list.forEach((o) => {
+      filtered.forEach((o) => {
         const cached = bankCache.get(Number(o.id));
         if (cached) paintOrgDetailBox(Number(o.id), cached);
       });
@@ -147,6 +159,9 @@ import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
     }
 
     orgFilter?.addEventListener('change', () => void loadOrganizers());
+    document.getElementById('adm-org-search')?.addEventListener('input', () => {
+      if (cachedOrganizers) paintOrganizers(cachedOrganizers);
+    });
     listEl?.addEventListener('click', async (e) => {
       const target = e.target as HTMLElement;
       const detailBtn = target.closest('[data-org-detail]') as HTMLButtonElement | null;

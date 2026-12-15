@@ -5,6 +5,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import StatCard from '../../components/ui/StatCard.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
 ---
 
@@ -22,11 +23,32 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
       description="Memantau percobaan scan QR palsu berulang, penimbunan kuota hold kedaluwarsa, serta anomali late payment dalam jendela waktu."
       descriptionKey="adminPage.radar.desc"
     >
-      <select slot="actions" id="adm-radar-window" class="studio-select studio-mono w-auto">
-        <option value="24" data-i18n="adminPage.radar.window24h">24 Jam Terakhir</option>
-        <option value="72" data-i18n="adminPage.radar.window72h">72 Jam Terakhir</option>
-        <option value="168" data-i18n="adminPage.radar.window7d">7 Hari Terakhir</option>
-      </select>
+      <form slot="actions" id="adm-radar-filter-form" class="studio-toolbar-filters shrink-0">
+        <Select id="adm-radar-window" variant="studio" mono={true} searchable="auto" class="w-auto min-w-[172px]" ariaLabel="Rentang waktu radar anomali">
+          <option value="24" data-i18n="adminPage.radar.window24h">24 Jam Terakhir</option>
+          <option value="72" data-i18n="adminPage.radar.window72h">72 Jam Terakhir</option>
+          <option value="168" data-i18n="adminPage.radar.window7d">7 Hari Terakhir</option>
+          <option value="336" data-i18n="adminPage.radar.window14d">14 Hari Terakhir</option>
+          <option value="720" data-i18n="adminPage.radar.window30d">30 Hari Terakhir</option>
+          <option value="custom" data-i18n="adminPage.radar.windowCustom">Rentang Kustom</option>
+        </Select>
+        <label class="inline-flex items-center gap-1.5 rounded-lg px-2.5 min-h-[38px] shrink-0" style="background: var(--studio-bg); border: 1px solid var(--rule-strong);">
+          <input
+            id="adm-radar-hours-input"
+            type="number"
+            min="1"
+            max="720"
+            step="1"
+            value="24"
+            aria-label="Rentang jam kustom (1 sampai 720 jam)"
+            data-i18n-aria="adminPage.radar.hoursAria"
+            class="w-12 bg-transparent text-right studio-mono text-xs font-semibold focus:outline-none"
+            style="color: var(--ink);"
+          />
+          <span data-i18n="adminPage.radar.hoursUnit" class="studio-mono text-[11px]" style="color: var(--subtle);">jam</span>
+        </label>
+        <button type="submit" data-i18n="adminPage.radar.applyBtn" class="studio-btn studio-btn-primary shrink-0">Terapkan</button>
+      </form>
     </SectionHeader>
 
     <div id="adm-radar-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -192,10 +214,33 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
       }
     }
 
-    async function loadFraudRadar() {
+    const PRESET_HOURS = ['24', '72', '168', '336', '720'];
+
+    function clampHours(raw: unknown): number {
+      const n = Math.round(Number(raw) || 24);
+      return Math.min(Math.max(n, 1), 720);
+    }
+
+    async function loadFraudRadar(overrideHours?: number) {
       const scansTbody = document.getElementById('adm-radar-scans-tbody');
       const winEl = document.getElementById('adm-radar-window') as HTMLSelectElement | null;
-      const hours = Number(winEl?.value || 24);
+      const hrsInput = document.getElementById('adm-radar-hours-input') as HTMLInputElement | null;
+
+      let hours: number;
+      if (typeof overrideHours === 'number') {
+        hours = clampHours(overrideHours);
+      } else if (winEl && winEl.value !== 'custom') {
+        hours = clampHours(winEl.value);
+      } else {
+        hours = clampHours(hrsInput?.value || 24);
+      }
+
+      if (hrsInput) hrsInput.value = String(hours);
+      if (winEl) {
+        const match = String(hours);
+        winEl.value = PRESET_HOURS.includes(match) ? match : 'custom';
+      }
+
       if (scansTbody) {
         scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.loading'))}</td></tr>`;
       }
@@ -211,7 +256,23 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
       }
     }
 
-    document.getElementById('adm-radar-window')?.addEventListener('change', () => void loadFraudRadar());
+    document.getElementById('adm-radar-window')?.addEventListener('change', () => {
+      const winEl = document.getElementById('adm-radar-window') as HTMLSelectElement | null;
+      const hrsInput = document.getElementById('adm-radar-hours-input') as HTMLInputElement | null;
+      if (!winEl) return;
+      if (winEl.value === 'custom') {
+        hrsInput?.focus();
+        hrsInput?.select();
+        return;
+      }
+      void loadFraudRadar(clampHours(winEl.value));
+    });
+
+    document.getElementById('adm-radar-filter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const hrsInput = document.getElementById('adm-radar-hours-input') as HTMLInputElement | null;
+      void loadFraudRadar(clampHours(hrsInput?.value || 24));
+    });
 
     const unmount = mountAdminShell({
       activeTab: 'radar',
