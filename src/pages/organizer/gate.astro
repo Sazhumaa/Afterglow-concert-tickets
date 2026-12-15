@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -28,11 +29,15 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
       <div class="gate-controls">
         <div class="gate-refresh-wrap">
           <span class="gate-refresh-label" data-i18n="organizerPage.gateAutoRefresh">Auto-Refresh</span>
-          <div class="studio-seg" id="gate-auto-refresh-seg" role="group" aria-label="Auto-Refresh">
-            <button type="button" data-refresh-sec="0" class="is-active" data-i18n="organizerPage.gateRefreshOff">Mati</button>
-            <button type="button" data-refresh-sec="10">10d</button>
-            <button type="button" data-refresh-sec="30">30d</button>
-          </div>
+          <SegmentedControl
+            id="gate-auto-refresh-seg"
+            ariaLabel="Auto-Refresh"
+            items={[
+              { label: 'Mati', labelKey: 'organizerPage.gateRefreshOff', dataAttrName: 'data-refresh-sec', dataAttrValue: '0', activeClass: 'is-active' },
+              { label: '10d', dataAttrName: 'data-refresh-sec', dataAttrValue: '10' },
+              { label: '30d', dataAttrName: 'data-refresh-sec', dataAttrValue: '30' },
+            ]}
+          />
         </div>
         <button id="gate-export-csv-btn" type="button" class="studio-btn studio-btn-secondary">
           <svg class="gate-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -112,12 +117,13 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
+  import { renderEmptyRow, renderRowNum, renderStackedBar, renderStatCardGrid } from '../../lib/ui';
   import {
     fmtEvStatus,
     mountOrganizerShell,
     navigateStudioRoute,
     registerOrganizerPage,
-    renderRowNumBadge,
     showInlineMsg,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
@@ -583,12 +589,13 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
 
       // Category segmented bar + clickable chips
       const totalSample = Math.max(1, checkins.length);
-      const catBarHtml = sortedCats
-        .map(([cat, cnt]) => {
-          const w = ((cnt / totalSample) * 100).toFixed(2);
-          return `<i style="width:${w}%;background:${catColorMap.get(cat)};" title="${escapeHtml(`${cat}: ${cnt} tiket`)}"></i>`;
-        })
-        .join('');
+      const catBarHtml = renderStackedBar(
+        sortedCats.map(([cat, cnt]) => ({
+          pct: (cnt / totalSample) * 100,
+          color: catColorMap.get(cat) || '#c83780',
+          title: `${cat}: ${cnt} tiket`,
+        }))
+      ).replace('class="studio-stacked-bar"', 'class="studio-stacked-bar studio-stacked-bar--seg"');
       const catChipsHtml = sortedCats
         .map(([cat, cnt]) => {
           const color = catColorMap.get(cat) || '#c83780';
@@ -691,47 +698,39 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
           </div>
 
           <div class="gate-kpi-row">
-            <article class="studio-stat-de" style="--st-accent:#b52e75;--st-meta-ink:var(--accent);">
-              <div class="studio-stat-de__glow" aria-hidden="true"></div>
-              <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
-              <div class="studio-stat-de__top">
-                <span class="studio-stat-de__tag">TOTAL</span>
-                <span class="studio-stat-de__label">${escapeHtml(translate('organizerPage.gateStatTotal'))}</span>
-              </div>
-              <strong class="studio-stat-de__val">${totalTickets}</strong>
-              <div class="studio-stat-de__foot">
-                <span>Tiket aktif &amp; terpakai</span>
-                <em class="studio-stat-de__meta">100%</em>
-              </div>
-            </article>
-
-            <article class="studio-stat-de" style="--st-accent:#059669;--st-meta-ink:var(--ok);">
-              <div class="studio-stat-de__glow" aria-hidden="true"></div>
-              <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-              <div class="studio-stat-de__top">
-                <span class="studio-stat-de__tag">SCAN</span>
-                <span class="studio-stat-de__label">${escapeHtml(translate('organizerPage.gateStatCheckedIn'))}</span>
-              </div>
-              <strong class="studio-stat-de__val">${checkedIn}</strong>
-              <div class="studio-stat-de__foot">
-                <span>Terverifikasi di gate</span>
-                <em class="studio-stat-de__meta">${pctAll}%</em>
-              </div>
-            </article>
-
-            <article class="studio-stat-de" style="--st-accent:${remaining > 0 ? '#f59e0b' : '#64748b'};--st-tag-ink:${remaining > 0 ? '#1a1206' : '#fff'};--st-meta-ink:${remaining > 0 ? 'var(--warn)' : 'var(--subtle)'};">
-              <div class="studio-stat-de__glow" aria-hidden="true"></div>
-              <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
-              <div class="studio-stat-de__top">
-                <span class="studio-stat-de__tag">WAIT</span>
-                <span class="studio-stat-de__label">${escapeHtml(translate('organizerPage.gateStatRemaining'))}</span>
-              </div>
-              <strong class="studio-stat-de__val">${remaining}</strong>
-              <div class="studio-stat-de__foot">
-                <span>${remaining > 0 ? 'Menunggu kedatangan' : 'Semua sudah masuk'}</span>
-                <em class="studio-stat-de__meta">${totalTickets > 0 ? Math.max(0, 100 - pctAll) : 0}%</em>
-              </div>
-            </article>
+            ${renderStatCardGrid([
+              {
+                tag: 'TOTAL',
+                accent: '#b52e75',
+                metaInk: 'var(--accent)',
+                label: translate('organizerPage.gateStatTotal'),
+                value: totalTickets,
+                sub: 'Tiket aktif & terpakai',
+                meta: '100%',
+                iconSvgBody: STUDIO_WATERMARK_ICONS.ticketAlt,
+              },
+              {
+                tag: 'SCAN',
+                accent: '#059669',
+                metaInk: 'var(--ok)',
+                label: translate('organizerPage.gateStatCheckedIn'),
+                value: checkedIn,
+                sub: 'Terverifikasi di gate',
+                meta: `${pctAll}%`,
+                iconSvgBody: STUDIO_WATERMARK_ICONS.scanFrame,
+              },
+              {
+                tag: 'WAIT',
+                accent: remaining > 0 ? '#f59e0b' : '#64748b',
+                tagInk: remaining > 0 ? '#1a1206' : '#fff',
+                metaInk: remaining > 0 ? 'var(--warn)' : 'var(--subtle)',
+                label: translate('organizerPage.gateStatRemaining'),
+                value: remaining,
+                sub: remaining > 0 ? 'Menunggu kedatangan' : 'Semua sudah masuk',
+                meta: `${totalTickets > 0 ? Math.max(0, 100 - pctAll) : 0}%`,
+                iconSvgBody: STUDIO_WATERMARK_ICONS.hourglass,
+              },
+            ])}
           </div>
         </div>
 
@@ -779,7 +778,7 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
                     <h3>Porsi Kategori Masuk</h3>
                     <span>${sortedCats.length} kategori</span>
                   </div>
-                  <div class="studio-stacked-bar studio-stacked-bar--seg">${catBarHtml}</div>
+                  ${catBarHtml}
                   <div class="gate-cat-chips">${catChipsHtml}</div>
                 </article>
                 <article class="gate-panel-card">
@@ -828,7 +827,7 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
               <tbody>
                 ${
                   visibleCheckins.length === 0
-                    ? `<tr><td colspan="7" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateNoCheckins'))}</td></tr>`
+                    ? renderEmptyRow(7, translate('organizerPage.gateNoCheckins'))
                     : visibleCheckins
                         .map((c: any, idx: number) => {
                           const { time, date } = formatTimeParts(c.scanned_at);
@@ -841,7 +840,7 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
                           const gateColor = gateColorMap.get(gateName) || '#64748b';
                           return `
                             <tr>
-                              <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
+                              <td class="studio-num-col">${renderRowNum(idx + 1)}</td>
                               <td>
                                 <div class="gate-time-cell">
                                   <strong>${escapeHtml(time)}</strong>

@@ -2,6 +2,10 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import SegmentedControl from '../../components/ui/SegmentedControl.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
 import {
   buildBarChartSkeleton,
   buildDonutSkeleton,
@@ -21,23 +25,30 @@ import {
   description="Analisis tren omzet harian, channel pembayaran, funnel checkout, rekonsiliasi per konser, dan ledger order."
 >
         <section id="org-panel-sales" class="org-panel studio-panel-stack">
-<div class="studio-section-head">
-  <div>
-    <span class="studio-eyebrow" data-i18n="organizerPage.ordersTag">MONITOR TRANSAKSI PEMBELI</span>
-    <h2 data-i18n="organizerPage.salesTitle">Laporan Penjualan</h2>
-    <p data-i18n="organizerPage.salesDesc">Analitik lengkap tren harian, channel pembayaran, rekonsiliasi per konser, dan rincian order.</p>
-  </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <div class="studio-seg" id="sales-period-toggle" role="group" aria-label="Rentang grafik penjualan">
-      {[7, 14, 30].map((d) => (
-        <button type="button" value={d} aria-pressed={d === 14} data-i18n={`organizerPage.period${d}`}>{d} hari</button>
-      ))}
-    </div>
+<SectionHeader
+  eyebrow="MONITOR TRANSAKSI PEMBELI"
+  eyebrowKey="organizerPage.ordersTag"
+  title="Laporan Penjualan"
+  titleKey="organizerPage.salesTitle"
+  description="Analitik lengkap tren harian, channel pembayaran, rekonsiliasi per konser, dan rincian order."
+  descriptionKey="organizerPage.salesDesc"
+>
+  <div slot="actions" class="flex flex-wrap items-center gap-2">
+    <SegmentedControl
+      id="sales-period-toggle"
+      ariaLabel="Rentang grafik penjualan"
+      items={[7, 14, 30].map((d) => ({
+        label: `${d} hari`,
+        labelKey: `organizerPage.period${d}`,
+        value: d,
+        pressed: d === 14,
+      }))}
+    />
     <button id="sales-export-csv-btn" type="button" class="studio-btn studio-btn-primary" data-i18n="organizerPage.salesExportBtn">
       Ekspor Penjualan (.CSV)
     </button>
   </div>
-</div>
+</SectionHeader>
 
 <!-- 6-KPI Full Financial Strip -->
 <div id="sales-kpi-grid" class="sales-kpi-grid" set:html={buildKpiSkeletons(6, { highlightIndex: 3, compact: true })}></div>
@@ -50,10 +61,15 @@ import {
         <h2 id="sales-trend-title" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</h2>
         <div id="sales-trend-summary" class="mt-1" set:html={buildTrendSummarySkeleton()}></div>
       </div>
-      <div class="studio-seg shrink-0" id="sales-metric-toggle" role="group" aria-label="Metrik grafik">
-        <button type="button" data-metric="revenue" aria-pressed="true" data-i18n="organizerPage.salesMetricRevenue">Omzet Bersih</button>
-        <button type="button" data-metric="orders" aria-pressed="false" data-i18n="organizerPage.salesMetricOrders">Order Lunas</button>
-      </div>
+      <SegmentedControl
+        id="sales-metric-toggle"
+        ariaLabel="Metrik grafik"
+        extraClass="shrink-0"
+        items={[
+          { label: 'Omzet Bersih', labelKey: 'organizerPage.salesMetricRevenue', dataAttrName: 'data-metric', dataAttrValue: 'revenue', pressed: true },
+          { label: 'Order Lunas', labelKey: 'organizerPage.salesMetricOrders', dataAttrName: 'data-metric', dataAttrValue: 'orders', pressed: false },
+        ]}
+      />
     </div>
     <div id="sales-trend-chart-wrap" class="flex-1 flex flex-col min-w-0" set:html={buildBarChartSkeleton(12, 268)}></div>
     <div id="sales-trend-insights" class="sales-insights-strip" set:html={buildInsightsStripSkeleton()}></div>
@@ -91,36 +107,37 @@ import {
     <div id="sales-compare-wrap" set:html={buildEventCompareSkeleton(4)}></div>
   </article>
 
-  <article id="sales-recon-card" class="studio-card" style="padding: 0; overflow: hidden;">
-    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+  <DataTableCard id="sales-recon-card" tableClass="studio-table sales-recon-table" cardStyle="padding: 0; overflow: hidden;">
+    <div slot="header" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
       <div>
         <h2 data-i18n="organizerPage.salesReconTitle">Rekonsiliasi Penuh per Konser</h2>
         <p class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Klik baris konser untuk memfilter rincian transaksi di bawah. Fee platform dibayar pembeli di atas harga tiket.</p>
       </div>
-      <div class="studio-seg shrink-0" id="sales-recon-filter" role="group" aria-label="Filter baris rekonsiliasi">
-        <button type="button" data-recon-mode="active" aria-pressed="true">Ada Transaksi</button>
-        <button type="button" data-recon-mode="all" aria-pressed="false">Semua Konser</button>
-      </div>
+      <SegmentedControl
+        id="sales-recon-filter"
+        ariaLabel="Filter baris rekonsiliasi"
+        extraClass="shrink-0"
+        items={[
+          { label: 'Ada Transaksi', dataAttrName: 'data-recon-mode', dataAttrValue: 'active', pressed: true },
+          { label: 'Semua Konser', dataAttrName: 'data-recon-mode', dataAttrValue: 'all', pressed: false },
+        ]}
+      />
     </div>
-    <div class="studio-table-wrap">
-      <table class="studio-table sales-recon-table">
-        <thead>
-          <tr>
-            <th class="studio-num-col">No</th>
-            <th>Konser</th>
-            <th class="studio-num">Terjual</th>
-            <th class="studio-num">Gross</th>
-            <th class="studio-num">Diskon</th>
-            <th class="studio-num" title="Biaya platform 5% dibayar oleh pembeli di atas harga tiket">Fee (Pembeli)</th>
-            <th class="studio-num">Net Promotor</th>
-            <th class="studio-num">Siap Tarik</th>
-          </tr>
-        </thead>
-        <tbody id="sales-recon-tbody" set:html={buildReconTableRowsSkeleton(5)}></tbody>
-        <tfoot id="sales-recon-tfoot"></tfoot>
-      </table>
-    </div>
-  </article>
+    <thead slot="head">
+      <tr>
+        <th class="studio-num-col">No</th>
+        <th>Konser</th>
+        <th class="studio-num">Terjual</th>
+        <th class="studio-num">Gross</th>
+        <th class="studio-num">Diskon</th>
+        <th class="studio-num" title="Biaya platform 5% dibayar oleh pembeli di atas harga tiket">Fee (Pembeli)</th>
+        <th class="studio-num">Net Promotor</th>
+        <th class="studio-num">Siap Tarik</th>
+      </tr>
+    </thead>
+    <tbody slot="body" id="sales-recon-tbody" set:html={buildReconTableRowsSkeleton(5)}></tbody>
+    <tfoot slot="tfoot" id="sales-recon-tfoot"></tfoot>
+  </DataTableCard>
 </div>
 
 <!-- Row C: Detailed Order Ledger -->
@@ -147,18 +164,19 @@ import {
         <button type="button" id="org-orders-reset-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.evResetFilter">Reset Filter</button>
       </form>
     </div>
-    <div class="studio-underline-tabs" id="sales-status-chips" role="group" aria-label="Status order">
-      {[
-        { val: '', label: 'Semua' },
-        { val: 'paid', label: 'Lunas' },
-        { val: 'pending', label: 'Pending' },
-        { val: 'expired', label: 'Expired' },
-        { val: 'cancelled', label: 'Dibatalkan' },
-        { val: 'refunded', label: 'Refunded' },
-      ].map((s) => (
-        <button type="button" data-order-status={s.val} aria-pressed={s.val === ''}>{s.label}</button>
-      ))}
-    </div>
+    <UnderlineTabs
+      id="sales-status-chips"
+      ariaLabel="Status order"
+      defaultDataAttr="data-order-status"
+      items={[
+        { value: '', label: 'Semua', pressed: true },
+        { value: 'paid', label: 'Lunas', pressed: false },
+        { value: 'pending', label: 'Pending', pressed: false },
+        { value: 'expired', label: 'Expired', pressed: false },
+        { value: 'cancelled', label: 'Dibatalkan', pressed: false },
+        { value: 'refunded', label: 'Refunded', pressed: false },
+      ]}
+    />
   </div>
 
   <div class="studio-table-wrap">
@@ -207,12 +225,20 @@ import {
     renderSegmentedStatusBar,
   } from '../../lib/charts';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
+  import {
+    renderEmptyRow,
+    renderProgressBar,
+    renderRowNum,
+    renderStatCardGrid,
+    renderStatusTag,
+    type TagTone,
+  } from '../../lib/ui';
   import {
     fmtEvStatus,
     mountOrganizerShell,
     openStudioDrawer,
     registerOrganizerPage,
-    renderRowNumBadge,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
   import { copyToClipboard, pickEventForExportDialog, showStudioToast } from '../../lib/studioDialogs';
@@ -283,61 +309,44 @@ import {
     const discPct = gross > 0 ? Math.round((discount / gross) * 100) : 0;
 
     if (salesKpiGrid) {
-      salesKpiGrid.innerHTML = [
+      salesKpiGrid.innerHTML = renderStatCardGrid([
         {
-          tag: 'GROSS', accent: '#475569', tagInk: '#fff', metaInk: 'var(--subtle)',
-          label: translate('organizerPage.salesKpiGross'), val: formatRupiah(gross),
+          tag: 'GROSS', variant: 'compact', accent: '#475569', tagInk: '#fff', metaInk: 'var(--subtle)',
+          label: translate('organizerPage.salesKpiGross'), value: formatRupiah(gross),
           sub: `${scopedFins.length} konser`, meta: 'OMZET',
-          icon: 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M8 10h8 M8 14h6',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.receipt,
         },
         {
-          tag: 'DISC', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)',
-          label: translate('organizerPage.salesKpiDiscount'), val: formatRupiah(discount),
+          tag: 'DISC', variant: 'compact', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)',
+          label: translate('organizerPage.salesKpiDiscount'), value: formatRupiah(discount),
           sub: 'Potongan promo', meta: `${discPct}%`,
-          icon: 'M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z M7 7h.01',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.tag,
         },
         {
-          tag: 'FEE', accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)',
-          label: translate('organizerPage.salesKpiFee'), val: formatRupiah(fee),
+          tag: 'FEE', variant: 'compact', accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)',
+          label: translate('organizerPage.salesKpiFee'), value: formatRupiah(fee),
           sub: 'Dibayar pembeli', meta: '5%',
-          icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.shieldCheck,
         },
         {
-          tag: 'NET', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', hero: true,
-          label: translate('organizerPage.salesKpiNet'), val: formatRupiah(net),
+          tag: 'NET', variant: 'compact', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', hero: true,
+          label: translate('organizerPage.salesKpiNet'), value: formatRupiah(net),
           sub: 'Pendapatan bersih', meta: 'BERSIH',
-          icon: 'M22 7 13.5 15.5 8.5 10.5 2 17 M16 7h6v6',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.trendUp,
         },
         {
-          tag: 'AOV', accent: '#7c3aed', tagInk: '#fff', metaInk: '#7c3aed',
-          label: translate('organizerPage.salesKpiAov'), val: formatRupiah(aov),
+          tag: 'AOV', variant: 'compact', accent: '#7c3aed', tagInk: '#fff', metaInk: '#7c3aed',
+          label: translate('organizerPage.salesKpiAov'), value: formatRupiah(aov),
           sub: `${paidOrders.length} lunas`, meta: 'AVG',
-          icon: 'M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18 M16 10a4 4 0 0 1-8 0',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.bag,
         },
         {
-          tag: 'CONV', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)',
-          label: translate('organizerPage.salesKpiConv'), val: `${convPct}%`,
+          tag: 'CONV', variant: 'compact', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)',
+          label: translate('organizerPage.salesKpiConv'), value: `${convPct}%`,
           sub: `${paidOrders.length}/${ordersList.length} order`, meta: 'RATIO',
-          icon: 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01',
+          iconSvgBody: STUDIO_WATERMARK_ICONS.checkCircleSingle,
         },
-      ]
-        .map(
-          (k) => `
-          <article class="studio-stat-de is-compact${k.hero ? ' is-hero' : ''}" style="--st-accent:${k.accent};--st-tag-ink:${k.tagInk};--st-meta-ink:${k.metaInk};">
-            <div class="studio-stat-de__glow" aria-hidden="true"></div>
-            <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k.icon}"/></svg>
-            <div class="studio-stat-de__top">
-              <span class="studio-stat-de__tag">${k.tag}</span>
-              <span class="studio-stat-de__label">${escapeHtml(k.label)}</span>
-            </div>
-            <strong class="studio-stat-de__val">${escapeHtml(k.val)}</strong>
-            <div class="studio-stat-de__foot">
-              <span>${escapeHtml(k.sub)}</span>
-              <em class="studio-stat-de__meta">${escapeHtml(k.meta)}</em>
-            </div>
-          </article>`
-        )
-        .join('');
+      ]);
     }
 
     // Daily multi-metric trend chart
@@ -527,11 +536,11 @@ import {
     });
     const reconRows = displayReconMode === 'active' ? activeFins : sortedFins;
 
-    const reconTagClass = (status: string) => {
+    const reconTagTone = (status: string): TagTone => {
       const s = String(status || '').toLowerCase();
-      if (s === 'selesai' || s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
-      if (s === 'pending') return 'studio-status-tag--warn';
-      if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+      if (s === 'selesai' || s === 'published' || s === 'ongoing') return 'ok';
+      if (s === 'pending') return 'warn';
+      if (s === 'rejected' || s === 'dibatalkan') return 'danger';
       return '';
     };
     const moneyCell = (val: number, colorStyle = '') =>
@@ -542,7 +551,7 @@ import {
     if (salesReconTbody) {
       salesReconTbody.innerHTML =
         reconRows.length === 0
-          ? `<tr><td colspan="8" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.finEmpty'))}</td></tr>`
+          ? renderEmptyRow(8, translate('organizerPage.finEmpty'))
           : reconRows
               .map((ef, idx) => {
                 const sold = Number(ef.sold_tickets || 0);
@@ -557,18 +566,16 @@ import {
                 const isSelected = selectedEvId > 0 && Number(ef.event_id) === selectedEvId;
                 return `
                 <tr class="is-clickable${isZero ? ' is-zero' : ''}${isSelected ? ' is-selected' : ''}" data-recon-ev="${ef.event_id}">
-                  <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
+                  <td class="studio-num-col">${renderRowNum(idx + 1)}</td>
                   <td>
                     <div class="flex flex-wrap items-center gap-2">
                       <strong style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
-                      <span class="studio-status-tag ${reconTagClass(ef.status)}">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                      ${renderStatusTag(fmtEvStatus(ef.status), reconTagTone(ef.status))}
                     </div>
                   </td>
                   <td class="studio-num">
                     <span class="block font-semibold" style="color:var(--ink);">${sold.toLocaleString('id-ID')} <span class="font-normal" style="color:var(--subtle);">/ ${cap.toLocaleString('id-ID')}</span></span>
-                    <div class="studio-progress" style="height:4px;margin-top:5px;min-width:76px;margin-left:auto;">
-                      <i class="${pct >= 100 ? 'is-full' : pct >= 80 ? 'is-almost' : ''}" style="width:${pct}%;"></i>
-                    </div>
+                    ${renderProgressBar(pct, pct >= 100 ? 'is-full' : pct >= 80 ? 'is-almost' : '', 4).replace('style="height:4px;"', 'style="height:4px;margin-top:5px;min-width:76px;margin-left:auto;"')}
                   </td>
                   <td class="studio-num">${moneyCell(grossVal)}</td>
                   <td class="studio-num">${moneyCell(discVal, 'var(--info)')}</td>
@@ -730,22 +737,22 @@ import {
 
   function openOrderDetailDrawer(order: any) {
     const st = String(order.status || '').toLowerCase();
-    const tagCls =
+    const tagTone: TagTone =
       st === 'paid'
-        ? 'studio-status-tag--ok'
+        ? 'ok'
         : st === 'pending'
-        ? 'studio-status-tag--warn'
+        ? 'warn'
         : st === 'refunded'
-        ? 'studio-status-tag--info'
+        ? 'info'
         : st === 'cancelled' || st === 'expired'
-        ? 'studio-status-tag--danger'
+        ? 'danger'
         : '';
     openStudioDrawer(
       `${translate('organizerPage.salesDetailTitle')} · ${order.order_code}`,
       `
         <div class="flex items-center justify-between gap-2">
-          <span class="studio-status-tag ${tagCls}">${escapeHtml(st.toUpperCase())}</span>
-          ${st === 'paid' ? `<span class="studio-status-tag ${order.escrow_settled_at ? 'studio-status-tag--ok' : 'studio-status-tag--warn'}">${escapeHtml(order.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
+          ${renderStatusTag(st.toUpperCase(), tagTone)}
+          ${st === 'paid' ? renderStatusTag(order.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'), order.escrow_settled_at ? 'ok' : 'warn') : ''}
         </div>
         <div class="studio-subcard space-y-1.5 text-xs">
           <div class="flex justify-between gap-3"><span style="color:var(--subtle);">Konser</span><strong class="text-right">${escapeHtml(order.nama_event || '-')}</strong></div>
@@ -818,15 +825,15 @@ import {
         const globalIdx = startIdx + localIdx;
         const rowNum = orgOrdersOffset + globalIdx + 1;
         const st = String(o.status || '').toLowerCase();
-        const stCls =
+        const stTone: TagTone =
           st === 'paid'
-            ? 'studio-status-tag--ok'
+            ? 'ok'
             : st === 'pending'
-            ? 'studio-status-tag--warn'
+            ? 'warn'
             : st === 'refunded'
-            ? 'studio-status-tag--info'
+            ? 'info'
             : st === 'cancelled' || st === 'expired'
-            ? 'studio-status-tag--danger'
+            ? 'danger'
             : '';
         const netVal = Number(o.organizer_net || 0);
         const discVal = Number(o.diskon_amount || 0);
@@ -838,7 +845,7 @@ import {
 
         return `
           <tr class="is-clickable" data-order-idx="${globalIdx}">
-            <td class="studio-num-col">${renderRowNumBadge(rowNum)}</td>
+            <td class="studio-num-col">${renderRowNum(rowNum)}</td>
             <td>
               <strong class="studio-mono block" style="color:var(--ink);">${escapeHtml(o.order_code)}</strong>
               <span class="text-[11px] block" style="color:var(--subtle);">${escapeHtml(o.item_summary || '-')}</span>
@@ -861,7 +868,7 @@ import {
               ${netVal > 0 ? `<strong style="color:var(--ok);">${escapeHtml(formatRupiah(netVal))}</strong>` : '<span class="studio-zero">—</span>'}
             </td>
             <td class="studio-num">
-              <span class="studio-status-tag ${stCls}">${escapeHtml(st.toUpperCase())}</span>
+              ${renderStatusTag(st.toUpperCase(), stTone)}
               ${st === 'paid' ? `<span class="block text-[11px] mt-1" style="color:${o.escrow_settled_at ? 'var(--ok)' : 'var(--warn)'};">${escapeHtml(o.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>` : ''}
             </td>
           </tr>

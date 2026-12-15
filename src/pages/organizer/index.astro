@@ -2,6 +2,9 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import SegmentedControl from '../../components/ui/SegmentedControl.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
+import StatusTag from '../../components/ui/StatusTag.astro';
 import PromoterShowcaseLanding from '../../components/organizer/landing/PromoterShowcaseLanding.astro';
 import {
   buildActionListSkeleton,
@@ -86,11 +89,16 @@ if (rawTab && rawTab !== 'overview') {
   <article class="studio-card">
     <div class="panel-heading">
       <h2 id="org-revenue-title" data-i18n="organizerPage.revTitle">Pendapatan bersih</h2>
-      <div id="revenue-periods" role="group" aria-labelledby="org-revenue-title">
-        {[7, 14, 30].map(days => (
-          <button type="button" value={days} aria-pressed={days === 14} data-i18n={`organizerPage.period${days}`}>{days} hari</button>
-        ))}
-      </div>
+      <SegmentedControl
+        id="revenue-periods"
+        ariaLabelledBy="org-revenue-title"
+        items={[7, 14, 30].map((days) => ({
+          label: `${days} hari`,
+          labelKey: `organizerPage.period${days}`,
+          value: days,
+          pressed: days === 14,
+        }))}
+      />
     </div>
     <div id="org-revenue-summary" aria-live="polite" set:html={buildTrendSummarySkeleton()}></div>
     <div id="org-revenue-chart-wrap" set:html={buildBarChartSkeleton(12, 210)}></div>
@@ -98,7 +106,7 @@ if (rawTab && rawTab !== 'overview') {
   <article class="studio-card" id="org-action-center-card">
     <div class="panel-heading">
       <h2 data-i18n="organizerPage.actionCenterTitle">Perlu Tindakan</h2>
-      <span id="org-action-count" class="studio-status-tag">0</span>
+      <StatusTag id="org-action-count">0</StatusTag>
     </div>
     <div id="org-action-center" class="studio-action-list" set:html={buildActionListSkeleton(3)}></div>
   </article>
@@ -122,36 +130,37 @@ if (rawTab && rawTab !== 'overview') {
     <div id="org-live-feed" class="studio-feed-list overview-list" set:html={buildFeedSkeleton(5)}></div>
   </article>
 </div>
-<article class="studio-card finances" style="padding: 0; overflow: hidden;">
-  <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+<DataTableCard extraClass="finances" cardStyle="padding: 0; overflow: hidden;">
+  <div slot="header" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
     <div>
       <h2 style="margin: 0;" data-i18n="organizerPage.finTableTitle">Keuangan per konser</h2>
       <p id="org-fin-subtitle" class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Diurutkan dari omzet bersih tertinggi. Angka nol diredupkan agar fokus ke saldo aktif.</p>
     </div>
-    <div class="studio-seg shrink-0" id="org-fin-filter" role="group" aria-label="Filter baris keuangan konser">
-      <button type="button" data-fin-mode="active" aria-pressed="true">Ada Transaksi</button>
-      <button type="button" data-fin-mode="all" aria-pressed="false">Semua Konser</button>
-    </div>
+    <SegmentedControl
+      id="org-fin-filter"
+      ariaLabel="Filter baris keuangan konser"
+      extraClass="shrink-0"
+      items={[
+        { label: 'Ada Transaksi', dataAttrName: 'data-fin-mode', dataAttrValue: 'active', pressed: true },
+        { label: 'Semua Konser', dataAttrName: 'data-fin-mode', dataAttrValue: 'all', pressed: false },
+      ]}
+    />
   </div>
-  <div class="studio-table-wrap">
-    <table class="studio-table">
-      <thead>
-        <tr>
-          <th class="studio-num-col">No</th>
-          <th data-i18n="organizerPage.finColEvent">Konser &amp; status</th>
-          <th data-i18n="organizerPage.finColSold" class="studio-num">Terjual</th>
-          <th data-i18n="organizerPage.finColNet" class="studio-num">Pendapatan bersih</th>
-          <th data-i18n="organizerPage.finColPending" class="studio-num">Dana tertahan</th>
-          <th data-i18n="organizerPage.finColReady" class="studio-num">Siap ditarik</th>
-          <th data-i18n="organizerPage.finColWithdrawn" class="studio-num">Sudah ditarik</th>
-          <th class="studio-actions-col">Aksi</th>
-        </tr>
-      </thead>
-      <tbody id="org-event-financials-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
-      <tfoot id="org-event-financials-tfoot"></tfoot>
-    </table>
-  </div>
-</article>
+  <thead slot="head">
+    <tr>
+      <th class="studio-num-col">No</th>
+      <th data-i18n="organizerPage.finColEvent">Konser &amp; status</th>
+      <th data-i18n="organizerPage.finColSold" class="studio-num">Terjual</th>
+      <th data-i18n="organizerPage.finColNet" class="studio-num">Pendapatan bersih</th>
+      <th data-i18n="organizerPage.finColPending" class="studio-num">Dana tertahan</th>
+      <th data-i18n="organizerPage.finColReady" class="studio-num">Siap ditarik</th>
+      <th data-i18n="organizerPage.finColWithdrawn" class="studio-num">Sudah ditarik</th>
+      <th class="studio-actions-col">Aksi</th>
+    </tr>
+  </thead>
+  <tbody slot="body" id="org-event-financials-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
+  <tfoot slot="tfoot" id="org-event-financials-tfoot"></tfoot>
+</DataTableCard>
       </section>
 </OrganizerLayout>
 
@@ -159,12 +168,13 @@ if (rawTab && rawTab !== 'overview') {
   import { api, resolveAssetUrl } from '../../lib/api';
   import { bindInteractiveChartTooltips, formatPaymentChannelLabel, renderDailyRevenueChartSvg } from '../../lib/charts';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
+  import { renderProgressBar, renderRowNum, renderStatCardGrid, renderStatusTag, type TagTone } from '../../lib/ui';
   import {
     fmtEvStatus,
     mountOrganizerShell,
     navigateStudioRoute,
     registerOrganizerPage,
-    renderRowNumBadge,
     setStudioBadge,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
@@ -325,12 +335,6 @@ if (rawTab && rawTab !== 'overview') {
 
     if (typeof ev.total_events === 'number') setStudioBadge('org-badge-events', Number(ev.total_events));
 
-    const icons = {
-      gross: 'M3 17l6-6 4 4 8-10m-7 0h7v7',
-      balance: 'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5v4h5',
-      concerts: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3',
-      tickets: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2',
-    };
     const totalPaidNetRevenue = financials.reduce((sum: number, ef: any) => sum + Number(ef.net_revenue || 0), 0);
     const displayRevenue = totalPaidNetRevenue > 0 ? totalPaidNetRevenue : Number(f.total_revenue || 0);
     const totalFee = Number(f.platform_fee || financials.reduce((sum: number, ef: any) => sum + Number(ef.platform_fee || 0), 0));
@@ -339,65 +343,51 @@ if (rawTab && rawTab !== 'overview') {
     const checkinPct = tkSold > 0 ? Math.round((tkAtt / tkSold) * 100) : 0;
 
     const activeShowsCount = Number(ev.published_events || 0) + Number(ev.ongoing_events || 0);
-    kpiGrid.innerHTML = [
+    const grossSub = `${translate('organizerPage.kpiGrossSub', { fee: formatRupiah(totalFee) })} · ${translate('organizerPage.kpiSettledShort', { amount: formatRupiah(f.total_revenue || 0) })}`;
+    const readySub = translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) });
+    const showsSub = translate('organizerPage.kpiOngoingSub', {
+      published: Number(ev.published_events || 0),
+      ongoing: Number(ev.ongoing_events || 0),
+      completed: Number(ev.completed_events || 0),
+    });
+    const ticketsSub = tkSold > 0
+      ? translate('organizerPage.kpiCheckinRate', { attended: tkAtt, pct: checkinPct })
+      : translate('organizerPage.kpiTicketsSub', { attended: tkAtt });
+    kpiGrid.innerHTML = renderStatCardGrid([
       {
         tag: 'NET', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)',
-        icon: icons.gross,
+        iconSvgBody: STUDIO_WATERMARK_ICONS.gross,
         label: translate('organizerPage.kpiGross'),
-        val: formatRupiah(displayRevenue),
-        sub: `${translate('organizerPage.kpiGrossSub', { fee: formatRupiah(totalFee) })} · ${translate('organizerPage.kpiSettledShort', { amount: formatRupiah(f.total_revenue || 0) })}`,
+        value: formatRupiah(displayRevenue),
+        sub: grossSub, subTitle: grossSub,
         meta: 'OMZET',
       },
       {
         tag: 'READY', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec',
-        icon: icons.balance,
+        iconSvgBody: STUDIO_WATERMARK_ICONS.balance,
         label: translate('organizerPage.kpiWithdrawable'),
-        val: formatRupiah(f.withdrawable_balance || 0),
-        sub: translate('organizerPage.kpiWithdrawableSub', { pending: formatRupiah(f.pending_balance || 0) }),
+        value: formatRupiah(f.withdrawable_balance || 0),
+        sub: readySub, subTitle: readySub,
         meta: 'H+1',
-        highlight: true,
+        hero: true,
       },
       {
         tag: 'SHOWS', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)',
-        icon: icons.concerts,
+        iconSvgBody: STUDIO_WATERMARK_ICONS.concerts,
         label: translate('organizerPage.kpiEvents'),
-        val: `${Number(ev.total_events || 0)}`,
-        sub: translate('organizerPage.kpiOngoingSub', {
-          published: Number(ev.published_events || 0),
-          ongoing: Number(ev.ongoing_events || 0),
-          completed: Number(ev.completed_events || 0),
-        }),
+        value: `${Number(ev.total_events || 0)}`,
+        sub: showsSub, subTitle: showsSub,
         meta: `${activeShowsCount} aktif`,
       },
       {
         tag: 'SOLD', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)',
-        icon: icons.tickets,
+        iconSvgBody: STUDIO_WATERMARK_ICONS.tickets,
         label: translate('organizerPage.kpiTickets'),
-        val: `${tkSold}`,
-        sub: tkSold > 0
-          ? translate('organizerPage.kpiCheckinRate', { attended: tkAtt, pct: checkinPct })
-          : translate('organizerPage.kpiTicketsSub', { attended: tkAtt }),
+        value: `${tkSold}`,
+        sub: ticketsSub, subTitle: ticketsSub,
         meta: tkSold > 0 ? `${checkinPct}% hadir` : '0%',
       },
-    ]
-      .map(
-        (k) => `
-        <article class="studio-stat-de${k.highlight ? ' is-hero' : ''}" style="--st-accent:${k.accent};--st-tag-ink:${k.tagInk};--st-meta-ink:${k.metaInk};">
-          <div class="studio-stat-de__glow" aria-hidden="true"></div>
-          <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k.icon}"/></svg>
-          <div class="studio-stat-de__top">
-            <span class="studio-stat-de__tag">${k.tag}</span>
-            <span class="studio-stat-de__label">${escapeHtml(k.label)}</span>
-          </div>
-          <strong class="studio-stat-de__val">${escapeHtml(k.val)}</strong>
-          <div class="studio-stat-de__foot">
-            <span title="${escapeHtml(k.sub)}">${escapeHtml(k.sub)}</span>
-            <em class="studio-stat-de__meta">${escapeHtml(k.meta)}</em>
-          </div>
-        </article>
-      `
-      )
-      .join('');
+    ]);
 
     paintSales(financials);
     paintRevenue(series);
@@ -422,11 +412,11 @@ if (rawTab && rawTab !== 'overview') {
       });
       const visible = displayMode === 'active' ? activeRows : sorted;
 
-      const evTagCls = (status: string) => {
+      const evTagTone = (status: string): TagTone => {
         const s = String(status || '').toLowerCase();
-        if (s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
-        if (s === 'pending') return 'studio-status-tag--warn';
-        if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+        if (s === 'published' || s === 'ongoing') return 'ok';
+        if (s === 'pending') return 'warn';
+        if (s === 'rejected' || s === 'dibatalkan') return 'danger';
         return '';
       };
       const moneyCell = (val: number, colorStyle = '') =>
@@ -454,11 +444,11 @@ if (rawTab && rawTab !== 'overview') {
                 const isZero = netVal <= 0 && grossVal <= 0 && sold <= 0;
                 return `
               <tr class="${isZero ? 'is-zero' : ''}">
-                <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
+                <td class="studio-num-col">${renderRowNum(idx + 1)}</td>
                 <td style="min-width:210px;">
                   <button type="button" data-open-ev-modal="${ef.event_id}" class="font-semibold text-left hover:underline block" style="color: var(--ink);">${escapeHtml(ef.nama_event)}</button>
                   <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                    <span class="studio-status-tag ${evTagCls(ef.status)}">${escapeHtml(fmtEvStatus(ef.status))}</span>
+                    ${renderStatusTag(fmtEvStatus(ef.status), evTagTone(ef.status))}
                     <span class="text-[11px]" style="color: var(--subtle);">${escapeHtml(ef.escrow_settled_at ? translate('organizerPage.escrowSettled') : translate('organizerPage.escrowHold'))}</span>
                   </div>
                 </td>
@@ -558,11 +548,11 @@ if (rawTab && rawTab !== 'overview') {
       return (st === 'published' || st === 'ongoing') && Number.isFinite(ms) && dayInJakarta(ms) >= todayWib;
     })?.id;
 
-    const evStatusTagCls = (status: string) => {
+    const evStatusTagTone = (status: string): TagTone => {
       const s = String(status || '').toLowerCase();
-      if (s === 'published' || s === 'ongoing') return 'studio-status-tag--ok';
-      if (s === 'pending') return 'studio-status-tag--warn';
-      if (s === 'rejected' || s === 'dibatalkan') return 'studio-status-tag--danger';
+      if (s === 'published' || s === 'ongoing') return 'ok';
+      if (s === 'pending') return 'warn';
+      if (s === 'rejected' || s === 'dibatalkan') return 'danger';
       return '';
     };
 
@@ -579,8 +569,8 @@ if (rawTab && rawTab !== 'overview') {
           const pct = capacity > 0 ? Math.min(100, Math.round((sold / capacity) * 100)) : 0;
           const stRaw = String(event.status || '').toLowerCase();
           const status = fmtEvStatus(event.status);
-          const tagCls = evStatusTagCls(event.status);
-          const barCls = pct >= 100 ? 'is-ok' : pct >= 85 ? 'is-almost' : '';
+          const tagTone = evStatusTagTone(event.status);
+          const barCls: '' | 'is-almost' | 'is-ok' = pct >= 100 ? 'is-ok' : pct >= 85 ? 'is-almost' : '';
 
           const evMs = Date.parse(event.tanggal_mulai);
           const hasDate = Number.isFinite(evMs);
@@ -631,12 +621,12 @@ if (rawTab && rawTab !== 'overview') {
             <div class="ov-main">
               <div class="ov-line-top">
                 <strong class="ov-title" title="${escapeHtml(event.nama_event)}">${escapeHtml(event.nama_event)}</strong>
-                <span class="studio-status-tag ${tagCls}">${escapeHtml(status)}</span>
+                ${renderStatusTag(status, tagTone)}
               </div>
               <div class="ov-line-sub">
                 <time class="ov-meta" datetime="${escapeHtml(event.tanggal_mulai || '')}" title="${escapeHtml(fullDateLabel)}">${escapeHtml(metaParts.join(' · ') || '-')}</time>
                 <div class="ov-quota">
-                  <div class="studio-progress ov-mini-bar" aria-hidden="true"><i class="${barCls}" style="width:${pct}%;"></i></div>
+                  ${renderProgressBar(pct, barCls).replace('class="studio-progress"', 'class="studio-progress ov-mini-bar" aria-hidden="true"')}
                   <span class="ov-quota-txt">${sold.toLocaleString('id-ID')}/${capacity.toLocaleString('id-ID')} · ${pct}%</span>
                 </div>
               </div>
@@ -715,15 +705,13 @@ if (rawTab && rawTab !== 'overview') {
               <h2 style="margin:0;">${escapeHtml(translate('organizerPage.pacingTitle'))}</h2>
               <span class="text-xs" style="color: var(--subtle);">${totalSold.toLocaleString('id-ID')} / ${totalCap.toLocaleString('id-ID')} ${escapeHtml(translate('organizerPage.ticketUnit'))} (${aggPct}%)</span>
             </div>
-            <span class="studio-status-tag ${aggPct >= 80 ? 'studio-status-tag--warn' : 'studio-status-tag--accent'}">${aggPct}%</span>
+            ${renderStatusTag(`${aggPct}%`, aggPct >= 80 ? 'warn' : 'accent')}
           </div>
-          <div class="studio-progress" style="height:8px;margin-bottom:12px;">
-            <i class="${aggPct >= 85 ? 'is-almost' : ''}" style="width:${aggPct}%;"></i>
-          </div>
+          ${renderProgressBar(aggPct, aggPct >= 85 ? 'is-almost' : '', 8).replace('style="height:8px;"', 'style="height:8px;margin-bottom:12px;"')}
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             ${watchlist
               .map(({ ef, sold, cap, pct, isAlmost, isSlow }) => {
-                const tagCls = isAlmost ? 'studio-status-tag--warn' : isSlow ? 'studio-status-tag--danger' : 'studio-status-tag--ok';
+                const tagTone: TagTone = isAlmost ? 'warn' : isSlow ? 'danger' : 'ok';
                 const tagLbl = isAlmost
                   ? translate('organizerPage.pacingAlmost')
                   : isSlow
@@ -733,9 +721,9 @@ if (rawTab && rawTab !== 'overview') {
                   <button type="button" data-open-ev-modal="${ef.event_id}" class="studio-subcard text-left transition-colors hover:border-[var(--accent)]" style="display:flex;flex-direction:column;gap:5px;cursor:pointer;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                       <strong class="truncate text-xs" style="color:var(--ink);">${escapeHtml(ef.nama_event)}</strong>
-                      <span class="studio-status-tag ${tagCls}">${escapeHtml(tagLbl)}</span>
+                      ${renderStatusTag(tagLbl, tagTone)}
                     </div>
-                    <div class="studio-progress"><i class="${isAlmost ? 'is-almost' : ''}" style="width:${Math.min(100, pct)}%;"></i></div>
+                    ${renderProgressBar(Math.min(100, pct), isAlmost ? 'is-almost' : '')}
                     <span class="text-[11px]" style="color:var(--subtle);">${sold} / ${cap} (${pct}%)</span>
                   </button>
                 `;
@@ -842,19 +830,19 @@ if (rawTab && rawTab !== 'overview') {
     // 3. Live Activity Feed (recent orders + payouts, capped at 5 to match Konser Terbaru)
     if (feedBox) {
       const isEn = getStoredLanguage() === 'en';
-      const orderTagMap: Record<string, { label: string; cls: string; tone: string }> = {
-        paid: { label: isEn ? 'Paid' : 'Lunas', cls: 'studio-status-tag--ok', tone: 'is-ok' },
-        pending: { label: 'Pending', cls: 'studio-status-tag--warn', tone: 'is-warn' },
-        cancelled: { label: isEn ? 'Cancelled' : 'Dibatalkan', cls: '', tone: '' },
-        expired: { label: isEn ? 'Expired' : 'Kedaluwarsa', cls: '', tone: '' },
-        refunded: { label: isEn ? 'Refunded' : 'Refund', cls: 'studio-status-tag--info', tone: 'is-info' },
+      const orderTagMap: Record<string, { label: string; tagTone: TagTone; tone: string }> = {
+        paid: { label: isEn ? 'Paid' : 'Lunas', tagTone: 'ok', tone: 'is-ok' },
+        pending: { label: 'Pending', tagTone: 'warn', tone: 'is-warn' },
+        cancelled: { label: isEn ? 'Cancelled' : 'Dibatalkan', tagTone: '', tone: '' },
+        expired: { label: isEn ? 'Expired' : 'Kedaluwarsa', tagTone: '', tone: '' },
+        refunded: { label: isEn ? 'Refunded' : 'Refund', tagTone: 'info', tone: 'is-info' },
       };
-      const payoutTagMap: Record<string, { label: string; cls: string; tone: string }> = {
-        completed: { label: isEn ? 'Completed' : 'Selesai', cls: 'studio-status-tag--ok', tone: 'is-ok' },
-        pending: { label: 'Pending', cls: 'studio-status-tag--warn', tone: 'is-warn' },
-        processing: { label: isEn ? 'Processing' : 'Diproses', cls: 'studio-status-tag--info', tone: 'is-info' },
-        failed: { label: isEn ? 'Failed' : 'Gagal', cls: 'studio-status-tag--danger', tone: 'is-danger' },
-        rejected: { label: isEn ? 'Rejected' : 'Ditolak', cls: 'studio-status-tag--danger', tone: 'is-danger' },
+      const payoutTagMap: Record<string, { label: string; tagTone: TagTone; tone: string }> = {
+        completed: { label: isEn ? 'Completed' : 'Selesai', tagTone: 'ok', tone: 'is-ok' },
+        pending: { label: 'Pending', tagTone: 'warn', tone: 'is-warn' },
+        processing: { label: isEn ? 'Processing' : 'Diproses', tagTone: 'info', tone: 'is-info' },
+        failed: { label: isEn ? 'Failed' : 'Gagal', tagTone: 'danger', tone: 'is-danger' },
+        rejected: { label: isEn ? 'Rejected' : 'Ditolak', tagTone: 'danger', tone: 'is-danger' },
       };
       const orderIcon = 'M4 5h16v14H4zM8 9h8M8 13h5';
       const payoutIcon = 'M7 17L17 7M9 7h8v8';
@@ -865,10 +853,10 @@ if (rawTab && rawTab !== 'overview') {
         return d.toLocaleDateString(isEn ? 'en-US' : 'id-ID', { day: 'numeric', month: 'short' });
       };
 
-      const items: Array<{ ts: number; title: string; meta: string; amount: string; tag: string; tagCls: string; iconPath: string; iconTone: string }> = [];
+      const items: Array<{ ts: number; title: string; meta: string; amount: string; tag: string; tagTone: TagTone; iconPath: string; iconTone: string }> = [];
       orders.slice(0, 5).forEach((o: any) => {
         const st = String(o.status || '').toLowerCase();
-        const mapped = orderTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), cls: '', tone: '' };
+        const mapped = orderTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), tagTone: '' as TagTone, tone: '' };
         const channel = formatPaymentChannelLabel(o.payment_channel || o.payment_method || 'ONLINE');
         const dateShort = fmtShortDate(o.paid_at || o.created_at);
         items.push({
@@ -877,21 +865,21 @@ if (rawTab && rawTab !== 'overview') {
           meta: [o.nama_event || '-', channel, dateShort].filter(Boolean).join(' · '),
           amount: formatRupiah(o.organizer_net || o.final_amount || 0),
           tag: mapped.label,
-          tagCls: mapped.cls,
+          tagTone: mapped.tagTone,
           iconPath: orderIcon,
           iconTone: mapped.tone,
         });
       });
       payouts.slice(0, 3).forEach((p: any) => {
         const st = String(p.status || '').toLowerCase();
-        const mapped = payoutTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), cls: 'studio-status-tag--warn', tone: 'is-warn' };
+        const mapped = payoutTagMap[st] || { label: st.charAt(0).toUpperCase() + st.slice(1), tagTone: 'warn' as TagTone, tone: 'is-warn' };
         items.push({
           ts: Date.parse(p.processed_at || p.created_at) || 0,
           title: `Payout #${p.id} · ${p.nama_event || `Event #${p.event_id}`}`,
           meta: formatDateIndo(p.created_at),
           amount: formatRupiah(p.amount || 0),
           tag: mapped.label,
-          tagCls: mapped.cls,
+          tagTone: mapped.tagTone,
           iconPath: payoutIcon,
           iconTone: mapped.tone,
         });
@@ -916,7 +904,7 @@ if (rawTab && rawTab !== 'overview') {
                     </div>
                     <div class="ov-line-sub">
                       <span class="ov-meta" title="${escapeHtml(it.meta)}">${escapeHtml(it.meta)}</span>
-                      <span class="studio-status-tag ${it.tagCls}">${escapeHtml(it.tag)}</span>
+                      ${renderStatusTag(it.tag, it.tagTone)}
                     </div>
                   </div>
                 </div>
