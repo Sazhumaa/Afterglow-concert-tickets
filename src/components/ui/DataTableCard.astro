@@ -1,0 +1,36 @@
+---
+interface Props {
+  id?: string;
+  extraClass?: string;
+  tableClass?: string;
+  footId?: string;
+  footHidden?: boolean;
+  cardStyle?: string;
+}
+
+const {
+  id,
+  extraClass = '',
+  tableClass = 'studio-table',
+  footId,
+  footHidden = false,
+  cardStyle = 'padding:0;overflow:hidden;',
+} = Astro.props;
+
+const cls = extraClass ? `studio-card ${extraClass}` : 'studio-card';
+---
+
+<article id={id} class={cls} style={cardStyle}>
+  <slot name="header" />
+  <slot name="toolbar" />
+  <div class="studio-table-wrap">
+    <table class={tableClass}>
+      <slot name="head" />
+      <slot name="body" />
+      <slot name="tfoot" />
+    </table>
+  </div>
+  <slot name="foot">
+    {footId && <div id={footId} class="studio-table-foot" hidden={footHidden}></div>}
+  </slot>
+</article>

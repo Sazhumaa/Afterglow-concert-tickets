@@ -1,0 +1,79 @@
+---
+import type { StatCardConfig } from './types';
+
+interface Props extends StatCardConfig {}
+
+const {
+  tag,
+  label,
+  labelI18n,
+  value,
+  valueId,
+  valueSkeletonHtml,
+  valueStyle,
+  sub,
+  subId,
+  subI18n,
+  subTitle,
+  meta,
+  metaId,
+  metaStyle,
+  iconPath,
+  iconSvgBody,
+  accent,
+  tagInk,
+  metaInk,
+  variant = 'default',
+  hero = false,
+  ctaLabel,
+  ctaId,
+} = Astro.props;
+
+const isCompact = variant === 'compact';
+const isHero = variant === 'hero' || hero;
+const styleParts: string[] = [];
+if (accent) styleParts.push(`--st-accent:${accent}`);
+if (tagInk) styleParts.push(`--st-tag-ink:${tagInk}`);
+if (metaInk) styleParts.push(`--st-meta-ink:${metaInk}`);
+const cardStyle = styleParts.length > 0 ? `${styleParts.join(';')};` : undefined;
+const svgBody = iconSvgBody || (iconPath ? `<path d="${iconPath}"/>` : '');
+---
+
+<article
+  class={`studio-stat-de${isCompact ? ' is-compact' : ''}${isHero ? ' is-hero' : ''}`}
+  style={cardStyle}
+>
+  <div class="studio-stat-de__glow" aria-hidden="true"></div>
+  {svgBody && (
+    <svg
+      class="studio-stat-de__watermark"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      set:html={svgBody}
+    />
+  )}
+  <div class="studio-stat-de__top">
+    <span class="studio-stat-de__tag">{tag}</span>
+    <span data-i18n={labelI18n} class="studio-stat-de__label">{label}</span>
+  </div>
+  {valueSkeletonHtml ? (
+    <strong id={valueId} class="studio-stat-de__val" style={valueStyle} set:html={valueSkeletonHtml}></strong>
+  ) : (
+    <strong id={valueId} class="studio-stat-de__val" style={valueStyle}>{value}</strong>
+  )}
+  <div class="studio-stat-de__foot">
+    <span id={subId} data-i18n={subI18n} title={subTitle}>{sub}</span>
+    <slot name="cta">
+      {ctaLabel ? (
+        <button type="button" id={ctaId} class="studio-stat-de__cta">{ctaLabel}</button>
+      ) : (
+        <em id={metaId} class="studio-stat-de__meta" style={metaStyle}>{meta}</em>
+      )}
+    </slot>
+  </div>
+</article>

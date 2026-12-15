@@ -1,0 +1,15 @@
+<!-- In-App Dialog, Slide-Over Drawer & Toast Hosts -->
+<div id="studio-dialog-host">
+  <dialog id="studio-confirm-dialog" aria-modal="true"></dialog>
+</div>
+<div id="studio-drawer-host" hidden>
+  <div class="studio-drawer__backdrop" data-drawer-close></div>
+  <aside class="studio-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="studio-drawer-title">
+    <div class="studio-drawer__head">
+      <h2 id="studio-drawer-title" class="text-base font-extrabold tracking-tight">Detail</h2>
+      <button type="button" data-drawer-close class="studio-btn studio-btn-secondary studio-btn-sm" aria-label="Tutup panel">✕</button>
+    </div>
+    <div id="studio-drawer-body" class="studio-drawer__body"></div>
+  </aside>
+</div>
+<div id="studio-toast-host" aria-live="polite"></div>

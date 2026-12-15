@@ -1,0 +1,32 @@
+---
+interface Props {
+  eyebrow: string;
+  eyebrowKey?: string;
+  title: string;
+  titleKey?: string;
+  description?: string;
+  descriptionKey?: string;
+  headingTag?: 'h1' | 'h2';
+}
+
+const {
+  eyebrow,
+  eyebrowKey,
+  title,
+  titleKey,
+  description,
+  descriptionKey,
+  headingTag = 'h2',
+} = Astro.props;
+
+const HeadingTag = headingTag;
+---
+
+<div class="studio-section-head">
+  <div>
+    <span class="studio-eyebrow" data-i18n={eyebrowKey}>{eyebrow}</span>
+    <HeadingTag data-i18n={titleKey}>{title}</HeadingTag>
+    {description && <p data-i18n={descriptionKey}>{description}</p>}
+  </div>
+  <slot name="actions" />
+</div>

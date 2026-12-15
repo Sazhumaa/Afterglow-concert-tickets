@@ -1,0 +1,16 @@
+---
+import type { TagTone } from './types';
+
+interface Props {
+  tone?: TagTone;
+  extraClass?: string;
+  style?: string;
+  id?: string;
+}
+
+const { tone = '', extraClass = '', style, id } = Astro.props;
+const toneCls = tone ? ` studio-status-tag--${tone}` : '';
+const extra = extraClass ? ` ${extraClass}` : '';
+---
+
+<span id={id} class={`studio-status-tag${toneCls}${extra}`} style={style}><slot /></span>

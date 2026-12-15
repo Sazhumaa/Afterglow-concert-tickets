@@ -1,0 +1,38 @@
+---
+import type { UnderlineTabItem } from './types';
+
+interface Props {
+  id: string;
+  ariaLabel: string;
+  items: UnderlineTabItem[];
+  defaultDataAttr?: string;
+  defaultBtnClass?: string;
+}
+
+const {
+  id,
+  ariaLabel,
+  items,
+  defaultDataAttr = 'data-status',
+  defaultBtnClass,
+} = Astro.props;
+---
+
+<div class="studio-underline-tabs" id={id} role="tablist" aria-label={ariaLabel}>
+  {items.map((item) => {
+    const attrName = item.dataAttrName || defaultDataAttr;
+    const btnCls = item.btnClass ?? defaultBtnClass;
+    const attrProps = { [attrName]: item.value };
+    return (
+      <button
+        type="button"
+        {...attrProps}
+        aria-pressed={item.pressed !== undefined ? String(item.pressed) : undefined}
+        class={btnCls}
+      >
+        <span data-i18n={item.labelKey}>{item.label}</span>
+        {item.count !== undefined && <span data-count>{item.count}</span>}
+      </button>
+    );
+  })}
+</div>

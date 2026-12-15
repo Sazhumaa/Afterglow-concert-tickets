@@ -1,0 +1,47 @@
+---
+import type { SegmentedItem } from './types';
+
+interface Props {
+  id: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  items: SegmentedItem[];
+  extraClass?: string;
+}
+
+const {
+  id,
+  ariaLabel,
+  ariaLabelledBy,
+  items,
+  extraClass = '',
+} = Astro.props;
+
+const cls = extraClass ? `studio-seg ${extraClass}` : 'studio-seg';
+---
+
+<div
+  class={cls}
+  id={id}
+  role="group"
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledBy}
+>
+  {items.map((item) => {
+    const extraAttrs = item.dataAttrName
+      ? { [item.dataAttrName]: String(item.dataAttrValue ?? '') }
+      : {};
+    return (
+      <button
+        type="button"
+        value={item.value !== undefined ? String(item.value) : undefined}
+        {...extraAttrs}
+        aria-pressed={item.pressed !== undefined ? String(item.pressed) : undefined}
+        class={item.activeClass}
+        data-i18n={item.labelKey}
+      >
+        {item.label}
+      </button>
+    );
+  })}
+</div>

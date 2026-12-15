@@ -1,0 +1,41 @@
+---
+import type { AllocSegment } from './types';
+
+interface Props {
+  legendId?: string;
+  barId?: string;
+  totalLabel: string;
+  totalId?: string;
+  totalValue?: string;
+  segments: AllocSegment[];
+}
+
+const {
+  legendId,
+  barId,
+  totalLabel,
+  totalId,
+  totalValue = '—',
+  segments,
+} = Astro.props;
+---
+
+<div class="fin-alloc-card">
+  <div class="fin-alloc-head">
+    <div class="fin-alloc-legend" id={legendId}>
+      {segments.map((seg) => (
+        <span class="fin-alloc-item">
+          <i style={`background:${seg.color};`}></i>
+          {seg.label} <b>{seg.valueText ?? '—'}</b>
+        </span>
+      ))}
+    </div>
+    <span>
+      {totalLabel}:{' '}
+      <strong id={totalId} class="studio-mono" style="color:var(--ink);">{totalValue}</strong>
+    </span>
+  </div>
+  <div class="fin-alloc-bar" id={barId}>
+    <i style="width:100%;background:var(--rule);"></i>
+  </div>
+</div>

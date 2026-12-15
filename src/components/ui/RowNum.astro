@@ -1,0 +1,18 @@
+---
+import { ROW_NUM_NOTCH_PATH } from './icons';
+
+interface Props {
+  index: number;
+  wide?: boolean;
+}
+
+const { index, wide } = Astro.props;
+const safe = Math.max(1, Math.floor(Number(index) || 1));
+const num = String(safe).padStart(2, '0');
+const isWide = wide ?? safe >= 100;
+---
+
+<span class={`studio-row-num${isWide ? ' is-wide' : ''}`} aria-hidden="true">
+  <svg viewBox="0 0 28 22" preserveAspectRatio="none"><path d={ROW_NUM_NOTCH_PATH} /></svg>
+  <span>{num}</span>
+</span>

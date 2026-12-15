@@ -1,0 +1,181 @@
+---
+import RootLayout from '../../layouts/RootLayout.astro';
+import '../../styles/studio/index.css';
+import type { ConsoleNavGroup } from './types';
+
+interface Props {
+  shellId: string;
+  shellKey: 'organizer' | 'admin' | string;
+  activeTab: string;
+  title: string;
+  description: string;
+  brandSubtitle: string;
+  brandSubtitleKey?: string;
+  consoleEyebrow: string;
+  consoleEyebrowKey?: string;
+  headerTitle: string;
+  headerTitleId?: string;
+  headerTitleKey?: string;
+  breadcrumbId: string;
+  navId: string;
+  navAriaLabel: string;
+  tabLinkClass: string;
+  navGroups: ConsoleNavGroup[];
+  contentClass?: string;
+}
+
+const {
+  shellId,
+  shellKey,
+  activeTab,
+  title,
+  description,
+  brandSubtitle,
+  brandSubtitleKey,
+  consoleEyebrow,
+  consoleEyebrowKey,
+  headerTitle,
+  headerTitleId,
+  headerTitleKey,
+  breadcrumbId,
+  navId,
+  navAriaLabel,
+  tabLinkClass,
+  navGroups,
+  contentClass = 'studio-content flex-1 p-3 sm:p-5 lg:p-6 space-y-8 overflow-y-auto',
+} = Astro.props;
+
+const activeItem = navGroups.flatMap((g) => g.items).find((i) => i.id === activeTab);
+---
+
+<RootLayout title={title} description={description} consoleMode={true}>
+  <slot slot="navigation" name="navigation" />
+
+  <div class="relative w-full">
+    <slot name="landing" />
+    <slot name="gatekeeper" />
+
+    <div id={shellId} data-studio-shell={shellKey} class="hidden min-h-screen flex-col md:flex-row">
+      <!-- Left Command Sidebar -->
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
+        <div class="space-y-4 md:space-y-6">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
+            <a href="/" class="flex items-center gap-2.5 group min-w-0">
+              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center group-hover:scale-105 transition-transform">
+                AG
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider leading-none">AFTERGLOW</span>
+                </div>
+                <span data-i18n={brandSubtitleKey} class="text-[11px] text-electric-magenta font-bold uppercase tracking-widest block">{brandSubtitle}</span>
+              </div>
+            </a>
+          </div>
+
+          <nav id={navId} aria-label={navAriaLabel} class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            {navGroups.map((grp) => (
+              <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
+                <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
+                  {grp.group}
+                </span>
+                {grp.items.map((item) => {
+                  const isActive = item.id === activeTab;
+                  return (
+                    <a
+                      href={item.href}
+                      data-tab={item.id}
+                      data-label={item.label}
+                      data-label-key={item.labelKey}
+                      aria-current={isActive ? 'page' : undefined}
+                      class={`${tabLinkClass} shrink-0 md:w-full px-3 py-2.5 rounded-lg border border-transparent flex items-center justify-between gap-2.5 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-950 dark:hover:text-soft-white transition-all ${
+                        isActive ? '' : 'text-neutral-600 dark:text-muted-gray'
+                      }`}
+                    >
+                      <span class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" set:html={item.iconSvgBody} />
+                        <span data-i18n={item.labelKey} class="truncate">{item.label}</span>
+                      </span>
+
+                      {item.badgeId && (
+                        <span
+                          id={item.badgeId}
+                          class="hidden shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center font-mono"
+                          style="background: var(--wash); color: var(--accent);"
+                        >
+                          0
+                        </span>
+                      )}
+                    </a>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        <slot name="sidebar-footer" />
+      </aside>
+
+      <!-- Main Ultra-Wide Console Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="sticky top-0 z-20 bg-white/92 dark:bg-void-black/92 backdrop-blur-md border-b border-neutral-200 dark:border-white/10 px-4 sm:px-5 lg:px-6 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                  <span data-i18n={consoleEyebrowKey} class="text-electric-magenta">{consoleEyebrow}</span>
+                  <span class="text-neutral-400 dark:text-white/25">/</span>
+                  <span id={breadcrumbId} class="text-neutral-600 dark:text-muted-gray">{activeItem?.label || navGroups[0]?.items[0]?.label || ''}</span>
+                </div>
+                <div class="flex items-center gap-3 mt-0.5">
+                  <h1 id={headerTitleId} data-i18n={headerTitleKey} class="text-lg sm:text-xl font-extrabold text-neutral-950 dark:text-soft-white tracking-tight leading-tight">
+                    {headerTitle}
+                  </h1>
+                  <slot name="header-meta" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <slot name="header-actions-prefix" />
+              <div
+                class="flex items-center p-0.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-[11px] font-bold"
+                role="group"
+                aria-label="Pilih Bahasa / Select Language"
+              >
+                <button type="button" data-lang-btn="id" class="px-2 py-1 rounded-md uppercase font-bold bg-electric-magenta text-white cursor-pointer">ID</button>
+                <button type="button" data-lang-btn="en" class="px-2 py-1 rounded-md uppercase font-bold text-neutral-500 dark:text-muted-gray cursor-pointer">EN</button>
+              </div>
+
+              <button
+                type="button"
+                data-theme-toggle
+                aria-label="Toggle Dark / Light Mode"
+                title="Toggle Dark / Light Mode"
+                class="studio-btn studio-btn-secondary w-9 h-9 p-0"
+              >
+                <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+                </svg>
+                <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              </button>
+
+              <slot name="header-actions" />
+            </div>
+          </div>
+        </header>
+
+        <div class={contentClass}>
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <slot name="modals" />
+    <slot name="overlays" />
+  </div>
+</RootLayout>

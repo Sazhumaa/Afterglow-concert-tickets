@@ -1,0 +1,40 @@
+---
+import type { StepItem } from './types';
+
+interface Props {
+  id?: string;
+  title: string;
+  titleKey?: string;
+  steps: StepItem[];
+  cardClass?: string;
+}
+
+const {
+  id,
+  title,
+  titleKey,
+  steps,
+  cardClass = 'studio-card fin-flow-card',
+} = Astro.props;
+---
+
+<div class={cardClass}>
+  <h2 data-i18n={titleKey}>{title}</h2>
+  <div class="fin-stepper" id={id}>
+    {steps.map((s) => {
+      const stateCls = s.state === 'done' ? ' is-done' : s.state === 'active' ? ' is-active' : '';
+      return (
+        <div class={`fin-step${stateCls}`} data-step={s.step}>
+          <div class="fin-step__rail">
+            <span class="fin-step__dot">{s.state === 'done' ? '✓' : s.step}</span>
+            <span class="fin-step__line"></span>
+          </div>
+          <div class="fin-step__body">
+            <strong data-i18n={s.labelKey}>{s.label}</strong>
+            <small data-i18n={s.hintKey}>{s.hint}</small>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
