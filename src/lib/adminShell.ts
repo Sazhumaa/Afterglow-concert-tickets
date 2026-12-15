@@ -1,7 +1,8 @@
 import { navigate } from 'astro:transitions/client';
 import { API_BASE_URL, api } from './api';
 import { getStoredUser, isAdmin, isAuthenticated, logout, redirectToLogin } from './auth';
-import { escapeHtml } from './formatters';
+import { showStudioToast } from './studioDialogs';
+import { renderRowNum, renderStatCard, renderStatusTag, type TagTone } from './ui';
 import { translate } from '../scripts/i18n';
 import type { TranslationKey } from '../i18n/translations';
 
@@ -34,7 +35,8 @@ export type AdminBadgeId =
   | 'adm-badge-refunds'
   | 'adm-badge-escrow';
 
-export type TagTone = 'ok' | 'warn' | 'danger' | 'info' | 'accent' | '';
+export type { TagTone };
+export { renderRowNum, renderStatusTag };
 
 const BADGE_CACHE_KEY = 'afterglow_admin_badges_v1';
 
@@ -87,12 +89,9 @@ export function evStatusTone(status: unknown): TagTone {
   return '';
 }
 
-export const renderStatusTag = (text: string, tone: TagTone = ''): string =>
-  `<span class="studio-status-tag${tone ? ` studio-status-tag--${tone}` : ''}">${escapeHtml(text)}</span>`;
-
-export const renderRowNum = (idx: number, wide = false): string =>
-  `<span class="studio-row-num${wide ? ' is-wide' : ''}">${String(idx).padStart(2, '0')}</span>`;
-
+/**
+ * @deprecated Kept temporarily so Commit 3/5 stays buildable until Stage 4A switches `admin/index.astro` directly to `renderStatCardGrid`.
+ */
 export const renderStatDE = (k: {
   tag: string;
   accent: string;
@@ -105,21 +104,21 @@ export const renderStatDE = (k: {
   meta: string;
   hero?: boolean;
   compact?: boolean;
-}): string => `
-  <article class="studio-stat-de${k.compact ? ' is-compact' : ''}${k.hero ? ' is-hero' : ''}" style="--st-accent:${k.accent};--st-tag-ink:${k.tagInk || '#fff'};--st-meta-ink:${k.metaInk || 'var(--accent)'};">
-    <div class="studio-stat-de__glow" aria-hidden="true"></div>
-    <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k.icon}"/></svg>
-    <div class="studio-stat-de__top">
-      <span class="studio-stat-de__tag">${escapeHtml(k.tag)}</span>
-      <span class="studio-stat-de__label">${escapeHtml(k.label)}</span>
-    </div>
-    <strong class="studio-stat-de__val">${escapeHtml(k.val)}</strong>
-    <div class="studio-stat-de__foot">
-      <span title="${escapeHtml(k.sub)}">${escapeHtml(k.sub)}</span>
-      <em class="studio-stat-de__meta">${escapeHtml(k.meta)}</em>
-    </div>
-  </article>
-`;
+}): string =>
+  renderStatCard({
+    tag: k.tag,
+    accent: k.accent,
+    tagInk: k.tagInk || '#fff',
+    metaInk: k.metaInk || 'var(--accent)',
+    iconPath: k.icon,
+    label: k.label,
+    value: k.val,
+    sub: k.sub,
+    subTitle: k.sub,
+    meta: k.meta,
+    variant: k.compact ? 'compact' : 'default',
+    hero: k.hero,
+  });
 
 export function renderSymmetricalGrid<T>(
   container: HTMLElement,
@@ -201,17 +200,8 @@ export function bindUnderlineTabs(): void {
   });
 }
 
-let toastTimer: number | undefined;
 export function showAdminToast(msg: string, isErr = false): void {
-  const toastEl = document.getElementById('admin-toast');
-  if (!toastEl) return;
-  toastEl.className = `studio-toast ${isErr ? 'studio-toast--err' : 'studio-toast--ok'}`;
-  toastEl.innerHTML = `<span class="studio-toast__dot" aria-hidden="true"></span><span class="studio-toast__msg">${escapeHtml(msg)}</span>`;
-  toastEl.classList.remove('hidden');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toastEl.classList.add('hidden');
-  }, 5000);
+  showStudioToast(msg, isErr ? 'err' : 'ok', 5000);
 }
 
 let pendingReasonHandler: ((reason: string) => Promise<void>) | null = null;
