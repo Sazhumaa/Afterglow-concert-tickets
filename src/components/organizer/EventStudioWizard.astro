@@ -1,5 +1,6 @@
 ---
 import VenueMapPicker from './VenueMapPicker.astro';
+import Select from '../ui/Select.astro';
 ---
 
 <!-- EVENT STUDIO MODAL (CREATE / EDIT / POSTER / CATEGORIES / VOUCHERS) -->
@@ -376,14 +377,14 @@ import VenueMapPicker from './VenueMapPicker.astro';
             </div>
             <div class="studio-field">
               <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
-              <select id="edit-cat-f-zone" class="studio-select">
+              <Select id="edit-cat-f-zone" variant="studio" searchable="always">
                 <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
                 <option value="VIP_PIT">VIP Pit / Front Stage</option>
                 <option value="FEST_A">Festival A / Lower Bowl</option>
                 <option value="FEST_B">Festival B / Upper Bowl</option>
                 <option value="TRIBUNE_L">Tribune Left / Box L</option>
                 <option value="TRIBUNE_R">Tribune Right / Box R</option>
-              </select>
+              </Select>
             </div>
           </div>
           <button type="submit" data-i18n="organizerPage.catSaveEditBtn" class="studio-btn studio-btn-primary">
@@ -433,14 +434,14 @@ import VenueMapPicker from './VenueMapPicker.astro';
             </div>
             <div class="studio-field">
               <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
-              <select id="cat-f-zone" class="studio-select">
+              <Select id="cat-f-zone" variant="studio" searchable="always">
                 <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
                 <option value="VIP_PIT">VIP Pit / Front Stage</option>
                 <option value="FEST_A">Festival A / Lower Bowl</option>
                 <option value="FEST_B">Festival B / Upper Bowl</option>
                 <option value="TRIBUNE_L">Tribune Left / Box L</option>
                 <option value="TRIBUNE_R">Tribune Right / Box R</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div class="p-3 rounded-xl" id="cat-zone-preview-wrap" style="background: var(--surface); border: 1px solid var(--rule);">
@@ -558,10 +559,10 @@ import VenueMapPicker from './VenueMapPicker.astro';
             </div>
             <div class="studio-field">
               <label for="vch-f-type" data-i18n="organizerPage.vchTypeLabel">Tipe Diskon *</label>
-              <select id="vch-f-type" class="studio-select">
+              <Select id="vch-f-type" variant="studio" searchable="auto">
                 <option value="persen" data-i18n="organizerPage.vchTypePercent">Persen (%)</option>
                 <option value="nominal" data-i18n="organizerPage.vchTypeFixed">Nominal Tetap (Rp)</option>
-              </select>
+              </Select>
             </div>
             <div class="studio-field">
               <div class="flex items-center justify-between gap-1 mb-1">

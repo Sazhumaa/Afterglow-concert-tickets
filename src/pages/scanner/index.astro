@@ -1,5 +1,6 @@
 ---
 import RootLayout from '../../layouts/RootLayout.astro';
+import Select from '../../components/ui/Select.astro';
 ---
 
 <RootLayout
@@ -212,12 +213,15 @@ import RootLayout from '../../layouts/RootLayout.astro';
             </div>
 
             <div class="flex items-center gap-1.5 pointer-events-auto">
-              <select
+              <Select
                 id="camera-device-select"
-                aria-label="Pilih Lensa Kamera"
-                data-i18n-aria="scannerPage.camSelectLabel"
-                class="hidden max-w-[150px] px-2 py-1.5 rounded-lg bg-[#0B090B]/80 border border-white/20 text-[11px] font-mono text-white focus:outline-none focus:border-electric-magenta"
-              ></select>
+                variant="scanner-overlay"
+                searchable="never"
+                hidden={true}
+                ariaLabel="Pilih Lensa Kamera"
+                ariaLabelKey="scannerPage.camSelectLabel"
+                class="w-auto max-w-[160px]"
+              />
               <span
                 id="camera-torch-indicator"
                 class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[11px] font-mono font-bold uppercase"
@@ -557,12 +561,13 @@ import RootLayout from '../../layouts/RootLayout.astro';
             <label for="scanner-event-select" data-i18n="scannerPage.selectEventLabel" class="font-mono text-[11px] text-[var(--sc-muted)] block">
               Pilih Konser Milikmu
             </label>
-            <select
+            <Select
               id="scanner-event-select"
-              class="sc-input w-full px-3 py-2.5 rounded-xl text-xs focus:outline-none focus:border-electric-magenta"
+              variant="scanner"
+              searchable="always"
             >
               <option value="" data-i18n="scannerPage.loadingEvents">Memuat daftar konser...</option>
-            </select>
+            </Select>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5">

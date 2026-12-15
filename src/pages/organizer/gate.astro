@@ -3,6 +3,7 @@ export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
+import Select from '../../components/ui/Select.astro';
 import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -19,9 +20,9 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
         <div class="gate-event-poster" id="gate-ev-poster" aria-hidden="true"><span>AG</span></div>
         <div class="gate-event-select-wrap studio-field">
           <label for="gate-event-select" data-i18n="organizerPage.gateSelectLabel">Pilih Event untuk Monitor Kehadiran</label>
-          <select id="gate-event-select" class="studio-select">
+          <Select id="gate-event-select" variant="studio" searchable="always">
             <option value="" data-i18n="organizerPage.gateLoadingOpt">Memuat konser...</option>
-          </select>
+          </Select>
           <div id="gate-ev-meta" class="gate-event-meta"></div>
         </div>
       </div>

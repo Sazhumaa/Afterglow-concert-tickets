@@ -6,6 +6,7 @@ import SectionHeader from '../../components/ui/SectionHeader.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 import {
   buildBarChartSkeleton,
   buildDonutSkeleton,
@@ -148,20 +149,20 @@ import {
         <h2 data-i18n="organizerPage.salesLedgerTitle">Rincian Transaksi (Order Ledger)</h2>
         <span class="text-[11px]" style="color: var(--subtle);" data-i18n="organizerPage.salesRowClickHint">Klik baris untuk detail pembayaran</span>
       </div>
-      <form id="org-orders-filter-form" class="flex flex-wrap items-center gap-2">
-        <select id="org-orders-event-filter" class="studio-select" style="width:auto;min-width:180px;">
+      <form id="org-orders-filter-form" class="studio-toolbar-filters">
+        <Select id="org-orders-event-filter" variant="studio" searchable="always" class="w-auto min-w-[205px] max-w-[260px]" ariaLabel="Filter transaksi berdasarkan konser">
           <option value="" data-i18n="organizerPage.ordersAllEvents">Semua Konser</option>
-        </select>
-        <select id="org-orders-status-filter" class="studio-select" style="width:auto;min-width:140px;">
+        </Select>
+        <Select id="org-orders-status-filter" variant="studio" searchable="always" class="w-auto min-w-[155px]" ariaLabel="Filter status transaksi">
           <option value="" data-i18n="organizerPage.ordersAllStatuses">Semua Status</option>
           <option value="paid" data-i18n="organizerPage.ordersPaidOption">Paid (Lunas)</option>
           <option value="pending">Pending</option>
           <option value="expired">Expired</option>
           <option value="cancelled">Cancelled</option>
           <option value="refunded">Refunded</option>
-        </select>
-        <input id="org-orders-search" type="search" placeholder="Cari kode / pembeli..." data-i18n-placeholder="organizerPage.ordersSearchPlaceholder" class="studio-input" style="max-width:220px;" />
-        <button type="button" id="org-orders-reset-btn" class="studio-btn studio-btn-ghost studio-btn-sm" data-i18n="organizerPage.evResetFilter">Reset Filter</button>
+        </Select>
+        <input id="org-orders-search" type="search" placeholder="Cari kode / pembeli..." data-i18n-placeholder="organizerPage.ordersSearchPlaceholder" class="studio-input w-48 sm:w-56" />
+        <button type="button" id="org-orders-reset-btn" class="studio-btn studio-btn-ghost studio-btn-sm shrink-0" data-i18n="organizerPage.evResetFilter">Reset Filter</button>
       </form>
     </div>
     <UnderlineTabs
@@ -382,8 +383,8 @@ import {
         {
           primaryLabel: salesMetric === 'orders' ? translate('organizerPage.salesMetricOrders') : translate('organizerPage.salesMetricRevenue'),
           valueFormat: salesMetric === 'orders' ? 'count' : 'currency',
-          svgHeight: 360,
-          heightClass: 'h-auto max-h-[296px]',
+          svgHeight: 280,
+          heightClass: 'h-auto',
         }
       );
       bindInteractiveChartTooltips(salesTrendWrap);

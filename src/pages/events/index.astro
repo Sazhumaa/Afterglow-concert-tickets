@@ -3,6 +3,7 @@ export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
 import Footer from '../../components/landing/Footer.astro';
+import Select from '../../components/ui/Select.astro';
 import { MOCK_CATEGORIES } from '../../data/mockCategories';
 import { CATEGORY_SEARCH_MAP, fetchEvents, type BackendEvent } from '../../lib/events';
 import { formatRupiah, formatDateIndo } from '../../lib/formatters';
@@ -101,45 +102,48 @@ function getEventStatus(event: BackendEvent) {
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
-          <span data-i18n="eventsCatalog.genreLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Genre:</span>
-          <select
-            id="events-genre-select"
-            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
-          >
-            <option value="" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.allGenreOpt" selected={!initialGenre}>Semua Genre</option>
-            {hasCustomGenre && <option value={initialGenre} class="bg-white dark:bg-[#181216]" selected>{initialGenre}</option>}
-            {GENRE_PRESETS.map((g) => (
-              <option value={g} class="bg-white dark:bg-[#181216]" selected={initialGenre.toLowerCase() === g.toLowerCase()}>{g}</option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="events-genre-select"
+          variant="catalog"
+          searchable="always"
+          prefix="Genre:"
+          prefixKey="eventsCatalog.genreLabel"
+          class="w-auto min-w-[176px]"
+        >
+          <option value="" data-i18n="eventsCatalog.allGenreOpt" selected={!initialGenre}>Semua Genre</option>
+          {hasCustomGenre && <option value={initialGenre} selected>{initialGenre}</option>}
+          {GENRE_PRESETS.map((g) => (
+            <option value={g} selected={initialGenre.toLowerCase() === g.toLowerCase()}>{g}</option>
+          ))}
+        </Select>
 
-        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
-          <span data-i18n="eventsCatalog.cityLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Kota:</span>
-          <select 
-            id="events-city-select" 
-            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
-          >
-            <option value="" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.allCityOpt" selected={!initialKota}>Semua Kota</option>
-            {hasCustomCity && <option value={initialKota} class="bg-white dark:bg-[#181216]" selected>{initialKota}</option>}
-            {CITY_PRESETS.map((city) => (
-              <option value={city} class="bg-white dark:bg-[#181216]" selected={initialKota.toLowerCase() === city.toLowerCase()}>{city}</option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="events-city-select"
+          variant="catalog"
+          searchable="always"
+          prefix="Kota:"
+          prefixKey="eventsCatalog.cityLabel"
+          class="w-auto min-w-[168px]"
+        >
+          <option value="" data-i18n="eventsCatalog.allCityOpt" selected={!initialKota}>Semua Kota</option>
+          {hasCustomCity && <option value={initialKota} selected>{initialKota}</option>}
+          {CITY_PRESETS.map((city) => (
+            <option value={city} selected={initialKota.toLowerCase() === city.toLowerCase()}>{city}</option>
+          ))}
+        </Select>
 
-        <div class="flex items-center gap-2 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 px-3 py-2.5">
-          <span data-i18n="eventsCatalog.sortLabel" class="text-[11px] text-neutral-500 dark:text-muted-gray font-mono uppercase">Urutkan:</span>
-          <select 
-            id="events-sort-select" 
-            class="bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer"
-          >
-            <option value="terdekat" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortNearest" selected={initialSort === 'terdekat'}>Terdekat</option>
-            <option value="terbaru" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortNewest" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
-            <option value="termurah" class="bg-white dark:bg-[#181216]" data-i18n="eventsCatalog.sortCheapest" selected={initialSort === 'termurah'}>Harga Termurah</option>
-          </select>
-        </div>
+        <Select
+          id="events-sort-select"
+          variant="catalog"
+          searchable="auto"
+          prefix="Urutkan:"
+          prefixKey="eventsCatalog.sortLabel"
+          class="w-auto min-w-[184px]"
+        >
+          <option value="terdekat" data-i18n="eventsCatalog.sortNearest" selected={initialSort === 'terdekat'}>Terdekat</option>
+          <option value="terbaru" data-i18n="eventsCatalog.sortNewest" selected={initialSort === 'terbaru'}>Terbaru Dibuat</option>
+          <option value="termurah" data-i18n="eventsCatalog.sortCheapest" selected={initialSort === 'termurah'}>Harga Termurah</option>
+        </Select>
       </div>
     </div>
 

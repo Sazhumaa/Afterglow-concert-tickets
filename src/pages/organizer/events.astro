@@ -4,6 +4,7 @@ export const prerender = false;
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
+import Select from '../../components/ui/Select.astro';
 import EventStudioWizard from '../../components/organizer/EventStudioWizard.astro';
 import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 ---
@@ -45,11 +46,11 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         class="studio-input"
         style="max-width: 300px;"
       />
-      <select id="org-events-sort" class="studio-select" style="width: auto; min-width: 160px;">
+      <Select id="org-events-sort" variant="studio" searchable="auto" class="w-auto min-w-[175px]" ariaLabel="Urutkan daftar konser">
         <option value="newest" data-i18n="organizerPage.evSortNewest">Terbaru dibuat</option>
         <option value="soonest" data-i18n="organizerPage.evSortSoonest">Jadwal terdekat</option>
         <option value="top_sold" data-i18n="organizerPage.evSortTopSold">Terjual terbanyak</option>
-      </select>
+      </Select>
     </div>
     <SegmentedControl
       id="org-events-view-toggle"

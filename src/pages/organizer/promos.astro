@@ -4,6 +4,7 @@ export const prerender = false;
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 import { buildKpiSkeletons, buildPromosRowsSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -37,7 +38,7 @@ import { buildKpiSkeletons, buildPromosRowsSkeleton } from '../../lib/studioSkel
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
     <div class="studio-field lg:col-span-2">
       <label for="ph-event-select" data-i18n="organizerPage.promosEventLabel">Pilih Konser *</label>
-      <select id="ph-event-select" required class="studio-select"></select>
+      <Select id="ph-event-select" variant="studio" searchable="always" required={true} />
     </div>
     <div class="studio-field">
       <label for="ph-code" data-i18n="organizerPage.vchCodeLabel">Kode Voucher *</label>
@@ -45,10 +46,10 @@ import { buildKpiSkeletons, buildPromosRowsSkeleton } from '../../lib/studioSkel
     </div>
     <div class="studio-field">
       <label for="ph-type" data-i18n="organizerPage.vchTypeLabel">Tipe Diskon *</label>
-      <select id="ph-type" class="studio-select">
+      <Select id="ph-type" variant="studio" searchable="auto">
         <option value="persen" data-i18n="organizerPage.vchTypePercent">Persen (%)</option>
         <option value="nominal" data-i18n="organizerPage.vchTypeFixed">Nominal Tetap (Rp)</option>
-      </select>
+      </Select>
     </div>
     <div class="studio-field">
       <label for="ph-val" data-i18n="organizerPage.vchValueLabel">Nilai Potongan *</label>
@@ -84,16 +85,16 @@ import { buildKpiSkeletons, buildPromosRowsSkeleton } from '../../lib/studioSkel
 <!-- Filter & Unified Table -->
 <DataTableCard footId="promos-table-foot" footHidden={true}>
   <div slot="toolbar" class="flex flex-wrap items-center justify-between gap-3 p-4" style="border-bottom: 1px solid var(--rule);">
-    <div class="flex flex-wrap items-center gap-2">
-      <select id="promos-filter-event" class="studio-select" style="width:auto;min-width:190px;"></select>
-      <select id="promos-filter-status" class="studio-select" style="width:auto;min-width:150px;">
+    <div class="studio-toolbar-filters">
+      <Select id="promos-filter-event" variant="studio" searchable="always" class="w-auto min-w-[205px] max-w-[260px]" ariaLabel="Filter voucher berdasarkan konser" />
+      <Select id="promos-filter-status" variant="studio" searchable="auto" class="w-auto min-w-[155px]" ariaLabel="Filter status voucher">
         <option value="" data-i18n="organizerPage.promosAllStatus">Semua Status</option>
         <option value="active" data-i18n="organizerPage.vchActive">AKTIF</option>
         <option value="inactive" data-i18n="organizerPage.vchInactive">NONAKTIF</option>
         <option value="expired" data-i18n="organizerPage.promosExpiredStatus">Kedaluwarsa</option>
-      </select>
+      </Select>
     </div>
-    <input id="promos-search" type="search" placeholder="Cari kode atau konser..." class="studio-input" style="max-width:250px;" />
+    <input id="promos-search" type="search" placeholder="Cari kode atau konser..." class="studio-input w-56 sm:w-64" />
   </div>
   <thead slot="head">
     <tr>

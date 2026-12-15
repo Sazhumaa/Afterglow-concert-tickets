@@ -6,6 +6,7 @@ import StatCard from '../../components/ui/StatCard.astro';
 import AllocRibbon from '../../components/ui/AllocRibbon.astro';
 import StepTimeline from '../../components/ui/StepTimeline.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import Select from '../../components/ui/Select.astro';
 import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
 import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSkeleton } from '../../lib/studioSkeletons';
 ---
@@ -108,7 +109,7 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
       <form id="payout-request-form" class="flex-1 flex flex-col gap-4">
         <div class="studio-field">
           <label for="payout-event-select" data-i18n="organizerPage.payoutEventLabel">Konser Sumber Dana</label>
-          <select id="payout-event-select" required class="studio-select"></select>
+          <Select id="payout-event-select" variant="studio" searchable="always" required={true} />
         </div>
 
         <div id="payout-event-hint" class="hidden fin-quick-row"></div>
