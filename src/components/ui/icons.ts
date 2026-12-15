@@ -27,6 +27,8 @@ export const STUDIO_WATERMARK_ICONS = {
   trendUp: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17 M16 7h6v6"/>',
   bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18 M16 10a4 4 0 0 1-8 0"/>',
   checkCircleSingle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01"/>',
+  refund: '<path d="M3 10h10a8 8 0 0 1 8 8v2M3 10l6 6m-6-6 6-6"/>',
+  bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/>',
 } as const;
 
 /** Multi-primitive SVG inner markup for sidebar navigation (stroke-width="2") */

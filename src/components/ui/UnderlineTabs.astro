@@ -2,11 +2,12 @@
 import type { UnderlineTabItem } from './types';
 
 interface Props {
-  id: string;
+  id?: string;
   ariaLabel: string;
   items: UnderlineTabItem[];
   defaultDataAttr?: string;
   defaultBtnClass?: string;
+  syncSelectId?: string;
 }
 
 const {
@@ -15,10 +16,11 @@ const {
   items,
   defaultDataAttr = 'data-status',
   defaultBtnClass,
+  syncSelectId,
 } = Astro.props;
 ---
 
-<div class="studio-underline-tabs" id={id} role="tablist" aria-label={ariaLabel}>
+<div class="studio-underline-tabs" id={id} data-sync-select={syncSelectId} role="tablist" aria-label={ariaLabel}>
   {items.map((item) => {
     const attrName = item.dataAttrName || defaultDataAttr;
     const btnCls = item.btnClass ?? defaultBtnClass;

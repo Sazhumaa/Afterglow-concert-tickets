@@ -21,6 +21,7 @@ interface Props {
   navAriaLabel: string;
   tabLinkClass: string;
   navGroups: ConsoleNavGroup[];
+  contentTag?: 'div' | 'main';
   contentClass?: string;
 }
 
@@ -42,10 +43,12 @@ const {
   navAriaLabel,
   tabLinkClass,
   navGroups,
+  contentTag = 'div',
   contentClass = 'studio-content flex-1 p-3 sm:p-5 lg:p-6 space-y-8 overflow-y-auto',
 } = Astro.props;
 
 const activeItem = navGroups.flatMap((g) => g.items).find((i) => i.id === activeTab);
+const ContentTag = contentTag;
 ---
 
 <RootLayout title={title} description={description} consoleMode={true}>
@@ -169,9 +172,9 @@ const activeItem = navGroups.flatMap((g) => g.items).find((i) => i.id === active
           </div>
         </header>
 
-        <div class={contentClass}>
+        <ContentTag class={contentClass}>
           <slot />
-        </div>
+        </ContentTag>
       </div>
     </div>
 
