@@ -155,23 +155,23 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
             <div class="flex items-center gap-2.5">
               {event.status === 'dibatalkan' ? (
-                <span class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-red-600 text-white border border-red-400">
+                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30">
                   DIBATALKAN
                 </span>
               ) : event.status === 'selesai' || isAllEnded ? (
-                <span class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-700 text-soft-white border border-white/15">
+                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/15">
                   PENJUALAN SELESAI
                 </span>
               ) : isSoldOut ? (
-                <span data-i18n="eventDetail.statusSoldOut" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-black/85 text-muted-gray border border-white/10">
+                <span data-i18n="eventDetail.statusSoldOut" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/15">
                   HABIS TERJUAL
                 </span>
               ) : isPaused ? (
-                <span data-i18n="eventDetail.statusPaused" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 shadow-lg">
+                <span data-i18n="eventDetail.statusPaused" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                   PENJUALAN DIJEDA
                 </span>
               ) : (
-                <span data-i18n="eventDetail.statusAvailable" class="px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase bg-electric-magenta text-white shadow-magenta-glow">
+                <span data-i18n="eventDetail.statusAvailable" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-electric-magenta/10 text-electric-magenta border border-electric-magenta/30">
                   TIKET TERSEDIA
                 </span>
               )}

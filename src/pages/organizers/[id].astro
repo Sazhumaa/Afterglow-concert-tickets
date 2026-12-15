@@ -155,11 +155,11 @@ const eventCards = events.map((ev) => ({
                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 dark:from-dark-plum via-transparent to-transparent"></div>
                 <div class="absolute top-4 right-4">
                   {ev.isSoldOut ? (
-                    <span data-i18n="organizerPublic.soldOut" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-black/80 text-white/80 border border-white/15 font-mono">HABIS TERJUAL</span>
+                    <span data-i18n="organizerPublic.soldOut" class="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-black/80 backdrop-blur-md text-neutral-300 border border-white/15 font-mono">HABIS TERJUAL</span>
                   ) : ev.isPaused ? (
-                    <span data-i18n="organizerPublic.paused" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-400 text-void-black border border-amber-200 font-mono">DIJEDA</span>
+                    <span data-i18n="organizerPublic.paused" class="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-void-black/80 backdrop-blur-md text-amber-300 border border-amber-400/40 font-mono">DIJEDA</span>
                   ) : (
-                    <span data-i18n="organizerPublic.available" class="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-electric-magenta text-white font-mono">TERSEDIA</span>
+                    <span data-i18n="organizerPublic.available" class="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-black/60 backdrop-blur-md text-white border border-white/20 font-mono">TERSEDIA</span>
                   )}
                 </div>
                 {ev.genre && (
