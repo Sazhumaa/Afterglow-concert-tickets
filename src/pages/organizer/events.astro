@@ -2,6 +2,8 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
+import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import EventStudioWizard from '../../components/organizer/EventStudioWizard.astro';
 import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 ---
@@ -15,28 +17,22 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         <section id="org-panel-events" class="org-panel studio-panel-stack">
 <div class="studio-card" style="padding: 0; overflow: visible;">
   <div class="px-4 pt-3 pb-0">
-    <div class="studio-underline-tabs" id="org-events-status-filters" role="tablist" aria-label="Filter status konser">
-      {[
-        { st: '', label: 'Semua' },
-        { st: 'draft', label: 'Draft' },
-        { st: 'pending', label: 'Menunggu Review' },
-        { st: 'published', label: 'Terbit' },
-        { st: 'ongoing', label: 'Berjalan' },
-        { st: 'selesai', label: 'Selesai' },
-        { st: 'rejected', label: 'Ditolak' },
-        { st: 'dibatalkan', label: 'Dibatalkan' },
-      ].map(({ st, label }) => (
-        <button
-          type="button"
-          data-status={st}
-          aria-pressed={st === ''}
-          class="org-ev-filter"
-        >
-          <span data-i18n={st === '' ? 'organizerPage.filterAll' : `organizerPage.evStatus.${st}`}>{label}</span>
-          <span data-count>0</span>
-        </button>
-      ))}
-    </div>
+    <UnderlineTabs
+      id="org-events-status-filters"
+      ariaLabel="Filter status konser"
+      defaultDataAttr="data-status"
+      defaultBtnClass="org-ev-filter"
+      items={[
+        { value: '', label: 'Semua', labelKey: 'organizerPage.filterAll', count: 0, pressed: true },
+        { value: 'draft', label: 'Draft', labelKey: 'organizerPage.evStatus.draft', count: 0, pressed: false },
+        { value: 'pending', label: 'Menunggu Review', labelKey: 'organizerPage.evStatus.pending', count: 0, pressed: false },
+        { value: 'published', label: 'Terbit', labelKey: 'organizerPage.evStatus.published', count: 0, pressed: false },
+        { value: 'ongoing', label: 'Berjalan', labelKey: 'organizerPage.evStatus.ongoing', count: 0, pressed: false },
+        { value: 'selesai', label: 'Selesai', labelKey: 'organizerPage.evStatus.selesai', count: 0, pressed: false },
+        { value: 'rejected', label: 'Ditolak', labelKey: 'organizerPage.evStatus.rejected', count: 0, pressed: false },
+        { value: 'dibatalkan', label: 'Dibatalkan', labelKey: 'organizerPage.evStatus.dibatalkan', count: 0, pressed: false },
+      ]}
+    />
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -55,10 +51,14 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         <option value="top_sold" data-i18n="organizerPage.evSortTopSold">Terjual terbanyak</option>
       </select>
     </div>
-    <div class="studio-seg" id="org-events-view-toggle" role="group" aria-label="Mode tampilan">
-      <button type="button" data-view="list" aria-pressed="true" data-i18n="organizerPage.evViewList">Daftar</button>
-      <button type="button" data-view="grid" aria-pressed="false" data-i18n="organizerPage.evViewGrid">Grid</button>
-    </div>
+    <SegmentedControl
+      id="org-events-view-toggle"
+      ariaLabel="Mode tampilan"
+      items={[
+        { label: 'Daftar', labelKey: 'organizerPage.evViewList', dataAttrName: 'data-view', dataAttrValue: 'list', pressed: true },
+        { label: 'Grid', labelKey: 'organizerPage.evViewGrid', dataAttrName: 'data-view', dataAttrValue: 'grid', pressed: false },
+      ]}
+    />
   </div>
 </div>
 
@@ -70,6 +70,8 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { renderStatusTag } from '../../lib/ui';
+  import { renderEventCard } from '../../lib/uiEventCard';
   import {
     fmtEvStatus,
     mountOrganizerShell,
@@ -255,9 +257,6 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
           ev.genre || '',
           `#${ev.id}`,
         ].filter(Boolean);
-        const posterHtml = ev.poster_url
-          ? `<img src="${escapeHtml(resolveAssetUrl(ev.poster_url, ''))}" alt="${escapeHtml(ev.nama_event)}" loading="lazy" onerror="this.remove();" />`
-          : '';
         const posterInitials = String(ev.nama_event || 'AG')
           .split(/\s+/)
           .slice(0, 2)
@@ -280,46 +279,13 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
             ? 'is-danger'
             : '';
 
-        return `
-          <article class="ev-clean-card" data-ev-card="${ev.id}">
-            <div class="ev-clean-row">
-              <div class="ev-poster-frame">
-                <span class="ev-poster-fallback">${escapeHtml(posterInitials)}</span>
-                ${posterHtml}
-                <div class="ev-poster-overlay">
-                  <div class="ev-poster-badges">
-                    <span class="ev-ov-badge ${overlayBadgeCls}"><i></i>${escapeHtml(fmtEvStatus(st))}</span>
-                    ${ev.is_paused ? `<span class="ev-ov-badge is-warn">DIJEDA</span>` : ''}
-                  </div>
-                  <span class="ev-ov-id">#${ev.id}</span>
-                </div>
-              </div>
-              <div class="ev-body-col min-w-0">
-                <div class="ev-meta-line">
-                  <span class="studio-dot-meta" data-state="${escapeHtml(st)}"><i></i>${escapeHtml(fmtEvStatus(st))}</span>
-                  ${ev.is_paused ? `<span class="studio-status-tag studio-status-tag--warn">${escapeHtml(translate('organizerPage.salesPausedBadge'))}</span>` : ''}
-                  ${ev.escrow_settled_at ? `<span class="studio-status-tag studio-status-tag--ok">${escapeHtml(translate('organizerPage.escrowSettled'))}</span>` : ''}
-                  ${metaParts.map((m) => `<span>·</span><span>${escapeHtml(m)}</span>`).join('')}
-                </div>
-                <button type="button" data-manage-ev="${ev.id}" class="ev-title-btn" title="${escapeHtml(ev.nama_event)}">${escapeHtml(ev.nama_event)}</button>
-                <div class="ev-sub-line ev-sub-list">${escapeHtml(fullAddressTitle)}</div>
-                <div class="ev-sub-line ev-sub-grid" title="${escapeHtml(fullAddressTitle)}">${escapeHtml(gridMetaLine)}</div>
-                ${rawNote ? `
-                  <div class="ev-note-wrap">
+        const noteHtml = rawNote
+          ? `<div class="ev-note-wrap">
                     <p class="ev-note-text${isNoteExpanded ? '' : ' is-clamped'}">${escapeHtml(translate('organizerPage.adminNotePrefix', { reason: rawNote }))}</p>
                     ${isLongNote ? `<button type="button" class="ev-note-toggle" data-toggle-note="${ev.id}">${isNoteExpanded ? 'Ringkas' : 'Lihat selengkapnya'}</button>` : ''}
-                  </div>
-                ` : ''}
-              </div>
-              <div class="ev-quota-col">
-                <div class="ev-quota-top">
-                  <span><strong style="color:var(--ink);">${sold.toLocaleString('id-ID')}</strong><span style="color:var(--subtle);"> / ${total.toLocaleString('id-ID')} · ${pct}%</span></span>
-                  <strong class="ev-price-inline">${escapeHtml(formatRupiah(ev.min_price || 0))}</strong>
-                </div>
-                <div class="studio-progress" style="height:4px;"><i class="${barState}" style="width:${pct}%;"></i></div>
-              </div>
-              <div class="ev-actions-col">
-                <button type="button" data-manage-ev="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">
+                  </div>`
+          : '';
+        const actionsHtml = `<button type="button" data-manage-ev="${ev.id}" class="studio-btn studio-btn-primary studio-btn-sm">
                   Kelola
                 </button>
                 ${canSubmit ? `<button type="button" data-submit-ev="${ev.id}" class="studio-btn studio-btn-secondary studio-btn-sm">Ajukan</button>` : ''}
@@ -341,12 +307,37 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
                       ${canCancel ? `<button type="button" data-cancel-ev="${ev.id}" class="studio-menu__danger">${escapeHtml(translate('organizerPage.cancelConcertBtn'))}</button>` : ''}
                     ` : ''}
                   </div>
-                </details>
-              </div>
-            </div>
-            ${isSnapOpen ? (snapDetail ? renderSnapshotPanelHtml(snapDetail) : `<div class="ev-snapshot-panel"><div class="h-16 studio-skeleton"></div><div class="h-28 studio-skeleton"></div></div>`) : ''}
-          </article>
-        `;
+                </details>`;
+        const expandedPanelHtml = isSnapOpen
+          ? (snapDetail ? renderSnapshotPanelHtml(snapDetail) : `<div class="ev-snapshot-panel"><div class="h-16 studio-skeleton"></div><div class="h-28 studio-skeleton"></div></div>`)
+          : '';
+
+        return renderEventCard({
+          eventId: ev.id,
+          title: String(ev.nama_event || ''),
+          titleBtnAttrs: `data-manage-ev="${ev.id}"`,
+          posterUrl: ev.poster_url ? resolveAssetUrl(ev.poster_url, '') : undefined,
+          posterInitials,
+          statusState: st,
+          statusLabel: fmtEvStatus(st),
+          overlayBadgeCls,
+          isPaused: Boolean(ev.is_paused),
+          pausedOverlayLabel: 'DIJEDA',
+          pausedTagLabel: translate('organizerPage.salesPausedBadge'),
+          extraStatusTagsHtml: ev.escrow_settled_at ? renderStatusTag(translate('organizerPage.escrowSettled'), 'ok') : '',
+          metaParts,
+          listSubLine: fullAddressTitle,
+          gridSubLine: gridMetaLine,
+          fullSubTitle: fullAddressTitle,
+          noteHtml,
+          sold,
+          total,
+          pct,
+          barState,
+          priceLabel: formatRupiah(ev.min_price || 0),
+          actionsHtml,
+          expandedPanelHtml,
+        });
       })
       .join('');
   }

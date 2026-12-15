@@ -2,6 +2,11 @@
 export const prerender = false;
 
 import OrganizerLayout from '../../layouts/OrganizerLayout.astro';
+import StatCard from '../../components/ui/StatCard.astro';
+import AllocRibbon from '../../components/ui/AllocRibbon.astro';
+import StepTimeline from '../../components/ui/StepTimeline.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
+import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
 import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -13,98 +18,79 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
 <section id="org-panel-finance" class="org-panel studio-panel-stack">
   <!-- 3-Column Treasury Balance Strip (Hybrid D+E: Swiss Ticker + Stage Glow + Watermark Icon) -->
   <div class="fin-balance-grid">
-    <article class="studio-stat-de is-hero">
-      <div class="studio-stat-de__glow" aria-hidden="true"></div>
-      <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-      <div class="studio-stat-de__top">
-        <span class="studio-stat-de__tag">READY</span>
-        <span data-i18n="organizerPage.finWithdrawableLabel" class="studio-stat-de__label">Saldo Siap Tarik (H+1)</span>
-      </div>
-      <strong id="fin-withdrawable" class="studio-stat-de__val" style="font-size:clamp(23px,2.3vw,30px);" set:html={buildInlineTextSkeleton('185px', '28px')}></strong>
-      <div class="studio-stat-de__foot">
-        <span data-i18n="organizerPage.finWithdrawableNote">Cair ke rekening terdaftar · min. Rp 50rb</span>
-        <button type="button" id="fin-quick-withdraw-btn" class="studio-stat-de__cta">Tarik ↓</button>
-      </div>
-    </article>
+    <StatCard
+      tag="READY"
+      variant="hero"
+      label="Saldo Siap Tarik (H+1)"
+      labelI18n="organizerPage.finWithdrawableLabel"
+      valueId="fin-withdrawable"
+      valueStyle="font-size:clamp(23px,2.3vw,30px);"
+      valueSkeletonHtml={buildInlineTextSkeleton('185px', '28px')}
+      sub="Cair ke rekening terdaftar · min. Rp 50rb"
+      subI18n="organizerPage.finWithdrawableNote"
+      ctaLabel="Tarik ↓"
+      ctaId="fin-quick-withdraw-btn"
+      iconSvgBody={STUDIO_WATERMARK_ICONS.wallet}
+    />
 
-    <article class="studio-stat-de" style="--st-accent:#f59e0b;--st-tag-ink:#1a1206;--st-meta-ink:#b45309;">
-      <div class="studio-stat-de__glow" aria-hidden="true"></div>
-      <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-      <div class="studio-stat-de__top">
-        <span class="studio-stat-de__tag">HOLD</span>
-        <span data-i18n="organizerPage.finPendingLabel" class="studio-stat-de__label">Tertahan Escrow</span>
-      </div>
-      <strong id="fin-pending" class="studio-stat-de__val" set:html={buildInlineTextSkeleton('155px', '26px')}></strong>
-      <div class="studio-stat-de__foot">
-        <span data-i18n="organizerPage.finPendingNote">Rilis otomatis H+1 setelah konser</span>
-        <em id="fin-pending-share" class="studio-stat-de__meta">—</em>
-      </div>
-    </article>
+    <StatCard
+      tag="HOLD"
+      accent="#f59e0b"
+      tagInk="#1a1206"
+      metaInk="#b45309"
+      label="Tertahan Escrow"
+      labelI18n="organizerPage.finPendingLabel"
+      valueId="fin-pending"
+      valueSkeletonHtml={buildInlineTextSkeleton('155px', '26px')}
+      sub="Rilis otomatis H+1 setelah konser"
+      subI18n="organizerPage.finPendingNote"
+      meta="—"
+      metaId="fin-pending-share"
+      iconSvgBody={STUDIO_WATERMARK_ICONS.clock}
+    />
 
-    <article class="studio-stat-de" style="--st-accent:#059669;--st-meta-ink:var(--ok);">
-      <div class="studio-stat-de__glow" aria-hidden="true"></div>
-      <svg class="studio-stat-de__watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      <div class="studio-stat-de__top">
-        <span class="studio-stat-de__tag">PAID</span>
-        <span data-i18n="organizerPage.bankWithdrawnLabel" class="studio-stat-de__label">Sudah Ditarik</span>
-      </div>
-      <strong id="fin-withdrawn-total" class="studio-stat-de__val" set:html={buildInlineTextSkeleton('145px', '26px')}></strong>
-      <div class="studio-stat-de__foot">
-        <span id="fin-withdrawn-meta">Total pencairan selesai</span>
-        <em id="fin-processing-note" class="studio-stat-de__meta" style="color:var(--warn);"></em>
-      </div>
-    </article>
+    <StatCard
+      tag="PAID"
+      accent="#059669"
+      metaInk="var(--ok)"
+      label="Sudah Ditarik"
+      labelI18n="organizerPage.bankWithdrawnLabel"
+      valueId="fin-withdrawn-total"
+      valueSkeletonHtml={buildInlineTextSkeleton('145px', '26px')}
+      sub="Total pencairan selesai"
+      subId="fin-withdrawn-meta"
+      meta=""
+      metaId="fin-processing-note"
+      metaStyle="color:var(--warn);"
+      iconSvgBody={STUDIO_WATERMARK_ICONS.checkCircle}
+    />
   </div>
 
   <!-- Allocation Ribbon -->
-  <div class="fin-alloc-card">
-    <div class="fin-alloc-head">
-      <div class="fin-alloc-legend" id="fin-alloc-legend">
-        <span class="fin-alloc-item"><i style="background:#c83780;"></i>Siap Tarik <b>—</b></span>
-        <span class="fin-alloc-item"><i style="background:#f59e0b;"></i>Escrow <b>—</b></span>
-        <span class="fin-alloc-item"><i style="background:#10b981;"></i>Sudah Ditarik <b>—</b></span>
-      </div>
-      <span>Total Dana Terkelola: <strong id="fin-total-managed" class="studio-mono" style="color:var(--ink);">—</strong></span>
-    </div>
-    <div class="fin-alloc-bar" id="fin-alloc-bar">
-      <i style="width:100%;background:var(--rule);"></i>
-    </div>
-  </div>
+  <AllocRibbon
+    legendId="fin-alloc-legend"
+    barId="fin-alloc-bar"
+    totalLabel="Total Dana Terkelola"
+    totalId="fin-total-managed"
+    segments={[
+      { label: 'Siap Tarik', color: '#c83780' },
+      { label: 'Escrow', color: '#f59e0b' },
+      { label: 'Sudah Ditarik', color: '#10b981' },
+    ]}
+  />
 
   <!-- Connected Escrow H+1 Stepper (Top Rail + Text Below) -->
-  <div class="studio-card fin-flow-card">
-    <h2 data-i18n="organizerPage.escrowFlowTitle">Alur Pencairan Escrow H+1</h2>
-    <div class="fin-stepper" id="fin-escrow-stepper">
-      <div class="fin-step is-done" data-step="1">
-        <div class="fin-step__rail"><span class="fin-step__dot">✓</span><span class="fin-step__line"></span></div>
-        <div class="fin-step__body">
-          <strong data-i18n="organizerPage.escrowStep1">Tiket Terjual</strong>
-          <small data-i18n="organizerPage.escrowHint1">Dana masuk ke escrow</small>
-        </div>
-      </div>
-      <div class="fin-step is-active" data-step="2">
-        <div class="fin-step__rail"><span class="fin-step__dot">2</span><span class="fin-step__line"></span></div>
-        <div class="fin-step__body">
-          <strong data-i18n="organizerPage.escrowStep2">Konser Selesai</strong>
-          <small data-i18n="organizerPage.escrowHint2">Menunggu tutup buku H+1</small>
-        </div>
-      </div>
-      <div class="fin-step" data-step="3">
-        <div class="fin-step__rail"><span class="fin-step__dot">3</span><span class="fin-step__line"></span></div>
-        <div class="fin-step__body">
-          <strong data-i18n="organizerPage.escrowStep3">Settled H+1</strong>
-          <small data-i18n="organizerPage.escrowHint3">Saldo siap diajukan</small>
-        </div>
-      </div>
-      <div class="fin-step" data-step="4">
-        <div class="fin-step__rail"><span class="fin-step__dot">4</span><span class="fin-step__line"></span></div>
-        <div class="fin-step__body">
-          <strong data-i18n="organizerPage.escrowStep4">Ditransfer</strong>
-          <small data-i18n="organizerPage.escrowHint4">Masuk rekening promotor</small>
-        </div>
-      </div>
-    </div>
-  </div>
+  <StepTimeline
+    id="fin-escrow-stepper"
+    title="Alur Pencairan Escrow H+1"
+    titleKey="organizerPage.escrowFlowTitle"
+    steps={[
+      { step: 1, label: 'Tiket Terjual', labelKey: 'organizerPage.escrowStep1', hint: 'Dana masuk ke escrow', hintKey: 'organizerPage.escrowHint1', state: 'done' },
+      { step: 2, label: 'Konser Selesai', labelKey: 'organizerPage.escrowStep2', hint: 'Menunggu tutup buku H+1', hintKey: 'organizerPage.escrowHint2', state: 'active' },
+      { step: 3, label: 'Settled H+1', labelKey: 'organizerPage.escrowStep3', hint: 'Saldo siap diajukan', hintKey: 'organizerPage.escrowHint3', state: 'pending' },
+      { step: 4, label: 'Ditransfer', labelKey: 'organizerPage.escrowStep4', hint: 'Masuk rekening promotor', hintKey: 'organizerPage.escrowHint4', state: 'pending' },
+    ]}
+  />
 
   <!-- Balanced Main Workspace: Withdrawal Console + Virtual Bank Card / Identity -->
   <div class="fin-main-grid">
@@ -250,8 +236,8 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
   </div>
 
   <!-- Payout History -->
-  <div class="studio-card" style="padding:0;overflow:hidden;">
-    <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
+  <DataTableCard tableClass="studio-table fin-hist-table" footId="payout-table-foot" footHidden={true}>
+    <div slot="header" class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
       <div class="flex items-center gap-2.5">
         <h3 data-i18n="organizerPage.payoutHistHeading" class="text-sm font-extrabold">RIWAYAT PENGAJUAN PAYOUT</h3>
         <span id="fin-payout-count" class="gate-count-tag">0</span>
@@ -263,24 +249,19 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
         <button type="button" data-payout-st="failed" class="gate-filter-chip">Gagal</button>
       </div>
     </div>
-    <div class="studio-table-wrap">
-      <table class="studio-table fin-hist-table">
-        <thead>
-          <tr>
-            <th class="studio-num-col">No</th>
-            <th data-i18n="organizerPage.payoutColDate">TANGGAL</th>
-            <th data-i18n="organizerPage.payoutColEvent">EVENT</th>
-            <th data-i18n="organizerPage.payoutColAmount" class="studio-num">NOMINAL</th>
-            <th data-i18n="organizerPage.payoutColStatus">STATUS</th>
-            <th data-i18n="organizerPage.payoutColNote">CATATAN</th>
-          </tr>
-        </thead>
-        <tbody id="payout-history-tbody" set:html={buildPayoutRowsSkeleton(3)}></tbody>
-        <tfoot id="payout-history-tfoot"></tfoot>
-      </table>
-    </div>
-    <div id="payout-table-foot" class="studio-table-foot" hidden></div>
-  </div>
+    <thead slot="head">
+      <tr>
+        <th class="studio-num-col">No</th>
+        <th data-i18n="organizerPage.payoutColDate">TANGGAL</th>
+        <th data-i18n="organizerPage.payoutColEvent">EVENT</th>
+        <th data-i18n="organizerPage.payoutColAmount" class="studio-num">NOMINAL</th>
+        <th data-i18n="organizerPage.payoutColStatus">STATUS</th>
+        <th data-i18n="organizerPage.payoutColNote">CATATAN</th>
+      </tr>
+    </thead>
+    <tbody slot="body" id="payout-history-tbody" set:html={buildPayoutRowsSkeleton(3)}></tbody>
+    <tfoot slot="tfoot" id="payout-history-tfoot"></tfoot>
+  </DataTableCard>
 </section>
 </OrganizerLayout>
 
@@ -288,10 +269,17 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
   import { api, resolveAssetUrl } from '../../lib/api';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import {
+    renderAllocRibbonContent,
+    renderEmptyRow,
+    renderRowNum,
+    renderStatusTag,
+    renderTableFoot,
+    type TagTone,
+  } from '../../lib/ui';
+  import {
     fmtEvStatus,
     mountOrganizerShell,
     registerOrganizerPage,
-    renderRowNumBadge,
     showInlineMsg,
     type OrganizerShellContext,
   } from '../../lib/organizerShell';
@@ -517,17 +505,17 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
           let statusTag = '';
           let subNote = fmtEvStatus(ef.status);
           if (eligible && ready >= 50000) {
-            statusTag = `<span class="studio-status-tag studio-status-tag--ok">Siap Tarik</span>`;
+            statusTag = renderStatusTag('Siap Tarik', 'ok');
             subNote = `${fmtEvStatus(ef.status)} · Settled H+1`;
           } else if (used > 0 && ready === 0 && hold === 0) {
-            statusTag = `<span class="studio-status-tag studio-status-tag--ok">Lunas Ditarik</span>`;
+            statusTag = renderStatusTag('Lunas Ditarik', 'ok');
             subNote = `${fmtEvStatus(ef.status)} · Selesai dicairkan`;
           } else if (!isNonLive && hold > 0) {
-            statusTag = `<span class="studio-status-tag studio-status-tag--warn">${escapeHtml(translate('organizerPage.escrowEstDate', { date: estDate }))}</span>`;
+            statusTag = renderStatusTag(translate('organizerPage.escrowEstDate', { date: estDate }), 'warn');
             subNote = `${fmtEvStatus(ef.status)} · Escrow aktif`;
           } else {
-            const cls = st === 'dibatalkan' || st === 'rejected' ? 'studio-status-tag--danger' : '';
-            statusTag = `<span class="studio-status-tag ${cls}">${escapeHtml(fmtEvStatus(ef.status))}</span>`;
+            const tone: TagTone = st === 'dibatalkan' || st === 'rejected' ? 'danger' : '';
+            statusTag = renderStatusTag(fmtEvStatus(ef.status), tone);
             subNote = hasAny ? 'Dana dalam rekonsiliasi' : 'Belum ada transaksi lunas';
           }
 
@@ -609,7 +597,10 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
       }
 
       if (filtered.length === 0) {
-        payoutHistoryTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${payouts.length === 0 ? escapeHtml(translate('organizerPage.payoutHistEmpty')) : 'Tidak ada pengajuan dengan filter status ini.'}</td></tr>`;
+        payoutHistoryTbody.innerHTML = renderEmptyRow(
+          6,
+          payouts.length === 0 ? translate('organizerPage.payoutHistEmpty') : 'Tidak ada pengajuan dengan filter status ini.'
+        );
         if (payoutHistoryTfoot) payoutHistoryTfoot.innerHTML = '';
         if (payoutTableFoot) payoutTableFoot.hidden = true;
         return;
@@ -619,14 +610,14 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
       payoutHistoryTbody.innerHTML = visiblePayouts
         .map((p: any, idx: number) => {
           const st = String(p.status || '').toLowerCase();
-          const stMeta =
+          const stMeta: { tone: TagTone; label: string } =
             st === 'completed'
-              ? { cls: 'studio-status-tag--ok', label: 'SELESAI' }
+              ? { tone: 'ok', label: 'SELESAI' }
               : st === 'failed'
-                ? { cls: 'studio-status-tag--danger', label: 'GAGAL' }
+                ? { tone: 'danger', label: 'GAGAL' }
                 : st === 'processing'
-                  ? { cls: 'studio-status-tag--info', label: 'DIPROSES' }
-                  : { cls: 'studio-status-tag--warn', label: 'MENUNGGU' };
+                  ? { tone: 'info', label: 'DIPROSES' }
+                  : { tone: 'warn', label: 'MENUNGGU' };
           const { time, date } = formatDateParts(p.created_at);
           const procStr = p.processed_at ? formatDateIndo(p.processed_at) : '';
           const noteHtml = p.rejection_reason
@@ -634,7 +625,7 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
             : `<span style="color:var(--subtle);font-size:11.5px;">${escapeHtml(p.bank_account || '-')}${procStr ? `<br/><small>${escapeHtml(procStr)}</small>` : ''}</span>`;
           return `
             <tr>
-              <td class="studio-num-col">${renderRowNumBadge(idx + 1)}</td>
+              <td class="studio-num-col">${renderRowNum(idx + 1)}</td>
               <td>
                 <div class="gate-time-cell">
                   <strong>${escapeHtml(time)}</strong>
@@ -646,7 +637,7 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
                 <small class="block studio-mono text-[10.5px]" style="color:var(--subtle);">Event #${p.event_id} · Payout #${p.id}</small>
               </td>
               <td class="studio-num studio-mono font-extrabold" style="color:var(--ink);white-space:nowrap;">${escapeHtml(formatRupiah(p.amount))}</td>
-              <td><span class="studio-status-tag ${stMeta.cls}">${stMeta.label}</span></td>
+              <td>${renderStatusTag(stMeta.label, stMeta.tone)}</td>
               <td>${noteHtml}</td>
             </tr>
           `;
@@ -666,12 +657,12 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
       if (payoutTableFoot) {
         if (filtered.length > DEFAULT_PAYOUT_LIMIT) {
           payoutTableFoot.hidden = false;
-          payoutTableFoot.innerHTML = `
-            <span>Menampilkan ${visiblePayouts.length} dari ${filtered.length} pengajuan</span>
-            <button type="button" id="payout-toggle-expand-btn" class="studio-btn studio-btn-secondary studio-btn-sm">
+          payoutTableFoot.innerHTML = renderTableFoot(
+            `Menampilkan ${visiblePayouts.length} dari ${filtered.length} pengajuan`,
+            `<button type="button" id="payout-toggle-expand-btn" class="studio-btn studio-btn-secondary studio-btn-sm">
               ${isPayoutExpanded ? `Tampilkan ringkas (${DEFAULT_PAYOUT_LIMIT})` : `Lihat semua (${filtered.length})`}
-            </button>
-          `;
+            </button>`
+          );
           document.getElementById('payout-toggle-expand-btn')?.addEventListener('click', () => {
             isPayoutExpanded = !isPayoutExpanded;
             paintPayoutHistory(payouts);
@@ -766,22 +757,13 @@ import { buildInlineTextSkeleton, buildPayoutRowsSkeleton, buildReadinessListSke
         finProcessingNote.style.color = processingSum > 0 ? 'var(--warn)' : 'var(--ok)';
       }
       if (finTotalManaged) finTotalManaged.textContent = formatRupiah(totalManaged);
-      if (finAllocLegend) {
-        finAllocLegend.innerHTML = `
-          <span class="fin-alloc-item"><i style="background:#c83780;"></i>Siap Tarik <b>${escapeHtml(formatRupiah(withdrawable))}</b></span>
-          <span class="fin-alloc-item"><i style="background:#f59e0b;"></i>Escrow <b>${escapeHtml(formatRupiah(pending))}</b></span>
-          <span class="fin-alloc-item"><i style="background:#10b981;"></i>Sudah Ditarik <b>${escapeHtml(formatRupiah(withdrawn))}</b></span>
-        `;
-      }
-      if (finAllocBar) {
-        const denom = Math.max(1, totalManaged);
-        finAllocBar.innerHTML =
-          totalManaged > 0
-            ? `${withdrawable > 0 ? `<i style="width:${((withdrawable / denom) * 100).toFixed(2)}%;background:#c83780;" title="Siap Tarik ${escapeHtml(formatRupiah(withdrawable))}"></i>` : ''}
-               ${pending > 0 ? `<i style="width:${((pending / denom) * 100).toFixed(2)}%;background:#f59e0b;" title="Escrow ${escapeHtml(formatRupiah(pending))}"></i>` : ''}
-               ${withdrawn > 0 ? `<i style="width:${((withdrawn / denom) * 100).toFixed(2)}%;background:#10b981;" title="Sudah Ditarik ${escapeHtml(formatRupiah(withdrawn))}"></i>` : ''}`
-            : `<i style="width:100%;background:var(--rule);"></i>`;
-      }
+      const alloc = renderAllocRibbonContent([
+        { label: 'Siap Tarik', color: '#c83780', valueText: formatRupiah(withdrawable), pct: totalManaged > 0 ? (withdrawable / totalManaged) * 100 : 0, title: `Siap Tarik ${formatRupiah(withdrawable)}` },
+        { label: 'Escrow', color: '#f59e0b', valueText: formatRupiah(pending), pct: totalManaged > 0 ? (pending / totalManaged) * 100 : 0, title: `Escrow ${formatRupiah(pending)}` },
+        { label: 'Sudah Ditarik', color: '#10b981', valueText: formatRupiah(withdrawn), pct: totalManaged > 0 ? (withdrawn / totalManaged) * 100 : 0, title: `Sudah Ditarik ${formatRupiah(withdrawn)}` },
+      ]);
+      if (finAllocLegend) finAllocLegend.innerHTML = alloc.legendHtml;
+      if (finAllocBar) finAllocBar.innerHTML = alloc.barHtml;
 
       // Dynamic Escrow Stepper state
       if (finEscrowStepper) {
