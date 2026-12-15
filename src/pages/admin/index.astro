@@ -6,7 +6,7 @@ import AllocRibbon from '../../components/ui/AllocRibbon.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import {
-  buildActionListSkeleton,
+  buildPassStubSkeleton,
   buildBarChartSkeleton,
   buildEventFinRowsSkeleton,
   buildInsightsStripSkeleton,
@@ -100,7 +100,11 @@ if (rawTab && rawTab !== 'pulse') {
           </div>
           <span id="adm-action-total" class="gate-count-tag">0</span>
         </div>
-        <div class="flex-1 studio-action-list" id="adm-action-center" set:html={buildActionListSkeleton(4)}></div>
+        <div class="studio-pass-list mt-1" id="adm-action-center" set:html={buildPassStubSkeleton(4)}></div>
+        <div id="adm-action-footer" class="studio-pass-footer" aria-live="polite">
+          <span>Menunggu data antrean…</span>
+          <strong>—</strong>
+        </div>
       </article>
     </div>
 
@@ -353,30 +357,104 @@ if (rawTab && rawTab !== 'pulse') {
 
       paintRevenue(revSeries);
 
-      const actionItems = [
-        { tab: 'organizers', count: Number(ac.pending_organizers || 0), title: translate('adminPage.action.orgTitle'), desc: translate('adminPage.action.orgDesc'), cta: 'Tinjau' },
-        { tab: 'events', count: Number(ac.pending_events || 0), title: translate('adminPage.action.evTitle'), desc: translate('adminPage.action.evDesc'), cta: 'Kurasi' },
-        { tab: 'escrow', count: Number(ac.pending_payouts || 0), title: translate('adminPage.action.payoutTitle'), desc: translate('adminPage.action.payoutDesc'), cta: 'Setujui' },
-        { tab: 'refunds', count: Number(ac.pending_refunds || 0), title: translate('adminPage.action.refundTitle'), desc: translate('adminPage.action.refundDesc'), cta: 'Proses' },
+      const isEn = getStoredLanguage() === 'en';
+      const pendingPayoutAmt = Math.max(0, Number(es.pending_payouts_amount || 0));
+      const pendingRefundAmt = Math.max(0, Number(es.pending_refunds_amount || 0));
+      const pendingExposure = pendingPayoutAmt + pendingRefundAmt;
+      const fmtShortIdr = (n: number) => {
+        if (n >= 1_000_000) return `Rp ${(n / 1_000_000).toLocaleString(isEn ? 'en-US' : 'id-ID', { maximumFractionDigits: 2 })} jt`;
+        if (n >= 1_000) return `Rp ${Math.round(n / 1_000)} rb`;
+        return formatRupiah(n);
+      };
+
+      const rawActionItems = [
+        {
+          tab: 'refunds', priority: 1, tone: 'danger',
+          count: Number(ac.pending_refunds || 0),
+          title: translate('adminPage.action.refundTitle'),
+          desc: pendingRefundAmt > 0
+            ? `${formatRupiah(pendingRefundAmt)} · ${isEn ? 'Buyer priority' : 'Prioritas pembeli'}`
+            : translate('adminPage.action.refundDesc'),
+          cta: isEn ? 'Process' : 'Proses',
+        },
+        {
+          tab: 'escrow', priority: 2, tone: 'ok',
+          count: Number(ac.pending_payouts || 0),
+          title: translate('adminPage.action.payoutTitle'),
+          desc: pendingPayoutAmt > 0
+            ? `${formatRupiah(pendingPayoutAmt)} · ${isEn ? 'Disbursement' : 'Dana keluar'}`
+            : translate('adminPage.action.payoutDesc'),
+          cta: isEn ? 'Approve' : 'Setujui',
+        },
+        {
+          tab: 'events', priority: 3, tone: 'accent',
+          count: Number(ac.pending_events || 0),
+          title: translate('adminPage.action.evTitle'),
+          desc: translate('adminPage.action.evDesc'),
+          cta: isEn ? 'Curate' : 'Kurasi',
+        },
+        {
+          tab: 'organizers', priority: 4, tone: 'warn',
+          count: Number(ac.pending_organizers || 0),
+          title: translate('adminPage.action.orgTitle'),
+          desc: translate('adminPage.action.orgDesc'),
+          cta: isEn ? 'Review' : 'Tinjau',
+        },
       ];
+      const actionItems = [...rawActionItems].sort(
+        (a, b) => (a.count > 0 ? 0 : 1) - (b.count > 0 ? 0 : 1) || a.priority - b.priority
+      );
+      const totalActions = actionItems.reduce((s, it) => s + it.count, 0);
+      const firstActive = actionItems.find((it) => it.count > 0) || null;
+      const totalToneMap: Record<string, { bg: string; color: string }> = {
+        danger: { bg: 'var(--danger-bg)', color: 'var(--danger)' },
+        ok: { bg: 'var(--ok-bg)', color: 'var(--ok)' },
+        accent: { bg: 'var(--wash)', color: 'var(--accent)' },
+        warn: { bg: 'var(--warn-bg)', color: 'var(--warn)' },
+      };
+
       const totalActionEl = document.getElementById('adm-action-total');
-      if (totalActionEl) totalActionEl.textContent = String(actionItems.reduce((s, it) => s + it.count, 0));
+      if (totalActionEl) {
+        totalActionEl.textContent = totalActions === 0 ? (isEn ? 'Clear · 0' : 'Beres · 0') : `${totalActions} item`;
+        const tStyle = firstActive ? totalToneMap[firstActive.tone] : { bg: 'var(--ok-bg)', color: 'var(--ok)' };
+        totalActionEl.style.background = tStyle.bg;
+        totalActionEl.style.color = tStyle.color;
+        totalActionEl.style.borderColor = `color-mix(in srgb, ${tStyle.color} 32%, transparent)`;
+      }
 
       acWrap.innerHTML = actionItems
-        .map(
-          (item) => `
-          <div class="studio-action-item">
-            <div class="min-w-0">
-              <strong>${escapeHtml(item.title)}</strong>
-              <span>${escapeHtml(item.desc)} · <b class="studio-mono" style="color:${item.count > 0 ? 'var(--accent)' : 'var(--subtle)'};">${item.count}</b></span>
-            </div>
-            <button type="button" data-jump-tab="${item.tab}" class="studio-btn ${item.count > 0 ? 'studio-btn-primary' : 'studio-btn-secondary'} studio-btn-sm shrink-0">
-              ${escapeHtml(item.cta)}
+        .map((item, idx) => {
+          const isZero = item.count === 0;
+          const isFirst = !isZero && idx === 0;
+          const padCount = String(item.count).padStart(2, '0');
+          const rankLabel = isZero ? '✓' : String(idx + 1).padStart(2, '0');
+          const subText = isZero ? (isEn ? 'No pending queue' : 'Tidak ada antrean') : item.desc;
+          return `
+            <button type="button" data-jump-tab="${item.tab}" data-tone="${item.tone}"
+              class="studio-pass-stub${isFirst ? ' is-first' : ''}${isZero ? ' is-zero' : ''}"
+              aria-label="${escapeHtml(`${item.title}: ${item.count} item — ${item.cta}`)}">
+              <span class="studio-pass-stub__left">
+                <span class="studio-pass-stub__count">${padCount}</span>
+              </span>
+              <span class="studio-pass-stub__body">
+                <span class="studio-pass-stub__head">
+                  <span class="studio-pass-stub__rank">${rankLabel}</span>
+                  <strong class="studio-pass-stub__title">${escapeHtml(item.title)}</strong>
+                </span>
+                <span class="studio-pass-stub__desc">${escapeHtml(subText)}</span>
+              </span>
+              <span class="studio-pass-stub__cta">${escapeHtml(item.cta)} &rarr;</span>
             </button>
-          </div>
-        `
-        )
+          `;
+        })
         .join('');
+
+      const actionFooterEl = document.getElementById('adm-action-footer');
+      if (actionFooterEl) {
+        actionFooterEl.innerHTML = pendingExposure > 0
+          ? `<span>Payout ${escapeHtml(fmtShortIdr(pendingPayoutAmt))} &middot; Refund ${escapeHtml(fmtShortIdr(pendingRefundAmt))}</span><strong>${escapeHtml(formatRupiah(pendingExposure))}</strong>`
+          : `<span>${isEn ? 'All fund queues are clear' : 'Semua antrean dana bersih'}</span><strong style="color:var(--ok);">Clear</strong>`;
+      }
 
       acWrap.querySelectorAll<HTMLButtonElement>('[data-jump-tab]').forEach((b) => {
         b.addEventListener('click', () => {

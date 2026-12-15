@@ -699,3 +699,212 @@
   color: var(--ok);
 }
 
+/* Dual-Tear Pass Stub Action Center (additive; preserves .studio-action-item for Organizer) */
+.studio-pass-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.studio-pass-stub {
+  --tone-ink: var(--accent);
+  --tone-solid: var(--accent-solid);
+  --tone-bg: var(--wash);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  flex: 1;
+  min-height: 68px;
+  max-height: 92px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: var(--studio-bg);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.dark .studio-pass-stub { background: var(--surface-alt); }
+.studio-pass-stub[data-tone="danger"] { --tone-ink: var(--danger); --tone-solid: #be123c; --tone-bg: var(--danger-bg); }
+.studio-pass-stub[data-tone="ok"] { --tone-ink: var(--ok); --tone-solid: #047857; --tone-bg: var(--ok-bg); }
+.studio-pass-stub[data-tone="accent"] { --tone-ink: var(--accent); --tone-solid: var(--accent-solid); --tone-bg: var(--wash); }
+.studio-pass-stub[data-tone="warn"] { --tone-ink: var(--warn); --tone-solid: #b45309; --tone-bg: var(--warn-bg); }
+.studio-pass-stub.is-zero {
+  --tone-ink: var(--subtle);
+  --tone-solid: var(--subtle);
+  --tone-bg: var(--surface-alt);
+  opacity: 0.62;
+  background: var(--surface);
+}
+.studio-pass-stub.is-first {
+  border-color: color-mix(in srgb, var(--tone-ink) 52%, var(--rule));
+  background: color-mix(in srgb, var(--tone-ink) 6%, var(--studio-bg));
+}
+.dark .studio-pass-stub.is-first {
+  background: color-mix(in srgb, var(--tone-ink) 10%, var(--surface-alt));
+}
+.studio-pass-stub:hover {
+  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--tone-ink) 65%, var(--rule));
+  background: color-mix(in srgb, var(--tone-ink) 8%, var(--studio-bg));
+}
+.dark .studio-pass-stub:hover {
+  background: color-mix(in srgb, var(--tone-ink) 12%, var(--surface-alt));
+}
+.studio-pass-stub:focus-visible {
+  outline: 2px solid var(--tone-solid);
+  outline-offset: 2px;
+}
+.studio-pass-stub__left {
+  position: relative;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+  border-right: 1.5px dashed color-mix(in srgb, var(--tone-ink) 38%, var(--rule));
+}
+.studio-pass-stub.is-first .studio-pass-stub__left {
+  background: color-mix(in srgb, var(--tone-ink) 18%, transparent);
+}
+.studio-pass-stub__left::before,
+.studio-pass-stub__left::after {
+  content: "";
+  position: absolute;
+  right: -5.5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  z-index: 2;
+}
+.studio-pass-stub__left::before { top: -5.5px; }
+.studio-pass-stub__left::after { bottom: -5.5px; }
+.studio-pass-stub.is-first .studio-pass-stub__left::before,
+.studio-pass-stub.is-first .studio-pass-stub__left::after,
+.studio-pass-stub:hover .studio-pass-stub__left::before,
+.studio-pass-stub:hover .studio-pass-stub__left::after {
+  border-color: color-mix(in srgb, var(--tone-ink) 56%, var(--rule));
+}
+.studio-pass-stub__count {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.studio-pass-stub__body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.studio-pass-stub__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.studio-pass-stub__rank {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--tone-ink);
+  flex-shrink: 0;
+}
+.studio-pass-stub__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-pass-stub.is-zero .studio-pass-stub__title { color: var(--subtle); }
+.studio-pass-stub__desc {
+  font-size: 11px;
+  color: var(--subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-pass-stub__cta {
+  position: relative;
+  min-width: 86px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--subtle);
+  border-left: 1.5px dashed color-mix(in srgb, var(--tone-ink) 28%, var(--rule));
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.studio-pass-stub.is-first .studio-pass-stub__cta {
+  background: var(--tone-solid);
+  color: #fff;
+  border-left-color: transparent;
+}
+.studio-pass-stub:not(.is-first):hover .studio-pass-stub__cta {
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+.studio-pass-stub__cta::before,
+.studio-pass-stub__cta::after {
+  content: "";
+  position: absolute;
+  left: -5.5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  z-index: 2;
+}
+.studio-pass-stub__cta::before { top: -5.5px; }
+.studio-pass-stub__cta::after { bottom: -5.5px; }
+.studio-pass-stub.is-first .studio-pass-stub__cta::before,
+.studio-pass-stub.is-first .studio-pass-stub__cta::after,
+.studio-pass-stub:hover .studio-pass-stub__cta::before,
+.studio-pass-stub:hover .studio-pass-stub__cta::after {
+  border-color: color-mix(in srgb, var(--tone-ink) 56%, var(--rule));
+}
+.studio-pass-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 11px;
+  color: var(--subtle);
+}
+.studio-pass-footer strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-pass-stub,
+  .studio-pass-stub__cta { transition: none; }
+}
+

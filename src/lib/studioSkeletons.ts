@@ -296,6 +296,27 @@ export function buildActionListSkeleton(rows = 3): string {
     .join('');
 }
 
+export function buildPassStubSkeleton(rows = 4): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <div class="flex items-stretch rounded-[10px] overflow-hidden" style="min-height:68px;flex:1;max-height:92px;background:var(--studio-bg);border:1px solid var(--rule);" aria-hidden="true">
+        <div class="flex items-center justify-center shrink-0" style="width:56px;border-right:1.5px dashed var(--rule);">
+          <span class="studio-skeleton" style="width:26px;height:20px;border-radius:5px;"></span>
+        </div>
+        <div class="flex-1 min-w-0 px-3 flex flex-col justify-center gap-1.5">
+          <span class="studio-skeleton sk-line" style="width:66%;height:12px;"></span>
+          <span class="studio-skeleton sk-line" style="width:48%;height:10px;"></span>
+        </div>
+        <div class="flex items-center justify-center shrink-0 px-3" style="width:86px;border-left:1.5px dashed var(--rule);">
+          <span class="studio-skeleton" style="width:52px;height:12px;border-radius:4px;"></span>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
 export function buildRecentEventsSkeleton(rows = 5): string {
   return Array.from({ length: rows })
     .map(
