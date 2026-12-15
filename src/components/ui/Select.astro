@@ -1,0 +1,87 @@
+---
+interface Props {
+  id: string;
+  name?: string;
+  required?: boolean;
+  disabled?: boolean;
+  hidden?: boolean;
+  variant?: 'studio' | 'catalog' | 'scanner' | 'scanner-overlay';
+  searchable?: 'auto' | 'always' | 'never';
+  searchPlaceholder?: string;
+  searchPlaceholderKey?: string;
+  emptyText?: string;
+  prefix?: string;
+  prefixKey?: string;
+  mono?: boolean;
+  minPopoverWidth?: number;
+  class?: string;
+  selectClass?: string;
+  style?: string;
+  ariaLabel?: string;
+  ariaLabelKey?: string;
+}
+
+const {
+  id,
+  name,
+  required = false,
+  disabled = false,
+  hidden = false,
+  variant = 'studio',
+  searchable = 'auto',
+  searchPlaceholder,
+  searchPlaceholderKey,
+  emptyText,
+  prefix,
+  prefixKey,
+  mono = false,
+  minPopoverWidth,
+  class: wrapperClass = '',
+  selectClass = '',
+  style,
+  ariaLabel,
+  ariaLabelKey,
+} = Astro.props;
+
+const baseSelectClass =
+  selectClass ||
+  (variant === 'studio'
+    ? `studio-select${mono ? ' studio-mono' : ''}`
+    : variant === 'catalog'
+      ? 'bg-transparent text-xs text-neutral-900 dark:text-soft-white focus:outline-none font-medium cursor-pointer w-full'
+      : variant === 'scanner-overlay'
+        ? 'max-w-[160px] px-2 py-1.5 rounded-lg bg-[#0B090B]/80 border border-white/20 text-[11px] font-mono text-white'
+        : 'sc-input w-full px-3 py-2.5 rounded-xl text-xs');
+
+const wrapCls = ['ag-cs', mono ? 'is-mono' : '', wrapperClass].filter(Boolean).join(' ');
+---
+
+<div
+  class={wrapCls}
+  style={style}
+  data-ag-cs-owner="astro"
+  data-ag-cs-variant={variant}
+  data-ag-cs-hidden={hidden ? 'true' : undefined}
+>
+  <select
+    id={id}
+    name={name}
+    required={required}
+    disabled={disabled}
+    aria-label={ariaLabel}
+    data-i18n-aria={ariaLabelKey}
+    class={hidden ? `${baseSelectClass} hidden` : baseSelectClass}
+    data-custom-select="1"
+    data-cs-variant={variant}
+    data-cs-searchable={searchable}
+    data-cs-search-placeholder={searchPlaceholder}
+    data-cs-search-placeholder-key={searchPlaceholderKey}
+    data-cs-empty-text={emptyText}
+    data-cs-prefix={prefix}
+    data-cs-prefix-key={prefixKey}
+    data-cs-mono={mono ? 'true' : undefined}
+    data-cs-min-popover-width={minPopoverWidth ? String(minPopoverWidth) : undefined}
+  >
+    <slot />
+  </select>
+</div>

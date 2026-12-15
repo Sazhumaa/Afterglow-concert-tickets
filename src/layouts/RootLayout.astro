@@ -4,6 +4,7 @@ import Navbar from '../components/common/Navbar.astro';
 import FloatingHud from '../components/common/FloatingHud.astro';
 import ActiveOrderBanner from '../components/common/ActiveOrderBanner.astro';
 import '../styles/global.css';
+import '../styles/custom-select.css';
 
 interface Props {
   title?: string;
@@ -196,6 +197,12 @@ const {
       import '../scripts/theme';
       import '../scripts/i18n';
       import '../scripts/pageTransition';
+      import { destroyCustomSelects, mountCustomSelects } from '../lib/customSelect';
+
+      document.addEventListener('astro:before-swap', () => destroyCustomSelects());
+      document.addEventListener('astro:page-load', () => {
+        mountCustomSelects();
+      });
     </script>
   </body>
 </html>

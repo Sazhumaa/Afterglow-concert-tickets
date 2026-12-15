@@ -119,9 +119,11 @@
 }
 .studio-btn-danger-solid:hover:not(:disabled) { background: #9f1239; }
 
+:where(.studio-input, .studio-select) {
+  width: 100%;
+}
 .studio-input,
 .studio-select {
-  width: 100%;
   min-height: 38px;
   padding: 7px 12px;
   border-radius: 8px;
@@ -130,6 +132,12 @@
   color: var(--ink);
   font-size: 13px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.studio-toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .studio-input::placeholder { color: var(--subtle); opacity: 0.72; }
 .studio-input:focus,

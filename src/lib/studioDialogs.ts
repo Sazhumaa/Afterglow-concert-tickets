@@ -1,4 +1,5 @@
 import { escapeHtml } from './formatters';
+import { enhanceSelect } from './customSelect';
 import { translate } from '../scripts/i18n';
 
 type QrFactory = typeof import('qrcode-generator');
@@ -213,10 +214,12 @@ export function pickEventForExportDialog(opts: {
   `;
 
   const sel = dlg.querySelector<HTMLSelectElement>('#studio-dlg-ev-pick')!;
+  const csHandle = enhanceSelect(sel, { variant: 'studio', searchable: 'always' });
   return new Promise((resolve) => {
     const onClose = () => {
       dlg.removeEventListener('close', onClose);
       const id = Number(sel.value || 0);
+      csHandle.destroy();
       resolve(dlg.returnValue === 'confirm' && id > 0 ? id : null);
     };
     dlg.addEventListener('close', onClose);
