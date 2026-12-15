@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 ---
 
 <AdminLayout
@@ -12,17 +13,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <section id="adm-panel-refunds" class="adm-panel studio-panel-stack">
     <div class="studio-card" style="padding: 0; overflow: visible;">
       <div class="px-4 pt-3 pb-0">
-        <div class="studio-underline-tabs" data-sync-select="adm-refund-filter" role="tablist" aria-label="Filter status refund">
-          {[
-            { val: 'pending', label: 'Pending Transfer' },
-            { val: '', label: 'Semua Status' },
-            { val: 'completed', label: 'Completed' },
-          ].map((t) => (
-            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter status refund"
+          syncSelectId="adm-refund-filter"
+          defaultDataAttr="data-tab-val"
+          items={[
+            { value: 'pending', label: 'Pending Transfer', pressed: true },
+            { value: '', label: 'Semua Status', pressed: false },
+            { value: 'completed', label: 'Completed', pressed: false },
+          ]}
+        />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
@@ -42,6 +42,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <script>
   import { api } from '../../lib/api';
+  import { confirmStudioDialog } from '../../lib/studioDialogs';
   import {
     fmtAdminStatus,
     mountAdminShell,
@@ -123,7 +124,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const btn = (e.target as HTMLElement).closest('[data-refund-process]') as HTMLButtonElement | null;
       if (!btn) return;
       const id = Number(btn.dataset.refundProcess);
-      if (!confirm(translate('adminPage.refunds.confirmProcess', { id }))) return;
+      const ok = await confirmStudioDialog({
+        title: `Proses Refund #${id}?`,
+        description: translate('adminPage.refunds.confirmProcess', { id }),
+        confirmLabel: translate('adminPage.reasonModal.confirm'),
+        cancelLabel: translate('adminPage.reasonModal.cancel'),
+      });
+      if (!ok) return;
       btn.disabled = true;
       try {
         await api.post(`/admin/refunds/${id}/process`, {});

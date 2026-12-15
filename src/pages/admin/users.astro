@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
 ---
 
 <AdminLayout
@@ -10,8 +11,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   description="Direktori seluruh akun penonton, promotor, dan administrator platform."
 >
   <section id="adm-panel-users" class="adm-panel studio-panel-stack">
-    <div class="studio-card" style="padding: 0; overflow: hidden;">
-      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+    <DataTableCard cardStyle="padding: 0; overflow: hidden;">
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
         <div>
           <span data-i18n="adminPage.users.eyebrow" class="studio-eyebrow block">Direktori Pengguna Platform</span>
           <h2 data-i18n="adminPage.users.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Akun Penonton, Promotor &amp; Admin</h2>
@@ -27,23 +28,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <button type="submit" data-i18n="adminPage.users.searchBtn" class="studio-btn studio-btn-primary">Cari</button>
         </form>
       </div>
-      <div class="studio-table-wrap">
-        <table class="studio-table">
-          <thead>
-            <tr>
-              <th class="studio-num-col">No</th>
-              <th data-i18n="adminPage.users.colUser">User</th>
-              <th data-i18n="adminPage.users.colRole">Role</th>
-              <th data-i18n="adminPage.users.colVerification">Verifikasi</th>
-              <th data-i18n="adminPage.users.colOrg">Organisasi Promotor</th>
-              <th data-i18n="adminPage.users.colPaidOrders" class="studio-num">Order Paid</th>
-              <th data-i18n="adminPage.users.colJoined" class="studio-num">Bergabung</th>
-            </tr>
-          </thead>
-          <tbody id="adm-users-tbody"></tbody>
-        </table>
-      </div>
-      <div id="adm-users-pagination" class="studio-table-foot">
+      <thead slot="head">
+        <tr>
+          <th class="studio-num-col">No</th>
+          <th data-i18n="adminPage.users.colUser">User</th>
+          <th data-i18n="adminPage.users.colRole">Role</th>
+          <th data-i18n="adminPage.users.colVerification">Verifikasi</th>
+          <th data-i18n="adminPage.users.colOrg">Organisasi Promotor</th>
+          <th data-i18n="adminPage.users.colPaidOrders" class="studio-num">Order Paid</th>
+          <th data-i18n="adminPage.users.colJoined" class="studio-num">Bergabung</th>
+        </tr>
+      </thead>
+      <tbody slot="body" id="adm-users-tbody"></tbody>
+      <div slot="foot" id="adm-users-pagination" class="studio-table-foot">
         <span id="adm-users-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
           <button id="adm-users-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
@@ -54,12 +51,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </button>
         </div>
       </div>
-    </div>
+    </DataTableCard>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
+  import { renderDotMeta, renderEmptyRow } from '../../lib/ui';
   import {
     fmtAdminStatus,
     mountAdminShell,
@@ -95,7 +93,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.users.empty'))}</td></tr>`;
+        tbody.innerHTML = renderEmptyRow(7, translate('adminPage.users.empty'));
         return;
       }
       const roleLabel = (id: number) => (id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER');
@@ -116,7 +114,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <td>${renderStatusTag(u.is_verified ? translate('adminPage.users.verified') : translate('adminPage.users.unverified'), u.is_verified ? 'ok' : 'warn')}</td>
               <td>
                 ${u.organization_name
-                  ? `<span class="block font-medium" style="color:var(--ink);">${escapeHtml(u.organization_name)}</span><span class="studio-dot-meta" data-state="${escapeHtml(u.organizer_status || '')}"><i></i>${escapeHtml(u.organizer_status ? fmtAdminStatus(u.organizer_status) : '-')}</span>`
+                  ? `<span class="block font-medium" style="color:var(--ink);">${escapeHtml(u.organization_name)}</span>${renderDotMeta(u.organizer_status ? fmtAdminStatus(u.organizer_status) : '-', u.organizer_status || '')}`
                   : `<span class="studio-zero">—</span>`}
               </td>
               <td class="studio-num">${paidCount > 0 ? `<strong class="studio-mono" style="color:var(--ink);">${paidCount}</strong>` : '<span class="studio-zero">—</span>'}</td>

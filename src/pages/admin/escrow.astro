@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 ---
 
 <AdminLayout
@@ -30,18 +31,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     <div class="studio-card" style="padding: 0; overflow: visible;">
       <div class="px-4 pt-3 pb-0">
-        <div class="studio-underline-tabs" data-sync-select="adm-payout-filter" role="tablist" aria-label="Filter status payout">
-          {[
-            { val: 'pending', label: 'Pending Approval' },
-            { val: '', label: 'Semua Status' },
-            { val: 'completed', label: 'Completed' },
-            { val: 'failed', label: 'Failed / Rejected' },
-          ].map((t) => (
-            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter status payout"
+          syncSelectId="adm-payout-filter"
+          defaultDataAttr="data-tab-val"
+          items={[
+            { value: 'pending', label: 'Pending Approval', pressed: true },
+            { value: '', label: 'Semua Status', pressed: false },
+            { value: 'completed', label: 'Completed', pressed: false },
+            { value: 'failed', label: 'Failed / Rejected', pressed: false },
+          ]}
+        />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
@@ -63,6 +63,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <script>
   import { api } from '../../lib/api';
+  import { confirmStudioDialog } from '../../lib/studioDialogs';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -198,7 +199,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const btn = (e.target as HTMLElement).closest('[data-candidate-settle]') as HTMLButtonElement | null;
       if (!btn) return;
       const id = Number(btn.dataset.candidateSettle);
-      if (!id || !confirm(translate('adminPage.escrow.confirmCandidateSettle', { id }))) return;
+      if (!id) return;
+      const ok = await confirmStudioDialog({
+        title: `Settle Escrow Event #${id}?`,
+        description: translate('adminPage.escrow.confirmCandidateSettle', { id }),
+        confirmLabel: translate('adminPage.escrow.settleIdBtn'),
+        cancelLabel: translate('adminPage.reasonModal.cancel'),
+      });
+      if (!ok) return;
       btn.disabled = true;
       try {
         await api.post(`/admin/events/${id}/settle`, {});
@@ -231,7 +239,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const appBtn = target.closest('[data-payout-approve]') as HTMLButtonElement | null;
       if (appBtn) {
         const id = Number(appBtn.dataset.payoutApprove);
-        if (!confirm(translate('adminPage.payouts.confirmApprove', { id }))) return;
+        const ok = await confirmStudioDialog({
+          title: `Setujui Payout #${id}?`,
+          description: translate('adminPage.payouts.confirmApprove', { id }),
+          confirmLabel: translate('adminPage.reasonModal.confirm'),
+          cancelLabel: translate('adminPage.reasonModal.cancel'),
+        });
+        if (!ok) return;
         try {
           await api.post(`/admin/payouts/${id}/approve`, {});
           showAdminToast(translate('adminPage.payouts.approvedToast', { id }));

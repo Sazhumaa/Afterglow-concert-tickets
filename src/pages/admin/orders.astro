@@ -2,6 +2,8 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
 ---
 
@@ -11,8 +13,8 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
   description="Monitor seluruh transaksi, invoice gateway Xendit, status pembayaran, dan escrow platform."
 >
   <section id="adm-panel-orders" class="adm-panel studio-panel-stack">
-    <div class="studio-card" style="padding: 0; overflow: hidden;">
-      <div class="px-4 pt-4 pb-0 space-y-3" style="border-bottom: 1px solid var(--rule);">
+    <DataTableCard cardStyle="padding: 0; overflow: hidden;">
+      <div slot="toolbar" class="px-4 pt-4 pb-0 space-y-3" style="border-bottom: 1px solid var(--rule);">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <span data-i18n="adminPage.orders.eyebrow" class="studio-eyebrow block">Monitor Global Gateway &amp; Escrow</span>
@@ -35,37 +37,32 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
             <button type="submit" data-i18n="adminPage.orders.filterBtn" class="studio-btn studio-btn-primary">Filter</button>
           </form>
         </div>
-        <div class="studio-underline-tabs" data-sync-select="adm-orders-status" role="tablist" aria-label="Filter status order">
-          {[
-            { val: '', label: 'Semua' },
-            { val: 'paid', label: 'Paid' },
-            { val: 'pending', label: 'Pending' },
-            { val: 'expired', label: 'Expired' },
-            { val: 'cancelled', label: 'Cancelled' },
-            { val: 'refunded', label: 'Refunded' },
-          ].map((t) => (
-            <button type="button" data-tab-val={t.val} aria-pressed={t.val === ''}>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter status order"
+          syncSelectId="adm-orders-status"
+          defaultDataAttr="data-tab-val"
+          items={[
+            { value: '', label: 'Semua', pressed: true },
+            { value: 'paid', label: 'Paid', pressed: false },
+            { value: 'pending', label: 'Pending', pressed: false },
+            { value: 'expired', label: 'Expired', pressed: false },
+            { value: 'cancelled', label: 'Cancelled', pressed: false },
+            { value: 'refunded', label: 'Refunded', pressed: false },
+          ]}
+        />
       </div>
-      <div class="studio-table-wrap">
-        <table class="studio-table">
-          <thead>
-            <tr>
-              <th class="studio-num-col">No</th>
-              <th data-i18n="adminPage.orders.colOrder">Order &amp; Invoice Xendit</th>
-              <th data-i18n="adminPage.orders.colBuyer">Pembeli</th>
-              <th data-i18n="adminPage.orders.colConcert">Konser</th>
-              <th data-i18n="adminPage.orders.colAmount" class="studio-num">Nominal</th>
-              <th data-i18n="adminPage.orders.colStatus" class="studio-num">Status &amp; Escrow</th>
-            </tr>
-          </thead>
-          <tbody id="adm-orders-tbody" set:html={buildOrderRowsSkeleton(6)}></tbody>
-        </table>
-      </div>
-      <div id="adm-orders-pagination" class="studio-table-foot">
+      <thead slot="head">
+        <tr>
+          <th class="studio-num-col">No</th>
+          <th data-i18n="adminPage.orders.colOrder">Order &amp; Invoice Xendit</th>
+          <th data-i18n="adminPage.orders.colBuyer">Pembeli</th>
+          <th data-i18n="adminPage.orders.colConcert">Konser</th>
+          <th data-i18n="adminPage.orders.colAmount" class="studio-num">Nominal</th>
+          <th data-i18n="adminPage.orders.colStatus" class="studio-num">Status &amp; Escrow</th>
+        </tr>
+      </thead>
+      <tbody slot="body" id="adm-orders-tbody" set:html={buildOrderRowsSkeleton(6)}></tbody>
+      <div slot="foot" id="adm-orders-pagination" class="studio-table-foot">
         <span id="adm-orders-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
           <button id="adm-orders-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
@@ -76,12 +73,13 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
           </button>
         </div>
       </div>
-    </div>
+    </DataTableCard>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
+  import { renderDotMeta, renderEmptyRow } from '../../lib/ui';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -117,7 +115,7 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
       if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orders.empty'))}</td></tr>`;
+        tbody.innerHTML = renderEmptyRow(6, translate('adminPage.orders.empty'));
         return;
       }
       tbody.innerHTML = list
@@ -149,7 +147,7 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
                 <div class="inline-flex flex-col items-end gap-1">
                   ${renderStatusTag(fmtAdminStatus(o.status), evStatusTone(o.status))}
                   ${o.is_late_payment ? renderStatusTag(translate('adminPage.orders.lateBadge', { status: fmtAdminStatus(o.refund_status || 'pending') }), 'warn') : ''}
-                  ${o.status === 'paid' ? `<span class="studio-dot-meta" data-state="${o.escrow_settled_at ? 'selesai' : 'pending'}"><i></i>${escapeHtml(o.escrow_settled_at ? translate('adminPage.orders.settledBadge') : translate('adminPage.orders.escrowPendingBadge'))}</span>` : ''}
+                  ${o.status === 'paid' ? renderDotMeta(o.escrow_settled_at ? translate('adminPage.orders.settledBadge') : translate('adminPage.orders.escrowPendingBadge'), o.escrow_settled_at ? 'selesai' : 'pending') : ''}
                 </div>
               </td>
             </tr>

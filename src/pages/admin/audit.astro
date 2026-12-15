@@ -2,6 +2,8 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import RowNum from '../../components/ui/RowNum.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
 ---
 
 <AdminLayout
@@ -31,7 +33,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             class="adm-job-btn studio-btn studio-btn-secondary justify-start text-left gap-2.5"
             style="padding: 10px 12px; white-space: normal; line-height: 1.35;"
           >
-            <span class="studio-row-num shrink-0">{j.num}</span>
+            <RowNum index={Number(j.num)} />
             <span data-i18n={j.key}>{j.label}</span>
           </button>
         ))}
@@ -41,8 +43,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
 
     <!-- Email Outbox Monitor & Retry Queue -->
-    <div class="studio-card" style="padding: 0; overflow: hidden;">
-      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+    <DataTableCard cardStyle="padding: 0; overflow: hidden;">
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
         <div>
           <span data-i18n="adminPage.outbox.eyebrow" class="studio-eyebrow block">Relay Notifikasi Transaksi &amp; OTP</span>
           <h2 data-i18n="adminPage.outbox.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Monitor Antrean Email Outbox</h2>
@@ -55,25 +57,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
         </select>
       </div>
-
-      <div class="studio-table-wrap">
-        <table class="studio-table">
-          <thead>
-            <tr>
-              <th data-i18n="adminPage.outbox.colRecipient">Penerima &amp; Subjek</th>
-              <th data-i18n="adminPage.outbox.colStatus">Status</th>
-              <th data-i18n="adminPage.outbox.colRetry">Percobaan &amp; Error</th>
-              <th data-i18n="adminPage.outbox.colAction" class="studio-num">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="adm-outbox-tbody"></tbody>
-        </table>
-      </div>
-    </div>
+      <thead slot="head">
+        <tr>
+          <th data-i18n="adminPage.outbox.colRecipient">Penerima &amp; Subjek</th>
+          <th data-i18n="adminPage.outbox.colStatus">Status</th>
+          <th data-i18n="adminPage.outbox.colRetry">Percobaan &amp; Error</th>
+          <th data-i18n="adminPage.outbox.colAction" class="studio-num">Aksi</th>
+        </tr>
+      </thead>
+      <tbody slot="body" id="adm-outbox-tbody"></tbody>
+    </DataTableCard>
 
     <!-- Audit Logs Explorer -->
-    <div class="studio-card" style="padding: 0; overflow: hidden;">
-      <div class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
+    <DataTableCard cardStyle="padding: 0; overflow: hidden;">
+      <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-end justify-between gap-4" style="border-bottom: 1px solid var(--rule);">
         <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight" style="color: var(--ink);">Jejak Audit Finansial &amp; Keamanan</h2>
         <form id="adm-audit-filter-form" class="flex flex-wrap items-center gap-2">
           <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="studio-input w-48" />
@@ -81,23 +78,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary">Filter Logs</button>
         </form>
       </div>
-
-      <div class="studio-table-wrap">
-        <table class="studio-table">
-          <thead>
-            <tr>
-              <th class="studio-num-col">No</th>
-              <th data-i18n="adminPage.audit.colTime">Waktu</th>
-              <th data-i18n="adminPage.audit.colAction">Aksi</th>
-              <th data-i18n="adminPage.audit.colTarget">Target</th>
-              <th data-i18n="adminPage.audit.colActor">Pelaku</th>
-              <th data-i18n="adminPage.audit.colDetail">IP &amp; Detail</th>
-            </tr>
-          </thead>
-          <tbody id="adm-audit-tbody"></tbody>
-        </table>
-      </div>
-      <div id="adm-audit-pagination" class="studio-table-foot">
+      <thead slot="head">
+        <tr>
+          <th class="studio-num-col">No</th>
+          <th data-i18n="adminPage.audit.colTime">Waktu</th>
+          <th data-i18n="adminPage.audit.colAction">Aksi</th>
+          <th data-i18n="adminPage.audit.colTarget">Target</th>
+          <th data-i18n="adminPage.audit.colActor">Pelaku</th>
+          <th data-i18n="adminPage.audit.colDetail">IP &amp; Detail</th>
+        </tr>
+      </thead>
+      <tbody slot="body" id="adm-audit-tbody"></tbody>
+      <div slot="foot" id="adm-audit-pagination" class="studio-table-foot">
         <span id="adm-audit-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
           <button id="adm-audit-prev-btn" type="button" disabled data-i18n="adminPage.pagination.prev" class="studio-btn studio-btn-secondary studio-btn-sm">
@@ -108,12 +100,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </button>
         </div>
       </div>
-    </div>
+    </DataTableCard>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
+  import { renderEmptyRow } from '../../lib/ui';
   import {
     evStatusTone,
     mountAdminShell,
@@ -246,14 +239,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.audit.empty'))}</td></tr>`;
+        tbody.innerHTML = renderEmptyRow(6, translate('adminPage.audit.empty'));
         return;
       }
       tbody.innerHTML = list.map((l, idx) => `
         <tr>
           <td class="studio-num-col">${renderRowNum(admAuditOffset + idx + 1)}</td>
           <td class="whitespace-nowrap studio-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(formatDateIndo(l.created_at))}</td>
-          <td><span class="studio-status-tag studio-status-tag--accent studio-mono" style="font-size:10px;">${escapeHtml(l.action)}</span></td>
+          <td>${renderStatusTag(l.action, 'accent', { extraClass: 'studio-mono', style: 'font-size:10px;' })}</td>
           <td class="studio-mono text-[11.5px]" style="color:var(--ink);">${escapeHtml(l.target_type)}${l.target_id ? `#${l.target_id}` : ''}</td>
           <td class="text-xs" style="color:var(--subtle);">${escapeHtml(l.username || l.email || (l.user_id ? `User #${l.user_id}` : 'SYSTEM'))}</td>
           <td class="studio-mono text-[11px] max-w-xs truncate" style="color:var(--subtle);">${escapeHtml(l.ip_address || '-')} • ${escapeHtml(l.details ? JSON.stringify(l.details) : '-')}</td>

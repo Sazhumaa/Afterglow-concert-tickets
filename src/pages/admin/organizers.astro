@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 ---
 
 <AdminLayout
@@ -12,18 +13,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <section id="adm-panel-organizers" class="adm-panel studio-panel-stack">
     <div class="studio-card" style="padding: 0; overflow: visible;">
       <div class="px-4 pt-3 pb-0">
-        <div class="studio-underline-tabs" data-sync-select="adm-org-filter" role="tablist" aria-label="Filter status promotor">
-          {[
-            { val: 'pending', label: 'Pending Review' },
-            { val: '', label: 'Semua Status' },
-            { val: 'verified', label: 'Verified' },
-            { val: 'rejected', label: 'Rejected' },
-          ].map((t) => (
-            <button type="button" data-tab-val={t.val} aria-pressed={t.val === 'pending'}>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs
+          ariaLabel="Filter status promotor"
+          syncSelectId="adm-org-filter"
+          defaultDataAttr="data-tab-val"
+          items={[
+            { value: 'pending', label: 'Pending Review', pressed: true },
+            { value: '', label: 'Semua Status', pressed: false },
+            { value: 'verified', label: 'Verified', pressed: false },
+            { value: 'rejected', label: 'Rejected', pressed: false },
+          ]}
+        />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
@@ -44,6 +44,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <script>
   import { api } from '../../lib/api';
+  import { confirmStudioDialog } from '../../lib/studioDialogs';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -167,7 +168,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const appBtn = target.closest('[data-org-approve]') as HTMLButtonElement | null;
       if (appBtn) {
         const id = Number(appBtn.dataset.orgApprove);
-        if (!confirm(translate('adminPage.orgs.confirmApprove', { id }))) return;
+        const ok = await confirmStudioDialog({
+          title: `Verifikasi Promotor #${id}?`,
+          description: translate('adminPage.orgs.confirmApprove', { id }),
+          confirmLabel: translate('adminPage.reasonModal.confirm'),
+          cancelLabel: translate('adminPage.reasonModal.cancel'),
+        });
+        if (!ok) return;
         try {
           await api.patch(`/update-organizer-status/${id}`, { verification_status: 'verified' });
           showAdminToast(translate('adminPage.orgs.approvedToast', { id }));
