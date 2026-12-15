@@ -122,18 +122,13 @@ function restoreStudioBadges(): void {
   }
 }
 
-const ROW_NUM_NOTCH_PATH =
-  'M 5 0.5 H 23 A 4.5 4.5 0 0 1 27.5 5 V 8 A 3 3 0 0 0 27.5 14 V 17 A 4.5 4.5 0 0 1 23 21.5 H 5 A 4.5 4.5 0 0 1 0.5 17 V 14 A 3 3 0 0 0 0.5 8 V 5 A 4.5 4.5 0 0 1 5 0.5 Z';
+import { renderRowNum } from './ui';
 
 /**
- * Render a quiet, zero-padded Mini-Notch table index badge (01, 02, ...).
- * Echoes the ticket-stub aesthetic without stealing focus from primary table data.
+ * Re-exported from shared `src/lib/ui.ts` so existing callers keep working verbatim.
  */
 export function renderRowNumBadge(index: number): string {
-  const safe = Math.max(1, Math.floor(Number(index) || 1));
-  const num = String(safe).padStart(2, '0');
-  const wideCls = safe >= 100 ? ' is-wide' : '';
-  return `<span class="studio-row-num${wideCls}" aria-hidden="true"><svg viewBox="0 0 28 22" preserveAspectRatio="none"><path d="${ROW_NUM_NOTCH_PATH}"/></svg><span>${num}</span></span>`;
+  return renderRowNum(index);
 }
 
 export function fmtEvStatus(status?: string): string {
