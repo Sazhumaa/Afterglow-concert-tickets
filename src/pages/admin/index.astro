@@ -4,6 +4,7 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import AllocRibbon from '../../components/ui/AllocRibbon.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
+import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import {
   buildActionListSkeleton,
   buildBarChartSkeleton,
@@ -66,16 +67,27 @@ if (rawTab && rawTab !== 'pulse') {
       />
     </div>
 
-    <!-- Symmetrical Bento: 14-Day Chart + Insights Strip (8 cols) + Action Center (4 cols) -->
+    <!-- Symmetrical Bento: Revenue Chart + Insights Strip (8 cols) + Action Center (4 cols) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
       <article class="xl:col-span-8 studio-card flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <span data-i18n="adminPage.pulse.chartEyebrow" class="studio-eyebrow block">Performa Penjualan 14 Hari Terakhir</span>
-            <h2 data-i18n="adminPage.pulse.chartTitle" class="mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
+            <span id="adm-revenue-eyebrow" data-i18n="adminPage.pulse.chartEyebrow" class="studio-eyebrow block">Performa Penjualan 14 Hari Terakhir</span>
+            <h2 id="adm-revenue-title" data-i18n="adminPage.pulse.chartTitle" class="mt-0.5">Grafik GMV &amp; Pendapatan Fee 5%</h2>
           </div>
-          <div id="adm-revenue-summary" class="text-right" set:html={buildTrendSummarySkeleton()}></div>
+          <SegmentedControl
+            id="adm-revenue-periods"
+            ariaLabelledBy="adm-revenue-title"
+            extraClass="shrink-0"
+            items={[7, 14, 30].map((days) => ({
+              label: `${days} hari`,
+              labelKey: `organizerPage.period${days}`,
+              value: days,
+              pressed: days === 14,
+            }))}
+          />
         </div>
+        <div id="adm-revenue-summary" class="text-left" set:html={buildTrendSummarySkeleton()}></div>
         <div id="adm-revenue-chart-wrap" class="flex-1 flex flex-col min-w-0" set:html={buildBarChartSkeleton(12, 240)}></div>
         <div id="adm-revenue-insights" class="sales-insights-strip" set:html={buildInsightsStripSkeleton()}></div>
       </article>
@@ -138,18 +150,104 @@ if (rawTab && rawTab !== 'pulse') {
     showAdminToast,
   } from '../../lib/adminShell';
   import { escapeHtml, formatRupiah } from '../../lib/formatters';
-  import { localizeApiError, translate } from '../../scripts/i18n';
+  import { getStoredLanguage, localizeApiError, translate } from '../../scripts/i18n';
 
   function initPulsePage() {
     if (!document.getElementById('adm-panel-pulse')) return undefined;
     let isDisposed = false;
     let cachedDash: any = null;
+    let revenueDays = 14;
+    const periodBtns = document.querySelectorAll<HTMLButtonElement>('#adm-revenue-periods button');
+    periodBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        revenueDays = Number(btn.value) || 14;
+        if (cachedDash) paintRevenue(Array.isArray(cachedDash.revenue_series) ? cachedDash.revenue_series : []);
+      });
+    });
+
+    function paintRevenue(rawSeries: any[] = []) {
+      const chartWrap = document.getElementById('adm-revenue-chart-wrap');
+      const chartSummary = document.getElementById('adm-revenue-summary');
+      const eyebrowEl = document.getElementById('adm-revenue-eyebrow');
+      const insightsEl = document.getElementById('adm-revenue-insights');
+      if (!chartWrap) return;
+
+      const rows = Array.isArray(rawSeries) ? rawSeries : [];
+      if (rows.length > 0 && rows.length < revenueDays) {
+        revenueDays = rows.length >= 14 ? 14 : 7;
+      }
+      periodBtns.forEach((btn) => {
+        const val = Number(btn.value);
+        btn.disabled = rows.length > 0 && rows.length < val;
+        btn.setAttribute('aria-pressed', String(val === revenueDays));
+      });
+
+      const sliced = rows.slice(-revenueDays);
+      const activeDaysCount = sliced.length || revenueDays;
+      const gmvTotal = sliced.reduce((s: number, d: any) => s + Number(d.gmv_total || 0), 0);
+      const feeTotal = sliced.reduce((s: number, d: any) => s + Number(d.platform_fee_total || 0), 0);
+      const ordTotal = sliced.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
+      const isEn = getStoredLanguage() === 'en';
+
+      if (eyebrowEl) {
+        eyebrowEl.textContent = isEn
+          ? `Last ${activeDaysCount} Days Sales Performance`
+          : `Performa Penjualan ${activeDaysCount} Hari Terakhir`;
+      }
+      if (chartSummary) {
+        const orderMeta = isEn
+          ? `${ordTotal} paid orders`
+          : `${ordTotal} order lunas`;
+        const feeMeta = isEn
+          ? `Fee 5%: ${formatRupiah(feeTotal)}`
+          : `Fee 5%: ${formatRupiah(feeTotal)}`;
+        chartSummary.innerHTML = `<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+            <strong style="font-size:clamp(20px,2vw,24px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;">${escapeHtml(formatRupiah(gmvTotal))}</strong>
+            <span class="text-[12px] whitespace-nowrap" style="color:var(--subtle);">${escapeHtml(orderMeta)}</span>
+          </div>
+          <span class="studio-mono text-[11.5px] whitespace-nowrap" style="color:var(--ok);font-weight:700;">${escapeHtml(feeMeta)}</span>
+        </div>`;
+      }
+
+      chartWrap.innerHTML = renderDailyRevenueChartSvg(
+        sliced.map((d: any) => ({
+          label: d.label || String(d.date || '').slice(5),
+          primary: Number(d.gmv_total || 0),
+          secondary: Number(d.platform_fee_total || 0),
+          count: Number(d.orders_count || 0),
+        })),
+        {
+          primaryLabel: translate('adminPage.pulse.chartGmvLabel'),
+          secondaryLabel: translate('adminPage.pulse.chartFeeLabel'),
+          showTrendLine: true,
+          svgHeight: 276,
+          heightClass: 'h-auto',
+        }
+      );
+      bindInteractiveChartTooltips(chartWrap);
+
+      if (insightsEl) {
+        const vals = sliced.map((d: any) => Number(d.gmv_total || 0));
+        const sum = vals.reduce((s: number, v: number) => s + v, 0);
+        const activeDays = vals.filter((v: number) => v > 0).length;
+        const avgDaily = sliced.length > 0 ? sum / sliced.length : 0;
+        const peakIdx = vals.reduce((best: number, v: number, i: number) => (v > vals[best] ? i : best), 0);
+        const peakVal = vals[peakIdx] || 0;
+        const peakLabel = sliced[peakIdx]?.label || String(sliced[peakIdx]?.date || '').slice(5) || '—';
+        const peakShare = sum > 0 ? Math.round((peakVal / sum) * 100) : 0;
+        insightsEl.innerHTML = [
+          { label: 'Hari Puncak', val: peakVal > 0 ? formatRupiah(peakVal) : '—', sub: peakVal > 0 ? peakLabel : 'Belum ada data' },
+          { label: 'Rata-rata / Hari', val: formatRupiah(Math.round(avgDaily)), sub: `${activeDaysCount} hari` },
+          { label: 'Hari Aktif', val: `${activeDays}/${activeDaysCount}`, sub: 'Dengan transaksi' },
+          { label: 'Porsi Puncak', val: `${peakShare}%`, sub: 'Dari total periode' },
+        ].map((item) => `<div class="sales-insight-item"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.val)}</strong><small>${escapeHtml(item.sub)}</small></div>`).join('');
+      }
+    }
 
     function paintPulse(dash: any) {
       const kpiWrap = document.getElementById('adm-pulse-kpis');
       const escrowWrap = document.getElementById('adm-escrow-summary-grid');
-      const chartWrap = document.getElementById('adm-revenue-chart-wrap');
-      const chartSummary = document.getElementById('adm-revenue-summary');
       const acWrap = document.getElementById('adm-action-center');
       const topEventsTbody = document.getElementById('adm-top-events-tbody');
       if (!kpiWrap || !acWrap) return;
@@ -253,51 +351,7 @@ if (rawTab && rawTab !== 'pulse') {
       if (allocLegend) allocLegend.innerHTML = alloc.legendHtml;
       if (allocBar) allocBar.innerHTML = alloc.barHtml;
 
-      if (chartWrap) {
-        const gmv14 = revSeries.reduce((s: number, d: any) => s + Number(d.gmv_total || 0), 0);
-        const fee14 = revSeries.reduce((s: number, d: any) => s + Number(d.platform_fee_total || 0), 0);
-        const ord14 = revSeries.reduce((s: number, d: any) => s + Number(d.orders_count || 0), 0);
-        if (chartSummary) {
-          chartSummary.innerHTML = `<div class="flex flex-wrap items-baseline justify-end gap-x-2.5 gap-y-0.5">
-            <strong style="font-size:clamp(18px,1.8vw,22px);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15;">${escapeHtml(formatRupiah(gmv14))}</strong>
-            <span class="text-[11px]" style="color:var(--subtle);">${escapeHtml(translate('adminPage.pulse.chartSummary', { orders: ord14, gmv: formatRupiah(gmv14), fee: formatRupiah(fee14) }))}</span>
-          </div>`;
-        }
-        chartWrap.innerHTML = renderDailyRevenueChartSvg(
-          revSeries.map((d: any) => ({
-            label: d.label || String(d.date || '').slice(5),
-            primary: Number(d.gmv_total || 0),
-            secondary: Number(d.platform_fee_total || 0),
-            count: Number(d.orders_count || 0),
-          })),
-          {
-            primaryLabel: translate('adminPage.pulse.chartGmvLabel'),
-            secondaryLabel: translate('adminPage.pulse.chartFeeLabel'),
-            showTrendLine: true,
-            svgHeight: 340,
-            heightClass: 'h-auto max-h-[296px]',
-          }
-        );
-        bindInteractiveChartTooltips(chartWrap);
-
-        const insightsEl = document.getElementById('adm-revenue-insights');
-        if (insightsEl) {
-          const vals = revSeries.map((d: any) => Number(d.gmv_total || 0));
-          const sum = vals.reduce((s: number, v: number) => s + v, 0);
-          const activeDays = vals.filter((v: number) => v > 0).length;
-          const avgDaily = revSeries.length > 0 ? sum / revSeries.length : 0;
-          const peakIdx = vals.reduce((best: number, v: number, i: number) => (v > vals[best] ? i : best), 0);
-          const peakVal = vals[peakIdx] || 0;
-          const peakLabel = revSeries[peakIdx]?.label || String(revSeries[peakIdx]?.date || '').slice(5) || '—';
-          const peakShare = sum > 0 ? Math.round((peakVal / sum) * 100) : 0;
-          insightsEl.innerHTML = [
-            { label: 'Hari Puncak', val: peakVal > 0 ? formatRupiah(peakVal) : '—', sub: peakVal > 0 ? peakLabel : 'Belum ada data' },
-            { label: 'Rata-rata / Hari', val: formatRupiah(Math.round(avgDaily)), sub: `${revSeries.length || 14} hari` },
-            { label: 'Hari Aktif', val: `${activeDays}/${revSeries.length || 14}`, sub: 'Dengan transaksi' },
-            { label: 'Porsi Puncak', val: `${peakShare}%`, sub: 'Dari total periode' },
-          ].map((item) => `<div class="sales-insight-item"><span>${escapeHtml(item.label)}</span><strong>${escapeHtml(item.val)}</strong><small>${escapeHtml(item.sub)}</small></div>`).join('');
-        }
-      }
+      paintRevenue(revSeries);
 
       const actionItems = [
         { tab: 'organizers', count: Number(ac.pending_organizers || 0), title: translate('adminPage.action.orgTitle'), desc: translate('adminPage.action.orgDesc'), cta: 'Tinjau' },

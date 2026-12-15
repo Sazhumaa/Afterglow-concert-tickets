@@ -630,7 +630,7 @@
 }
 .studio-chart-tooltip {
   position: absolute;
-  top: -4px;
+  top: 2px;
   left: 0;
   z-index: 10;
   pointer-events: none;

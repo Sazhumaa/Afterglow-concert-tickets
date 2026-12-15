@@ -52,22 +52,22 @@ function formatCompactAxis(val: number, mode: 'currency' | 'count' = 'currency')
  * Compute clean human-readable axis ceiling & tick steps (e.g. 7.4M -> 8M with 0/2/4/6/8).
  */
 function computeNiceScale(rawMax: number, mode: 'currency' | 'count', intervals = 4): { max: number; ticks: number[] } {
-  const safeMax = Math.max(rawMax, mode === 'count' ? 4 : 100_000);
+  const safeMax = Math.max(rawMax, mode === 'count' ? intervals : 100_000);
   const roughStep = safeMax / intervals;
-  const pow = Math.pow(10, Math.floor(Math.log10(roughStep)));
-  const fraction = roughStep / pow;
-  let niceFraction = 1;
-  if (fraction <= 1) niceFraction = 1;
-  else if (fraction <= 2) niceFraction = 2;
-  else if (fraction <= 2.5) niceFraction = 2.5;
-  else if (fraction <= 5) niceFraction = 5;
-  else niceFraction = 10;
-  let step = niceFraction * pow;
-  if (mode === 'count') step = Math.max(1, Math.ceil(step));
-  const niceMax = Math.ceil(safeMax / step) * step;
+  let step: number;
+  if (mode === 'count') {
+    step = Math.max(1, Math.ceil(roughStep));
+  } else {
+    const pow = Math.pow(10, Math.floor(Math.log10(roughStep)));
+    const fraction = roughStep / pow;
+    const candidates = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    const niceFraction = candidates.find((c) => fraction <= c) ?? 10;
+    step = niceFraction * pow;
+  }
+  const niceMax = step * intervals;
   const ticks: number[] = [];
   for (let i = 0; i <= intervals; i++) {
-    ticks.push(Math.round((niceMax / intervals) * i));
+    ticks.push(Math.round(step * i));
   }
   return { max: Math.max(step, niceMax), ticks };
 }
@@ -86,8 +86,13 @@ function buildTopRoundedBarPath(x: number, y: number, w: number, h: number, r: n
   ].join(' ');
 }
 
-function buildSmoothLinePath(points: Array<{ x: number; y: number }>): string {
+function buildSmoothLinePath(
+  points: Array<{ x: number; y: number }>,
+  bounds?: { minY: number; maxY: number }
+): string {
   if (points.length < 2) return '';
+  const clampY = (y: number) =>
+    bounds ? Math.max(bounds.minY, Math.min(bounds.maxY, y)) : y;
   let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[Math.max(0, i - 1)];
@@ -95,9 +100,9 @@ function buildSmoothLinePath(points: Array<{ x: number; y: number }>): string {
     const p2 = points[i + 1];
     const p3 = points[Math.min(points.length - 1, i + 2)];
     const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
     const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
     d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
   return d;
@@ -163,20 +168,24 @@ export function renderDailyRevenueChartSvg(
 
   const gradId = `ag-bar-grad-${++chartGradientCounter}`;
   const peakGradId = `ag-bar-peak-${chartGradientCounter}`;
-  const width = 760;
-  const height = Math.max(220, Math.round(options.svgHeight || 264));
-  const padTop = 30;
-  const padBottom = 34;
-  const padLeft = 56;
-  const padRight = 24;
+  const areaGradId = `ag-area-grad-${chartGradientCounter}`;
+  const width = 880;
+  const height = Math.max(220, Math.round(options.svgHeight || 276));
+  const padTop = 26;
+  const padBottom = 26;
+  const padLeft = 50;
+  const padRight = 8;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
   const slotW = plotW / bars.length;
   const hasSecondary = Boolean(options.secondaryLabel);
+  const showPrimaryAnnotations =
+    !allZero && (options.showTrendLine === true || (!hasSecondary && options.showTrendLine !== false));
+  const pairGap = hasSecondary ? Math.max(3, Math.min(6, slotW * 0.05)) : 0;
   const primaryBarW = hasSecondary
-    ? Math.max(10, Math.min(26, slotW * 0.44))
-    : Math.max(12, Math.min(38, slotW * 0.54));
-  const secondaryBarW = hasSecondary ? Math.max(6, Math.min(13, slotW * 0.22)) : 0;
+    ? Math.max(10, Math.min(54, slotW * 0.52))
+    : Math.max(12, Math.min(64, slotW * 0.6));
+  const secondaryBarW = hasSecondary ? Math.max(6, Math.min(22, slotW * 0.2)) : 0;
 
   const primaryHex = mode === 'count' ? '#06b6d4' : '#d14d91';
   const primaryDeepHex = mode === 'count' ? '#0891b2' : '#9d174d';
@@ -197,7 +206,7 @@ export function renderDailyRevenueChartSvg(
 
   // Average reference line
   let avgLine = '';
-  if (!allZero && avgVal > 0 && !hasSecondary) {
+  if (!allZero && avgVal > 0 && showPrimaryAnnotations) {
     const avgY = (padTop + plotH * (1 - Math.min(1, avgVal / axisMax))).toFixed(1);
     avgLine = `
       <line x1="${padLeft}" y1="${avgY}" x2="${width - padRight}" y2="${avgY}" stroke="${primaryHex}" stroke-opacity="0.42" stroke-dasharray="5 5" stroke-width="1.25" />
@@ -217,10 +226,11 @@ export function renderDailyRevenueChartSvg(
 
       const pHeight = allZero ? 3 : Math.max(primaryVal > 0 ? 6 : 2, (primaryVal / axisMax) * plotH);
       const pY = padTop + plotH - pHeight;
-      const pX = hasSecondary ? centerX - (primaryBarW + secondaryBarW + 3) / 2 : centerX - primaryBarW / 2;
+      const pX = hasSecondary ? centerX - (primaryBarW + secondaryBarW + pairGap) / 2 : centerX - primaryBarW / 2;
+      const primaryCenterX = pX + primaryBarW / 2;
       const isPeak = !allZero && primaryVal > 0 && idx === peakIdx;
 
-      trendPoints.push({ x: centerX, y: pY });
+      trendPoints.push({ x: primaryCenterX, y: pY });
 
       const formattedPrimary = mode === 'count' ? `${primaryVal} ${translate('common.chartOrdersUnit')}` : formatRupiah(primaryVal);
       const tooltip = `${b.label} • ${options.primaryLabel}: ${formattedPrimary}${
@@ -233,10 +243,10 @@ export function renderDailyRevenueChartSvg(
       const primaryEl = `<path class="studio-chart-bar ${fillClass}" d="${barPath}" fill="${fillRef}"><title>${escapeHtml(tooltip)}</title></path>`;
 
       let peakCallout = '';
-      if (isPeak && !hasSecondary) {
+      if (isPeak && showPrimaryAnnotations) {
         const label = formatCompactAxis(primaryVal, mode);
         peakCallout = `
-          <text x="${centerX.toFixed(1)}" y="${Math.max(12, pY - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, monospace" fill="${primaryHex}">${escapeHtml(label)}</text>
+          <text x="${primaryCenterX.toFixed(1)}" y="${Math.max(12, pY - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="'JetBrains Mono', ui-monospace, monospace" fill="${primaryHex}">${escapeHtml(label)}</text>
         `;
       }
 
@@ -244,14 +254,14 @@ export function renderDailyRevenueChartSvg(
       if (hasSecondary) {
         const sHeight = allZero ? 3 : Math.max(secondaryVal > 0 ? 6 : 2, (secondaryVal / axisMax) * plotH);
         const sY = padTop + plotH - sHeight;
-        const sX = pX + primaryBarW + 3;
+        const sX = pX + primaryBarW + pairGap;
         const secPath = buildTopRoundedBarPath(sX, sY, secondaryBarW, sHeight, 4);
         secondaryEl = `<path d="${secPath}" fill="#10B981" fill-opacity="${secondaryVal > 0 ? '0.92' : '0.2'}"><title>${escapeHtml(tooltip)}</title></path>`;
       }
 
       const showLabel = idx % interval === 0 || (idx === bars.length - 1 && idx % interval >= interval / 2);
       const labelEl = showLabel
-        ? `<text x="${centerX.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isPeak ? '700' : '500'}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="${isPeak ? 'text-neutral-900 dark:text-soft-white' : 'text-neutral-500 dark:text-muted-gray'}">${escapeHtml(b.label)}</text>`
+        ? `<text x="${centerX.toFixed(1)}" y="${(height - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isPeak ? '700' : '500'}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="${isPeak ? 'text-neutral-900 dark:text-soft-white' : 'text-neutral-500 dark:text-muted-gray'}">${escapeHtml(b.label)}</text>`
         : '';
 
       return `<g class="studio-chart-col" data-chart-tip="${escapeHtml(tooltip)}" data-bar-x="${((centerX / width) * 100).toFixed(2)}">
@@ -261,10 +271,15 @@ export function renderDailyRevenueChartSvg(
     })
     .join('');
 
-  // Optional subtle smooth curve over single-series bars for visual rhythm
-  const showTrend = !allZero && !hasSecondary && options.showTrendLine !== false && trendPoints.length >= 3;
+  // Optional subtle smooth curve + soft area wash for visual density without clutter
+  const showTrend = showPrimaryAnnotations && options.showTrendLine !== false && trendPoints.length >= 3;
+  const baselineY = padTop + plotH;
+  const smoothPath = showTrend ? buildSmoothLinePath(trendPoints, { minY: padTop, maxY: baselineY }) : '';
+  const trendAreaEl = showTrend
+    ? `<path d="${smoothPath} L ${trendPoints[trendPoints.length - 1].x.toFixed(1)} ${baselineY.toFixed(1)} L ${trendPoints[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z" fill="url(#${areaGradId})" pointer-events="none" />`
+    : '';
   const trendEl = showTrend
-    ? `<path d="${buildSmoothLinePath(trendPoints)}" fill="none" stroke="${primaryLightHex}" stroke-width="2" stroke-opacity="0.48" stroke-linecap="round" pointer-events="none" />
+    ? `<path d="${smoothPath}" fill="none" stroke="${primaryLightHex}" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round" pointer-events="none" />
        ${trendPoints
          .map((pt, i) => {
            const active = Number(bars[i]?.primary || 0) > 0;
@@ -272,7 +287,7 @@ export function renderDailyRevenueChartSvg(
            const isPeak = i === peakIdx;
            return isPeak
              ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.5" fill="#fff" stroke="${primaryHex}" stroke-width="2.5" pointer-events="none" />`
-             : `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.2" fill="${primaryLightHex}" fill-opacity="0.8" pointer-events="none" />`;
+             : `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.4" fill="${primaryLightHex}" fill-opacity="0.88" pointer-events="none" />`;
          })
          .join('')}`
     : '';
@@ -289,9 +304,12 @@ export function renderDailyRevenueChartSvg(
         ${
           hasSecondary
             ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>${escapeHtml(options.secondaryLabel || '')}</span>`
-            : !allZero
-              ? `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-3.5 border-t border-dashed" style="border-color:${primaryHex};"></span>Rata-rata (${escapeHtml(formatCompactAxis(avgVal, mode))})</span>`
-              : ''
+            : ''
+        }
+        ${
+          showPrimaryAnnotations
+            ? `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-3.5 border-t border-dashed" style="border-color:${primaryHex};"></span>Rata-rata (${escapeHtml(formatCompactAxis(avgVal, mode))})</span>`
+            : ''
         }
       </div>
       ${
@@ -311,18 +329,23 @@ export function renderDailyRevenueChartSvg(
     <div class="studio-chart-host">
       <div class="studio-chart-tooltip" data-floating-tip hidden></div>
       <div class="studio-chart-scroll">
-        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[460px] ${options.heightClass || 'h-[264px]'}" role="img" aria-label="${escapeHtml(options.primaryLabel)}">
+        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[460px] ${options.heightClass || 'h-auto'}" role="img" aria-label="${escapeHtml(options.primaryLabel)}">
           <defs>
             <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${primaryHex}" stop-opacity="0.92" />
-              <stop offset="100%" stop-color="${primaryHex}" stop-opacity="0.34" />
+              <stop offset="0%" stop-color="${primaryHex}" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="${primaryHex}" stop-opacity="0.32" />
             </linearGradient>
             <linearGradient id="${peakGradId}" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${primaryLightHex}" stop-opacity="1" />
-              <stop offset="100%" stop-color="${primaryDeepHex}" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="${primaryDeepHex}" stop-opacity="0.78" />
+            </linearGradient>
+            <linearGradient id="${areaGradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${primaryLightHex}" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="${primaryLightHex}" stop-opacity="0" />
             </linearGradient>
           </defs>
           ${gridLines}
+          ${trendAreaEl}
           ${avgLine}
           ${barEls}
           ${trendEl}
