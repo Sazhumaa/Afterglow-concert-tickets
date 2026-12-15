@@ -1,443 +1,971 @@
 ---
 import RootLayout from '../../layouts/RootLayout.astro';
-import Footer from '../../components/landing/Footer.astro';
 ---
 
-<RootLayout 
-  title="Pemindaian Tiket Masuk — AFTERGLOW" 
-  description="Antarmuka validasi tiket konser di pintu gerbang venue dengan proteksi anti-double scan dan kamera QR real-time."
+<RootLayout
+  title="Gate Scanner — AFTERGLOW"
+  description="Konsol pemindaian QR tiket konser satu antarmuka dengan mode kamera penuh, flash senter, dukungan offline, dan forensik anti-double scan."
+  consoleMode={true}
+  hideEmbers={true}
 >
-  <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-5xl mx-auto w-full space-y-8">
-    
-    <!-- Top Header -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div>
-        <span data-i18n="scannerPage.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-2">
-          VALIDATOR PEMINDAI
-        </span>
-        <h1 data-i18n="scannerPage.title" class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
-          GATE SCANNER ARENA
-        </h1>
-        <p data-i18n="scannerPage.subtitle" class="text-sm text-neutral-600 dark:text-muted-gray mt-1">
-          Validasi QR Boarding Pass di pintu masuk konser. Proteksi anti-double scan & anti cross-event aktif.
-        </p>
-      </div>
+  <div
+    id="scanner-shell"
+    class="scanner-shell fixed inset-0 z-10 h-[100dvh] w-full flex flex-col overflow-hidden select-none overscroll-none"
+  >
+    <!-- Single Shared File Input for QR Image Scanning -->
+    <input id="qr-image-input" type="file" accept="image/*" class="hidden" />
 
-      <!-- Active Shift Badge -->
-      <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none shrink-0 text-xs font-mono">
-        <div>
-          <span data-i18n="scannerPage.eventIdLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">EVENT ID:</span>
-          <strong id="shift-event-badge" class="text-electric-magenta">#-</strong>
-        </div>
-        <div class="h-6 w-px bg-neutral-200 dark:bg-white/10"></div>
-        <div>
-          <span data-i18n="scannerPage.gateLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">PINTU GATE:</span>
-          <strong id="scanner-gate-display" class="text-neutral-950 dark:text-soft-white">Main Gate</strong>
-        </div>
-        <div class="h-6 w-px bg-neutral-200 dark:bg-white/10"></div>
-        <div>
-          <span data-i18n="scannerPage.pinLabel" class="text-neutral-500 dark:text-muted-gray block text-[10px]">PIN SHIFT:</span>
-          <strong id="scanner-pin-display" class="text-neutral-950 dark:text-soft-white">OFF</strong>
-        </div>
-      </div>
-    </div>
+    <!-- COMPACT SINGLE-ROW TOP HUD BAR (56px) -->
+    <header class="sc-topbar shrink-0 h-14 pt-[env(safe-area-inset-top)] px-2.5 sm:px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a
+          id="scanner-back-link"
+          href="/"
+          aria-label="Kembali"
+          data-i18n-aria="scannerPage.backAria"
+          class="sc-icon-btn w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
 
-    <!-- Auth Guard Notice (Gate Crew / Organizer / Admin Login Required) -->
-    <div id="scanner-auth-notice" class="hidden p-8 rounded-3xl bg-white dark:bg-dark-plum/80 border border-electric-magenta/40 shadow-sm dark:shadow-none flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div>
-        <h2 data-i18n="scannerPage.authTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">LOGIN KRU GATE / PROMOTOR DIPERLUKAN</h2>
-        <p data-i18n="scannerPage.authDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">
-          Masuk dengan akun Promotor, Admin, atau akun Kru Gate (`gatecrew@...`) + PIN shift event untuk mengaktifkan validator.
-        </p>
-      </div>
-      <button id="scanner-login-btn" data-i18n="scannerPage.authBtn" type="button" class="px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all shrink-0">
-        Masuk Akun Gate
-      </button>
-    </div>
-
-    <!-- Shift Configuration Card (Dynamic Event / Gate / PIN) -->
-    <div class="rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 data-i18n="scannerPage.shiftHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white">KONFIGURASI SHIFT PINTU MASUK</h2>
-        <span data-i18n="scannerPage.shiftSaved" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase">Tersimpan di Sesi Browser</span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div id="organizer-event-picker-wrap" class="hidden md:col-span-5">
-          <label for="scanner-event-select" data-i18n="scannerPage.selectEventLabel" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Pilih Konser Milikmu</label>
-          <select id="scanner-event-select" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta">
-            <option value="" data-i18n="scannerPage.loadingEvents">Memuat daftar konser...</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2">
-          <label for="scanner-event-id-input" data-i18n="scannerPage.eventIdField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Event ID *</label>
-          <input id="scanner-event-id-input" type="number" min="1" placeholder="1" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-        </div>
-
-        <div class="md:col-span-3">
-          <label for="scanner-gate-input" data-i18n="scannerPage.gateField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Pintu / Gate</label>
-          <input id="scanner-gate-input" type="text" maxlength="60" placeholder="VIP Gate 1" data-i18n-placeholder="scannerPage.gatePlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-        </div>
-
-        <div class="md:col-span-2">
-          <label for="scanner-pin-input" data-i18n="scannerPage.pinField" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Scanner PIN</label>
-          <input id="scanner-pin-input" type="password" autocomplete="off" placeholder="Opsional bg Owner" data-i18n-placeholder="scannerPage.pinPlaceholder" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta" />
-        </div>
-      </div>
-
-      <!-- Offline Resilience & Audio Telemetry Strip -->
-      <div class="pt-4 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="scanner-net-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase">
-            <span id="scanner-net-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="scanner-net-label" data-i18n="scannerPage.netOnline">SYNC LIVE</span>
-          </span>
-          <span id="scanner-manifest-pill" data-i18n="scannerPage.offlineManifestNone" class="px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray text-[10px]">
-            Belum ada cache offline
-          </span>
-          <span id="scanner-queue-pill" class="hidden px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
-            Antrian Sync: 0
-          </span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="scanner-audio-toggle-btn" type="button" data-i18n="scannerPage.audioOn" class="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-800 dark:text-soft-white text-[10px] font-bold uppercase transition-colors cursor-pointer">
-            Suara: ON
-          </button>
-          <button id="scanner-cache-btn" type="button" data-i18n="scannerPage.offlineCacheBtn" class="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-[10px] font-bold uppercase transition-colors cursor-pointer">
-            Siapkan Cache Offline
-          </button>
-          <button id="scanner-sync-btn" type="button" data-i18n="scannerPage.offlineSyncBtn" class="hidden px-3 py-1.5 rounded-xl bg-electric-magenta text-white text-[10px] font-bold uppercase hover:shadow-magenta-glow transition-all cursor-pointer">
-            Sync Antrian
-          </button>
-        </div>
-      </div>
-      <p id="scanner-offline-feedback" class="hidden text-[11px] font-mono text-electric-magenta"></p>
-    </div>
-
-    <!-- Main Scanner & Camera Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <!-- Left: Scanner Input + Camera Viewport (7 cols) -->
-      <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-6 sm:p-8 shadow-xl dark:shadow-2xl backdrop-blur-2xl space-y-6">
-        
-        <!-- Live QR Camera Stage (Always-Visible Viewfinder + Hardware Torch Controls) -->
-        <div class="rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 p-4 space-y-3.5">
-          <!-- Camera Header Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <span data-i18n="scannerPage.camTitle" class="text-xs font-bold text-neutral-950 dark:text-soft-white block">Pemindai Kamera QR Langsung</span>
-              <span id="camera-support-hint" data-i18n="scannerPage.camChecking" class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray block truncate">Memeriksa dukungan BarcodeDetector browser...</span>
+        <button
+          id="scanner-shift-trigger"
+          type="button"
+          class="sc-shift-btn min-w-0 flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left transition-colors cursor-pointer"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 leading-tight">
+              <span id="scanner-gate-display" class="text-xs sm:text-sm font-bold text-[var(--sc-fg)] truncate">Main Gate</span>
+              <span id="shift-event-badge" class="font-mono text-[11px] font-bold text-[var(--sc-accent-text)] shrink-0">#-</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 leading-tight mt-0.5">
+              <span id="shift-event-name-display" class="text-[11px] text-[var(--sc-muted)] truncate max-w-[140px] sm:max-w-[260px]">
+                Event Konser
+              </span>
+              <span class="hidden sm:inline font-mono text-[10px] text-[var(--sc-muted)] opacity-60">•</span>
+              <span class="hidden sm:inline font-mono text-[10px] text-[var(--sc-muted)]">
+                PIN: <strong id="scanner-pin-display" class="text-[var(--sc-fg)]">OFF</strong>
+              </span>
+            </div>
+          </div>
+          <svg class="w-3.5 h-3.5 text-[var(--sc-muted)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Shown only when offline or when there are queued offline scans -->
+        <button
+          id="scanner-net-pill"
+          type="button"
+          class="hidden min-h-[38px] px-2.5 rounded-xl inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase cursor-pointer hover:brightness-110 transition-all"
+        >
+          <span id="scanner-net-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="scanner-net-label" data-i18n="scannerPage.netOfflineShort">OFFLINE</span>
+          <span id="scanner-net-queue" class="hidden font-mono text-[10px]"></span>
+        </button>
+
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Toggle Dark / Light Mode"
+          title="Toggle Dark / Light Mode"
+          class="sc-icon-btn w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l1.41 1.41" />
+          </svg>
+          <svg data-icon="moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <button
+          id="scanner-audio-toggle-btn"
+          type="button"
+          aria-pressed="true"
+          aria-label="Suara: ON"
+          class="sc-icon-btn w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg id="audio-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="audio-icon-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN FULL-VIEWPORT WORKSPACE -->
+    <div class="flex-1 min-h-0 flex flex-col lg:flex-row relative">
+      <!-- LEFT / MOBILE PRIMARY: CAMERA VIEWFINDER STAGE -->
+      <section
+        id="camera-viewport-wrap"
+        class="sc-stage relative flex-1 min-h-0 flex flex-col overflow-hidden transition-shadow duration-200"
+      >
+        <!-- Live Video Stream -->
+        <video
+          id="scanner-video"
+          autoplay
+          playsinline
+          muted
+          class="hidden absolute inset-0 w-full h-full object-cover"
+        ></video>
+
+        <!-- STANDBY STATE (Reticle Preview Style matching live scanner frame) -->
+        <div
+          id="camera-standby-overlay"
+          class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center px-6 py-8 text-center"
+        >
+          <h1 data-i18n="scannerPage.camStandbyTitle" class="sr-only">
+            Arahkan ke QR Boarding Pass
+          </h1>
+
+          <!-- Centered Reticle Preview Box -->
+          <div class="sc-reticle-preview relative w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
+            <span aria-hidden="true" class="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] border-electric-magenta rounded-tl-2xl"></span>
+            <span aria-hidden="true" class="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-electric-magenta rounded-tr-2xl"></span>
+            <span aria-hidden="true" class="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] border-electric-magenta rounded-bl-2xl"></span>
+            <span aria-hidden="true" class="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] border-electric-magenta rounded-br-2xl"></span>
+
+            <!-- Subtle QR Code Silhouette -->
+            <svg class="w-24 h-24 sm:w-28 sm:h-28 text-[var(--sc-reticle-qr)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v4h-2v-4zm-6 4h2v4h-2v-4zm4 2h4v2h-4v-2z" />
+            </svg>
+
+            <!-- Sweeping Magenta Laser Scanline -->
+            <div
+              class="qr-laser-line absolute left-3 right-3 h-0.5 bg-gradient-to-r from-transparent via-electric-magenta to-transparent shadow-[0_0_12px_#D14D91]"
+            ></div>
+          </div>
+
+          <!-- Compact Hint Pill -->
+          <span
+            data-i18n="scannerPage.camReticleHint"
+            class="sc-hint-pill mt-4 px-3.5 py-1.5 rounded-lg font-mono text-[11px] sm:text-xs"
+          >
+            Posisikan QR tiket di dalam kotak
+          </span>
+
+          <!-- Inline Error / HTTPS Warning Banner -->
+          <div
+            id="camera-error-banner"
+            class="hidden mt-3 max-w-md px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs font-mono text-red-700 dark:text-red-200 leading-relaxed"
+          ></div>
+
+          <div class="mt-5 flex flex-col items-center gap-2.5">
+            <button
+              type="button"
+              id="camera-hero-start-btn"
+              class="min-h-[46px] inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider shadow-magenta-glow hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="camera-hero-start-label" data-i18n="scannerPage.camStartHeroBtn">Aktifkan Kamera QR</span>
+            </button>
+
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs font-mono">
+              <button
+                type="button"
+                id="camera-standby-photo-btn"
+                data-i18n="scannerPage.camOrPhotoLink"
+                class="text-[var(--sc-muted)] hover:text-[var(--sc-fg)] underline underline-offset-4 cursor-pointer"
+              >
+                Atau scan dari foto QR
+              </button>
+              <button
+                type="button"
+                id="camera-standby-manual-btn"
+                data-i18n="scannerPage.camOrManualLink"
+                class="lg:hidden text-[var(--sc-accent-text)] hover:text-[var(--sc-fg)] underline underline-offset-4 cursor-pointer"
+              >
+                Input manual kode tiket
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE SCANNING HUD OVERLAY (Always high-contrast over camera feed) -->
+        <div id="camera-live-overlay" class="hidden absolute inset-0 z-10 pointer-events-none flex flex-col justify-between">
+          <!-- Top Inside-Frame Status Row -->
+          <div class="relative z-10 p-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 via-black/30 to-transparent">
+            <div class="flex items-center gap-2 min-w-0">
+              <span
+                id="camera-live-badge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B090B]/75 border border-emerald-400/40 text-[11px] font-mono font-bold text-emerald-300 uppercase tracking-wider shrink-0"
+              >
+                <span id="camera-live-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="camera-live-badge-text" data-i18n="scannerPage.liveScanning">LIVE SCANNING</span>
+              </span>
+              <span
+                id="camera-lens-badge"
+                class="hidden sm:inline-block px-2.5 py-1.5 rounded-lg bg-[#0B090B]/65 border border-white/15 text-[11px] font-mono text-white/90 truncate max-w-[160px]"
+              >
+                Kamera Belakang
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5 pointer-events-auto">
               <select
                 id="camera-device-select"
                 aria-label="Pilih Lensa Kamera"
                 data-i18n-aria="scannerPage.camSelectLabel"
-                class="hidden max-w-[170px] px-2.5 py-2 rounded-xl bg-white dark:bg-void-black border border-neutral-200 dark:border-white/15 text-[11px] font-mono text-neutral-800 dark:text-soft-white focus:outline-none focus:border-electric-magenta"
+                class="hidden max-w-[150px] px-2 py-1.5 rounded-lg bg-[#0B090B]/80 border border-white/20 text-[11px] font-mono text-white focus:outline-none focus:border-electric-magenta"
               ></select>
+              <span
+                id="camera-torch-indicator"
+                class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[11px] font-mono font-bold uppercase"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+                </svg>
+                <span>FLASH</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Centered Targeting Reticle -->
+          <div class="relative flex-1 flex flex-col items-center justify-center px-4 min-h-0">
+            <div
+              id="camera-reticle-box"
+              class="relative w-56 h-56 sm:w-64 sm:h-64 rounded-2xl shadow-[0_0_0_9999px_rgba(11,9,11,0.44)] overflow-hidden"
+            >
+              <span data-reticle-corner class="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] border-electric-magenta rounded-tl-2xl transition-colors duration-200"></span>
+              <span data-reticle-corner class="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-electric-magenta rounded-tr-2xl transition-colors duration-200"></span>
+              <span data-reticle-corner class="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] border-electric-magenta rounded-bl-2xl transition-colors duration-200"></span>
+              <span data-reticle-corner class="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] border-electric-magenta rounded-br-2xl transition-colors duration-200"></span>
+
+              <div
+                id="camera-laser-line"
+                class="qr-laser-line absolute left-3 right-3 h-0.5 bg-gradient-to-r from-transparent via-electric-magenta to-transparent shadow-[0_0_12px_#D14D91]"
+              ></div>
+            </div>
+            <span
+              id="camera-reticle-hint"
+              data-i18n="scannerPage.camReticleHint"
+              class="relative z-10 mt-4 px-3.5 py-1.5 rounded-lg bg-[#0B090B]/72 text-[11px] font-mono text-white/90 text-center"
+            >
+              Posisikan QR tiket di dalam kotak
+            </span>
+          </div>
+
+          <!-- Thumb-Zone Bottom Floating Control Bar -->
+          <div class="relative z-20 pointer-events-auto p-3 pt-4 bg-gradient-to-t from-black/90 via-black/55 to-transparent flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
-                id="camera-toggle-btn"
-                data-i18n="scannerPage.camEnable"
-                class="px-3.5 py-2 rounded-xl bg-electric-magenta/10 dark:bg-electric-magenta/20 border border-electric-magenta/40 dark:border-electric-magenta/50 text-electric-magenta hover:bg-electric-magenta hover:text-white text-xs font-bold uppercase transition-all cursor-pointer"
+                id="camera-torch-btn"
+                class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                Aktifkan Kamera
-              </button>
-              <label class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-mono cursor-pointer transition-all">
-                <span data-i18n="scannerPage.scanImageBtn">Scan Gambar</span>
-                <input id="qr-image-input" type="file" accept="image/*" class="hidden" />
-              </label>
-            </div>
-          </div>
-
-          <!-- Always-Visible Camera Viewport Frame -->
-          <div
-            id="camera-viewport-wrap"
-            class="relative rounded-2xl overflow-hidden bg-[#0B090B] min-h-[300px] sm:min-h-[320px] border border-neutral-800 dark:border-white/15 shadow-inner select-none flex flex-col justify-center"
-          >
-            <!-- Live Video Stream -->
-            <video
-              id="scanner-video"
-              autoplay
-              playsinline
-              muted
-              class="hidden absolute inset-0 w-full h-full object-cover"
-            ></video>
-
-            <!-- STANDBY STATE OVERLAY (Visible when camera is off; normal flow prevents clipping on mobile) -->
-            <div
-              id="camera-standby-overlay"
-              class="relative z-10 w-full min-h-[300px] sm:min-h-[320px] flex flex-col items-center justify-center px-5 py-7 sm:px-7 sm:py-8 text-center bg-[radial-gradient(ellipse_at_top,rgba(209,77,145,0.22),rgba(11,9,11,0.96)_68%)]"
-            >
-              <!-- Decorative Reticle Corners -->
-              <span aria-hidden="true" class="pointer-events-none absolute top-3.5 left-3.5 w-6 h-6 sm:w-7 sm:h-7 border-t-2 border-l-2 border-electric-magenta/60 rounded-tl-lg"></span>
-              <span aria-hidden="true" class="pointer-events-none absolute top-3.5 right-3.5 w-6 h-6 sm:w-7 sm:h-7 border-t-2 border-r-2 border-electric-magenta/60 rounded-tr-lg"></span>
-              <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 w-6 h-6 sm:w-7 sm:h-7 border-b-2 border-l-2 border-electric-magenta/60 rounded-bl-lg"></span>
-              <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 right-3.5 w-6 h-6 sm:w-7 sm:h-7 border-b-2 border-r-2 border-electric-magenta/60 rounded-br-lg"></span>
-
-              <div class="w-12 h-12 rounded-2xl bg-electric-magenta/15 border border-electric-magenta/40 flex items-center justify-center text-electric-magenta mb-3 shadow-magenta-glow shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <circle cx="12" cy="13" r="3" />
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
                 </svg>
-              </div>
+                <span id="camera-torch-label" class="hidden sm:inline" data-i18n="scannerPage.camFlashShort">Flash</span>
+              </button>
 
-              <span data-i18n="scannerPage.camStandbyTag" class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-electric-magenta">
-                SIAP PINDAI
-              </span>
-              <h3 data-i18n="scannerPage.camStandbyTitle" class="font-display text-2xl sm:text-3xl text-soft-white tracking-wide mt-1 leading-tight">
-                ARAHKAN KE QR BOARDING PASS
-              </h3>
-              <p data-i18n="scannerPage.camStandbyDesc" class="text-[11px] sm:text-xs text-muted-gray max-w-md mt-1.5 leading-relaxed">
-                Nyalakan kamera gerbang untuk memindai QR dinamis penonton secara real-time. Mendukung senter LED di HP untuk area venue gelap.
-              </p>
+              <button
+                type="button"
+                id="camera-switch-btn"
+                class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span class="hidden sm:inline" data-i18n="scannerPage.camFlipShort">Balik</span>
+              </button>
 
-              <!-- Inline Error / HTTPS Warning Banner -->
-              <div
-                id="camera-error-banner"
-                class="hidden mt-3 max-w-md px-3.5 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-[11px] font-mono text-red-200 leading-relaxed"
-              ></div>
-
-              <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  id="camera-hero-start-btn"
-                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider shadow-magenta-glow hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  <span id="camera-hero-start-label" data-i18n="scannerPage.camStartHeroBtn">Aktifkan Kamera QR</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                id="camera-pause-btn"
+                class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+              >
+                <svg id="cam-pause-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6" />
+                </svg>
+                <svg id="cam-play-icon" class="w-4 h-4 shrink-0 hidden" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <span id="camera-pause-label" data-i18n="scannerPage.camPauseBtn">Jeda</span>
+              </button>
             </div>
 
-            <!-- LIVE SCANNING HUD OVERLAY (Visible when camera stream is active) -->
-            <div id="camera-live-overlay" class="hidden absolute inset-0 pointer-events-none flex flex-col justify-between">
-              <!-- Top Status Bar -->
-              <div class="relative z-10 flex items-center justify-between gap-2 p-3 bg-gradient-to-b from-black/75 via-black/35 to-transparent">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span id="camera-live-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
-                    <span id="camera-live-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="camera-live-badge-text" data-i18n="scannerPage.liveScanning">LIVE SCANNING</span>
-                  </span>
-                  <span id="camera-lens-badge" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-black/65 border border-white/15 text-[10px] font-mono text-soft-white/90 truncate max-w-[160px]">
-                    Kamera Belakang
-                  </span>
-                </div>
-                <span id="camera-torch-indicator" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-mono font-bold uppercase">
-                  <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-                  </svg>
-                  <span>FLASH ON</span>
-                </span>
-              </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                id="camera-photo-btn"
+                aria-label="Scan Gambar"
+                data-i18n-aria="scannerPage.scanImageBtn"
+                class="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="hidden sm:inline" data-i18n="scannerPage.camPhotoShort">Foto QR</span>
+              </button>
 
-              <!-- Center Targeting Reticle with Animated Laser Sweep -->
-              <div class="relative flex-1 flex flex-col items-center justify-center px-4">
-                <div
-                  id="camera-reticle-box"
-                  class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl shadow-[0_0_0_9999px_rgba(11,9,11,0.45)] transition-colors duration-200 overflow-hidden"
-                >
-                  <!-- 4 Precision Corner Brackets -->
-                  <span data-reticle-corner class="absolute top-0 left-0 w-7 h-7 border-t-[3px] border-l-[3px] border-electric-magenta rounded-tl-xl transition-colors duration-200"></span>
-                  <span data-reticle-corner class="absolute top-0 right-0 w-7 h-7 border-t-[3px] border-r-[3px] border-electric-magenta rounded-tr-xl transition-colors duration-200"></span>
-                  <span data-reticle-corner class="absolute bottom-0 left-0 w-7 h-7 border-b-[3px] border-l-[3px] border-electric-magenta rounded-bl-xl transition-colors duration-200"></span>
-                  <span data-reticle-corner class="absolute bottom-0 right-0 w-7 h-7 border-b-[3px] border-r-[3px] border-electric-magenta rounded-br-xl transition-colors duration-200"></span>
-
-                  <!-- Animated Magenta Laser Scanline -->
-                  <div
-                    id="camera-laser-line"
-                    class="qr-laser-line absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-electric-magenta to-transparent shadow-[0_0_12px_#D14D91]"
-                  ></div>
-                </div>
-                <span data-i18n="scannerPage.camReticleHint" class="relative z-10 mt-2.5 px-2.5 py-0.5 rounded bg-black/60 text-[10px] font-mono text-soft-white/85">
-                  Posisikan QR tiket di dalam kotak
-                </span>
-              </div>
-
-              <!-- In-Viewfinder Instant Result HUD Flash -->
-              <div class="relative z-10 px-3 pb-2">
-                <div
-                  id="camera-hud-result"
-                  class="hidden mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200"
-                >
-                  <div class="flex items-center gap-2.5">
-                    <span id="camera-hud-icon" class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold"></span>
-                    <div class="min-w-0 flex-1">
-                      <span id="camera-hud-tag" class="block text-[10px] font-mono font-bold uppercase tracking-wider"></span>
-                      <p id="camera-hud-detail" class="text-xs font-semibold truncate"></p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Bottom Interactive Floating Control Bar -->
-              <div class="relative z-10 pointer-events-auto p-3 pt-2 bg-gradient-to-t from-black/85 via-black/55 to-transparent flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                  <!-- Hardware Flash / Torch Toggle -->
-                  <button
-                    type="button"
-                    id="camera-torch-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
-                    </svg>
-                    <span id="camera-torch-label" data-i18n="scannerPage.camTorchOff">Flash: OFF</span>
-                  </button>
-
-                  <!-- Flip / Switch Camera Button -->
-                  <button
-                    type="button"
-                    id="camera-switch-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
-                  >
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    <span data-i18n="scannerPage.camSwitchBtn">Balik Kamera</span>
-                  </button>
-
-                  <!-- Pause / Resume Decoding -->
-                  <button
-                    type="button"
-                    id="camera-pause-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
-                  >
-                    <span id="camera-pause-label" data-i18n="scannerPage.camPauseBtn">Jeda</span>
-                  </button>
-                </div>
-
-                <!-- Stop Camera -->
-                <button
-                  type="button"
-                  id="camera-stop-btn"
-                  data-i18n="scannerPage.camDisable"
-                  class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[11px] font-mono font-bold uppercase transition-all cursor-pointer"
-                >
-                  Matikan Kamera
-                </button>
-              </div>
+              <button
+                type="button"
+                id="mobile-manual-open-btn"
+                class="lg:hidden min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-electric-magenta text-white text-[11px] font-mono font-bold uppercase hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+                </svg>
+                <span data-i18n="scannerPage.camManualShort">Ketik</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Manual / Hardware Barcode Wedge Form -->
-        <form id="scanner-form" class="space-y-4">
-          <div>
-            <label for="scanner-ticket-input" class="block text-xs font-mono font-bold uppercase tracking-wider text-neutral-600 dark:text-muted-gray mb-2">
-              <span data-i18n="scannerPage.codeLabelPrefix">Kode Tiket atau Payload QR</span> (<span class="text-neutral-950 dark:text-soft-white">AFTERGLOW:TKT:TOKEN</span>)
-            </label>
-            <div class="relative">
-              <input 
-                type="text" 
-                id="scanner-ticket-input" 
-                placeholder="Scan QR / tempel TKT-XXX|SECRET" 
-                data-i18n-placeholder="scannerPage.codePlaceholder"
-                autocomplete="off"
-                required 
-                class="w-full px-5 py-4 pl-12 rounded-2xl bg-neutral-50 dark:bg-void-black/80 border border-neutral-300 dark:border-white/20 text-base font-mono text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/50 focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/40 transition-all"
-              />
-              <svg class="w-6 h-6 text-neutral-400 dark:text-muted-gray absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-              </svg>
+        <!-- HIGH-CONTRAST FULL-VIEWFINDER RESULT OVERLAY -->
+        <div
+          id="scan-result-overlay"
+          role="alertdialog"
+          aria-live="assertive"
+          class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-[#0B090B]/55 backdrop-blur-[3px] cursor-pointer"
+        >
+          <div
+            id="scan-result-card"
+            class="scanner-pop-up w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border-2 cursor-default"
+          >
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-start gap-3.5">
+                <div id="scan-result-icon-disc" class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"></div>
+                <div class="min-w-0 flex-1">
+                  <span id="scan-result-status-tag" class="font-mono text-[11px] font-bold uppercase tracking-widest block"></span>
+                  <h2 id="scan-result-title" class="font-sans font-extrabold text-2xl sm:text-3xl tracking-tight text-white leading-tight mt-0.5"></h2>
+                </div>
+              </div>
+
+              <div id="scan-result-meta" class="rounded-xl p-3 space-y-1.5 text-xs bg-[#0B090B]/50 border border-white/10"></div>
+              <p id="scan-result-desc" class="hidden text-xs leading-relaxed text-white/90"></p>
+              <div id="scan-result-forensics" class="hidden rounded-lg px-3 py-2 text-[11px] font-mono leading-snug bg-amber-500/15 border border-amber-400/45 text-amber-200"></div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span id="scan-result-hint" class="text-[11px] font-mono text-white/75"></span>
+                <button
+                  type="button"
+                  id="scan-result-dismiss-btn"
+                  data-i18n="scannerPage.resultDismissBtn"
+                  class="min-h-[40px] px-4 rounded-lg text-xs font-bold uppercase tracking-wider text-[#0B090B] cursor-pointer hover:brightness-110 active:scale-95 transition-all"
+                >
+                  Lanjut
+                </button>
+              </div>
+            </div>
+            <div id="scan-result-progress-track" class="h-1 w-full bg-white/10 overflow-hidden">
+              <div id="scan-result-progress-bar" class="h-full origin-left"></div>
             </div>
           </div>
+        </div>
 
-          <div>
-            <label for="scanner-secret-input" data-i18n="scannerPage.secretLabel" class="block text-[11px] font-mono text-neutral-600 dark:text-muted-gray mb-1.5">
-              QR Secret Terpisah (Opsional — terisi otomatis jika payload berformat KODE|SECRET)
-            </label>
-            <input 
-              type="text" 
-              id="scanner-secret-input" 
-              placeholder="Opsional untuk validasi ketat"
-              data-i18n-placeholder="scannerPage.secretPlaceholder"
-              autocomplete="off"
-              class="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/50 focus:outline-none focus:border-electric-magenta"
-            />
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs font-mono text-neutral-600 dark:text-muted-gray">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span data-i18n="scannerPage.antiDoubleActive">Anti Double-Scan & Suara Beep Aktif</span>
+        <!-- AUTH REQUIRED OVERLAY -->
+        <div
+          id="scanner-auth-notice"
+          class="hidden fixed inset-x-0 bottom-0 top-14 z-40 flex items-center justify-center p-5 bg-[var(--sc-scrim-strong)] backdrop-blur-md"
+        >
+          <div class="sc-sheet w-full max-w-sm rounded-2xl border border-electric-magenta/40 p-6 text-center space-y-4 shadow-2xl">
+            <span class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--sc-accent-text)]">
+              AKSES KRU GATE
+            </span>
+            <h2 data-i18n="scannerPage.authTitle" class="font-sans font-extrabold text-xl tracking-tight text-[var(--sc-fg)] leading-snug">
+              LOGIN KRU GATE / PROMOTOR DIPERLUKAN
+            </h2>
+            <p data-i18n="scannerPage.authDesc" class="text-xs text-[var(--sc-muted)] leading-relaxed">
+              Masuk dengan akun Promotor, Admin, atau akun Kru Gate (gatecrew@...) + PIN shift event untuk mengaktifkan validator.
+            </p>
+            <div class="flex flex-col gap-2.5 pt-1">
+              <button
+                id="scanner-login-btn"
+                data-i18n="scannerPage.authBtn"
+                type="button"
+                class="min-h-[46px] w-full rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                Masuk Akun Gate
+              </button>
+              <a
+                href="/"
+                data-i18n="scannerPage.homeLink"
+                class="py-2 text-xs font-mono text-[var(--sc-muted)] hover:text-[var(--sc-fg)] underline underline-offset-4"
+              >
+                Beranda
+              </a>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <button 
-              type="submit" 
-              id="scanner-submit-btn" 
-              data-i18n="scannerPage.submitBtn"
-              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+      <!-- RIGHT RAIL (DESKTOP ONLY — ALWAYS VISIBLE IN SAME 100dvh VIEWPORT) -->
+      <aside class="sc-rail hidden lg:flex w-[348px] xl:w-[376px] shrink-0 flex-col min-h-0">
+        <!-- Monitor Gate Telemetry -->
+        <div class="p-4 space-y-3 shrink-0 border-b border-[var(--sc-border)]">
+          <div class="flex items-center justify-between gap-2">
+            <span data-i18n="scannerPage.attBadge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--sc-accent-text)]">
+              MONITOR PINTU MASUK
+            </span>
+            <button
+              id="refresh-attendance-btn"
+              type="button"
+              data-i18n="scannerPage.refreshBtn"
+              class="sc-subtle-btn px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer"
             >
-              VALIDASI TIKET (ENTER)
+              Refresh
             </button>
           </div>
+          <div id="attendance-panel-content" class="space-y-3"></div>
+        </div>
+
+        <!-- Always-Ready USB Barcode / Manual Entry -->
+        <form id="scanner-form" class="p-4 space-y-2.5 shrink-0 border-b border-[var(--sc-border)]">
+          <div class="flex items-center justify-between gap-2">
+            <label for="scanner-ticket-input" data-i18n="scannerPage.manualShortLabel" class="font-mono text-[11px] font-bold uppercase tracking-widest text-[var(--sc-muted)]">
+              USB Scanner / Input Manual
+            </label>
+            <button
+              type="button"
+              id="toggle-desktop-secret-btn"
+              data-i18n="scannerPage.manualSecretToggle"
+              class="font-mono text-[11px] font-medium text-[var(--sc-accent-text)] hover:underline cursor-pointer"
+            >
+              QR Secret terpisah
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="scanner-ticket-input"
+              placeholder="Scan QR / tempel TKT-XXX|SECRET"
+              data-i18n-placeholder="scannerPage.codePlaceholder"
+              autocomplete="off"
+              required
+              class="sc-input flex-1 min-w-0 px-3 py-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-electric-magenta"
+            />
+            <button
+              type="submit"
+              id="scanner-submit-btn"
+              data-i18n="scannerPage.manualCheckBtn"
+              class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              Cek
+            </button>
+          </div>
+          <input
+            type="text"
+            id="scanner-secret-input"
+            placeholder="Opsional untuk validasi ketat"
+            data-i18n-placeholder="scannerPage.secretPlaceholder"
+            autocomplete="off"
+            class="sc-input hidden w-full px-3 py-2 rounded-xl text-xs font-mono focus:outline-none focus:border-electric-magenta"
+          />
         </form>
 
-        <!-- Scan Feedback Result Display Box -->
-        <div id="scan-result-box" class="hidden p-6 rounded-2xl border transition-all duration-300">
-          <div class="flex items-start gap-4">
-            <div id="scan-result-icon-disc" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg"></div>
-            <div class="space-y-1 flex-1 min-w-0">
-              <span id="scan-result-status-tag" class="text-[11px] font-mono font-bold tracking-widest uppercase block"></span>
-              <h2 id="scan-result-title" class="font-display text-3xl text-neutral-950 dark:text-soft-white"></h2>
-              <p id="scan-result-desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray"></p>
-              <div id="scan-result-meta" class="pt-2 flex flex-wrap gap-3 text-xs font-mono"></div>
+        <!-- Scrollable Log Ticker (Session / Server Tabs) -->
+        <div class="flex-1 min-h-0 flex flex-col p-4 pb-3">
+          <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--sc-surface)] border border-[var(--sc-border)]" role="tablist">
+              <button
+                type="button"
+                data-log-tab="session"
+                data-i18n="scannerPage.statsTabSession"
+                class="desk-log-tab px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer bg-electric-magenta text-white"
+              >
+                Log Sesi
+              </button>
+              <button
+                type="button"
+                data-log-tab="server"
+                data-i18n="scannerPage.statsTabServer"
+                class="desk-log-tab px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer text-[var(--sc-muted)] hover:text-[var(--sc-fg)]"
+              >
+                Server
+              </button>
             </div>
+            <span id="desk-log-count" class="font-mono text-[11px] text-[var(--sc-muted)]">0/10</span>
           </div>
-        </div>
 
-        <!-- Local 10 Recent Scan Logs -->
-        <div class="pt-4 border-t border-neutral-200 dark:border-white/10">
-          <h3 data-i18n="scannerPage.historyHeading" class="font-display text-xl text-neutral-950 dark:text-soft-white mb-3">LOG SCAN SESI INI (TERAKHIR 10)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs font-mono">
-              <thead>
-                <tr class="text-neutral-500 dark:text-muted-gray border-b border-neutral-200 dark:border-white/10 text-left">
-                  <th data-i18n="scannerPage.colTime" class="pb-2">WAKTU</th>
-                  <th data-i18n="scannerPage.colCode" class="pb-2">KODE TIKET</th>
-                  <th data-i18n="scannerPage.colStatus" class="pb-2">STATUS</th>
-                  <th data-i18n="scannerPage.colNote" class="pb-2 text-right">CATATAN</th>
-                </tr>
-              </thead>
-              <tbody id="scan-history-tbody" class="divide-y divide-neutral-200 dark:divide-white/5">
-                <tr>
-                  <td colspan="4" data-i18n="scannerPage.historyEmpty" class="py-4 text-center text-neutral-500 dark:text-muted-gray">Belum ada aktivitas pemindaian di perangkat ini.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <div id="desk-log-list" class="flex-1 min-h-0 overflow-y-auto scanner-scroll space-y-1.5 pr-1"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MOBILE COMPACT BOTTOM STATS BAR (Opens Stats & Log Sheet) -->
+    <button
+      id="mobile-stats-bar"
+      type="button"
+      class="sc-bottom-bar lg:hidden shrink-0 w-full text-left px-3.5 pt-2.5 pb-[max(0.7rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+    >
+      <div class="min-w-0 flex-1 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-mono font-bold text-[var(--sc-fg)] tabular-nums">
+            <span id="mobile-stat-count">0</span>
+            <span id="mobile-stat-sub" class="text-[var(--sc-muted)] font-normal"> valid</span>
+          </span>
+          <span id="mobile-stat-pct" class="font-mono text-[11px] font-bold text-[var(--sc-accent-text)] tabular-nums">Log</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full overflow-hidden bg-[var(--sc-ring-track)]">
+          <div id="mobile-stat-bar" class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-electric-magenta to-emerald-500" style="width: 0%;"></div>
+        </div>
+        <div id="mobile-last-scan-line" class="flex items-center gap-2 text-[11px] font-mono text-[var(--sc-muted)] truncate">
+          <span data-i18n="scannerPage.historyEmpty">Belum ada aktivitas pemindaian di perangkat ini.</span>
         </div>
       </div>
+      <span class="sc-icon-btn w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </span>
+    </button>
 
-      <!-- Right: Live Gate Attendance Feed (5 cols) -->
-      <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-neutral-200 dark:border-white/10 pb-4">
-          <div>
-            <span data-i18n="scannerPage.attBadge" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">MONITOR PINTU MASUK</span>
-            <h2 data-i18n="scannerPage.attHeading" class="font-display text-2xl text-neutral-950 dark:text-soft-white">ATTENDANCE REAL-TIME</h2>
-          </div>
-          <button id="refresh-attendance-btn" data-i18n="scannerPage.refreshBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-[11px] font-mono">
-            Refresh
+    <!-- SHIFT & OFFLINE SHEET (Mobile Bottom Sheet / Desktop Modal) -->
+    <div
+      id="shift-drawer-backdrop"
+      class="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center lg:p-4 bg-[var(--sc-scrim)] backdrop-blur-sm"
+    >
+      <div
+        id="shift-drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        class="sc-sheet scanner-sheet-in w-full lg:max-w-md max-h-[88dvh] flex flex-col rounded-t-3xl lg:rounded-2xl shadow-2xl overflow-hidden"
+      >
+        <div class="lg:hidden w-10 h-1 rounded-full bg-[var(--sc-border-strong)] mx-auto mt-2.5 shrink-0"></div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--sc-border)] shrink-0">
+          <h2 data-i18n="scannerPage.shiftSheetTitle" class="text-sm font-bold text-[var(--sc-fg)]">
+            Konfigurasi Shift &amp; Offline
+          </h2>
+          <button
+            type="button"
+            data-close-sheet="shift"
+            aria-label="Tutup panel"
+            data-i18n-aria="scannerPage.shiftCloseAria"
+            class="sc-icon-btn w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
-        <div id="attendance-panel-content" class="space-y-4">
-          <p data-i18n="scannerPage.attSelectPrompt" class="text-xs font-mono text-neutral-600 dark:text-muted-gray">
-            Pilih Event ID di atas untuk melihat statistik kedatangan penonton (khusus Promotor / Admin).
+        <div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto scanner-scroll space-y-3.5 text-xs">
+          <div id="organizer-event-picker-wrap" class="hidden space-y-1.5">
+            <label for="scanner-event-select" data-i18n="scannerPage.selectEventLabel" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+              Pilih Konser Milikmu
+            </label>
+            <select
+              id="scanner-event-select"
+              class="sc-input w-full px-3 py-2.5 rounded-xl text-xs focus:outline-none focus:border-electric-magenta"
+            >
+              <option value="" data-i18n="scannerPage.loadingEvents">Memuat daftar konser...</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="space-y-1.5">
+              <label for="scanner-event-id-input" data-i18n="scannerPage.eventIdField" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+                Event ID *
+              </label>
+              <input
+                id="scanner-event-id-input"
+                type="number"
+                min="1"
+                placeholder="1"
+                class="sc-input w-full px-3 py-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-electric-magenta"
+              />
+            </div>
+            <div class="col-span-2 space-y-1.5">
+              <label for="scanner-gate-input" data-i18n="scannerPage.gateField" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+                Nama Pintu / Gate
+              </label>
+              <input
+                id="scanner-gate-input"
+                type="text"
+                maxlength="60"
+                placeholder="VIP Gate 1"
+                data-i18n-placeholder="scannerPage.gatePlaceholder"
+                class="sc-input w-full px-3 py-2.5 rounded-xl text-xs focus:outline-none focus:border-electric-magenta"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="scanner-pin-input" data-i18n="scannerPage.pinField" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+              Scanner PIN
+            </label>
+            <div class="relative">
+              <input
+                id="scanner-pin-input"
+                type="password"
+                autocomplete="off"
+                placeholder="Opsional bg Owner"
+                data-i18n-placeholder="scannerPage.pinPlaceholder"
+                class="sc-input w-full px-3 py-2.5 pr-10 rounded-xl text-xs font-mono focus:outline-none focus:border-electric-magenta"
+              />
+              <button
+                type="button"
+                id="scanner-pin-eye-btn"
+                aria-label="Tampilkan atau sembunyikan PIN"
+                data-i18n-aria="scannerPage.pinToggleAria"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[var(--sc-muted)] hover:text-[var(--sc-fg)] cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Offline Manifest Cache & Batch Sync -->
+          <div class="rounded-xl p-3 space-y-2.5 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+            <div class="flex items-center justify-between gap-2">
+              <span data-i18n="scannerPage.offlineSectionTitle" class="font-mono text-[11px] font-bold text-[var(--sc-fg)]">CACHE OFFLINE</span>
+              <span id="scanner-manifest-pill" data-i18n="scannerPage.offlineManifestNone" class="font-mono text-[11px] text-[var(--sc-muted)] truncate">
+                Belum ada cache offline
+              </span>
+            </div>
+            <div id="scanner-queue-pill" class="hidden px-2.5 py-1.5 rounded-lg bg-[var(--sc-warn-bg)] border border-amber-500/35 text-[var(--sc-warn-fg)] font-mono text-[11px] font-bold">
+              Antrian Sync: 0
+            </div>
+            <div class="flex gap-2">
+              <button
+                id="scanner-cache-btn"
+                type="button"
+                data-i18n="scannerPage.offlineCacheBtn"
+                class="sc-subtle-btn flex-1 min-h-[40px] px-3 rounded-lg font-mono text-[11px] font-bold uppercase transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Siapkan Cache Offline
+              </button>
+              <button
+                id="scanner-sync-btn"
+                type="button"
+                data-i18n="scannerPage.offlineSyncBtn"
+                class="hidden flex-1 min-h-[40px] px-3 rounded-lg bg-electric-magenta text-white font-mono text-[11px] font-bold uppercase hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+              >
+                Sync Antrian
+              </button>
+            </div>
+            <p id="scanner-offline-feedback" class="hidden font-mono text-[11px] text-[var(--sc-accent-text)] leading-relaxed"></p>
+          </div>
+
+          <p id="camera-support-hint" data-i18n="scannerPage.camChecking" class="font-mono text-[11px] text-[var(--sc-muted)] leading-relaxed">
+            Memeriksa dukungan BarcodeDetector browser...
           </p>
+
+          <div class="flex gap-2 pt-1">
+            <button
+              type="button"
+              id="camera-toggle-btn"
+              data-i18n="scannerPage.camEnable"
+              class="sc-subtle-btn flex-1 min-h-[44px] rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Aktifkan Kamera
+            </button>
+            <button
+              type="button"
+              id="shift-save-btn"
+              data-i18n="scannerPage.shiftSaveBtn"
+              class="flex-1 min-h-[44px] rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer"
+            >
+              Simpan Shift
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
-  </div>
+    <!-- MOBILE MANUAL / USB BARCODE SHEET -->
+    <div
+      id="manual-drawer-backdrop"
+      class="hidden lg:hidden fixed inset-0 z-50 flex items-end justify-center bg-[var(--sc-scrim)] backdrop-blur-sm"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        class="sc-sheet scanner-sheet-in w-full max-h-[82dvh] flex flex-col rounded-t-3xl shadow-2xl overflow-hidden"
+      >
+        <div class="w-10 h-1 rounded-full bg-[var(--sc-border-strong)] mx-auto mt-2.5 shrink-0"></div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--sc-border)]">
+          <h2 data-i18n="scannerPage.manualSheetTitle" class="text-sm font-bold text-[var(--sc-fg)]">
+            Input Manual / USB Barcode
+          </h2>
+          <button
+            type="button"
+            data-close-sheet="manual"
+            aria-label="Tutup panel"
+            data-i18n-aria="scannerPage.shiftCloseAria"
+            class="sc-icon-btn w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
 
-  <Footer />
+        <form id="mobile-manual-form" class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <label for="mobile-ticket-input" data-i18n="scannerPage.codeLabelPrefix" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+              Kode Tiket atau Payload QR
+            </label>
+            <input
+              id="mobile-ticket-input"
+              type="text"
+              placeholder="Scan QR / tempel TKT-XXX|SECRET"
+              data-i18n-placeholder="scannerPage.codePlaceholder"
+              autocomplete="off"
+              required
+              class="sc-input w-full px-3.5 py-3 rounded-xl text-sm font-mono focus:outline-none focus:border-electric-magenta focus:ring-2 focus:ring-electric-magenta/30"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="mobile-secret-input" data-i18n="scannerPage.manualSecretToggle" class="font-mono text-[11px] text-[var(--sc-muted)] block">
+              QR Secret terpisah
+            </label>
+            <input
+              id="mobile-secret-input"
+              type="text"
+              placeholder="Opsional untuk validasi ketat"
+              data-i18n-placeholder="scannerPage.secretPlaceholder"
+              autocomplete="off"
+              class="sc-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono focus:outline-none focus:border-electric-magenta"
+            />
+          </div>
+          <button
+            type="submit"
+            id="mobile-manual-submit-btn"
+            data-i18n="scannerPage.manualSubmitMobile"
+            class="w-full min-h-[48px] rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+          >
+            Validasi Tiket Sekarang
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MOBILE ATTENDANCE & LOG SHEET -->
+    <div
+      id="stats-drawer-backdrop"
+      class="hidden lg:hidden fixed inset-0 z-50 flex items-end justify-center bg-[var(--sc-scrim)] backdrop-blur-sm"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        class="sc-sheet scanner-sheet-in w-full max-h-[85dvh] flex flex-col rounded-t-3xl shadow-2xl overflow-hidden"
+      >
+        <div class="w-10 h-1 rounded-full bg-[var(--sc-border-strong)] mx-auto mt-2.5 shrink-0"></div>
+        <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[var(--sc-border)] shrink-0">
+          <h2 data-i18n="scannerPage.statsSheetTitle" class="text-sm font-bold text-[var(--sc-fg)]">
+            Kehadiran &amp; Riwayat Scan
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="mobile-refresh-attendance-btn"
+              data-i18n="scannerPage.refreshBtn"
+              class="sc-subtle-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono cursor-pointer"
+            >
+              Refresh
+            </button>
+            <button
+              type="button"
+              data-close-sheet="stats"
+              aria-label="Tutup panel"
+              data-i18n-aria="scannerPage.shiftCloseAria"
+              class="sc-icon-btn w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto scanner-scroll space-y-4">
+          <div id="mobile-attendance-content" class="space-y-3"></div>
+          <div class="space-y-2.5 pt-3 border-t border-[var(--sc-border)]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center p-0.5 rounded-lg bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+                <button
+                  type="button"
+                  data-log-tab="session"
+                  data-i18n="scannerPage.statsTabSession"
+                  class="mob-log-tab px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer bg-electric-magenta text-white"
+                >
+                  Log Sesi
+                </button>
+                <button
+                  type="button"
+                  data-log-tab="server"
+                  data-i18n="scannerPage.statsTabServer"
+                  class="mob-log-tab px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-colors cursor-pointer text-[var(--sc-muted)]"
+                >
+                  Server
+                </button>
+              </div>
+              <span id="mob-log-count" class="font-mono text-[11px] text-[var(--sc-muted)]">0/10</span>
+            </div>
+            <div id="mob-log-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </RootLayout>
 
 <style>
+  .scanner-shell {
+    --sc-bg: #faf7f9;
+    --sc-stage: #f4edf2;
+    --sc-topbar: #ffffff;
+    --sc-rail: #ffffff;
+    --sc-sheet: #ffffff;
+    --sc-surface: #f5eff3;
+    --sc-surface-hover: #ebe1e7;
+    --sc-input: #faf7f9;
+    --sc-border: rgba(18, 12, 17, 0.1);
+    --sc-border-strong: rgba(18, 12, 17, 0.2);
+    --sc-fg: #120c11;
+    --sc-muted: #6b5b67;
+    --sc-accent: #d14d91;
+    --sc-accent-text: #b52f76;
+    --sc-ring-track: rgba(18, 12, 17, 0.1);
+    --sc-scrim: rgba(18, 12, 17, 0.45);
+    --sc-scrim-strong: rgba(250, 247, 249, 0.88);
+    --sc-ok-bg: rgba(16, 185, 129, 0.12);
+    --sc-ok-fg: #047857;
+    --sc-warn-bg: rgba(245, 158, 11, 0.15);
+    --sc-warn-fg: #b45309;
+    --sc-err-bg: rgba(239, 68, 68, 0.12);
+    --sc-err-fg: #b91c1c;
+    --sc-reticle-bg:
+      radial-gradient(circle at 50% 68%, rgba(209, 77, 145, 0.14), transparent 64%),
+      repeating-linear-gradient(0deg, rgba(18, 12, 17, 0.025) 0 1px, transparent 1px 4px),
+      #ffffff;
+    --sc-reticle-qr: rgba(18, 12, 17, 0.14);
+    --sc-reticle-shadow: 0 20px 50px -22px rgba(18, 12, 17, 0.22);
+    --sc-hint-bg: rgba(255, 255, 255, 0.92);
+    --sc-hint-border: rgba(18, 12, 17, 0.1);
+    --sc-stage-glow: radial-gradient(ellipse at 50% 42%, rgba(209, 77, 145, 0.09), transparent 58%);
+
+    background: var(--sc-bg);
+    color: var(--sc-fg);
+  }
+
+  :global(html.dark) .scanner-shell {
+    --sc-bg: #0b090b;
+    --sc-stage: #0b090b;
+    --sc-topbar: #110b10;
+    --sc-rail: #130c12;
+    --sc-sheet: #1a1118;
+    --sc-surface: rgba(255, 255, 255, 0.045);
+    --sc-surface-hover: rgba(255, 255, 255, 0.1);
+    --sc-input: #0b090b;
+    --sc-border: rgba(248, 240, 245, 0.1);
+    --sc-border-strong: rgba(248, 240, 245, 0.18);
+    --sc-fg: #f8f0f5;
+    --sc-muted: #b69dad;
+    --sc-accent: #d14d91;
+    --sc-accent-text: #d14d91;
+    --sc-ring-track: rgba(255, 255, 255, 0.09);
+    --sc-scrim: rgba(11, 9, 11, 0.7);
+    --sc-scrim-strong: rgba(11, 9, 11, 0.92);
+    --sc-ok-bg: rgba(16, 185, 129, 0.15);
+    --sc-ok-fg: #6ee7b7;
+    --sc-warn-bg: rgba(245, 158, 11, 0.16);
+    --sc-warn-fg: #fcd34d;
+    --sc-err-bg: rgba(239, 68, 68, 0.15);
+    --sc-err-fg: #fca5a5;
+    --sc-reticle-bg:
+      radial-gradient(circle at 50% 68%, rgba(209, 77, 145, 0.22), transparent 64%),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
+      #0a070a;
+    --sc-reticle-qr: rgba(248, 240, 245, 0.16);
+    --sc-reticle-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
+    --sc-hint-bg: rgba(17, 11, 16, 0.78);
+    --sc-hint-border: rgba(248, 240, 245, 0.08);
+    --sc-stage-glow: radial-gradient(ellipse at 50% 42%, rgba(209, 77, 145, 0.12), transparent 56%);
+  }
+
+  .sc-topbar {
+    background: var(--sc-topbar);
+    border-bottom: 1px solid var(--sc-border);
+  }
+
+  .sc-stage {
+    background: var(--sc-stage-glow), var(--sc-stage);
+  }
+
+  .sc-rail {
+    background: var(--sc-rail);
+    border-left: 1px solid var(--sc-border);
+  }
+
+  .sc-bottom-bar {
+    background: var(--sc-topbar);
+    border-top: 1px solid var(--sc-border);
+  }
+  .sc-bottom-bar:active {
+    background: var(--sc-surface-hover);
+  }
+
+  .sc-sheet {
+    background: var(--sc-sheet);
+    border: 1px solid var(--sc-border-strong);
+    color: var(--sc-fg);
+  }
+
+  .sc-icon-btn {
+    background: var(--sc-surface);
+    color: var(--sc-muted);
+    border: 1px solid var(--sc-border);
+  }
+  .sc-icon-btn:hover {
+    background: var(--sc-surface-hover);
+    color: var(--sc-fg);
+  }
+
+  .sc-shift-btn:hover {
+    background: var(--sc-surface);
+  }
+  .sc-shift-btn:active {
+    background: var(--sc-surface-hover);
+  }
+
+  .sc-subtle-btn {
+    background: var(--sc-surface);
+    color: var(--sc-fg);
+    border: 1px solid var(--sc-border);
+  }
+  .sc-subtle-btn:hover {
+    background: var(--sc-surface-hover);
+  }
+
+  .sc-input {
+    background: var(--sc-input);
+    color: var(--sc-fg);
+    border: 1px solid var(--sc-border-strong);
+  }
+  .sc-input::placeholder {
+    color: var(--sc-muted);
+    opacity: 0.72;
+  }
+
+  .sc-reticle-preview {
+    background: var(--sc-reticle-bg);
+    box-shadow: var(--sc-reticle-shadow);
+  }
+
+  .sc-hint-pill {
+    background: var(--sc-hint-bg);
+    border: 1px solid var(--sc-hint-border);
+    color: var(--sc-fg);
+  }
+
   @keyframes qr-laser-sweep {
     0% {
       top: 10%;
@@ -459,7 +987,77 @@ import Footer from '../../components/landing/Footer.astro';
 
   .qr-laser-line.is-paused {
     animation-play-state: paused;
-    opacity: 0.25;
+    opacity: 0.2;
+  }
+
+  @keyframes scanner-pop-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .scanner-pop-up {
+    animation: scanner-pop-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes scanner-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .scanner-sheet-in {
+    animation: scanner-sheet-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (min-width: 1024px) {
+    .scanner-sheet-in {
+      animation: scanner-pop-up 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  @keyframes scanner-shrink {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  .scanner-timer-run {
+    animation: scanner-shrink var(--scan-dur, 2200ms) linear forwards;
+  }
+
+  .scanner-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .scanner-scroll::-webkit-scrollbar-thumb {
+    background: var(--sc-border-strong);
+    border-radius: 999px;
+  }
+  .scanner-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qr-laser-line,
+    .scanner-pop-up,
+    .scanner-sheet-in,
+    .scanner-timer-run {
+      animation: none !important;
+    }
   }
 </style>
 
@@ -491,6 +1089,9 @@ import Footer from '../../components/landing/Footer.astro';
   const SHIFT_STORAGE_KEY = 'afterglow_scanner_shift';
   const AUDIO_PREF_KEY = 'afterglow_scanner_audio';
 
+  type HistoryStatus = 'VALID' | 'DOUBLE' | 'INVALID';
+  type ResultVariant = 'valid' | 'double' | 'invalid';
+
   function isAudioEnabled(): boolean {
     try {
       return localStorage.getItem(AUDIO_PREF_KEY) !== 'off';
@@ -501,7 +1102,7 @@ import Footer from '../../components/landing/Footer.astro';
 
   let sharedAudioCtx: AudioContext | null = null;
 
-  function playBeep(success: boolean) {
+  function playBeep(kind: ResultVariant) {
     if (!isAudioEnabled()) return;
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -526,9 +1127,12 @@ import Footer from '../../components/landing/Footer.astro';
         osc.start(start);
         osc.stop(start + dur);
       };
-      if (success) {
+      if (kind === 'valid') {
         playTone(880, 'sine', t0, 0.08);
         playTone(1320, 'sine', t0 + 0.075, 0.14);
+      } else if (kind === 'double') {
+        playTone(440, 'triangle', t0, 0.12);
+        playTone(330, 'triangle', t0 + 0.14, 0.18);
       } else {
         playTone(220, 'sawtooth', t0, 0.14);
         playTone(175, 'sawtooth', t0 + 0.16, 0.18);
@@ -536,17 +1140,30 @@ import Footer from '../../components/landing/Footer.astro';
     } catch {}
   }
 
-  function triggerHaptic(success: boolean) {
+  function triggerHaptic(kind: ResultVariant) {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(success ? [65] : [130, 60, 130]);
+        navigator.vibrate(kind === 'valid' ? [65] : kind === 'double' ? [120, 60, 120] : [180, 60, 180]);
       }
     } catch {}
   }
 
   function initScannerPage() {
+    const backLink = document.getElementById('scanner-back-link') as HTMLAnchorElement | null;
+    const shiftTrigger = document.getElementById('scanner-shift-trigger');
+    const shiftEventBadge = document.getElementById('shift-event-badge');
+    const shiftEventNameDisplay = document.getElementById('shift-event-name-display');
+    const gateDisplay = document.getElementById('scanner-gate-display');
+    const pinDisplay = document.getElementById('scanner-pin-display');
+
     const authNotice = document.getElementById('scanner-auth-notice');
     const loginBtn = document.getElementById('scanner-login-btn');
+
+    const shiftBackdrop = document.getElementById('shift-drawer-backdrop');
+    const manualBackdrop = document.getElementById('manual-drawer-backdrop');
+    const statsBackdrop = document.getElementById('stats-drawer-backdrop');
+    const shiftSaveBtn = document.getElementById('shift-save-btn');
+    const pinEyeBtn = document.getElementById('scanner-pin-eye-btn');
 
     const orgPickerWrap = document.getElementById('organizer-event-picker-wrap');
     const eventSelect = document.getElementById('scanner-event-select') as HTMLSelectElement | null;
@@ -554,15 +1171,15 @@ import Footer from '../../components/landing/Footer.astro';
     const gateInput = document.getElementById('scanner-gate-input') as HTMLInputElement | null;
     const pinInput = document.getElementById('scanner-pin-input') as HTMLInputElement | null;
 
-    const shiftEventBadge = document.getElementById('shift-event-badge');
-    const gateDisplay = document.getElementById('scanner-gate-display');
-    const pinDisplay = document.getElementById('scanner-pin-display');
-
+    const camViewportWrap = document.getElementById('camera-viewport-wrap');
     const camHint = document.getElementById('camera-support-hint');
     const camToggleBtn = document.getElementById('camera-toggle-btn') as HTMLButtonElement | null;
     const camHeroStartBtn = document.getElementById('camera-hero-start-btn') as HTMLButtonElement | null;
     const camHeroStartLabel = document.getElementById('camera-hero-start-label');
-    const camStopBtn = document.getElementById('camera-stop-btn') as HTMLButtonElement | null;
+    const camStandbyPhotoBtn = document.getElementById('camera-standby-photo-btn');
+    const camStandbyManualBtn = document.getElementById('camera-standby-manual-btn');
+    const camPhotoBtn = document.getElementById('camera-photo-btn');
+    const mobileManualOpenBtn = document.getElementById('mobile-manual-open-btn');
     const camTorchBtn = document.getElementById('camera-torch-btn') as HTMLButtonElement | null;
     const camTorchLabel = document.getElementById('camera-torch-label');
     const camTorchIndicator = document.getElementById('camera-torch-indicator');
@@ -570,6 +1187,8 @@ import Footer from '../../components/landing/Footer.astro';
     const camDeviceSelect = document.getElementById('camera-device-select') as HTMLSelectElement | null;
     const camPauseBtn = document.getElementById('camera-pause-btn') as HTMLButtonElement | null;
     const camPauseLabel = document.getElementById('camera-pause-label');
+    const camPauseIcon = document.getElementById('cam-pause-icon');
+    const camPlayIcon = document.getElementById('cam-play-icon');
     const camStandbyOverlay = document.getElementById('camera-standby-overlay');
     const camLiveOverlay = document.getElementById('camera-live-overlay');
     const camErrorBanner = document.getElementById('camera-error-banner');
@@ -578,35 +1197,60 @@ import Footer from '../../components/landing/Footer.astro';
     const camLiveBadgeText = document.getElementById('camera-live-badge-text');
     const camLensBadge = document.getElementById('camera-lens-badge');
     const camLaserLine = document.getElementById('camera-laser-line');
+    const camReticleHint = document.getElementById('camera-reticle-hint');
     const camReticleCorners = document.querySelectorAll<HTMLElement>('[data-reticle-corner]');
-    const camHudResult = document.getElementById('camera-hud-result');
-    const camHudIcon = document.getElementById('camera-hud-icon');
-    const camHudTag = document.getElementById('camera-hud-tag');
-    const camHudDetail = document.getElementById('camera-hud-detail');
     const videoEl = document.getElementById('scanner-video') as HTMLVideoElement | null;
     const qrImageInput = document.getElementById('qr-image-input') as HTMLInputElement | null;
 
     const form = document.getElementById('scanner-form') as HTMLFormElement | null;
     const codeInput = document.getElementById('scanner-ticket-input') as HTMLInputElement | null;
     const secretInput = document.getElementById('scanner-secret-input') as HTMLInputElement | null;
+    const toggleDesktopSecretBtn = document.getElementById('toggle-desktop-secret-btn');
     const submitBtn = document.getElementById('scanner-submit-btn') as HTMLButtonElement | null;
 
-    const resultBox = document.getElementById('scan-result-box');
+    const mobileManualForm = document.getElementById('mobile-manual-form') as HTMLFormElement | null;
+    const mobileCodeInput = document.getElementById('mobile-ticket-input') as HTMLInputElement | null;
+    const mobileSecretInput = document.getElementById('mobile-secret-input') as HTMLInputElement | null;
+    const mobileSubmitBtn = document.getElementById('mobile-manual-submit-btn') as HTMLButtonElement | null;
+
+    const resultOverlay = document.getElementById('scan-result-overlay');
+    const resultCard = document.getElementById('scan-result-card');
     const resultIconDisc = document.getElementById('scan-result-icon-disc');
     const resultStatusTag = document.getElementById('scan-result-status-tag');
     const resultTitle = document.getElementById('scan-result-title');
     const resultDesc = document.getElementById('scan-result-desc');
     const resultMeta = document.getElementById('scan-result-meta');
-    const historyTbody = document.getElementById('scan-history-tbody');
+    const resultForensics = document.getElementById('scan-result-forensics');
+    const resultHint = document.getElementById('scan-result-hint');
+    const resultDismissBtn = document.getElementById('scan-result-dismiss-btn') as HTMLButtonElement | null;
+    const resultProgressTrack = document.getElementById('scan-result-progress-track');
+    const resultProgressBar = document.getElementById('scan-result-progress-bar');
 
     const attendanceContent = document.getElementById('attendance-panel-content');
+    const mobileAttendanceContent = document.getElementById('mobile-attendance-content');
     const refreshAttendanceBtn = document.getElementById('refresh-attendance-btn');
+    const mobileRefreshAttendanceBtn = document.getElementById('mobile-refresh-attendance-btn');
+
+    const deskLogList = document.getElementById('desk-log-list');
+    const deskLogCount = document.getElementById('desk-log-count');
+    const mobLogList = document.getElementById('mob-log-list');
+    const mobLogCount = document.getElementById('mob-log-count');
+    const mobileStatsBar = document.getElementById('mobile-stats-bar');
+    const mobileStatCount = document.getElementById('mobile-stat-count');
+    const mobileStatSub = document.getElementById('mobile-stat-sub');
+    const mobileStatPct = document.getElementById('mobile-stat-pct');
+    const mobileStatBar = document.getElementById('mobile-stat-bar');
+    const mobileLastScanLine = document.getElementById('mobile-last-scan-line');
+
     const netPill = document.getElementById('scanner-net-pill');
     const netDot = document.getElementById('scanner-net-dot');
     const netLabel = document.getElementById('scanner-net-label');
+    const netQueue = document.getElementById('scanner-net-queue');
     const manifestPill = document.getElementById('scanner-manifest-pill');
     const queuePill = document.getElementById('scanner-queue-pill');
     const audioToggleBtn = document.getElementById('scanner-audio-toggle-btn') as HTMLButtonElement | null;
+    const audioIconOn = document.getElementById('audio-icon-on');
+    const audioIconOff = document.getElementById('audio-icon-off');
     const cacheBtn = document.getElementById('scanner-cache-btn') as HTMLButtonElement | null;
     const syncBtn = document.getElementById('scanner-sync-btn') as HTMLButtonElement | null;
     const offlineFeedback = document.getElementById('scanner-offline-feedback');
@@ -621,13 +1265,14 @@ import Footer from '../../components/landing/Footer.astro';
     let isStartingCamera = false;
     let isPausedScan = false;
     let isProcessingScan = false;
+    let isResultOpen = false;
+    let resultAutoTimer: number | null = null;
     let currentFacingMode: CameraFacingMode = 'environment';
     let currentDeviceId = '';
     let availableCameras: CameraDeviceInfo[] = [];
     let torchSupported = false;
     let torchEnabled = false;
     let torchRecheckTimer: number | null = null;
-    let hudFlashTimer: number | null = null;
     let useNativeDetector = false;
     let camHintMode: 'checking' | 'ready' | 'error' = 'checking';
     let lastCamError = '';
@@ -635,11 +1280,78 @@ import Footer from '../../components/landing/Footer.astro';
     let lastScannedAt = 0;
     let cachedAttendanceData: any = null;
     let lastAttendanceEventId = 0;
-    const historyItems: Array<{ time: string; code: string; status: 'VALID' | 'INVALID'; note: string }> = [];
+    let activeLogTab: 'session' | 'server' = 'session';
+    let activeSheet: 'shift' | 'manual' | 'stats' | null = null;
+    let organizerEventMap = new Map<number, string>();
+    const historyItems: Array<{ time: string; code: string; status: HistoryStatus; note: string }> = [];
+
+    const isDesktopViewport = () => window.matchMedia('(min-width: 1024px)').matches;
+
+    function openSheet(sheet: 'shift' | 'manual' | 'stats') {
+      activeSheet = sheet;
+      shiftBackdrop?.classList.toggle('hidden', sheet !== 'shift');
+      manualBackdrop?.classList.toggle('hidden', sheet !== 'manual');
+      statsBackdrop?.classList.toggle('hidden', sheet !== 'stats');
+      if (sheet === 'manual') {
+        window.setTimeout(() => mobileCodeInput?.focus(), 80);
+      }
+    }
+
+    function closeSheets() {
+      activeSheet = null;
+      shiftBackdrop?.classList.add('hidden');
+      manualBackdrop?.classList.add('hidden');
+      statsBackdrop?.classList.add('hidden');
+    }
+
+    shiftTrigger?.addEventListener('click', () => openSheet('shift'));
+    netPill?.addEventListener('click', () => openSheet('shift'));
+    mobileManualOpenBtn?.addEventListener('click', () => openSheet('manual'));
+    camStandbyManualBtn?.addEventListener('click', () => openSheet('manual'));
+    mobileStatsBar?.addEventListener('click', () => openSheet('stats'));
+
+    document.querySelectorAll<HTMLElement>('[data-close-sheet]').forEach((btn) => {
+      btn.addEventListener('click', () => closeSheets());
+    });
+
+    [shiftBackdrop, manualBackdrop, statsBackdrop].forEach((backdrop) => {
+      backdrop?.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSheets();
+      });
+    });
+
+    pinEyeBtn?.addEventListener('click', () => {
+      if (!pinInput) return;
+      pinInput.type = pinInput.type === 'password' ? 'text' : 'password';
+    });
+
+    toggleDesktopSecretBtn?.addEventListener('click', () => {
+      secretInput?.classList.toggle('hidden');
+      if (secretInput && !secretInput.classList.contains('hidden')) {
+        secretInput.focus();
+      }
+    });
 
     loginBtn?.addEventListener('click', () => {
       redirectToLogin();
     });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-log-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLogTab = btn.dataset.logTab === 'server' ? 'server' : 'session';
+        renderLogTabs();
+        renderLogs();
+      });
+    });
+
+    function renderLogTabs() {
+      document.querySelectorAll<HTMLButtonElement>('[data-log-tab]').forEach((btn) => {
+        const isActive = (btn.dataset.logTab || 'session') === activeLogTab;
+        btn.classList.toggle('bg-electric-magenta', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-[var(--sc-muted)]', !isActive);
+      });
+    }
 
     function loadShiftFromStorage() {
       const urlEventId = new URLSearchParams(window.location.search).get('event_id');
@@ -667,12 +1379,25 @@ import Footer from '../../components/landing/Footer.astro';
     }
 
     function syncShiftDisplay() {
-      const evId = eventIdInput?.value.trim() || '-';
+      const evIdRaw = eventIdInput?.value.trim() || '';
+      const evIdNum = Number(evIdRaw || 0);
       const gate = gateInput?.value.trim() || 'Main Gate';
       const pin = pinInput?.value.trim() || '';
-      if (shiftEventBadge) shiftEventBadge.textContent = `#${evId}`;
+      if (shiftEventBadge) shiftEventBadge.textContent = `#${evIdRaw || '-'}`;
       if (gateDisplay) gateDisplay.textContent = gate;
-      if (pinDisplay) pinDisplay.textContent = pin ? translate('scannerPage.pinFilled') : translate('scannerPage.pinEmpty');
+      if (pinDisplay) {
+        pinDisplay.textContent = pin ? translate('scannerPage.pinFilled') : translate('scannerPage.pinEmpty');
+      }
+      if (shiftEventNameDisplay) {
+        const knownName =
+          (cachedAttendanceData && Number(lastAttendanceEventId) === evIdNum && cachedAttendanceData.nama_event) ||
+          organizerEventMap.get(evIdNum) ||
+          '';
+        shiftEventNameDisplay.textContent = knownName || translate('scannerPage.eventNoName');
+      }
+      if (backLink) {
+        backLink.href = isAuthenticated() && hasOrganizerAccess() ? '/organizer/gate' : '/';
+      }
     }
 
     async function loadOrganizerEvents() {
@@ -685,8 +1410,11 @@ import Footer from '../../components/landing/Footer.astro';
         const events = await api.get<any[]>('/events?scope=organizer');
         if (isDisposed || !eventSelect) return;
         const list = Array.isArray(events) ? events : [];
+        organizerEventMap = new Map(list.map((ev) => [Number(ev.id), String(ev.nama_event || '')]));
+
         if (list.length === 0) {
           eventSelect.innerHTML = `<option value="">${escapeHtml(translate('scannerPage.noEventsOption'))}</option>`;
+          syncShiftDisplay();
           return;
         }
         eventSelect.innerHTML =
@@ -703,7 +1431,10 @@ import Footer from '../../components/landing/Footer.astro';
           if (eventIdInput) eventIdInput.value = String(list[0].id);
           saveShiftToStorage();
           fetchEventPinIfAvailable(Number(list[0].id));
+          loadAttendance();
+          refreshOfflineHud();
         }
+        syncShiftDisplay();
       } catch {}
     }
 
@@ -711,84 +1442,236 @@ import Footer from '../../components/landing/Footer.astro';
       if (!evId || !hasOrganizerAccess()) return;
       try {
         const detail = await api.get<any>(`/events/${evId}`);
+        if (detail?.nama_event) organizerEventMap.set(evId, String(detail.nama_event));
         if (detail?.scanner_pin && pinInput && !pinInput.value) {
           pinInput.value = detail.scanner_pin;
-          saveShiftToStorage();
         }
+        saveShiftToStorage();
       } catch {}
     }
 
-    function paintAttendance(data: any, evId: number) {
-      if (!attendanceContent) return;
-      const s = data.summary || {};
-      const gates = Array.isArray(data.gate_breakdown) ? data.gate_breakdown : [];
-      const checkins = Array.isArray(data.recent_checkins) ? data.recent_checkins : [];
+    function getSessionCounts() {
+      let valid = 0;
+      let dbl = 0;
+      let invalid = 0;
+      for (const h of historyItems) {
+        if (h.status === 'VALID') valid++;
+        else if (h.status === 'DOUBLE') dbl++;
+        else invalid++;
+      }
+      return { valid, dbl, invalid };
+    }
 
-      attendanceContent.innerHTML = `
-        <div>
-          <p class="text-xs font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(data.nama_event || `Event #${evId}`)}</p>
-          <div class="grid grid-cols-3 gap-2.5 mt-3">
-            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attSold'))}</span>
-              <strong class="font-display text-2xl text-neutral-950 dark:text-soft-white">${Number(s.total_tickets || 0)}</strong>
+    function buildAttendanceHtml(): string {
+      const evId = Number(eventIdInput?.value || 0);
+      if (cachedAttendanceData && Number(lastAttendanceEventId) === evId) {
+        const s = cachedAttendanceData.summary || {};
+        const total = Number(s.total_tickets || 0);
+        const checkedIn = Number(s.checked_in || 0);
+        const remaining = Math.max(0, total - checkedIn);
+        const pctVal = Math.min(100, Math.max(0, Number(s.checkin_percentage || (total > 0 ? Math.round((checkedIn / total) * 100) : 0))));
+        const gates = Array.isArray(cachedAttendanceData.gate_breakdown) ? cachedAttendanceData.gate_breakdown : [];
+        const r = 31;
+        const circ = 2 * Math.PI * r;
+        const offset = circ * (1 - pctVal / 100);
+
+        return `
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-[76px] h-[76px] shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 78 78" aria-hidden="true">
+                <circle cx="39" cy="39" r="${r}" fill="none" stroke="var(--sc-ring-track)" stroke-width="6.5" />
+                <circle cx="39" cy="39" r="${r}" fill="none" stroke="#D14D91" stroke-width="6.5" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+              </svg>
+              <span class="absolute font-sans font-bold text-sm tracking-tight tabular-nums text-[var(--sc-fg)]">${pctVal}%</span>
             </div>
-            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attCheckedIn'))}</span>
-              <strong class="font-display text-2xl text-emerald-600 dark:text-emerald-400">${Number(s.checked_in || 0)}</strong>
-            </div>
-            <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10">
-              <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray block">${escapeHtml(translate('scannerPage.attRatio'))}</span>
-              <strong class="font-display text-2xl text-electric-magenta">${Number(s.checkin_percentage || 0)}%</strong>
+            <div class="min-w-0 flex-1">
+              <div class="font-sans font-extrabold text-3xl tracking-tight tabular-nums text-[var(--sc-fg)] leading-none">
+                ${checkedIn}<span class="text-base font-semibold text-[var(--sc-muted)]"> / ${total}</span>
+              </div>
+              <p class="text-xs text-[var(--sc-muted)] mt-1 truncate">${escapeHtml(translate('scannerPage.statsEnteredLabel'))}</p>
+              <p class="font-mono text-[11px] text-[var(--sc-muted)] mt-0.5 tabular-nums">${escapeHtml(translate('scannerPage.statsRemaining'))}: <strong class="text-[var(--sc-fg)]">${remaining}</strong></p>
             </div>
           </div>
-        </div>
-
-        ${gates.length > 0 ? `
-          <div>
-            <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-1.5">${escapeHtml(translate('scannerPage.attGateBreakdown'))}</span>
-            <div class="flex flex-wrap gap-2">
-              ${gates.map((g: any) => `<span class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-800 dark:text-soft-white text-[11px] font-mono">${escapeHtml(g.gate || 'Main')}: <strong>${Number(g.count || 0)}</strong></span>`).join('')}
-            </div>
-          </div>
-        ` : ''}
-
-        <div>
-          <span class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block mb-2">${escapeHtml(translate('scannerPage.attRecentCheckins'))}</span>
-          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
-            ${checkins.length === 0
-              ? `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attNoCheckins'))}</p>`
-              : checkins
-                  .slice(0, 12)
-                  .map(
-                    (c: any) => `
-                  <div class="p-2.5 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/5 text-[11px] font-mono flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <strong class="text-neutral-950 dark:text-soft-white block truncate">${escapeHtml(c.ticket_code)} • ${escapeHtml(c.owner_name)}</strong>
-                      <span class="text-neutral-600 dark:text-muted-gray truncate block">${escapeHtml(c.nama_kategori)} • ${escapeHtml(c.gate || 'Gate')}</span>
+          ${gates.length > 0 ? `
+            <div class="space-y-1.5 pt-1">
+              ${gates
+                .slice(0, 4)
+                .map((g: any) => {
+                  const cnt = Number(g.count || 0);
+                  const gp = checkedIn > 0 ? Math.min(100, Math.round((cnt / checkedIn) * 100)) : 0;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-[var(--sc-fg)] truncate">${escapeHtml(g.gate || 'Main')}</span>
+                        <span class="font-mono text-[var(--sc-muted)] shrink-0 tabular-nums">${cnt}</span>
+                      </div>
+                      <div class="h-1 rounded-full overflow-hidden bg-[var(--sc-ring-track)]">
+                        <div class="h-full rounded-full bg-electric-magenta" style="width:${gp}%;"></div>
+                      </div>
                     </div>
-                    <span class="text-emerald-600 dark:text-emerald-400 shrink-0">${escapeHtml(formatDateIndo(c.scanned_at).split('•')[1] || '')}</span>
-                  </div>
-                `
-                  )
-                  .join('')}
+                  `;
+                })
+                .join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      const counts = getSessionCounts();
+      const promptMsg = !evId
+        ? translate('scannerPage.attEnterEventId')
+        : !isAuthenticated() || !hasOrganizerAccess()
+        ? translate('scannerPage.statsCrewNote')
+        : translate('scannerPage.attLoadFail');
+
+      return `
+        <p class="text-xs text-[var(--sc-muted)] leading-relaxed">${escapeHtml(promptMsg)}</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl p-2 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+            <div class="font-sans font-bold text-2xl tabular-nums text-[var(--sc-ok-fg)] leading-none">${counts.valid}</div>
+            <div class="text-[11px] font-mono text-[var(--sc-muted)] mt-1">${escapeHtml(translate('scannerPage.statsValidLabel'))}</div>
+          </div>
+          <div class="rounded-xl p-2 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+            <div class="font-sans font-bold text-2xl tabular-nums text-[var(--sc-warn-fg)] leading-none">${counts.dbl}</div>
+            <div class="text-[11px] font-mono text-[var(--sc-muted)] mt-1">${escapeHtml(translate('scannerPage.statsDoubleLabel'))}</div>
+          </div>
+          <div class="rounded-xl p-2 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+            <div class="font-sans font-bold text-2xl tabular-nums text-[var(--sc-err-fg)] leading-none">${counts.invalid}</div>
+            <div class="text-[11px] font-mono text-[var(--sc-muted)] mt-1">${escapeHtml(translate('scannerPage.statsRejectedLabel'))}</div>
           </div>
         </div>
       `;
     }
 
-    async function loadAttendance() {
-      if (!attendanceContent) return;
+    function renderAttendanceAndHud() {
+      const html = buildAttendanceHtml();
+      if (attendanceContent) attendanceContent.innerHTML = html;
+      if (mobileAttendanceContent) mobileAttendanceContent.innerHTML = html;
+
       const evId = Number(eventIdInput?.value || 0);
-      if (!evId) {
-        cachedAttendanceData = null;
-        lastAttendanceEventId = 0;
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attEnterEventId'))}</p>`;
-        return;
+      if (cachedAttendanceData && Number(lastAttendanceEventId) === evId) {
+        const s = cachedAttendanceData.summary || {};
+        const total = Number(s.total_tickets || 0);
+        const checkedIn = Number(s.checked_in || 0);
+        const pctVal = Math.min(100, Math.max(0, Number(s.checkin_percentage || (total > 0 ? Math.round((checkedIn / total) * 100) : 0))));
+        if (mobileStatCount) mobileStatCount.textContent = String(checkedIn);
+        if (mobileStatSub) mobileStatSub.textContent = `/${total} ${translate('scannerPage.statsEnteredShort')}`;
+        if (mobileStatPct) mobileStatPct.textContent = `${pctVal}% • ${translate('scannerPage.statsTapHint')}`;
+        if (mobileStatBar) mobileStatBar.style.width = `${pctVal}%`;
+      } else {
+        const counts = getSessionCounts();
+        const totalScans = counts.valid + counts.dbl + counts.invalid;
+        const okPct = totalScans > 0 ? Math.round((counts.valid / totalScans) * 100) : 0;
+        if (mobileStatCount) mobileStatCount.textContent = String(counts.valid);
+        if (mobileStatSub) mobileStatSub.textContent = ` ${translate('scannerPage.statsValidLabel').toLowerCase()}`;
+        if (mobileStatPct) mobileStatPct.textContent = `${translate('scannerPage.statsTapHint')} (${totalScans})`;
+        if (mobileStatBar) mobileStatBar.style.width = `${okPct}%`;
       }
-      if (!isAuthenticated() || !hasOrganizerAccess()) {
+
+      if (mobileLastScanLine) {
+        const last = historyItems[0];
+        if (!last) {
+          mobileLastScanLine.innerHTML = `<span>${escapeHtml(translate('scannerPage.historyEmpty'))}</span>`;
+        } else {
+          const colorVar =
+            last.status === 'VALID'
+              ? 'var(--sc-ok-fg)'
+              : last.status === 'DOUBLE'
+              ? 'var(--sc-warn-fg)'
+              : 'var(--sc-err-fg)';
+          mobileLastScanLine.innerHTML = `
+            <span class="font-bold shrink-0" style="color:${colorVar};">${escapeHtml(last.status)}</span>
+            <span class="text-[var(--sc-fg)] shrink-0">${escapeHtml(last.code)}</span>
+            <span class="text-[var(--sc-muted)] truncate">${escapeHtml(last.time)}</span>
+          `;
+        }
+      }
+      syncShiftDisplay();
+    }
+
+    function buildLogsHtml(): { html: string; countText: string } {
+      if (activeLogTab === 'server') {
+        const checkins = Array.isArray(cachedAttendanceData?.recent_checkins)
+          ? cachedAttendanceData.recent_checkins.slice(0, 12)
+          : [];
+        if (checkins.length === 0) {
+          const msg = !isAuthenticated() || !hasOrganizerAccess()
+            ? translate('scannerPage.statsCrewNote')
+            : translate('scannerPage.attNoCheckins');
+          return {
+            html: `<p class="py-5 text-center text-xs font-mono text-[var(--sc-muted)]">${escapeHtml(msg)}</p>`,
+            countText: '0',
+          };
+        }
+        return {
+          html: checkins
+            .map(
+              (c: any) => `
+              <div class="rounded-xl px-3 py-2 flex items-start justify-between gap-2 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+                <div class="min-w-0">
+                  <div class="font-mono text-xs font-bold text-[var(--sc-fg)] truncate">${escapeHtml(c.ticket_code)}</div>
+                  <p class="text-[11px] text-[var(--sc-muted)] truncate mt-0.5">${escapeHtml(c.owner_name || '-')} • ${escapeHtml(c.nama_kategori || c.gate || 'Gate')}</p>
+                </div>
+                <div class="text-right shrink-0 space-y-0.5">
+                  <span class="inline-block px-1.5 py-0.5 rounded font-mono text-[10px] font-bold" style="background:var(--sc-ok-bg);color:var(--sc-ok-fg);">IN</span>
+                  <div class="font-mono text-[10px] text-[var(--sc-muted)] tabular-nums">${escapeHtml((formatDateIndo(c.scanned_at).split('•')[1] || '').trim())}</div>
+                </div>
+              </div>
+            `
+            )
+            .join(''),
+          countText: `${checkins.length}`,
+        };
+      }
+
+      if (historyItems.length === 0) {
+        return {
+          html: `<p class="py-5 text-center text-xs font-mono text-[var(--sc-muted)]">${escapeHtml(translate('scannerPage.historyEmpty'))}</p>`,
+          countText: '0/10',
+        };
+      }
+
+      return {
+        html: historyItems
+          .map((item) => {
+            const bg =
+              item.status === 'VALID' ? 'var(--sc-ok-bg)' : item.status === 'DOUBLE' ? 'var(--sc-warn-bg)' : 'var(--sc-err-bg)';
+            const fg =
+              item.status === 'VALID' ? 'var(--sc-ok-fg)' : item.status === 'DOUBLE' ? 'var(--sc-warn-fg)' : 'var(--sc-err-fg)';
+            return `
+              <div class="rounded-xl px-3 py-2 flex items-start justify-between gap-2 bg-[var(--sc-surface)] border border-[var(--sc-border)]">
+                <div class="min-w-0">
+                  <div class="font-mono text-xs font-bold text-[var(--sc-fg)] truncate">${escapeHtml(item.code)}</div>
+                  <p class="text-[11px] text-[var(--sc-muted)] truncate mt-0.5">${escapeHtml(item.note)}</p>
+                </div>
+                <div class="text-right shrink-0 space-y-0.5">
+                  <span class="inline-block px-1.5 py-0.5 rounded font-mono text-[10px] font-bold" style="background:${bg};color:${fg};">${escapeHtml(item.status)}</span>
+                  <div class="font-mono text-[10px] text-[var(--sc-muted)] tabular-nums">${escapeHtml(item.time)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join(''),
+        countText: `${historyItems.length}/10`,
+      };
+    }
+
+    function renderLogs() {
+      const { html, countText } = buildLogsHtml();
+      if (deskLogList) deskLogList.innerHTML = html;
+      if (mobLogList) mobLogList.innerHTML = html;
+      if (deskLogCount) deskLogCount.textContent = countText;
+      if (mobLogCount) mobLogCount.textContent = countText;
+    }
+
+    async function loadAttendance() {
+      const evId = Number(eventIdInput?.value || 0);
+      if (!evId || !isAuthenticated() || !hasOrganizerAccess()) {
         cachedAttendanceData = null;
         lastAttendanceEventId = 0;
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attPromoterOnly'))}</p>`;
+        renderAttendanceAndHud();
+        renderLogs();
         return;
       }
 
@@ -797,12 +1680,13 @@ import Footer from '../../components/landing/Footer.astro';
         if (isDisposed) return;
         cachedAttendanceData = data;
         lastAttendanceEventId = evId;
-        paintAttendance(data, evId);
-      } catch (err: any) {
+        if (data?.nama_event) organizerEventMap.set(evId, String(data.nama_event));
+      } catch {
         cachedAttendanceData = null;
         lastAttendanceEventId = 0;
-        attendanceContent.innerHTML = `<p class="text-xs font-mono text-red-700 dark:text-red-300">${escapeHtml(localizeApiError(err?.message, 'scannerPage.attLoadFail'))}</p>`;
       }
+      renderAttendanceAndHud();
+      renderLogs();
     }
 
     eventSelect?.addEventListener('change', () => {
@@ -826,9 +1710,211 @@ import Footer from '../../components/landing/Footer.astro';
       });
     });
 
-    refreshAttendanceBtn?.addEventListener('click', loadAttendance);
+    shiftSaveBtn?.addEventListener('click', () => {
+      saveShiftToStorage();
+      if (eventSelect && eventIdInput?.value) eventSelect.value = eventIdInput.value;
+      loadAttendance();
+      refreshOfflineHud();
+      closeSheets();
+    });
 
-    async function processScan(rawTicketInput: string) {
+    refreshAttendanceBtn?.addEventListener('click', loadAttendance);
+    mobileRefreshAttendanceBtn?.addEventListener('click', loadAttendance);
+
+    function resetReticleCorners() {
+      camReticleCorners.forEach((corner) => {
+        corner.classList.remove('border-emerald-400', 'border-amber-400', 'border-red-500');
+        corner.classList.add('border-electric-magenta');
+      });
+      if (camViewportWrap) {
+        camViewportWrap.style.boxShadow = '';
+      }
+    }
+
+    function dismissResultOverlay() {
+      if (resultAutoTimer) {
+        window.clearTimeout(resultAutoTimer);
+        resultAutoTimer = null;
+      }
+      isResultOpen = false;
+      resultOverlay?.classList.add('hidden');
+      resetReticleCorners();
+      if (!isScanning && isDesktopViewport()) {
+        codeInput?.focus();
+      }
+    }
+
+    resultDismissBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissResultOverlay();
+    });
+    resultOverlay?.addEventListener('click', (e) => {
+      if (e.target === resultOverlay) dismissResultOverlay();
+    });
+    resultCard?.addEventListener('click', (e) => e.stopPropagation());
+
+    function showScanResult(variant: ResultVariant, data: any) {
+      if (resultAutoTimer) {
+        window.clearTimeout(resultAutoTimer);
+        resultAutoTimer = null;
+      }
+      triggerHaptic(variant);
+      isResultOpen = true;
+
+      if (
+        !resultOverlay ||
+        !resultCard ||
+        !resultIconDisc ||
+        !resultStatusTag ||
+        !resultTitle ||
+        !resultDesc ||
+        !resultMeta ||
+        !resultForensics ||
+        !resultHint ||
+        !resultDismissBtn ||
+        !resultProgressTrack ||
+        !resultProgressBar
+      ) {
+        return;
+      }
+
+      const palette =
+        variant === 'valid'
+          ? {
+              border: '#10B981',
+              bg: 'rgba(6, 46, 33, 0.96)',
+              iconBg: '#10B981',
+              tagColor: '#6EE7B7',
+              cornerClass: 'border-emerald-400',
+              icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+              autoMs: 2200,
+            }
+          : variant === 'double'
+          ? {
+              border: '#F59E0B',
+              bg: 'rgba(58, 36, 4, 0.97)',
+              iconBg: '#F59E0B',
+              tagColor: '#FCD34D',
+              cornerClass: 'border-amber-400',
+              icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
+              autoMs: 0,
+            }
+          : {
+              border: '#EF4444',
+              bg: 'rgba(64, 14, 18, 0.96)',
+              iconBg: '#EF4444',
+              tagColor: '#FCA5A5',
+              cornerClass: 'border-red-500',
+              icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+              autoMs: 3200,
+            };
+
+      camReticleCorners.forEach((corner) => {
+        corner.classList.remove('border-electric-magenta', 'border-emerald-400', 'border-amber-400', 'border-red-500');
+        corner.classList.add(palette.cornerClass);
+      });
+      if (camViewportWrap) {
+        camViewportWrap.style.boxShadow = `inset 0 0 0 4px ${palette.border}`;
+      }
+
+      resultCard.style.background = palette.bg;
+      resultCard.style.borderColor = palette.border;
+      resultIconDisc.style.background = palette.iconBg;
+      resultIconDisc.style.color = '#0B090B';
+      resultIconDisc.innerHTML = palette.icon;
+      resultStatusTag.style.color = palette.tagColor;
+      resultDismissBtn.style.background = palette.iconBg;
+      resultDismissBtn.textContent = translate('scannerPage.resultDismissBtn');
+
+      if (variant === 'valid') {
+        resultStatusTag.textContent = data.offline
+          ? translate('scannerPage.resultOfflineTag')
+          : translate('scannerPage.resultValidTag');
+        resultTitle.textContent = data.title || translate('scannerPage.validTitle');
+        resultMeta.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white/70">${escapeHtml(translate('scannerPage.metaOwner'))}</span>
+            <strong class="text-white truncate">${escapeHtml(data.owner || '-')}</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white/70">${escapeHtml(translate('scannerPage.metaCategory'))}</span>
+            <strong class="text-white truncate">${escapeHtml(data.category || '-')}</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white/70">${escapeHtml(translate('scannerPage.metaCode'))}</span>
+            <span class="font-mono text-[11px] text-white">${escapeHtml(data.code || '-')}</span>
+          </div>
+        `;
+        resultDesc.classList.add('hidden');
+        resultForensics.classList.add('hidden');
+      } else if (variant === 'double') {
+        resultStatusTag.textContent = translate('scannerPage.resultDoubleTag');
+        resultTitle.textContent = data.title || translate('scannerPage.resultDoubleTitle');
+        resultMeta.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white/70">${escapeHtml(translate('scannerPage.metaOwner'))}</span>
+            <strong class="text-white truncate">${escapeHtml(data.forensics?.owner_name || data.owner || '-')}</strong>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-white/70">${escapeHtml(translate('scannerPage.metaCode'))}</span>
+            <span class="font-mono text-[11px] text-white">${escapeHtml(data.code || '-')}</span>
+          </div>
+        `;
+        resultDesc.textContent = data.desc || '';
+        resultDesc.classList.toggle('hidden', !data.desc);
+        if (data.forensics) {
+          const firstScanTime = data.forensics.first_scanned_at
+            ? formatDateIndo(data.forensics.first_scanned_at)
+            : translate('scannerPage.unrecordedTime');
+          const firstGate = data.forensics.gate || translate('scannerPage.defaultGate');
+          const firstOfficer = data.forensics.scanned_by || translate('scannerPage.defaultOfficer');
+          resultForensics.textContent = `${translate('scannerPage.metaFirstScan')} ${firstScanTime} • ${firstGate} • ${firstOfficer}`;
+          resultForensics.classList.remove('hidden');
+        } else {
+          resultForensics.classList.add('hidden');
+        }
+      } else {
+        resultStatusTag.textContent = translate('scannerPage.resultRejectedTag');
+        resultTitle.textContent = data.title || translate('scannerPage.invalidTitle');
+        resultMeta.innerHTML = `
+          <p class="text-white/95 leading-relaxed">${escapeHtml(data.desc || translate('scannerPage.invalidFallback'))}</p>
+          <p class="font-mono text-[11px] text-white/70 pt-0.5">${escapeHtml(translate('scannerPage.metaCode'))} ${escapeHtml(data.code || '-')}</p>
+        `;
+        resultDesc.classList.add('hidden');
+        resultForensics.classList.add('hidden');
+      }
+
+      resultOverlay.classList.remove('hidden');
+
+      if (palette.autoMs > 0) {
+        resultHint.textContent = translate('scannerPage.resultAutoHint');
+        resultProgressTrack.classList.remove('hidden');
+        resultProgressBar.style.background = palette.border;
+        resultProgressBar.style.setProperty('--scan-dur', `${palette.autoMs}ms`);
+        resultProgressBar.classList.remove('scanner-timer-run');
+        void resultProgressBar.offsetWidth;
+        resultProgressBar.classList.add('scanner-timer-run');
+
+        resultAutoTimer = window.setTimeout(() => {
+          dismissResultOverlay();
+        }, palette.autoMs);
+      } else {
+        resultHint.textContent = translate('scannerPage.resultHoldHint');
+        resultProgressTrack.classList.add('hidden');
+        resultProgressBar.classList.remove('scanner-timer-run');
+      }
+    }
+
+    function addHistory(code: string, status: HistoryStatus, note: string) {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      historyItems.unshift({ time: timeStr, code, status, note });
+      if (historyItems.length > 10) historyItems.pop();
+      renderLogs();
+      renderAttendanceAndHud();
+    }
+
+    async function processScan(rawTicketInput: string, manualSecretOverride?: string) {
       if (!isAuthenticated()) {
         redirectToLogin();
         return;
@@ -836,7 +1922,8 @@ import Footer from '../../components/landing/Footer.astro';
 
       const evId = Number(eventIdInput?.value || 0);
       if (!evId) {
-        showScanResult(false, {
+        openSheet('shift');
+        showScanResult('invalid', {
           title: translate('scannerPage.errMissingEventTitle'),
           desc: translate('scannerPage.errMissingEventDesc'),
           code: '-',
@@ -847,10 +1934,12 @@ import Footer from '../../components/landing/Footer.astro';
       const parsed = parseQrPayload(rawTicketInput);
       const ticketCode = parsed.code;
       const totpToken = parsed.totpToken;
-      const qrSecret = parsed.secret || (!totpToken ? secretInput?.value.trim() || undefined : undefined);
+      const explicitSecret = manualSecretOverride !== undefined ? manualSecretOverride : secretInput?.value.trim();
+      const qrSecret = parsed.secret || (!totpToken ? explicitSecret || undefined : undefined);
       if (!ticketCode) return;
 
       if (submitBtn) submitBtn.disabled = true;
+      if (mobileSubmitBtn) mobileSubmitBtn.disabled = true;
 
       const gateName = gateInput?.value.trim() || 'Main Gate';
 
@@ -866,10 +1955,10 @@ import Footer from '../../components/landing/Footer.astro';
             device_info: navigator.userAgent,
             scanned_at_client: new Date().toISOString(),
           });
-          playBeep(true);
-          showScanResult(true, {
-            title: translate('scannerPage.offlineValidTitle'),
-            desc: translate('scannerPage.offlineValidDesc', { category: outcome.ticket.category_name }),
+          playBeep('valid');
+          showScanResult('valid', {
+            offline: true,
+            title: translate('scannerPage.validTitle'),
             owner: outcome.ticket.owner_name || translate('scannerPage.defaultOwner'),
             category: outcome.ticket.category_name || '-',
             code: ticketCode,
@@ -879,30 +1968,29 @@ import Footer from '../../components/landing/Footer.astro';
           return;
         }
 
-        playBeep(false);
+        const isDup = outcome.reason === 'already_used';
+        playBeep(isDup ? 'double' : 'invalid');
         const reasonKey =
           outcome.reason === 'no_manifest'
             ? 'scannerPage.offlineNoManifest'
             : outcome.reason === 'not_found'
             ? 'scannerPage.offlineNotFound'
-            : outcome.reason === 'already_used'
+            : isDup
             ? 'scannerPage.offlineDoubleScan'
             : outcome.reason === 'cancelled'
             ? 'scannerPage.invalidFallback'
             : 'scannerPage.offlineInvalidToken';
-        const desc = outcome.reason === 'cancelled'
-          ? 'Tiket dibatalkan atau sudah di-refund dan tidak berlaku untuk masuk.'
-          : translate(reasonKey as any, { id: evId });
-        showScanResult(false, {
-          title:
-            outcome.reason === 'already_used'
-              ? translate('scannerPage.doubleScanTitle')
-              : translate('scannerPage.invalidTitle'),
+        const desc =
+          outcome.reason === 'cancelled'
+            ? 'Tiket dibatalkan atau sudah di-refund dan tidak berlaku untuk masuk.'
+            : translate(reasonKey as any, { id: evId });
+        showScanResult(isDup ? 'double' : 'invalid', {
+          title: isDup ? translate('scannerPage.resultDoubleTitle') : translate('scannerPage.invalidTitle'),
           desc,
           code: ticketCode,
           forensics: null,
         });
-        addHistory(ticketCode, 'INVALID', desc);
+        addHistory(ticketCode, isDup ? 'DOUBLE' : 'INVALID', desc);
       };
 
       try {
@@ -921,16 +2009,14 @@ import Footer from '../../components/landing/Footer.astro';
           device_info: navigator.userAgent,
         });
 
-        playBeep(true);
-        const category = res.category_name || translate('scannerPage.defaultCategory');
-        showScanResult(true, {
+        playBeep('valid');
+        showScanResult('valid', {
           title: translate('scannerPage.validTitle'),
-          desc: translate('scannerPage.validDesc', { category }),
           owner: res.owner_name || translate('scannerPage.defaultOwner'),
-          category: res.category_name || '-',
+          category: res.category_name || translate('scannerPage.defaultCategory'),
           code: ticketCode,
         });
-        addHistory(ticketCode, 'VALID', res.category_name || 'VALID');
+        addHistory(ticketCode, 'VALID', `${res.owner_name || '-'} • ${res.category_name || 'VALID'}`);
         loadAttendance();
       } catch (err: any) {
         const isNetworkDrop = !navigator.onLine || !(err instanceof ApiError) || err.status === 0;
@@ -938,10 +2024,10 @@ import Footer from '../../components/landing/Footer.astro';
           await handleOfflineVerify();
           return;
         }
-        playBeep(false);
         const errMsg = localizeApiError(err?.message, 'scannerPage.invalidFallback');
         const errDetails = err?.details && typeof err.details === 'object' ? err.details : null;
         const isAlreadyUsed = errDetails?.error_code === 'ALREADY_USED';
+        playBeep(isAlreadyUsed ? 'double' : 'invalid');
         let historyNote = errMsg;
         if (isAlreadyUsed) {
           const prevTime = errDetails.first_scanned_at ? formatDateIndo(errDetails.first_scanned_at) : '-';
@@ -953,18 +2039,21 @@ import Footer from '../../components/landing/Footer.astro';
             officer: prevOfficer,
           });
         }
-        showScanResult(false, {
-          title: isAlreadyUsed ? translate('scannerPage.doubleScanTitle') : translate('scannerPage.invalidTitle'),
+        showScanResult(isAlreadyUsed ? 'double' : 'invalid', {
+          title: isAlreadyUsed ? translate('scannerPage.resultDoubleTitle') : translate('scannerPage.invalidTitle'),
           desc: errMsg,
           code: ticketCode,
           forensics: isAlreadyUsed ? errDetails : null,
         });
-        addHistory(ticketCode, 'INVALID', historyNote);
+        addHistory(ticketCode, isAlreadyUsed ? 'DOUBLE' : 'INVALID', historyNote);
       } finally {
         if (submitBtn) submitBtn.disabled = false;
+        if (mobileSubmitBtn) mobileSubmitBtn.disabled = false;
         codeInput.value = '';
+        if (mobileCodeInput) mobileCodeInput.value = '';
         if (secretInput && parsed.secret) secretInput.value = '';
-        if (!isScanning) codeInput.focus();
+        if (mobileSecretInput && parsed.secret) mobileSecretInput.value = '';
+        if (!isScanning && !isResultOpen && isDesktopViewport()) codeInput.focus();
       }
     }
 
@@ -973,116 +2062,13 @@ import Footer from '../../components/landing/Footer.astro';
       await processScan(codeInput.value);
     });
 
-    function flashCameraHud(isValid: boolean, detailText: string) {
-      if (!isScanning || !camHudResult || !camHudIcon || !camHudTag || !camHudDetail) return;
-      if (hudFlashTimer) window.clearTimeout(hudFlashTimer);
-
-      camHudResult.classList.remove('hidden');
-      if (isValid) {
-        camHudResult.className = 'mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200 bg-emerald-950/90 border-emerald-400/70 text-emerald-50';
-        camHudIcon.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold bg-emerald-500 text-white';
-        camHudIcon.textContent = '✓';
-        camHudTag.textContent = translate('scannerPage.camHudValid');
-        camHudTag.className = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300';
-      } else {
-        camHudResult.className = 'mx-auto max-w-md px-3.5 py-2.5 rounded-xl border backdrop-blur-md text-xs shadow-xl transition-all duration-200 bg-red-950/90 border-red-400/75 text-red-50';
-        camHudIcon.className = 'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold bg-red-600 text-white';
-        camHudIcon.textContent = '✕';
-        camHudTag.textContent = translate('scannerPage.camHudInvalid');
-        camHudTag.className = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-red-300';
-      }
-      camHudDetail.textContent = detailText;
-
-      camReticleCorners.forEach((corner) => {
-        corner.classList.remove('border-electric-magenta', 'border-emerald-400', 'border-red-500');
-        corner.classList.add(isValid ? 'border-emerald-400' : 'border-red-500');
-      });
-
-      hudFlashTimer = window.setTimeout(() => {
-        camHudResult.classList.add('hidden');
-        camReticleCorners.forEach((corner) => {
-          corner.classList.remove('border-emerald-400', 'border-red-500');
-          corner.classList.add('border-electric-magenta');
-        });
-      }, 2200);
-    }
-
-    function showScanResult(isValid: boolean, data: any) {
-      triggerHaptic(isValid);
-      const hudSummary = isValid
-        ? `${data.owner || translate('scannerPage.defaultOwner')} • ${data.category || translate('scannerPage.defaultCategory')}`
-        : data.title || data.desc || translate('scannerPage.invalidTitle');
-      flashCameraHud(isValid, hudSummary);
-
-      if (!resultBox || !resultIconDisc || !resultStatusTag || !resultTitle || !resultDesc || !resultMeta) return;
-      resultBox.classList.remove('hidden');
-
-      if (isValid) {
-        resultBox.className = 'p-6 rounded-2xl border transition-all duration-300 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/60 shadow-lg';
-        resultIconDisc.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg bg-emerald-500 text-white';
-        resultIconDisc.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
-        resultStatusTag.textContent = translate('scannerPage.statusValidTag');
-        resultStatusTag.className = 'text-[11px] font-mono font-bold tracking-widest uppercase block text-emerald-700 dark:text-emerald-400';
-        resultTitle.textContent = data.title;
-        resultDesc.textContent = data.desc;
-        resultMeta.innerHTML = `
-          <span class="text-neutral-900 dark:text-soft-white">${escapeHtml(translate('scannerPage.metaOwner'))} <strong>${escapeHtml(data.owner)}</strong></span>
-          <span class="text-neutral-900 dark:text-soft-white">${escapeHtml(translate('scannerPage.metaCategory'))} <strong>${escapeHtml(data.category)}</strong></span>
-          <span class="text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.metaCode'))} ${escapeHtml(data.code)}</span>
-        `;
-      } else {
-        resultBox.className = 'p-6 rounded-2xl border transition-all duration-300 bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-500/60 shadow-lg';
-        resultIconDisc.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg bg-red-600 text-white';
-        resultIconDisc.innerHTML = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
-        resultStatusTag.textContent = data.forensics
-          ? translate('scannerPage.statusDoubleScanTag')
-          : translate('scannerPage.statusRejectedTag');
-        resultStatusTag.className = 'text-[11px] font-mono font-bold tracking-widest uppercase block text-red-700 dark:text-red-400';
-        resultTitle.textContent = data.title;
-        resultDesc.textContent = data.desc;
-        if (data.forensics) {
-          const firstScanTime = data.forensics.first_scanned_at
-            ? formatDateIndo(data.forensics.first_scanned_at)
-            : translate('scannerPage.unrecordedTime');
-          const firstGate = data.forensics.gate || translate('scannerPage.defaultGate');
-          const firstOfficer = data.forensics.scanned_by || translate('scannerPage.defaultOfficer');
-          resultMeta.innerHTML = `
-            <span class="text-red-800 dark:text-red-200 block">${escapeHtml(translate('scannerPage.metaCode'))} <strong>${escapeHtml(data.code)}</strong> • ${escapeHtml(translate('scannerPage.metaOwner'))} <strong>${escapeHtml(data.forensics.owner_name || '-')}</strong></span>
-            <span class="text-red-700 dark:text-red-300 block">${escapeHtml(translate('scannerPage.metaFirstScan'))} <strong>${escapeHtml(firstScanTime)}</strong> ${escapeHtml(translate('scannerPage.metaAtGate'))} <strong>${escapeHtml(firstGate)}</strong></span>
-            <span class="text-red-700 dark:text-red-300 block">${escapeHtml(translate('scannerPage.metaOfficer'))} <strong>${escapeHtml(firstOfficer)}</strong></span>
-          `;
-        } else {
-          resultMeta.innerHTML = `
-            <span class="text-red-700 dark:text-red-300">${escapeHtml(translate('scannerPage.metaCheckedCode', { code: data.code }))}</span>
-          `;
-        }
-      }
-    }
-
-    function addHistory(code: string, status: 'VALID' | 'INVALID', note: string) {
-      if (!historyTbody) return;
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      historyItems.unshift({ time: timeStr, code, status, note });
-      if (historyItems.length > 10) historyItems.pop();
-
-      historyTbody.innerHTML = historyItems
-        .map(
-          (item) => `
-          <tr class="py-2.5">
-            <td class="py-2.5 text-neutral-600 dark:text-muted-gray">${escapeHtml(item.time)}</td>
-            <td class="py-2.5 text-neutral-950 dark:text-soft-white font-bold">${escapeHtml(item.code)}</td>
-            <td class="py-2.5">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.status === 'VALID' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400'}">
-                ${escapeHtml(item.status)}
-              </span>
-            </td>
-            <td class="py-2.5 text-right text-neutral-600 dark:text-muted-gray truncate max-w-[160px]">${escapeHtml(item.note)}</td>
-          </tr>
-        `
-        )
-        .join('');
-    }
+    mobileManualForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = mobileCodeInput?.value || '';
+      const sec = mobileSecretInput?.value.trim() || undefined;
+      closeSheets();
+      await processScan(val, sec);
+    });
 
     function renderCamHint() {
       if (!camHint) return;
@@ -1119,21 +2105,24 @@ import Footer from '../../components/landing/Footer.astro';
       if (!torchSupported) {
         camTorchBtn.disabled = true;
         camTorchBtn.title = translate('scannerPage.camTorchUnsupportedTitle');
-        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-muted-gray text-[11px] font-mono font-bold uppercase transition-all opacity-50 cursor-not-allowed';
-        camTorchLabel.textContent = translate('scannerPage.camTorchUnsupported');
+        camTorchBtn.className =
+          'min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/[0.05] border border-white/10 text-white/50 text-[11px] font-mono font-bold uppercase opacity-45 cursor-not-allowed';
+        camTorchLabel.textContent = translate('scannerPage.camFlashShort');
         camTorchIndicator?.classList.add('hidden');
         return;
       }
 
       camTorchBtn.disabled = false;
-      camTorchBtn.title = '';
+      camTorchBtn.title = translate(torchEnabled ? 'scannerPage.camTorchOn' : 'scannerPage.camTorchOff');
       if (torchEnabled) {
-        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 text-void-black border border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.55)] text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
+        camTorchBtn.className =
+          'min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-amber-400 text-[#0B090B] border border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.5)] text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
         camTorchLabel.textContent = translate('scannerPage.camTorchOn');
         camTorchIndicator?.classList.remove('hidden');
       } else {
-        camTorchBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-soft-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
-        camTorchLabel.textContent = translate('scannerPage.camTorchOff');
+        camTorchBtn.className =
+          'min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold uppercase transition-all cursor-pointer';
+        camTorchLabel.textContent = translate('scannerPage.camFlashShort');
         camTorchIndicator?.classList.add('hidden');
       }
     }
@@ -1144,16 +2133,26 @@ import Footer from '../../components/landing/Footer.astro';
           ? translate('scannerPage.camResumeBtn')
           : translate('scannerPage.camPauseBtn');
       }
+      camPauseIcon?.classList.toggle('hidden', isPausedScan);
+      camPlayIcon?.classList.toggle('hidden', !isPausedScan);
+
       if (camLiveBadge && camLiveDot && camLiveBadgeText) {
         if (isPausedScan) {
-          camLiveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-amber-400/50 text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider';
-          camLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+          camLiveBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B090B]/75 border border-amber-400/50 text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider shrink-0';
+          camLiveDot.className = 'w-2 h-2 rounded-full bg-amber-400';
           camLiveBadgeText.textContent = translate('scannerPage.camPausedBadge');
         } else {
-          camLiveBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/75 border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider';
-          camLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+          camLiveBadge.className =
+            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B090B]/75 border border-emerald-400/40 text-[11px] font-mono font-bold text-emerald-300 uppercase tracking-wider shrink-0';
+          camLiveDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
           camLiveBadgeText.textContent = translate('scannerPage.liveScanning');
         }
+      }
+      if (camReticleHint) {
+        camReticleHint.textContent = isPausedScan
+          ? translate('scannerPage.camPausedHint')
+          : translate('scannerPage.camReticleHint');
       }
       camLaserLine?.classList.toggle('is-paused', isPausedScan);
     }
@@ -1194,7 +2193,6 @@ import Footer from '../../components/landing/Footer.astro';
       return (err as { message?: string })?.message || translate('scannerPage.camPermissionErr');
     }
 
-    // Native BarcodeDetector Camera & Image Support + jsQR Canvas Fallback
     const envCheck = isCameraEnvironmentSupported();
     if (!envCheck.ok) {
       showCameraError(
@@ -1225,10 +2223,6 @@ import Footer from '../../components/landing/Footer.astro';
         window.clearTimeout(torchRecheckTimer);
         torchRecheckTimer = null;
       }
-      if (hudFlashTimer) {
-        window.clearTimeout(hudFlashTimer);
-        hudFlashTimer = null;
-      }
       const streamToStop = camStream;
       const wasTorchOn = torchEnabled;
       camStream = null;
@@ -1243,10 +2237,13 @@ import Footer from '../../components/landing/Footer.astro';
         videoEl.classList.remove('scale-x-[-1]');
       }
       camLiveOverlay?.classList.add('hidden');
-      camHudResult?.classList.add('hidden');
       camStandbyOverlay?.classList.remove('hidden');
       camDeviceSelect?.classList.add('hidden');
-      if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camEnable');
+      if (camToggleBtn) {
+        camToggleBtn.textContent = translate('scannerPage.camEnable');
+        camToggleBtn.className =
+          'sc-subtle-btn flex-1 min-h-[44px] rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50';
+      }
       if (camHeroStartBtn) camHeroStartBtn.disabled = false;
       if (camHeroStartLabel) camHeroStartLabel.textContent = translate('scannerPage.camStartHeroBtn');
       syncTorchUi();
@@ -1307,7 +2304,11 @@ import Footer from '../../components/landing/Footer.astro';
 
         camStandbyOverlay?.classList.add('hidden');
         camLiveOverlay?.classList.remove('hidden');
-        if (camToggleBtn) camToggleBtn.textContent = translate('scannerPage.camDisable');
+        if (camToggleBtn) {
+          camToggleBtn.textContent = translate('scannerPage.camDisable');
+          camToggleBtn.className =
+            'flex-1 min-h-[44px] rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-[var(--sc-err-fg)] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50';
+        }
         isScanning = true;
         isPausedScan = false;
         camHintMode = 'ready';
@@ -1316,7 +2317,6 @@ import Footer from '../../components/landing/Footer.astro';
         syncTorchUi();
         syncPauseUi();
 
-        // Android Chrome sometimes populates torch capability slightly after play()
         if (!torchSupported && camTrack) {
           torchRecheckTimer = window.setTimeout(() => {
             if (!isScanning || isDisposed || !camTrack) return;
@@ -1331,7 +2331,15 @@ import Footer from '../../components/landing/Footer.astro';
         const detectFrame = async () => {
           if (!isScanning || isDisposed || !videoEl) return;
           try {
-            if (!isPausedScan && !isProcessingScan && videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            if (
+              !isPausedScan &&
+              !isProcessingScan &&
+              !isResultOpen &&
+              !activeSheet &&
+              videoEl.readyState >= 2 &&
+              videoEl.videoWidth > 0 &&
+              videoEl.videoHeight > 0
+            ) {
               let rawVal = '';
               const now = Date.now();
 
@@ -1383,7 +2391,11 @@ import Footer from '../../components/landing/Footer.astro';
         torchEnabled = next;
         syncTorchUi();
       } else {
-        flashCameraHud(false, translate('scannerPage.camTorchErr'));
+        showScanResult('invalid', {
+          title: translate('scannerPage.camFlashShort'),
+          desc: translate('scannerPage.camTorchErr'),
+          code: '-',
+        });
       }
     }
 
@@ -1405,11 +2417,13 @@ import Footer from '../../components/landing/Footer.astro';
     }
 
     camToggleBtn?.addEventListener('click', () => {
+      closeSheets();
       if (isScanning) stopCamera();
       else startCamera();
     });
     camHeroStartBtn?.addEventListener('click', () => startCamera());
-    camStopBtn?.addEventListener('click', () => stopCamera());
+    camStandbyPhotoBtn?.addEventListener('click', () => qrImageInput?.click());
+    camPhotoBtn?.addEventListener('click', () => qrImageInput?.click());
     camTorchBtn?.addEventListener('click', () => toggleTorch());
     camSwitchBtn?.addEventListener('click', () => switchCamera());
     camPauseBtn?.addEventListener('click', () => {
@@ -1453,10 +2467,18 @@ import Footer from '../../components/landing/Footer.astro';
           codeInput.value = rawVal;
           await processScan(rawVal);
         } else {
-          alert(translate('scannerPage.qrImageNotFound'));
+          showScanResult('invalid', {
+            title: translate('scannerPage.camPhotoShort'),
+            desc: translate('scannerPage.qrImageNotFound'),
+            code: '-',
+          });
         }
       } catch (err: any) {
-        alert(localizeApiError(err?.message, 'scannerPage.qrImageFail'));
+        showScanResult('invalid', {
+          title: translate('scannerPage.camPhotoShort'),
+          desc: localizeApiError(err?.message, 'scannerPage.qrImageFail'),
+          code: '-',
+        });
       } finally {
         if (inputEl) inputEl.value = '';
       }
@@ -1466,48 +2488,66 @@ import Footer from '../../components/landing/Footer.astro';
 
     async function refreshOfflineHud() {
       const online = typeof navigator === 'undefined' ? true : navigator.onLine;
-      if (netPill && netDot && netLabel) {
-        if (online) {
-          netPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase';
-          netDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-          netLabel.textContent = translate('scannerPage.netOnline');
-        } else {
-          netPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase';
-          netDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-          netLabel.textContent = translate('scannerPage.netOffline');
-        }
-      }
+      const audioOn = isAudioEnabled();
 
       if (audioToggleBtn) {
-        audioToggleBtn.textContent = isAudioEnabled()
-          ? translate('scannerPage.audioOn')
-          : translate('scannerPage.audioOff');
+        audioToggleBtn.setAttribute('aria-pressed', audioOn ? 'true' : 'false');
+        audioToggleBtn.setAttribute('aria-label', translate(audioOn ? 'scannerPage.audioOn' : 'scannerPage.audioOff'));
+        audioToggleBtn.className = audioOn
+          ? 'sc-icon-btn w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer'
+          : 'w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/15 border border-red-500/30 text-[var(--sc-err-fg)] transition-colors cursor-pointer';
       }
+      audioIconOn?.classList.toggle('hidden', !audioOn);
+      audioIconOff?.classList.toggle('hidden', audioOn);
 
       const evId = Number(eventIdInput?.value || 0);
+      let queueLen = 0;
       if (!evId) {
         if (manifestPill) manifestPill.textContent = translate('scannerPage.offlineManifestNone');
         queuePill?.classList.add('hidden');
         syncBtn?.classList.add('hidden');
-        return;
-      }
+      } else {
+        const [manifest, queue] = await Promise.all([getOfflineManifest(evId), getOfflineQueue(evId)]);
+        if (isDisposed) return;
+        queueLen = queue.length;
 
-      const [manifest, queue] = await Promise.all([getOfflineManifest(evId), getOfflineQueue(evId)]);
-      if (isDisposed) return;
-
-      if (manifestPill) {
-        manifestPill.textContent = manifest
-          ? translate('scannerPage.offlineManifestCount', { count: manifest.ticket_count })
-          : translate('scannerPage.offlineManifestNone');
-      }
-      if (queuePill && syncBtn) {
-        if (queue.length > 0) {
-          queuePill.textContent = translate('scannerPage.offlineQueueCount', { count: queue.length });
-          queuePill.classList.remove('hidden');
-          syncBtn.classList.remove('hidden');
+        if (manifestPill) {
+          manifestPill.textContent = manifest
+            ? translate('scannerPage.offlineManifestCount', { count: manifest.ticket_count })
+            : translate('scannerPage.offlineManifestNone');
+        }
+        if (queueLen > 0) {
+          if (queuePill) {
+            queuePill.textContent = translate('scannerPage.offlineQueueCount', { count: queueLen });
+            queuePill.classList.remove('hidden');
+          }
+          syncBtn?.classList.remove('hidden');
         } else {
-          queuePill.classList.add('hidden');
-          syncBtn.classList.add('hidden');
+          queuePill?.classList.add('hidden');
+          syncBtn?.classList.add('hidden');
+        }
+      }
+
+      // Clean topbar: keep pill hidden while online with zero queued offline scans
+      if (netPill && netDot && netLabel) {
+        if (online && queueLen === 0) {
+          netPill.classList.add('hidden');
+        } else {
+          netPill.classList.remove('hidden');
+          netPill.className =
+            'min-h-[38px] px-2.5 rounded-xl inline-flex items-center gap-1.5 bg-[var(--sc-warn-bg)] border border-amber-500/40 text-[var(--sc-warn-fg)] font-mono text-[11px] font-bold uppercase cursor-pointer hover:brightness-110 transition-all';
+          netDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+          netLabel.textContent = online
+            ? 'SYNC'
+            : translate('scannerPage.netOfflineShort');
+          if (netQueue) {
+            if (queueLen > 0) {
+              netQueue.textContent = `(${queueLen})`;
+              netQueue.classList.remove('hidden');
+            } else {
+              netQueue.classList.add('hidden');
+            }
+          }
         }
       }
     }
@@ -1590,7 +2630,10 @@ import Footer from '../../components/landing/Footer.astro';
           });
           const failNote =
             failedResults.length > 0
-              ? ` • ${failedResults.length} perlu dicek (${failedResults.slice(0, 3).map((r) => `${r.ticket_code}: ${r.message || r.outcome}`).join(', ')})`
+              ? ` • ${failedResults.length} perlu dicek (${failedResults
+                  .slice(0, 3)
+                  .map((r) => `${r.ticket_code}: ${r.message || r.outcome}`)
+                  .join(', ')})`
               : '';
           offlineFeedback.textContent = summary + failNote;
           offlineFeedback.classList.remove('hidden');
@@ -1623,7 +2666,27 @@ import Footer from '../../components/landing/Footer.astro';
       loadOrganizerEvents();
       loadAttendance();
       refreshOfflineHud();
+      syncShiftDisplay();
+
+      if (loggedIn && !Number(eventIdInput?.value || 0) && !hasOrganizerAccess()) {
+        openSheet('shift');
+      }
     }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (activeSheet) closeSheets();
+        else if (isResultOpen) dismissResultOverlay();
+        return;
+      }
+      if (isResultOpen && (e.key === 'Enter' || e.key === ' ')) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          dismissResultOverlay();
+        }
+      }
+    };
 
     const onNetworkChange = () => {
       refreshOfflineHud();
@@ -1637,6 +2700,8 @@ import Footer from '../../components/landing/Footer.astro';
       syncTorchUi();
       syncPauseUi();
       syncCameraLensUi();
+      renderAttendanceAndHud();
+      renderLogs();
       if (camToggleBtn) {
         camToggleBtn.textContent = isScanning
           ? translate('scannerPage.camDisable')
@@ -1644,16 +2709,6 @@ import Footer from '../../components/landing/Footer.astro';
       }
       if (camHeroStartLabel && !isStartingCamera) {
         camHeroStartLabel.textContent = translate('scannerPage.camStartHeroBtn');
-      }
-      if (cachedAttendanceData && lastAttendanceEventId) {
-        paintAttendance(cachedAttendanceData, lastAttendanceEventId);
-      } else if (attendanceContent) {
-        const evId = Number(eventIdInput?.value || 0);
-        if (!evId) {
-          attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attEnterEventId'))}</p>`;
-        } else if (!isAuthenticated() || !hasOrganizerAccess()) {
-          attendanceContent.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('scannerPage.attPromoterOnly'))}</p>`;
-        }
       }
     };
 
@@ -1669,17 +2724,24 @@ import Footer from '../../components/landing/Footer.astro';
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
     window.addEventListener('afterglow:langchange', onLangChanged);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('keydown', onKeyDown);
+
     loadShiftFromStorage();
+    renderLogTabs();
+    renderAttendanceAndHud();
+    renderLogs();
     syncAuthView();
 
     return () => {
       isDisposed = true;
+      if (resultAutoTimer) window.clearTimeout(resultAutoTimer);
       stopCamera();
       window.removeEventListener('online', onNetworkChange);
       window.removeEventListener('offline', onNetworkChange);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('keydown', onKeyDown);
     };
   }
 
