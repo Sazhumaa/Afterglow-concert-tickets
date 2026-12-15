@@ -2,6 +2,8 @@
 export const prerender = false;
 
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AllocRibbon from '../../components/ui/AllocRibbon.astro';
+import DataTableCard from '../../components/ui/DataTableCard.astro';
 import {
   buildActionListSkeleton,
   buildBarChartSkeleton,
@@ -49,20 +51,19 @@ if (rawTab && rawTab !== 'pulse') {
         <h2 data-i18n="adminPage.pulse.escrowTitle" class="text-xs font-bold tracking-tight" style="color: var(--subtle);">Liabilitas Dana &amp; Pencairan Promotor</h2>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="adm-escrow-summary-grid" set:html={buildKpiSkeletons(4, { compact: true })}></div>
-      <div class="fin-alloc-card" id="adm-escrow-alloc-card">
-        <div class="fin-alloc-head">
-          <div class="fin-alloc-legend" id="adm-escrow-alloc-legend">
-            <span class="fin-alloc-item"><i style="background:#f59e0b;"></i>Tertahan <b>—</b></span>
-            <span class="fin-alloc-item"><i style="background:#10b981;"></i>Siap Tarik <b>—</b></span>
-            <span class="fin-alloc-item"><i style="background:#64748b;"></i>Sudah Cair <b>—</b></span>
-            <span class="fin-alloc-item"><i style="background:#c83780;"></i>Refund <b>—</b></span>
-          </div>
-          <span>Total Dana Terkelola: <strong id="adm-escrow-alloc-total" class="studio-mono" style="color:var(--ink);">—</strong></span>
-        </div>
-        <div class="fin-alloc-bar" id="adm-escrow-alloc-bar">
-          <i style="width:100%;background:var(--rule);"></i>
-        </div>
-      </div>
+      <AllocRibbon
+        id="adm-escrow-alloc-card"
+        legendId="adm-escrow-alloc-legend"
+        barId="adm-escrow-alloc-bar"
+        totalLabel="Total Dana Terkelola"
+        totalId="adm-escrow-alloc-total"
+        segments={[
+          { label: 'Tertahan', color: '#f59e0b' },
+          { label: 'Siap Tarik', color: '#10b981' },
+          { label: 'Sudah Cair', color: '#64748b' },
+          { label: 'Refund', color: '#c83780' },
+        ]}
+      />
     </div>
 
     <!-- Symmetrical Bento: 14-Day Chart + Insights Strip (8 cols) + Action Center (4 cols) -->
@@ -92,36 +93,39 @@ if (rawTab && rawTab !== 'pulse') {
     </div>
 
     <!-- Top Grossing Events -->
-    <article class="studio-card" style="padding: 0; overflow: hidden;">
-      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom: 1px solid var(--rule);">
+    <DataTableCard cardStyle="padding: 0; overflow: hidden;">
+      <div slot="header" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom: 1px solid var(--rule);">
         <div>
           <h2 data-i18n="adminPage.pulse.topEventsTitle" style="margin: 0;">Top Konser Berdasarkan GMV</h2>
           <p class="text-[11.5px] mt-0.5" style="color: var(--subtle);">Diurutkan dari GMV tertinggi lintas promotor. Klik nama konser untuk membuka halaman publik.</p>
         </div>
       </div>
-      <div class="studio-table-wrap">
-        <table class="studio-table">
-          <thead>
-            <tr>
-              <th class="studio-num-col">No</th>
-              <th data-i18n="adminPage.pulse.colConcert">Konser &amp; Promotor</th>
-              <th data-i18n="adminPage.pulse.colStatus">Status</th>
-              <th data-i18n="adminPage.pulse.colPaidOrders" class="studio-num">Order Lunas</th>
-              <th data-i18n="adminPage.pulse.colSoldQuota" class="studio-num">Terjual / Kuota</th>
-              <th data-i18n="adminPage.pulse.colGmv" class="studio-num">GMV</th>
-              <th data-i18n="adminPage.pulse.colFee" class="studio-num">Fee Platform</th>
-            </tr>
-          </thead>
-          <tbody id="adm-top-events-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
-        </table>
-      </div>
-    </article>
+      <thead slot="head">
+        <tr>
+          <th class="studio-num-col">No</th>
+          <th data-i18n="adminPage.pulse.colConcert">Konser &amp; Promotor</th>
+          <th data-i18n="adminPage.pulse.colStatus">Status</th>
+          <th data-i18n="adminPage.pulse.colPaidOrders" class="studio-num">Order Lunas</th>
+          <th data-i18n="adminPage.pulse.colSoldQuota" class="studio-num">Terjual / Kuota</th>
+          <th data-i18n="adminPage.pulse.colGmv" class="studio-num">GMV</th>
+          <th data-i18n="adminPage.pulse.colFee" class="studio-num">Fee Platform</th>
+        </tr>
+      </thead>
+      <tbody slot="body" id="adm-top-events-tbody" set:html={buildEventFinRowsSkeleton(5)}></tbody>
+    </DataTableCard>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
   import { bindInteractiveChartTooltips, renderDailyRevenueChartSvg } from '../../lib/charts';
+  import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
+  import {
+    renderAllocRibbonContent,
+    renderEmptyRow,
+    renderProgressBar,
+    renderStatCardGrid,
+  } from '../../lib/ui';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -129,7 +133,6 @@ if (rawTab && rawTab !== 'pulse') {
     navigateAdminRoute,
     registerAdminPage,
     renderRowNum,
-    renderStatDE,
     renderStatusTag,
     setAdminBadge,
     showAdminToast,
@@ -141,16 +144,6 @@ if (rawTab && rawTab !== 'pulse') {
     if (!document.getElementById('adm-panel-pulse')) return undefined;
     let isDisposed = false;
     let cachedDash: any = null;
-
-    const icons = {
-      gmv: 'M3 17l6-6 4 4 8-10m-7 0h7v7',
-      fee: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4',
-      users: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
-      hold: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 3',
-      wallet: 'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-5v4h5',
-      paid: 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01',
-      refund: 'M3 10h10a8 8 0 0 1 8 8v2M3 10l6 6m-6-6 6-6',
-    };
 
     function paintPulse(dash: any) {
       const kpiWrap = document.getElementById('adm-pulse-kpis');
@@ -168,32 +161,35 @@ if (rawTab && rawTab !== 'pulse') {
       const revSeries = Array.isArray(dash.revenue_series) ? dash.revenue_series : [];
       const topEvents = Array.isArray(dash.top_events) ? dash.top_events : [];
 
-      kpiWrap.innerHTML = [
+      const gmvSub = translate('adminPage.kpi.gmvSub', { amount: formatRupiah(fin.total_discounts || 0) });
+      const feeSub = translate('adminPage.kpi.feeSub');
+      const usersSub = translate('adminPage.kpi.usersSub', {
+        organizers: Number(stats.total_verified_organizers || 0),
+        events: Number(stats.total_events || 0),
+      });
+      kpiWrap.innerHTML = renderStatCardGrid([
         {
-          tag: 'GMV', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', icon: icons.gmv,
+          tag: 'GMV', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', iconSvgBody: STUDIO_WATERMARK_ICONS.gross,
           label: translate('adminPage.kpi.gmvLabel'),
-          val: formatRupiah(fin.total_gmv || 0),
-          sub: translate('adminPage.kpi.gmvSub', { amount: formatRupiah(fin.total_discounts || 0) }),
+          value: formatRupiah(fin.total_gmv || 0),
+          sub: gmvSub, subTitle: gmvSub,
           meta: 'OMZET',
         },
         {
-          tag: 'FEE', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', icon: icons.fee, hero: true,
+          tag: 'FEE', accent: '#b52e75', tagInk: '#fff', metaInk: '#ffd7ec', iconSvgBody: STUDIO_WATERMARK_ICONS.shieldCheck, hero: true,
           label: translate('adminPage.kpi.feeLabel'),
-          val: formatRupiah(fin.total_platform_fee || 0),
-          sub: translate('adminPage.kpi.feeSub'),
+          value: formatRupiah(fin.total_platform_fee || 0),
+          sub: feeSub, subTitle: feeSub,
           meta: '5%',
         },
         {
-          tag: 'USERS', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)', icon: icons.users,
+          tag: 'USERS', accent: '#0284c7', tagInk: '#fff', metaInk: 'var(--info)', iconSvgBody: STUDIO_WATERMARK_ICONS.users,
           label: translate('adminPage.kpi.usersLabel'),
-          val: translate('adminPage.kpi.usersVal', { count: Number(stats.total_users || 0) }),
-          sub: translate('adminPage.kpi.usersSub', {
-            organizers: Number(stats.total_verified_organizers || 0),
-            events: Number(stats.total_events || 0),
-          }),
+          value: translate('adminPage.kpi.usersVal', { count: Number(stats.total_users || 0) }),
+          sub: usersSub, subTitle: usersSub,
           meta: 'AKTIF',
         },
-      ].map(renderStatDE).join('');
+      ]);
 
       setAdminBadge('adm-badge-organizers', ac.pending_organizers || 0);
       setAdminBadge('adm-badge-events', ac.pending_events || 0);
@@ -208,60 +204,54 @@ if (rawTab && rawTab !== 'pulse') {
       const pctOf = (v: number) => (escrowTotal > 0 ? Math.round((v / escrowTotal) * 100) : 0);
 
       if (escrowWrap) {
-        escrowWrap.innerHTML = [
+        const holdSub = translate('adminPage.escrowBox.pendingSub');
+        const readySub = translate('adminPage.escrowBox.withdrawableSub', { amount: formatRupiah(es.pending_payouts_amount || 0) });
+        const paidSub = translate('adminPage.escrowBox.releasedSub', { amount: formatRupiah(es.total_withdrawn_amount || 0) });
+        const refundSub = translate('adminPage.escrowBox.refundsSub', { amount: formatRupiah(es.completed_refunds_amount || 0) });
+        escrowWrap.innerHTML = renderStatCardGrid([
           {
-            tag: 'HOLD', compact: true, accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)', icon: icons.hold,
+            tag: 'HOLD', variant: 'compact', accent: '#f59e0b', tagInk: '#1a1206', metaInk: 'var(--warn)', iconSvgBody: STUDIO_WATERMARK_ICONS.clock,
             label: translate('adminPage.escrowBox.pendingLabel'),
-            val: formatRupiah(holdVal),
-            sub: translate('adminPage.escrowBox.pendingSub'),
+            value: formatRupiah(holdVal),
+            sub: holdSub, subTitle: holdSub,
             meta: `${pctOf(holdVal)}%`,
           },
           {
-            tag: 'READY', compact: true, accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)', icon: icons.wallet,
+            tag: 'READY', variant: 'compact', accent: '#059669', tagInk: '#fff', metaInk: 'var(--ok)', iconSvgBody: STUDIO_WATERMARK_ICONS.balance,
             label: translate('adminPage.escrowBox.withdrawableLabel'),
-            val: formatRupiah(readyVal),
-            sub: translate('adminPage.escrowBox.withdrawableSub', { amount: formatRupiah(es.pending_payouts_amount || 0) }),
+            value: formatRupiah(readyVal),
+            sub: readySub, subTitle: readySub,
             meta: `${pctOf(readyVal)}%`,
           },
           {
-            tag: 'PAID', compact: true, accent: '#475569', tagInk: '#fff', metaInk: 'var(--ink)', icon: icons.paid,
+            tag: 'PAID', variant: 'compact', accent: '#475569', tagInk: '#fff', metaInk: 'var(--ink)', iconSvgBody: STUDIO_WATERMARK_ICONS.checkCircleSingle,
             label: translate('adminPage.escrowBox.releasedLabel'),
-            val: formatRupiah(paidVal),
-            sub: translate('adminPage.escrowBox.releasedSub', { amount: formatRupiah(es.total_withdrawn_amount || 0) }),
+            value: formatRupiah(paidVal),
+            sub: paidSub, subTitle: paidSub,
             meta: `${pctOf(paidVal)}%`,
           },
           {
-            tag: 'REFUND', compact: true, accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', icon: icons.refund,
+            tag: 'REFUND', variant: 'compact', accent: '#b52e75', tagInk: '#fff', metaInk: 'var(--accent)', iconSvgBody: STUDIO_WATERMARK_ICONS.refund,
             label: translate('adminPage.escrowBox.refundsLabel'),
-            val: formatRupiah(refundVal),
-            sub: translate('adminPage.escrowBox.refundsSub', { amount: formatRupiah(es.completed_refunds_amount || 0) }),
+            value: formatRupiah(refundVal),
+            sub: refundSub, subTitle: refundSub,
             meta: `${pctOf(refundVal)}%`,
           },
-        ].map(renderStatDE).join('');
+        ]);
       }
 
       const allocLegend = document.getElementById('adm-escrow-alloc-legend');
       const allocBar = document.getElementById('adm-escrow-alloc-bar');
       const allocTotal = document.getElementById('adm-escrow-alloc-total');
       if (allocTotal) allocTotal.textContent = formatRupiah(escrowTotal);
-      if (allocLegend) {
-        allocLegend.innerHTML = [
-          { label: 'Tertahan', color: '#f59e0b', val: holdVal },
-          { label: 'Siap Tarik', color: '#10b981', val: readyVal },
-          { label: 'Sudah Cair', color: '#64748b', val: paidVal },
-          { label: 'Refund', color: '#c83780', val: refundVal },
-        ].map((s) => `<span class="fin-alloc-item"><i style="background:${s.color};"></i>${escapeHtml(s.label)} <b>${escapeHtml(formatRupiah(s.val))}</b></span>`).join('');
-      }
-      if (allocBar) {
-        allocBar.innerHTML = escrowTotal > 0
-          ? [
-              { color: '#f59e0b', w: (holdVal / escrowTotal) * 100 },
-              { color: '#10b981', w: (readyVal / escrowTotal) * 100 },
-              { color: '#64748b', w: (paidVal / escrowTotal) * 100 },
-              { color: '#c83780', w: (refundVal / escrowTotal) * 100 },
-            ].filter((s) => s.w > 0).map((s) => `<i style="width:${s.w.toFixed(2)}%;background:${s.color};"></i>`).join('')
-          : `<i style="width:100%;background:var(--rule);"></i>`;
-      }
+      const alloc = renderAllocRibbonContent([
+        { label: 'Tertahan', color: '#f59e0b', valueText: formatRupiah(holdVal), pct: escrowTotal > 0 ? (holdVal / escrowTotal) * 100 : 0 },
+        { label: 'Siap Tarik', color: '#10b981', valueText: formatRupiah(readyVal), pct: escrowTotal > 0 ? (readyVal / escrowTotal) * 100 : 0 },
+        { label: 'Sudah Cair', color: '#64748b', valueText: formatRupiah(paidVal), pct: escrowTotal > 0 ? (paidVal / escrowTotal) * 100 : 0 },
+        { label: 'Refund', color: '#c83780', valueText: formatRupiah(refundVal), pct: escrowTotal > 0 ? (refundVal / escrowTotal) * 100 : 0 },
+      ]);
+      if (allocLegend) allocLegend.innerHTML = alloc.legendHtml;
+      if (allocBar) allocBar.innerHTML = alloc.barHtml;
 
       if (chartWrap) {
         const gmv14 = revSeries.reduce((s: number, d: any) => s + Number(d.gmv_total || 0), 0);
@@ -343,7 +333,7 @@ if (rawTab && rawTab !== 'pulse') {
       if (topEventsTbody) {
         topEventsTbody.innerHTML =
           topEvents.length === 0
-            ? `<tr><td colspan="7" class="py-8 text-center" style="color: var(--subtle);">${escapeHtml(translate('adminPage.pulse.topEventsEmpty'))}</td></tr>`
+            ? renderEmptyRow(7, translate('adminPage.pulse.topEventsEmpty'))
             : topEvents
                 .map((ev: any, idx: number) => {
                   const sold = Number(ev.sold_quota || 0);
@@ -363,7 +353,7 @@ if (rawTab && rawTab !== 'pulse') {
                       <td class="studio-num">
                         <div class="inline-flex flex-col items-end gap-1 min-w-[78px]">
                           <span class="studio-mono text-[11.5px]"><b>${sold}</b><span style="color:var(--subtle);"> / ${total}</span></span>
-                          <div class="studio-progress w-full" style="height:4px;"><i style="width:${pct}%;"></i></div>
+                          ${renderProgressBar(pct, '', 4)}
                         </div>
                       </td>
                       <td class="studio-num">${gmvVal > 0 ? `<span class="studio-mono font-bold">${escapeHtml(formatRupiah(gmvVal))}</span>` : '<span class="studio-zero">—</span>'}</td>

@@ -2,7 +2,7 @@ import { navigate } from 'astro:transitions/client';
 import { API_BASE_URL, api } from './api';
 import { getStoredUser, isAdmin, isAuthenticated, logout, redirectToLogin } from './auth';
 import { showStudioToast } from './studioDialogs';
-import { renderRowNum, renderStatCard, renderStatusTag, type TagTone } from './ui';
+import { renderRowNum, renderStatusTag, type TagTone } from './ui';
 import { translate } from '../scripts/i18n';
 import type { TranslationKey } from '../i18n/translations';
 
@@ -88,37 +88,6 @@ export function evStatusTone(status: unknown): TagTone {
   if (s === 'refunded') return 'info';
   return '';
 }
-
-/**
- * @deprecated Kept temporarily so Commit 3/5 stays buildable until Stage 4A switches `admin/index.astro` directly to `renderStatCardGrid`.
- */
-export const renderStatDE = (k: {
-  tag: string;
-  accent: string;
-  tagInk?: string;
-  metaInk?: string;
-  icon: string;
-  label: string;
-  val: string;
-  sub: string;
-  meta: string;
-  hero?: boolean;
-  compact?: boolean;
-}): string =>
-  renderStatCard({
-    tag: k.tag,
-    accent: k.accent,
-    tagInk: k.tagInk || '#fff',
-    metaInk: k.metaInk || 'var(--accent)',
-    iconPath: k.icon,
-    label: k.label,
-    value: k.val,
-    sub: k.sub,
-    subTitle: k.sub,
-    meta: k.meta,
-    variant: k.compact ? 'compact' : 'default',
-    hero: k.hero,
-  });
 
 export function renderSymmetricalGrid<T>(
   container: HTMLElement,

@@ -2,6 +2,7 @@
 import type { AllocSegment } from './types';
 
 interface Props {
+  id?: string;
   legendId?: string;
   barId?: string;
   totalLabel: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const {
+  id,
   legendId,
   barId,
   totalLabel,
@@ -20,7 +22,7 @@ const {
 } = Astro.props;
 ---
 
-<div class="fin-alloc-card">
+<div id={id} class="fin-alloc-card">
   <div class="fin-alloc-head">
     <div class="fin-alloc-legend" id={legendId}>
       {segments.map((seg) => (
