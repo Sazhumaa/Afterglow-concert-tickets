@@ -1,0 +1,102 @@
+#org-studio-workspace,
+[data-studio-shell],
+#org-gatekeeper-container,
+#event-studio-modal,
+#studio-dialog-host,
+#studio-drawer-host,
+#studio-toast-host,
+#admin-workspace,
+#admin-access-guard,
+#admin-reason-modal,
+#admin-event-inspect-modal {
+  --studio-bg: #f7f6f8;
+  --surface: #fff;
+  --surface-alt: #f2f0f4;
+  --rule: #e8e5e9;
+  --rule-strong: #d5cfd8;
+  --ink: #211c23;
+  --subtle: #665e6b;
+  --accent: #a62569;
+  --accent-solid: #b52e75;
+  --accent-hover: #9b2362;
+  --wash: #fcedf5;
+  --ok: #047552;
+  --ok-bg: #16b88918;
+  --warn: #a15207;
+  --warn-bg: #f59e0b1a;
+  --danger: #b42338;
+  --danger-bg: #ef444416;
+  --info: #155e75;
+  --info-bg: #06b6d418;
+}
+#org-studio-workspace,
+[data-studio-shell],
+#admin-workspace {
+  background: var(--studio-bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dark #org-studio-workspace,
+.dark [data-studio-shell],
+.dark #org-gatekeeper-container,
+.dark #event-studio-modal,
+.dark #studio-dialog-host,
+.dark #studio-drawer-host,
+.dark #studio-toast-host,
+.dark #admin-workspace,
+.dark #admin-access-guard,
+.dark #admin-reason-modal,
+.dark #admin-event-inspect-modal {
+  --studio-bg: #0b090b;
+  --surface: #161217;
+  --surface-alt: #1f1921;
+  --rule: #302832;
+  --rule-strong: #463a49;
+  --ink: #fcf8fb;
+  --subtle: #b4a8b8;
+  --accent: #fa89c3;
+  --accent-solid: #b52e75;
+  --accent-hover: #cc3a87;
+  --wash: #3a1f30;
+  --ok: #6ee7b7;
+  --ok-bg: #10b98122;
+  --warn: #fcd34d;
+  --warn-bg: #f59e0b22;
+  --danger: #fda4af;
+  --danger-bg: #ef444424;
+  --info: #67e8f9;
+  --info-bg: #06b6d422;
+}
+#org-sidebar-tabs .org-tab-btn[aria-current="page"] {
+  background: var(--wash);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--color-electric-magenta);
+}
+#org-sidebar-tabs { scrollbar-width: none; }
+#org-sidebar-tabs .org-tab-btn { font-size: 13px; }
+#org-studio-workspace header :is(button,a),
+[data-studio-shell] header :is(button,a),
+#admin-workspace header :is(button,a) {
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#org-studio-workspace #open-create-event-btn {
+  background: var(--accent-solid);
+  box-shadow: none;
+}
+#org-studio-workspace #open-create-event-btn:hover { background: var(--accent-hover); }
+#studio-org-title { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  #org-studio-workspace header :is(button,a),
+[data-studio-shell] header :is(button,a),
+  #admin-workspace header :is(button,a) { padding-inline: 10px; font-size: 11px; }
+  #org-studio-workspace header > div > div:last-child,
+  #admin-workspace header > div > div:last-child { flex-wrap: wrap; }
+[data-studio-shell] header > div > div:last-child { flex-wrap: wrap; }
+}
+.studio-content { container: studio / inline-size; }
+
