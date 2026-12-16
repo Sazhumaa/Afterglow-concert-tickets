@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <mask id="ag-mark-dark" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#FFFFFF" />
+      <path d="M 14.6 43.2 L 23.6 20.6 H 28.0 L 37.0 43.2 H 32.0 L 25.8 26.2 L 19.6 43.2 Z" fill="#000000" />
+      <circle cx="25.8" cy="39.2" r="3.1" fill="#000000" />
+      <rect x="40.9" y="21.8" width="1.2" height="4.2" fill="#000000" />
+      <rect x="40.9" y="29.9" width="1.2" height="4.2" fill="#000000" />
+      <rect x="40.9" y="38.0" width="1.2" height="4.2" fill="#000000" />
+      <rect x="46.4" y="24.6" width="1.6" height="14.8" fill="#000000" />
+      <rect x="49.7" y="27.0" width="1.2" height="10.0" fill="#000000" />
+      <path d="M 39.4 14.2 L 41.5 18.2 L 43.6 14.2 Z" fill="#000000" />
+      <path d="M 39.4 49.8 L 41.5 45.8 L 43.6 49.8 Z" fill="#000000" />
+    </mask>
+  </defs>
+  <g transform="rotate(-9 32 32)">
+    <path
+      d="M 8 15.5 H 56 A 2 2 0 0 1 58 17.5 V 27.2 A 4.8 4.8 0 0 0 58 36.8 V 46.5 A 2 2 0 0 1 56 48.5 H 8 A 2 2 0 0 1 6 46.5 V 36.8 A 4.8 4.8 0 0 0 6 27.2 V 17.5 A 2 2 0 0 1 8 15.5 Z"
+      fill="#120C11"
+      mask="url(#ag-mark-dark)"
+    />
+  </g>
+</svg>

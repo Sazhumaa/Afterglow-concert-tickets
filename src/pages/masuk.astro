@@ -1,5 +1,6 @@
 ---
 import RootLayout from '../layouts/RootLayout.astro';
+import BrandMark from '../components/common/BrandMark.astro';
 ---
 
 <RootLayout
@@ -27,9 +28,10 @@ import RootLayout from '../layouts/RootLayout.astro';
 
         <a
           href="/"
-          class="font-display text-2xl tracking-wider text-neutral-950 dark:text-soft-white hover:text-electric-magenta transition-colors"
+          class="inline-flex items-center gap-2 font-display text-2xl leading-none tracking-wider text-neutral-950 dark:text-soft-white hover:text-electric-magenta transition-colors"
         >
-          AFTERGLOW<span class="text-electric-magenta">.</span>
+          <BrandMark tight class="w-7 h-[21px] shrink-0" />
+          <span>AFTERGLOW</span>
         </a>
       </div>
 

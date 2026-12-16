@@ -1,4 +1,6 @@
 ---
+import BrandMark from '../common/BrandMark.astro';
+
 // Section 08: Footer
 // Plug in APP_STORE_URL or PLAY_STORE_URL below when the mobile builds are ready for public release.
 const APP_STORE_URL = '';
@@ -10,9 +12,12 @@ const PLAY_STORE_URL = '';
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
       <!-- Col 1: Brand & Manifesto -->
       <div class="lg:col-span-2 flex flex-col gap-4">
-        <a href="/" class="flex items-center gap-2">
-          <span class="font-display text-3xl text-neutral-950 dark:text-soft-white tracking-wider">AFTERGLOW</span>
-          <span class="w-2 h-2 rounded-full bg-electric-magenta shadow-magenta-glow"></span>
+        <a href="/" class="inline-flex items-center gap-2.5 group w-fit">
+          <BrandMark
+            tight
+            class="w-8 h-6 shrink-0 text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors duration-200"
+          />
+          <span class="font-display text-3xl leading-none text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors duration-200 tracking-wider">AFTERGLOW</span>
         </a>
         <p data-i18n="footer.tagline" class="text-xs uppercase tracking-[0.2em] text-electric-magenta font-semibold">
           MUSIK BERLALU. MEMORINYA ABADI.

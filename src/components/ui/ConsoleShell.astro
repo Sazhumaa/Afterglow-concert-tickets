@@ -1,5 +1,6 @@
 ---
 import RootLayout from '../../layouts/RootLayout.astro';
+import BrandMark from '../common/BrandMark.astro';
 import '../../styles/studio/index.css';
 import type { ConsoleNavGroup } from './types';
 
@@ -60,12 +61,12 @@ const ContentTag = contentTag;
 
     <div id={shellId} data-studio-shell={shellKey} class="hidden min-h-screen flex-col md:flex-row">
       <!-- Left Command Sidebar -->
-      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-y-auto">
-        <div class="space-y-4 md:space-y-6">
-          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
+      <aside class="w-full md:w-[212px] lg:w-[232px] md:sticky md:top-0 md:h-screen shrink-0 bg-white/95 dark:bg-void-black/95 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 z-30 flex flex-col justify-between p-3.5 md:p-4 gap-4 md:overflow-hidden">
+        <div class="flex flex-col gap-4 md:gap-5 md:flex-1 md:min-h-0">
+          <div class="shrink-0 flex items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-white/10">
             <a href="/" class="flex items-center gap-2.5 group min-w-0">
-              <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center group-hover:scale-105 transition-transform">
-                AG
+              <span class="shrink-0 w-9 h-9 rounded-lg bg-[#120C11] text-[#F8F0F5] dark:bg-white/[0.08] dark:border dark:border-white/15 dark:text-soft-white flex items-center justify-center group-hover:scale-105 transition-transform">
+                <BrandMark tight class="w-7 h-[21px]" />
               </span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
@@ -76,7 +77,7 @@ const ContentTag = contentTag;
             </a>
           </div>
 
-          <nav id={navId} aria-label={navAriaLabel} class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+          <nav id={navId} aria-label={navAriaLabel} class="flex md:flex-col gap-2 md:gap-4 overflow-x-auto md:overflow-y-auto md:overflow-x-hidden md:flex-1 md:min-h-0 pb-1 md:pb-0 md:-mr-1 md:pr-1">
             {navGroups.map((grp) => (
               <div class="flex md:flex-col items-center md:items-stretch gap-1.5 shrink-0">
                 <span data-i18n={grp.groupKey} class="hidden md:block px-2.5 text-[10px] font-bold tracking-widest text-neutral-400 dark:text-muted-gray/75 uppercase">
@@ -117,7 +118,9 @@ const ContentTag = contentTag;
           </nav>
         </div>
 
-        <slot name="sidebar-footer" />
+        <div class="shrink-0">
+          <slot name="sidebar-footer" />
+        </div>
       </aside>
 
       <!-- Main Ultra-Wide Console Column -->

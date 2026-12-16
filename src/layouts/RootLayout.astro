@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/common/Navbar.astro';
+import BrandMark from '../components/common/BrandMark.astro';
 import FloatingHud from '../components/common/FloatingHud.astro';
 import ActiveOrderBanner from '../components/common/ActiveOrderBanner.astro';
 import '../styles/global.css';
@@ -27,6 +28,7 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
 
     <title>{title}</title>
@@ -129,9 +131,7 @@ const {
         <div class="relative flex items-center justify-center w-20 h-20">
           <span class="absolute inset-0 rounded-full border border-[#FF6EB4]/75 animate-[spin_6s_linear_infinite]"></span>
           <span class="absolute inset-2 rounded-full border border-dashed border-soft-white/40"></span>
-          <span class="font-display text-2xl tracking-[0.22em] text-white">
-            AG
-          </span>
+          <BrandMark tight class="w-11 h-8 text-soft-white" />
         </div>
         <span class="font-display text-sm tracking-[0.38em] text-[#FF85C2] uppercase">
           AFTERGLOW

@@ -1,4 +1,6 @@
 ---
+import BrandMark from '../../common/BrandMark.astro';
+
 // Sticky Backstage Sub-Page Header (for Unauthenticated Promotor Sales Sub-Page)
 // Includes anchor navigation, ID/EN switcher, Dark/Light toggle, Home link, Login CTA & 2px scroll bar.
 ---
@@ -10,8 +12,8 @@
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
     <!-- Brand -->
     <a href="/" class="flex items-center gap-2.5 group shrink-0">
-      <span class="shrink-0 w-9 h-9 rounded-xl bg-electric-magenta text-white font-display text-lg tracking-wider flex items-center justify-center shadow-magenta-glow group-hover:scale-105 transition-transform">
-        AG
+      <span class="shrink-0 w-9 h-9 rounded-lg bg-[#120C11] text-[#F8F0F5] dark:bg-white/[0.08] dark:border dark:border-white/15 dark:text-soft-white flex items-center justify-center group-hover:scale-105 transition-transform">
+        <BrandMark tight class="w-7 h-[21px]" />
       </span>
       <div class="leading-none">
         <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wider block leading-none">

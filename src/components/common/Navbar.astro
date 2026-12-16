@@ -1,4 +1,6 @@
 ---
+import BrandMark from './BrandMark.astro';
+
 // AFTERGLOW Minimalist Cinematic Navbar
 const pathname = Astro.url.pathname;
 const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer/');
@@ -7,11 +9,14 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
 <header class="print:hidden fixed top-0 left-0 right-0 z-40 bg-white/85 dark:bg-void-black/85 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.06]">
   <div class="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
     <!-- Brand Logo -->
-    <a href="/" class="flex items-center gap-2 group tracking-wider">
-      <span class="font-display text-3xl md:text-4xl text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors duration-200">
+    <a href="/" class="flex items-center gap-2.5 group tracking-wider">
+      <BrandMark
+        tight
+        class="w-8 h-6 md:w-10 md:h-[29px] shrink-0 text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors duration-200"
+      />
+      <span class="font-display text-3xl md:text-4xl leading-none text-neutral-950 dark:text-soft-white group-hover:text-electric-magenta transition-colors duration-200">
         AFTERGLOW
       </span>
-      <span class="w-2 h-2 rounded-full bg-electric-magenta shadow-magenta-glow animate-pulse"></span>
     </a>
 
     <!-- Desktop Nav Links -->
