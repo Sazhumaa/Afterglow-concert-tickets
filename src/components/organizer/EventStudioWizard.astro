@@ -4,7 +4,7 @@ import Select from '../ui/Select.astro';
 ---
 
 <!-- EVENT STUDIO MODAL (CREATE / EDIT / POSTER / CATEGORIES / VOUCHERS) -->
-<div id="event-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-2.5 sm:p-5 bg-black/60 dark:bg-black/80 backdrop-blur-sm">
+<div id="event-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-2.5 sm:p-5 bg-black/60 dark:bg-black/65 backdrop-blur-sm">
   <div class="ev-wiz-shell w-full max-w-[1040px] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
     <!-- Clean Studio Header -->
     <div class="ev-wiz-header flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 shrink-0">
@@ -366,7 +366,7 @@ import Select from '../ui/Select.astro';
               <input id="edit-cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="studio-input studio-mono" />
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="studio-field">
               <label for="edit-cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel">Buka Penjualan (Opsional)</label>
               <input id="edit-cat-f-sale-start" type="datetime-local" class="studio-input" />
@@ -374,17 +374,6 @@ import Select from '../ui/Select.astro';
             <div class="studio-field">
               <label for="edit-cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel">Tutup Penjualan (Opsional)</label>
               <input id="edit-cat-f-sale-end" type="datetime-local" class="studio-input" />
-            </div>
-            <div class="studio-field">
-              <label for="edit-cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
-              <Select id="edit-cat-f-zone" variant="studio" searchable="always">
-                <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
-                <option value="VIP_PIT">VIP Pit / Front Stage</option>
-                <option value="FEST_A">Festival A / Lower Bowl</option>
-                <option value="FEST_B">Festival B / Upper Bowl</option>
-                <option value="TRIBUNE_L">Tribune Left / Box L</option>
-                <option value="TRIBUNE_R">Tribune Right / Box R</option>
-              </Select>
             </div>
           </div>
           <button type="submit" data-i18n="organizerPage.catSaveEditBtn" class="studio-btn studio-btn-primary">
@@ -423,7 +412,7 @@ import Select from '../ui/Select.astro';
               <input id="cat-f-max" type="number" min="1" max="10" value="4" placeholder="4" class="studio-input studio-mono" />
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="studio-field">
               <label for="cat-f-sale-start" data-i18n="organizerPage.catSaleStartLabel">Buka Penjualan (Opsional)</label>
               <input id="cat-f-sale-start" type="datetime-local" class="studio-input" />
@@ -432,24 +421,6 @@ import Select from '../ui/Select.astro';
               <label for="cat-f-sale-end" data-i18n="organizerPage.catSaleEndLabel">Tutup Penjualan (Opsional)</label>
               <input id="cat-f-sale-end" type="datetime-local" class="studio-input" />
             </div>
-            <div class="studio-field">
-              <label for="cat-f-zone" data-i18n="organizerPage.catZoneLabel">Zona Panggung SVG</label>
-              <Select id="cat-f-zone" variant="studio" searchable="always">
-                <option value="" data-i18n="organizerPage.catZoneNone">Tanpa Mapping Zona</option>
-                <option value="VIP_PIT">VIP Pit / Front Stage</option>
-                <option value="FEST_A">Festival A / Lower Bowl</option>
-                <option value="FEST_B">Festival B / Upper Bowl</option>
-                <option value="TRIBUNE_L">Tribune Left / Box L</option>
-                <option value="TRIBUNE_R">Tribune Right / Box R</option>
-              </Select>
-            </div>
-          </div>
-          <div class="p-3 rounded-xl" id="cat-zone-preview-wrap" style="background: var(--surface); border: 1px solid var(--rule);">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="studio-eyebrow" data-i18n="organizerPage.catZonePreviewLabel">Preview Zona Panggung</span>
-              <span id="cat-zone-preview-code" class="studio-mono text-[11px]" style="color:var(--subtle);">-</span>
-            </div>
-            <div id="cat-zone-preview-svg" style="max-width:340px;margin:0 auto;"></div>
           </div>
           <div id="cat-feedback" class="hidden p-2.5 rounded-xl border text-xs"></div>
           <div class="flex flex-wrap items-center gap-2.5">

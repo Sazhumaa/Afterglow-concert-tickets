@@ -863,18 +863,18 @@ import Select from '../../components/ui/Select.astro';
   }
 
   :global(html.dark) .scanner-shell {
-    --sc-bg: #0b090b;
+    --sc-bg: var(--ag-dark-bg, #140e13);
     --sc-stage: #0b090b;
     --sc-topbar: #110b10;
     --sc-rail: #130c12;
     --sc-sheet: #1a1118;
-    --sc-surface: rgba(255, 255, 255, 0.045);
-    --sc-surface-hover: rgba(255, 255, 255, 0.1);
+    --sc-surface: rgba(255, 255, 255, 0.07);
+    --sc-surface-hover: rgba(255, 255, 255, 0.12);
     --sc-input: #0b090b;
-    --sc-border: rgba(248, 240, 245, 0.1);
-    --sc-border-strong: rgba(248, 240, 245, 0.18);
+    --sc-border: rgba(248, 240, 245, 0.16);
+    --sc-border-strong: rgba(248, 240, 245, 0.24);
     --sc-fg: #f8f0f5;
-    --sc-muted: #b69dad;
+    --sc-muted: var(--ag-dark-muted, #cfbac7);
     --sc-accent: #d14d91;
     --sc-accent-text: #d14d91;
     --sc-ring-track: rgba(255, 255, 255, 0.09);

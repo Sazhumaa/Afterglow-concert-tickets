@@ -149,7 +149,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
     statusNote.classList.toggle('text-red-600', isError);
     statusNote.classList.toggle('dark:text-red-300', isError);
     statusNote.classList.toggle('text-neutral-500', !isError);
-    statusNote.classList.toggle('dark:text-muted-gray', !isError);
+    statusNote.classList.toggle('dark:text-dark-muted', !isError);
   };
 
   const updateCoordinateOutputs = (lat: number, lng: number, updateInput = true) => {
@@ -244,6 +244,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
         if (!usingFallbackTiles && map) {
           usingFallbackTiles = true;
           map.setStyle(OSM_RASTER_FALLBACK);
+          viewport?.classList.toggle('ag-osm-dark', currentIsDark);
           return;
         }
         hideLoadingOverlay();
@@ -274,9 +275,13 @@ export function mountVenueMapPicker(): VenueMapPickerController {
 
       themeObserver = new MutationObserver(() => {
         const nextDark = document.documentElement.classList.contains('dark');
-        if (nextDark === currentIsDark || !map || usingFallbackTiles) return;
+        if (nextDark === currentIsDark || !map) return;
         currentIsDark = nextDark;
-        map.setStyle(currentIsDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE);
+        if (usingFallbackTiles) {
+          viewport?.classList.toggle('ag-osm-dark', currentIsDark);
+        } else {
+          map.setStyle(currentIsDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE);
+        }
       });
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -345,10 +350,10 @@ export function mountVenueMapPicker(): VenueMapPickerController {
             <button
               type="button"
               data-map-pick-idx="${idx}"
-              class="w-full text-left px-3.5 py-2.5 hover:bg-electric-magenta/10 transition-colors border-b last:border-b-0 border-neutral-200 dark:border-white/10"
+              class="w-full text-left px-3.5 py-2.5 hover:bg-electric-magenta/10 transition-colors border-b last:border-b-0 border-neutral-200 dark:border-white/[0.16]"
             >
               <span class="block text-xs font-bold text-neutral-950 dark:text-soft-white">${title}</span>
-              <span class="block text-[11px] font-mono text-neutral-500 dark:text-muted-gray truncate">${desc}</span>
+              <span class="block text-[11px] font-mono text-neutral-500 dark:text-dark-muted truncate">${desc}</span>
             </button>
           `;
         })
@@ -432,7 +437,7 @@ export function mountVenueMapPicker(): VenueMapPickerController {
     if (lokasiInput) {
       lokasiInput.readOnly = !manualUnlocked;
       lokasiInput.classList.toggle('bg-white', manualUnlocked);
-      lokasiInput.classList.toggle('dark:bg-void-black', manualUnlocked);
+      lokasiInput.classList.toggle('dark:bg-dark-canvas', manualUnlocked);
       if (manualUnlocked) lokasiInput.focus();
     }
     if (manualToggleBtn) {

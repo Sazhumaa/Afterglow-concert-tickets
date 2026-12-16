@@ -3,7 +3,6 @@ import { escapeHtml, formatDateIndo, formatRupiah } from './formatters';
 import { closeStudioDrawer, fmtEvStatus, showInlineMsg, toLocalInputValue } from './organizerShell';
 import { confirmStudioDialog, copyToClipboard } from './studioDialogs';
 import { buildModalCategorySkeleton, buildModalVoucherSkeleton } from './studioSkeletons';
-import { renderMiniZoneMapSvg } from './studioZoneSvg';
 import { renderEmptyState } from './ui';
 import { getStoredLanguage, localizeApiError, translate } from '../scripts/i18n';
 import type { VenueMapPickerController } from '../scripts/venueMapPicker';
@@ -105,10 +104,10 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     const row = document.createElement('div');
     row.className = 'lineup-item-row grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center';
     row.innerHTML = `
-      <input type="text" data-f="name" value="${escapeHtml(item.name || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupArtistPh'))}" data-i18n-placeholder="organizerPage.fLineupArtistPh" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
-      <input type="text" data-f="role" value="${escapeHtml(item.role || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupRolePh'))}" data-i18n-placeholder="organizerPage.fLineupRolePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+      <input type="text" data-f="name" value="${escapeHtml(item.name || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupArtistPh'))}" data-i18n-placeholder="organizerPage.fLineupArtistPh" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+      <input type="text" data-f="role" value="${escapeHtml(item.role || '')}" placeholder="${escapeHtml(translate('organizerPage.fLineupRolePh'))}" data-i18n-placeholder="organizerPage.fLineupRolePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
       <div class="flex items-center gap-1.5 sm:col-span-3">
-        <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="21:00" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+        <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="21:00" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
         <button type="button" class="remove-dyn-row w-8 h-8 shrink-0 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold" aria-label="Hapus baris">✕</button>
       </div>
     `;
@@ -121,10 +120,10 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     const row = document.createElement('div');
     row.className = 'rundown-item-row grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center';
     row.innerHTML = `
-      <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="19:00" class="sm:col-span-3 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
-      <input type="text" data-f="title" value="${escapeHtml(item.title || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownTitlePh'))}" data-i18n-placeholder="organizerPage.fRundownTitlePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+      <input type="text" data-f="time" value="${escapeHtml(item.time || '')}" placeholder="19:00" class="sm:col-span-3 px-2 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-950 dark:text-soft-white" />
+      <input type="text" data-f="title" value="${escapeHtml(item.title || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownTitlePh'))}" data-i18n-placeholder="organizerPage.fRundownTitlePh" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
       <div class="flex items-center gap-1.5 sm:col-span-5">
-        <input type="text" data-f="description" value="${escapeHtml(item.description || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownDescPh'))}" data-i18n-placeholder="organizerPage.fRundownDescPh" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
+        <input type="text" data-f="description" value="${escapeHtml(item.description || '')}" placeholder="${escapeHtml(translate('organizerPage.fRundownDescPh'))}" data-i18n-placeholder="organizerPage.fRundownDescPh" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-xs text-neutral-950 dark:text-soft-white" />
         <button type="button" class="remove-dyn-row w-8 h-8 shrink-0 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-300 text-xs font-bold" aria-label="Hapus baris">✕</button>
       </div>
     `;
@@ -396,22 +395,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     }
   }
 
-  function syncZonePreview() {
-    const wrap = document.getElementById('cat-zone-preview-svg');
-    const codeEl = document.getElementById('cat-zone-preview-code');
-    if (!wrap) return;
-    const preset = editingEventDetail?.venue_layout_preset || 'festival_standing';
-    const activeZone =
-      (!evEditCatForm?.classList.contains('hidden')
-        ? (document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null)?.value
-        : (document.getElementById('cat-f-zone') as HTMLSelectElement | null)?.value) || '';
-    if (codeEl) codeEl.textContent = activeZone || preset;
-    const cats = Array.isArray(editingEventDetail?.categories) ? editingEventDetail.categories : [];
-    wrap.innerHTML = renderMiniZoneMapSvg(preset, { highlightCode: activeZone || null, categories: cats });
-  }
-  document.getElementById('cat-f-zone')?.addEventListener('change', syncZonePreview);
-  document.getElementById('edit-cat-f-zone')?.addEventListener('change', syncZonePreview);
-
   function syncLivePublicCardPreview() {
     const box = document.getElementById('ev-live-public-preview');
     if (!box) return;
@@ -483,7 +466,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       iconEl.className = done
         ? 'w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0'
         : optional
-          ? 'w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-muted-gray font-mono text-[11px] font-bold flex items-center justify-center shrink-0'
+          ? 'w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-dark-muted font-mono text-[11px] font-bold flex items-center justify-center shrink-0'
           : 'w-5 h-5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0';
     }
     if (noteEl) noteEl.textContent = noteText;
@@ -562,7 +545,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       capBarEl.className = over ? 'studio-bar-over' : 'studio-bar-sold';
       if (capBarCompEl) capBarCompEl.style.width = `${compPct}%`;
     }
-    syncZonePreview();
     syncLivePublicCardPreview();
 
     // 3. Publish readiness checklist in Step 3
@@ -1062,7 +1044,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <strong class="text-sm" style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</strong>
-              ${c.zone_code ? `<span class="studio-status-tag studio-status-tag--accent studio-mono">${escapeHtml(c.zone_code)}</span>` : ''}
               ${Number(c.kuota_tersedia) <= 0 ? `<span class="studio-status-tag studio-status-tag--danger">Habis</span>` : ''}
             </div>
             <span class="block" style="color:var(--subtle);">
@@ -1117,13 +1098,10 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       };
       const editStartEl = document.getElementById('edit-cat-f-sale-start') as HTMLInputElement | null;
       const editEndEl = document.getElementById('edit-cat-f-sale-end') as HTMLInputElement | null;
-      const editZoneEl = document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null;
       if (editStartEl) editStartEl.value = toLocalInput(cat.sales_start_at);
       if (editEndEl) editEndEl.value = toLocalInput(cat.sales_end_at);
-      if (editZoneEl) editZoneEl.value = cat.zone_code || '';
       refreshLivePricePreviews();
       evEditCatForm?.classList.remove('hidden');
-      syncZonePreview();
       evEditCatForm?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       (document.getElementById('edit-cat-f-name') as HTMLInputElement | null)?.focus();
       return;
@@ -1164,7 +1142,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       sales_end_at: (document.getElementById('edit-cat-f-sale-end') as HTMLInputElement | null)?.value
         ? new Date((document.getElementById('edit-cat-f-sale-end') as HTMLInputElement).value).toISOString()
         : null,
-      zone_code: (document.getElementById('edit-cat-f-zone') as HTMLSelectElement | null)?.value || null,
     };
     if (!priceEl.disabled) {
       payload.harga = Number(priceEl.value);
@@ -1205,7 +1182,6 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
         sales_end_at: (document.getElementById('cat-f-sale-end') as HTMLInputElement | null)?.value
           ? new Date((document.getElementById('cat-f-sale-end') as HTMLInputElement).value).toISOString()
           : null,
-        zone_code: (document.getElementById('cat-f-zone') as HTMLSelectElement | null)?.value || null,
       });
       evAddCatForm.reset();
       (document.getElementById('cat-f-compliment') as HTMLInputElement).value = '0';

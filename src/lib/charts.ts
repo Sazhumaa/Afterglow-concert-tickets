@@ -203,7 +203,7 @@ export function renderDailyRevenueChartSvg(
       const tickLabel = formatCompactAxis(val, mode);
       return `
         <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="currentColor" class="${isBase ? 'text-neutral-300 dark:text-white/15' : 'text-neutral-200/90 dark:text-white/10'}" stroke-dasharray="${isBase ? '0' : '3 5'}" stroke-width="1" />
-        <text x="${padLeft - 10}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, monospace" fill="currentColor" class="text-neutral-500 dark:text-muted-gray">${escapeHtml(tickLabel)}</text>
+        <text x="${padLeft - 10}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="'JetBrains Mono', ui-monospace, monospace" fill="currentColor" class="text-neutral-500 dark:text-dark-muted">${escapeHtml(tickLabel)}</text>
       `;
     })
     .join('');
@@ -265,7 +265,7 @@ export function renderDailyRevenueChartSvg(
 
       const showLabel = idx % interval === 0 || (idx === bars.length - 1 && idx % interval >= interval / 2);
       const labelEl = showLabel
-        ? `<text x="${centerX.toFixed(1)}" y="${(height - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isPeak ? '700' : '500'}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="${isPeak ? 'text-neutral-900 dark:text-soft-white' : 'text-neutral-500 dark:text-muted-gray'}">${escapeHtml(b.label)}</text>`
+        ? `<text x="${centerX.toFixed(1)}" y="${(height - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="${isPeak ? '700' : '500'}" font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="currentColor" class="${isPeak ? 'text-neutral-900 dark:text-soft-white' : 'text-neutral-500 dark:text-dark-muted'}">${escapeHtml(b.label)}</text>`
         : '';
 
       return `<g class="studio-chart-col" data-chart-tip="${escapeHtml(tooltip)}" data-bar-x="${((centerX / width) * 100).toFixed(2)}">

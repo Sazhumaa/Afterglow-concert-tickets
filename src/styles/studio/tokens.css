@@ -47,13 +47,13 @@
 .dark #admin-access-guard,
 .dark #admin-reason-modal,
 .dark #admin-event-inspect-modal {
-  --studio-bg: #0b090b;
-  --surface: #161217;
-  --surface-alt: #1f1921;
-  --rule: #302832;
-  --rule-strong: #463a49;
-  --ink: #fcf8fb;
-  --subtle: #b4a8b8;
+  --studio-bg: var(--ag-dark-bg, #140e13);
+  --surface: var(--ag-dark-surface, #1f171e);
+  --surface-alt: var(--ag-dark-elevated, #291e27);
+  --rule: #3b2f3c;
+  --rule-strong: #524355;
+  --ink: #faf2f7;
+  --subtle: var(--ag-dark-muted, #cfbac7);
   --accent: #fa89c3;
   --accent-solid: #b52e75;
   --accent-hover: #cc3a87;

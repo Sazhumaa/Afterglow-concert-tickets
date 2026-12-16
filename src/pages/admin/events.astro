@@ -64,7 +64,7 @@ import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/s
   </section>
 
   <!-- Event Inspection Modal (only loaded on /admin/events) -->
-  <div slot="modals" id="admin-event-inspect-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/65 dark:bg-black/85 backdrop-blur-md">
+  <div slot="modals" id="admin-event-inspect-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/65 dark:bg-black/70 backdrop-blur-md">
     <div class="studio-card w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl" style="padding: 0; overflow: hidden;">
       <div class="flex items-center justify-between gap-4 px-6 py-4 shrink-0" style="border-bottom: 1px solid var(--rule);">
         <div class="min-w-0">
@@ -296,7 +296,7 @@ import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/s
                 <div><span class="block" style="color:var(--subtle);">Jadwal</span><strong style="color:var(--ink);">${escapeHtml(formatDateIndo(d.tanggal_mulai))}</strong></div>
                 <div><span class="block" style="color:var(--subtle);">Genre / Kota</span><strong style="color:var(--ink);">${escapeHtml(d.genre || '-')} • ${escapeHtml(d.kota || '-')}</strong></div>
                 <div><span class="block" style="color:var(--subtle);">Kapasitas Venue</span><strong style="color:var(--ink);">${Number(d.kapasitas_venue || 0).toLocaleString('id-ID')}</strong></div>
-                <div><span class="block" style="color:var(--subtle);">Preset Peta / Koordinat</span><strong style="color:var(--ink);">${escapeHtml(d.venue_layout_preset || '-')} (${d.lat ?? '-'}, ${d.lng ?? '-'})</strong></div>
+                <div><span class="block" style="color:var(--subtle);">Koordinat Venue</span><strong style="color:var(--ink);">${d.lat ?? '-'}, ${d.lng ?? '-'}</strong></div>
               </div>
               <p class="font-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(d.alamat || '-')}</p>
               ${d.rejection_reason ? `<div class="ev-note-wrap"><p class="ev-note-text"><strong>Catatan Penolakan / Pembatalan:</strong> ${escapeHtml(d.rejection_reason)}</p></div>` : ''}
@@ -315,7 +315,7 @@ import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/s
               <div class="studio-table-wrap rounded-xl" style="border:1px solid var(--rule);">
                 <table class="studio-table">
                   <thead>
-                    <tr><th>Kategori</th><th class="studio-num">Harga</th><th class="studio-num">Terjual / Dipesan / Total</th><th>Zona</th><th>Status Penjualan</th></tr>
+                    <tr><th>Kategori</th><th class="studio-num">Harga</th><th class="studio-num">Terjual / Dipesan / Total</th><th>Status Penjualan</th></tr>
                   </thead>
                   <tbody>
                     ${cats.map((c: any) => `
@@ -323,7 +323,6 @@ import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/s
                         <td class="font-semibold" style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</td>
                         <td class="studio-num studio-mono">${escapeHtml(formatRupiah(c.harga))}</td>
                         <td class="studio-num studio-mono">${Number(c.kuota_terjual || 0)} / ${Number(c.kuota_hold || 0)} / ${Number(c.kuota_total || 0)}</td>
-                        <td class="studio-mono">${escapeHtml(c.zone_code || '-')}</td>
                         <td>${renderStatusTag(String(c.sale_state || 'on_sale').toUpperCase(), c.sale_state === 'sold_out' ? 'danger' : 'ok')}</td>
                       </tr>
                     `).join('')}
