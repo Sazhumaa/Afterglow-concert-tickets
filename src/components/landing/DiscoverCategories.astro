@@ -113,7 +113,7 @@ const featuredCategories = MOCK_CATEGORIES.slice(0, 2);
 const compactCategories = MOCK_CATEGORIES.slice(2, 6);
 ---
 
-<section id="categories" class="relative w-full py-14 sm:py-16 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.04]">
+<section id="categories" class="relative w-full py-14 sm:py-16 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-dark-canvas border-t border-neutral-200/80 dark:border-white/[0.04]">
   <div class="max-w-6xl mx-auto">
     <!-- Section Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -158,18 +158,18 @@ const compactCategories = MOCK_CATEGORIES.slice(2, 6);
         return (
           <a
             href={`/events?category=${cat.slug}`}
-            class="group relative grid grid-cols-1 sm:grid-cols-12 rounded-2xl bg-white dark:bg-[#221426] border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/70 shadow-sm hover:shadow-magenta-glow transition-all duration-300 overflow-hidden"
+            class="group relative grid grid-cols-1 sm:grid-cols-12 rounded-2xl bg-white dark:bg-[#221426] border border-neutral-200 dark:border-white/[0.16] hover:border-electric-magenta/70 shadow-sm hover:shadow-magenta-glow transition-all duration-300 overflow-hidden"
           >
             <!-- Left Main Ticket Body -->
             <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between relative border-b-2 border-dotted border-neutral-200 dark:border-white/15 sm:border-b-0 sm:border-r-2">
               <!-- Perforation Notches -->
-              <span class="hidden sm:block absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-neutral-200 dark:border-white/10 z-10" aria-hidden="true"></span>
-              <span class="hidden sm:block absolute -bottom-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-neutral-200 dark:border-white/10 z-10" aria-hidden="true"></span>
+              <span class="hidden sm:block absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-neutral-200 dark:border-white/[0.16] z-10" aria-hidden="true"></span>
+              <span class="hidden sm:block absolute -bottom-2.5 -right-2.5 w-5 h-5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-neutral-200 dark:border-white/[0.16] z-10" aria-hidden="true"></span>
 
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2 font-mono text-[10px] font-bold uppercase tracking-widest">
                   <span class="text-electric-magenta">{meta.kicker}</span>
-                  <span class="text-neutral-400 dark:text-muted-gray">NO. {meta.code}</span>
+                  <span class="text-neutral-400 dark:text-dark-muted">NO. {meta.code}</span>
                 </div>
 
                 <h3
@@ -188,17 +188,17 @@ const compactCategories = MOCK_CATEGORIES.slice(2, 6);
               <div class="mt-4 pt-3.5 border-t border-dotted border-neutral-200 dark:border-white/15 space-y-3">
                 <div class="grid grid-cols-3 gap-2 font-mono">
                   <div>
-                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-muted-gray">KONSER</span>
+                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-dark-muted">KONSER</span>
                     <span class="text-[11px] font-bold text-neutral-900 dark:text-soft-white">
                       {countDisplay} <span data-i18n="categories.passesLabel">KONSER</span>
                     </span>
                   </div>
                   <div>
-                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-muted-gray">KOTA</span>
+                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-dark-muted">KOTA</span>
                     <span class="text-[11px] font-bold text-neutral-900 dark:text-soft-white">{meta.cities}</span>
                   </div>
                   <div>
-                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-muted-gray">MULAI</span>
+                    <span class="block text-[9px] uppercase text-neutral-400 dark:text-dark-muted">MULAI</span>
                     <span class="text-[11px] font-bold text-electric-magenta">{meta.priceStart}</span>
                   </div>
                 </div>
@@ -227,7 +227,7 @@ const compactCategories = MOCK_CATEGORIES.slice(2, 6);
               <div class="mt-3 pt-2.5 border-t border-dotted border-neutral-200 dark:border-white/15 flex items-center justify-between gap-2">
                 <div class="font-mono">
                   <span class="block text-[9px] font-bold tracking-widest text-neutral-800 dark:text-soft-white uppercase">TIKET RESMI</span>
-                  <span class="block text-[9px] text-neutral-400 dark:text-muted-gray">AGW-2026-{meta.code}</span>
+                  <span class="block text-[9px] text-neutral-400 dark:text-dark-muted">AGW-2026-{meta.code}</span>
                 </div>
                 <!-- Lightweight SVG Barcode -->
                 <svg class="w-16 h-4 text-neutral-800 dark:text-soft-white/80 shrink-0" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true">
@@ -250,13 +250,13 @@ const compactCategories = MOCK_CATEGORIES.slice(2, 6);
         return (
           <a
             href={`/events?category=${cat.slug}`}
-            class="group flex flex-col justify-between rounded-2xl bg-white dark:bg-[#221426] border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/70 shadow-sm hover:shadow-magenta-glow transition-all duration-300 overflow-hidden"
+            class="group flex flex-col justify-between rounded-2xl bg-white dark:bg-[#221426] border border-neutral-200 dark:border-white/[0.16] hover:border-electric-magenta/70 shadow-sm hover:shadow-magenta-glow transition-all duration-300 overflow-hidden"
           >
             <!-- Top Ticket Body -->
             <div class="p-4 flex-1 flex flex-col justify-between relative border-b-2 border-dotted border-neutral-200 dark:border-white/15">
               <!-- Perforation Notches -->
-              <span class="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-neutral-200 dark:border-white/10 z-10" aria-hidden="true"></span>
-              <span class="absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-neutral-200 dark:border-white/10 z-10" aria-hidden="true"></span>
+              <span class="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-neutral-200 dark:border-white/[0.16] z-10" aria-hidden="true"></span>
+              <span class="absolute -bottom-2 -right-2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-neutral-200 dark:border-white/[0.16] z-10" aria-hidden="true"></span>
 
               <div>
                 <div class={`relative aspect-[16/10] w-full rounded-xl overflow-hidden mb-3.5 border border-neutral-200 dark:border-white/15 bg-gradient-to-br ${meta.gradient}`}>

@@ -6,7 +6,7 @@
 // Persistent 3D rotation (stays where dropped, single click snaps back to default). Zero UI clutter.
 ---
 
-<section id="about" class="relative w-full pt-16 pb-24 lg:py-24 px-4 sm:px-6 lg:px-16 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.06] overflow-hidden">
+<section id="about" class="relative w-full pt-16 pb-24 lg:py-24 px-4 sm:px-6 lg:px-16 bg-[#FAF7F9] dark:bg-dark-canvas border-t border-neutral-200/80 dark:border-white/[0.14] overflow-hidden">
   
   <!-- Subtle Background Starlight Dust / Cosmic Atmosphere -->
   <div class="absolute inset-0 pointer-events-none opacity-40 dark:opacity-25" style="background-image: radial-gradient(rgba(209,77,145,0.25) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 36px 36px, 72px 72px; background-position: 0 0, 18px 18px;"></div>
@@ -22,7 +22,7 @@
     <!-- ======================================================================== -->
     <!-- SECTION HEADER: Minimalist Stencil (Clean & Editorial) -->
     <!-- ======================================================================== -->
-    <div class="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-200/80 dark:border-white/10 mb-8 sm:mb-12">
+    <div class="w-full flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-200/80 dark:border-white/[0.16] mb-8 sm:mb-12">
       
       <!-- Top Left: Stylized Marker + Title -->
       <div>
@@ -123,9 +123,9 @@
 
             <!-- Perforated Tear Line with Notches -->
             <div class="relative flex items-center justify-between">
-              <span class="w-4 h-4 -ml-2 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-electric-magenta/60 shrink-0"></span>
+              <span class="w-4 h-4 -ml-2 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-electric-magenta/60 shrink-0"></span>
               <span class="flex-1 border-b-2 border-dashed border-electric-magenta/70 mx-1"></span>
-              <span class="w-4 h-4 -mr-2 rounded-full bg-[#FAF7F9] dark:bg-void-black border border-electric-magenta/60 shrink-0"></span>
+              <span class="w-4 h-4 -mr-2 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border border-electric-magenta/60 shrink-0"></span>
             </div>
 
             <!-- Bottom Iridescent Stub -->
@@ -584,11 +584,11 @@
         id="ticket-flip-btn"
         type="button"
         data-i18n="about.flipBtn"
-        class="px-4 py-2 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 hover:border-electric-magenta text-neutral-900 dark:text-soft-white hover:text-electric-magenta font-mono text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all active:scale-95"
+        class="px-4 py-2 rounded-full bg-white dark:bg-dark-surface border border-neutral-200 dark:border-white/15 hover:border-electric-magenta text-neutral-900 dark:text-soft-white hover:text-electric-magenta font-mono text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all active:scale-95"
       >
         ↻ BALIK SISI TIKET
       </button>
-      <span data-i18n="about.dragHint" class="font-mono text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider hidden sm:inline">
+      <span data-i18n="about.dragHint" class="font-mono text-[10px] text-neutral-500 dark:text-dark-muted uppercase tracking-wider hidden sm:inline">
         SERET UNTUK PUTAR 3D • KLIK UNTUK RESET POSISI
       </span>
     </div>
@@ -596,7 +596,7 @@
     <!-- ======================================================================== -->
     <!-- MINIMALIST STAGE METADATA STRIP (Zero UI Clutter) -->
     <!-- ======================================================================== -->
-    <div data-animate="reveal" class="w-full flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 pr-20 sm:pr-0 border-t border-neutral-200/60 dark:border-white/10 font-mono text-[10px] sm:text-[11px] text-neutral-500 dark:text-muted-gray">
+    <div data-animate="reveal" class="w-full flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 pr-20 sm:pr-0 border-t border-neutral-200/60 dark:border-white/[0.16] font-mono text-[10px] sm:text-[11px] text-neutral-500 dark:text-dark-muted">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span>ALL GATES PROTECTED • DIRECT-TO-PROMOTOR PROTOCOL</span>

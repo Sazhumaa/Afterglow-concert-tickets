@@ -7,7 +7,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
 <!-- ========================================================================= -->
 <section
   id="how-it-works"
-  class="relative w-full py-16 sm:py-20 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-void-black border-t border-neutral-200/80 dark:border-white/[0.05] overflow-hidden"
+  class="relative w-full py-16 sm:py-20 px-6 lg:px-12 bg-[#FAF7F9] dark:bg-dark-canvas border-t border-neutral-200/80 dark:border-white/[0.05] overflow-hidden"
 >
   <div class="max-w-6xl mx-auto">
     <!-- Section Header -->
@@ -31,7 +31,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
       <p
         data-animate="reveal"
         data-i18n="howItWorks.buyerLead"
-        class="delay-150 text-sm sm:text-base text-neutral-600 dark:text-muted-gray max-w-sm leading-relaxed"
+        class="delay-150 text-sm sm:text-base text-neutral-600 dark:text-dark-muted max-w-sm leading-relaxed"
       >
         Nggak perlu ribet bikin password atau cetak kertas. Ikuti alur tiketmu dari kiri ke kanan.
       </p>
@@ -43,9 +43,9 @@ import OrganizerJournal from './OrganizerJournal.astro';
       class="delay-150 grid grid-cols-1 lg:grid-cols-12 items-stretch gap-3 lg:gap-0"
     >
       <!-- MAIN TICKET BODY (9 Cols) -->
-      <div class="lg:col-span-9 rounded-3xl lg:rounded-r-none bg-white dark:bg-[#171016] border border-neutral-200 dark:border-white/10 lg:border-r-0 shadow-[0_14px_38px_rgba(18,12,17,0.05)] dark:shadow-none flex flex-col overflow-hidden">
+      <div class="lg:col-span-9 rounded-3xl lg:rounded-r-none bg-white dark:bg-[#171016] border border-neutral-200 dark:border-white/[0.16] lg:border-r-0 shadow-[0_14px_38px_rgba(18,12,17,0.05)] dark:shadow-none flex flex-col overflow-hidden">
         <!-- Minimal Printed Ticket Header -->
-        <div class="px-6 sm:px-7 py-3.5 border-b border-neutral-200/80 dark:border-white/10 bg-[#FAF7F9]/60 dark:bg-white/[0.02] flex items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-neutral-500 dark:text-muted-gray">
+        <div class="px-6 sm:px-7 py-3.5 border-b border-neutral-200/80 dark:border-white/[0.16] bg-[#FAF7F9]/60 dark:bg-white/[0.02] flex items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-widest uppercase text-neutral-500 dark:text-dark-muted">
           <span class="font-bold text-neutral-950 dark:text-soft-white">AFTERGLOW PASS</span>
           <span>NO. AG-2026-01</span>
         </div>
@@ -61,7 +61,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
                 </span>
                 <span
                   data-i18n="howItWorks.step1Badge"
-                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-muted-gray pt-1"
+                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-dark-muted pt-1"
                 >
                   PILIH
                 </span>
@@ -70,7 +70,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
               <h3 data-i18n="howItWorks.step1Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
                 Cari Konser &amp; Kategori
               </h3>
-              <p data-i18n="howItWorks.step1Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+              <p data-i18n="howItWorks.step1Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
                 Pilih musisi favoritmu, cek jadwal kota, lalu tentukan kelas tiket yang masih tersedia.
               </p>
             </div>
@@ -85,7 +85,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
                 </span>
                 <span
                   data-i18n="howItWorks.step2Badge"
-                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-muted-gray pt-1"
+                  class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 dark:text-dark-muted pt-1"
                 >
                   BAYAR
                 </span>
@@ -94,7 +94,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
               <h3 data-i18n="howItWorks.step2Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
                 Masuk Email &amp; Bayar Cepat
               </h3>
-              <p data-i18n="howItWorks.step2Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+              <p data-i18n="howItWorks.step2Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
                 Login pakai 6-digit OTP email. Stok otomatis terkunci 15 menit saat kamu bayar via QRIS atau VA.
               </p>
             </div>
@@ -118,7 +118,7 @@ import OrganizerJournal from './OrganizerJournal.astro';
               <h3 data-i18n="howItWorks.step3Title" class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white tracking-tight mb-2">
                 Tunjukkan QR di Gate
               </h3>
-              <p data-i18n="howItWorks.step3Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray leading-relaxed">
+              <p data-i18n="howItWorks.step3Desc" class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
                 E-tiket langsung tersimpan di menu Tiket Saya. Scan 1 detik di pintu venue, langsung masuk!
               </p>
             </div>
@@ -133,14 +133,14 @@ import OrganizerJournal from './OrganizerJournal.astro';
           aria-hidden="true"
           class="hidden lg:flex flex-col justify-between items-center absolute -left-[7px] inset-y-4 pointer-events-none z-10"
         >
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
-          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-void-black"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas"></span>
         </div>
 
         <!-- Stub Top Content + Decorative Barcode -->
