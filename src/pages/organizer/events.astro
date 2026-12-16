@@ -13,7 +13,7 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
   activeTab="events"
   hasCreateModal={true}
   title="Daftar Konser — AFTERGLOW Promotor Studio"
-  description="Kelola katalog konser, kuota kategori tiket, peta zona panggung, dan share kit QR."
+  description="Kelola katalog konser, kuota kategori tiket, voucher promo, dan share kit QR."
 >
         <section id="org-panel-events" class="org-panel studio-panel-stack">
 <div class="studio-card" style="padding: 0; overflow: visible;">
@@ -91,7 +91,6 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
     promptCancelConcertDialog,
     showStudioToast,
   } from '../../lib/studioDialogs';
-  import { renderMiniZoneMapSvg } from '../../lib/studioZoneSvg';
   import { buildEventsSkeleton, buildSnapshotPanelSkeleton } from '../../lib/studioSkeletons';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
@@ -188,7 +187,6 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;">
               <span style="display:inline-flex;align-items:center;gap:6px;">
                 <strong style="color:var(--ink);">${escapeHtml(c.nama_kategori)}</strong>
-                ${c.zone_code ? `<span class="studio-mono text-[11px]" style="color:var(--subtle);">${escapeHtml(c.zone_code)}</span>` : ''}
                 ${winTag}
               </span>
               <span style="color:var(--subtle);font-variant-numeric:tabular-nums;">${escapeHtml(formatRupiah(c.harga))} · <strong style="color:var(--ink);">${avail}</strong> ${escapeHtml(translate('organizerPage.evQuotaAvail').toLowerCase())}</span>
@@ -208,16 +206,11 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         `;
       })
       .join('');
-    const miniMap = renderMiniZoneMapSvg(detail?.venue_layout_preset, { categories: cats });
     return `
       <div class="ev-snapshot-panel">
         <div style="display:flex;flex-direction:column;gap:12px;">
           <span class="studio-eyebrow">${escapeHtml(translate('organizerPage.evSnapshotBtn'))}</span>
           ${rowsHtml}
-        </div>
-        <div class="studio-subcard" style="text-align:center;">
-          <span class="studio-eyebrow mb-2">${escapeHtml(translate('organizerPage.catZonePreviewLabel'))}</span>
-          ${miniMap}
         </div>
       </div>
     `;

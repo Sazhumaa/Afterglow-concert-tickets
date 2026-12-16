@@ -264,7 +264,7 @@
   padding: 14px 16px;
   border-radius: 0 0 12px 12px;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+  grid-template-columns: 1fr;
   gap: 16px;
   align-items: start;
 }

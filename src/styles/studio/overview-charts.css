@@ -650,14 +650,6 @@
 }
 .studio-chart-tooltip[hidden] { display: none; }
 
-/* Mini Zone Map SVG */
-.studio-zone-svg {
-  width: 100%;
-  height: auto;
-  max-height: 210px;
-  color: var(--ink);
-}
-
 /* Escrow 4-Step Timeline */
 .studio-timeline {
   display: grid;

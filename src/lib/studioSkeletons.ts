@@ -1096,10 +1096,6 @@ export function buildSnapshotPanelSkeleton(): string {
           )
           .join('')}
       </div>
-      <div class="studio-subcard" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;">
-        <span class="studio-skeleton sk-line" style="width:92px;height:10px;"></span>
-        <span class="studio-skeleton block w-full" style="height:112px;border-radius:10px;"></span>
-      </div>
     </div>
   `;
 }
