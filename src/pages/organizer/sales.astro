@@ -229,6 +229,7 @@ import {
   import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
   import {
     renderEmptyRow,
+    renderEmptyState,
     renderProgressBar,
     renderRowNum,
     renderStatCardGrid,
@@ -552,7 +553,11 @@ import {
     if (salesReconTbody) {
       salesReconTbody.innerHTML =
         reconRows.length === 0
-          ? renderEmptyRow(8, translate('organizerPage.finEmpty'))
+          ? renderEmptyRow(8, {
+              icon: 'ledgerEmpty',
+              title: translate('organizerPage.finReconEmptyTitle'),
+              description: translate('organizerPage.finEmpty'),
+            })
           : reconRows
               .map((ef, idx) => {
                 const sold = Number(ef.sold_tickets || 0);
@@ -815,10 +820,22 @@ import {
     if (nextBtn) nextBtn.disabled = isLast;
 
     if (list.length === 0) {
-      ordersTbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center" style="color:var(--subtle);">
-        <p class="mb-2">${escapeHtml(translate('organizerPage.ordersEmpty'))}</p>
-        <button type="button" data-ord-empty-reset class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
-      </td></tr>`;
+      const hasOrderFilter = Boolean(
+        ordersEventFilter?.value || ordersStatusFilter?.value || ordersSearchInput?.value.trim()
+      );
+      ordersTbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center">${renderEmptyState({
+        icon: hasOrderFilter ? 'filterEmpty' : 'receipt',
+        title: hasOrderFilter
+          ? translate('organizerPage.ordersEmptyTitle')
+          : translate('organizerPage.ordersEmptyNoDataTitle'),
+        description: hasOrderFilter
+          ? translate('organizerPage.ordersEmpty')
+          : translate('organizerPage.ordersEmptyNoData'),
+        density: 'row',
+        actionHtml: hasOrderFilter
+          ? `<button type="button" data-ord-empty-reset class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>`
+          : '',
+      })}</td></tr>`;
       return;
     }
     ordersTbody.innerHTML = visibleList

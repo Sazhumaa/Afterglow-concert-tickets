@@ -7,6 +7,7 @@ import VenueZoneMap from '../../components/events/VenueZoneMap.astro';
 import { ApiError } from '../../lib/api';
 import { fetchEventById, getCategoryMaxLimit, type BackendEvent } from '../../lib/events';
 import { formatRupiah, formatDateIndo, getGoogleMapsUrl, getGoogleCalendarUrl } from '../../lib/formatters';
+import { EMPTY_STATE_ICONS } from '../../components/ui/icons';
 
 const { id } = Astro.params;
 let event: BackendEvent | null = null;
@@ -645,7 +646,19 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             <VenueZoneMap preset={event.venue_layout_preset} categories={mappedCategories} />
 
             <div class="space-y-4" id="ticket-categories-list">
-              {mappedCategories.map((cat) => {
+              {mappedCategories.length === 0 ? (
+                <div class="rounded-2xl border border-dashed border-neutral-300 dark:border-white/15 bg-neutral-50/80 dark:bg-void-black/50 p-10 text-center space-y-2.5">
+                  <div class="ag-empty-icon mx-auto" aria-hidden="true">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" set:html={EMPTY_STATE_ICONS.ticketLayers} />
+                  </div>
+                  <h3 data-i18n="eventDetail.categoriesEmptyTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">
+                    KATEGORI TIKET BELUM DIBUKA
+                  </h3>
+                  <p data-i18n="eventDetail.categoriesEmptyDesc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed">
+                    Promotor sedang menyiapkan harga dan kuota tiket untuk konser ini.
+                  </p>
+                </div>
+              ) : mappedCategories.map((cat) => {
                 const initialQty = cat.isDefaultSelected && !isCheckoutBlocked ? 1 : 0;
                 const maxAllowed = Math.max(0, Math.min(cat.maxLimit, Number(cat.kuota_tersedia || 0)));
                 return (

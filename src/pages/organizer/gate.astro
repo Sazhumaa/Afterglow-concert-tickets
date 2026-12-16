@@ -119,7 +119,7 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
   import { api, resolveAssetUrl } from '../../lib/api';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
   import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
-  import { renderEmptyRow, renderRowNum, renderStackedBar, renderStatCardGrid } from '../../lib/ui';
+  import { renderEmptyRow, renderEmptyState, renderRowNum, renderStackedBar, renderStatCardGrid } from '../../lib/ui';
   import {
     fmtEvStatus,
     mountOrganizerShell,
@@ -463,10 +463,14 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
           currentGatePinValue = '';
           paintEventMeta(null);
           paintGatePinUi();
-          gateAttendanceBox.innerHTML = `<div class="studio-card py-12 text-center space-y-2.5">
-            <h3 class="text-sm font-bold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.gateEmptyTitle'))}</h3>
-            <button type="button" id="gate-empty-create-btn" class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
-          </div>`;
+          gateAttendanceBox.innerHTML = `<div class="studio-card">${renderEmptyState({
+            icon: 'scanGate',
+            title: translate('organizerPage.gateEmptyTitle'),
+            description: translate('organizerPage.gateEmptyDesc'),
+            tone: 'accent',
+            density: 'card',
+            actionHtml: `<button type="button" id="gate-empty-create-btn" class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>`,
+          })}</div>`;
           document.getElementById('gate-empty-create-btn')?.addEventListener('click', () => navigateStudioRoute('events', { create: true }));
           return;
         }
@@ -549,7 +553,12 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
       const totalScannedForBars = Math.max(1, breakdown.reduce((acc: number, g: any) => acc + Number(g.count || 0), 0));
       const gateRowsHtml =
         breakdown.length === 0
-          ? `<p class="text-xs py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.gateNoLogs'))}</p>`
+          ? renderEmptyState({
+              icon: 'doorGate',
+              title: translate('organizerPage.gateNoLogsTitle'),
+              description: translate('organizerPage.gateNoLogs'),
+              density: 'compact',
+            })
           : breakdown
               .map((g: any, i: number) => {
                 const name = String(g.gate || 'Main Gate');
@@ -764,7 +773,12 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
                     <strong>${escapeHtml(hourly.peakLabel)} · ${hourly.peakCount} scan</strong>
                   </div>
                 `
-                : `<p class="text-xs py-8 text-center" style="color:var(--subtle);">Belum ada arus scan masuk untuk ditampilkan.</p>`
+                : renderEmptyState({
+                    icon: 'clockPulse',
+                    title: translate('organizerPage.gateHourlyEmptyTitle'),
+                    description: translate('organizerPage.gateHourlyEmpty'),
+                    density: 'compact',
+                  })
             }
           </article>
         </div>
@@ -828,7 +842,15 @@ import { buildGateAttendanceSkeleton } from '../../lib/studioSkeletons';
               <tbody>
                 ${
                   visibleCheckins.length === 0
-                    ? renderEmptyRow(7, translate('organizerPage.gateNoCheckins'))
+                    ? renderEmptyRow(7, {
+                        icon: hasAnyFilter ? 'searchOff' : 'scanFrame',
+                        title: hasAnyFilter
+                          ? translate('organizerPage.gateNoCheckinsFilteredTitle')
+                          : translate('organizerPage.gateNoCheckinsTitle'),
+                        description: hasAnyFilter
+                          ? translate('organizerPage.gateNoCheckinsFiltered')
+                          : translate('organizerPage.gateNoCheckins'),
+                      })
                     : visibleCheckins
                         .map((c: any, idx: number) => {
                           const { time, date } = formatTimeParts(c.scanned_at);

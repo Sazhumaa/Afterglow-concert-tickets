@@ -3,6 +3,15 @@ export const prerender = false;
 
 import RootLayout from '../layouts/RootLayout.astro';
 import Footer from '../components/landing/Footer.astro';
+import {
+  buildAccountCompactRowsSkeleton,
+  buildAccountNextStageSkeleton,
+  buildAccountOrderRowsSkeleton,
+  buildAccountRefundsSkeleton,
+  buildAccountWaitlistSkeleton,
+  buildAccountWishlistSkeleton,
+  buildPublicInlineSkeleton,
+} from '../lib/publicSkeletons';
 
 const rawTab = Astro.url.searchParams.get('tab') || 'hub';
 const openEditOnLoad = rawTab === 'profile';
@@ -48,15 +57,12 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
               <div class="flex items-center gap-3.5">
                 <div
                   id="account-avatar"
-                  class="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold shrink-0"
+                  class="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden"
                   style="background: var(--acc-avatar-bg); color: var(--acc-avatar-fg);"
-                >
-                  U
-                </div>
+                  set:html={buildPublicInlineSkeleton('100%', '100%', '12px')}
+                ></div>
                 <div class="min-w-0 flex-1">
-                  <h1 id="account-hero-name" data-i18n="accountHub.loadingAccount" class="font-sans text-base font-bold tracking-tight leading-snug text-[var(--acc-ink)] truncate">
-                    Memuat Akun...
-                  </h1>
+                  <h1 id="account-hero-name" class="font-sans text-base font-bold tracking-tight leading-snug text-[var(--acc-ink)] truncate" set:html={buildPublicInlineSkeleton('74%', '16px')}></h1>
                   <p class="text-xs flex items-center gap-1.5 mt-0.5 text-[var(--acc-subtle)]">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                     <span id="account-role-label" data-i18n="accountHub.roleBuyer" class="truncate">Penonton Resmi</span>
@@ -72,14 +78,14 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                       <rect x="3" y="5" width="18" height="14" rx="2" />
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
                     </svg>
-                    <span id="view-email" class="font-mono text-[11px] text-[var(--acc-ink)] truncate">-</span>
+                    <span id="view-email" class="font-mono text-[11px] text-[var(--acc-ink)] truncate flex-1" set:html={buildPublicInlineSkeleton('82%', '12px')}></span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0 text-[var(--acc-subtle)]">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1 text-[var(--acc-subtle)]">
                       <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3l2 5-2.5 1.5a11 11 0 005 5L14 12l5 2v3a2 2 0 01-2 2A16 16 0 013 5z" />
                       </svg>
-                      <span id="view-phone" class="font-mono text-[11px] text-[var(--acc-ink)] truncate">-</span>
+                      <span id="view-phone" class="font-mono text-[11px] text-[var(--acc-ink)] truncate flex-1" set:html={buildPublicInlineSkeleton('64%', '12px')}></span>
                     </div>
                     <span id="view-phone-badge" class="hidden font-mono text-[10px] font-semibold shrink-0 text-[var(--acc-ok)]">
                       AKTIF
@@ -90,7 +96,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                       <rect x="3" y="5" width="18" height="16" rx="2" />
                       <path stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4" />
                     </svg>
-                    <span id="account-member-since" class="truncate">-</span>
+                    <span id="account-member-since" class="truncate flex-1" set:html={buildPublicInlineSkeleton('70%', '12px')}></span>
                   </div>
                 </div>
 
@@ -204,12 +210,12 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
           <div class="acc-card rounded-xl p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span data-i18n="accountHub.readinessTitle" class="font-semibold text-[var(--acc-ink)]">Kesiapan Checkout</span>
-              <span id="readiness-ratio" class="font-mono text-[11px] font-bold text-[var(--acc-subtle)]">0/3</span>
+              <span id="readiness-ratio" class="font-mono text-[11px] font-bold text-[var(--acc-subtle)]" set:html={buildPublicInlineSkeleton('28px', '12px')}></span>
             </div>
             <div class="h-1.5 rounded-full overflow-hidden bg-[var(--acc-surface-alt)]">
               <div id="readiness-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--acc-ok);"></div>
             </div>
-            <p id="readiness-note" class="text-[11px] text-[var(--acc-subtle)] leading-relaxed"></p>
+            <p id="readiness-note" class="text-[11px] text-[var(--acc-subtle)] leading-relaxed" set:html={buildPublicInlineSkeleton('88%', '10px')}></p>
           </div>
         </aside>
 
@@ -245,19 +251,19 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
             <div class="acc-card rounded-xl grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[var(--acc-rule)] overflow-hidden">
               <a href="/tickets" class="p-4 text-left acc-row transition-colors block">
                 <span data-i18n="accountHub.metricActiveTickets" class="text-[11px] text-[var(--acc-subtle)] block">Tiket Aktif</span>
-                <span id="metric-active-tickets" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1">0</span>
+                <span id="metric-active-tickets" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1" set:html={buildPublicInlineSkeleton('40px', '24px')}></span>
               </a>
               <button type="button" data-jump-tab="orders" class="p-4 text-left acc-row transition-colors cursor-pointer">
                 <span data-i18n="accountHub.metricTotalSpend" class="text-[11px] text-[var(--acc-subtle)] block">Total Belanja</span>
-                <span id="metric-total-spend" class="tabular-nums text-lg sm:text-xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1.5 truncate">Rp 0</span>
+                <span id="metric-total-spend" class="tabular-nums text-lg sm:text-xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1.5 truncate" set:html={buildPublicInlineSkeleton('108px', '20px')}></span>
               </button>
               <button type="button" data-jump-tab="orders" data-jump-filter="pending" class="p-4 text-left acc-row transition-colors cursor-pointer">
                 <span data-i18n="accountHub.metricPendingOrders" class="text-[11px] text-[var(--acc-subtle)] block">Menunggu Bayar</span>
-                <span id="metric-pending-orders" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1">0</span>
+                <span id="metric-pending-orders" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1" set:html={buildPublicInlineSkeleton('40px', '24px')}></span>
               </button>
               <button type="button" data-jump-tab="wishlist" class="p-4 text-left acc-row transition-colors cursor-pointer">
                 <span data-i18n="accountHub.metricWishlist" class="text-[11px] text-[var(--acc-subtle)] block">Wishlist</span>
-                <span id="metric-wishlist-count" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1">0</span>
+                <span id="metric-wishlist-count" class="tabular-nums text-2xl font-bold tracking-tight text-[var(--acc-ink)] block mt-1" set:html={buildPublicInlineSkeleton('40px', '24px')}></span>
               </button>
             </div>
 
@@ -265,11 +271,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
             <div id="hub-pending-alert" class="hidden"></div>
 
             <!-- Upcoming Concert Pass OR Compact Empty Strip -->
-            <div id="hub-next-stage">
-              <div class="acc-card rounded-xl p-5 text-xs font-mono text-[var(--acc-subtle)]">
-                Memuat ringkasan akun...
-              </div>
-            </div>
+            <div id="hub-next-stage" set:html={buildAccountNextStageSkeleton()}></div>
 
             <!-- Equal 2-Col Activity Overview -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -280,7 +282,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                     Semua →
                   </button>
                 </div>
-                <div id="hub-recent-orders" class="flex-1 flex flex-col divide-y divide-[var(--acc-rule)]"></div>
+                <div id="hub-recent-orders" class="flex-1 flex flex-col divide-y divide-[var(--acc-rule)]" set:html={buildAccountCompactRowsSkeleton(3)}></div>
               </div>
 
               <div class="acc-card rounded-xl overflow-hidden flex flex-col">
@@ -290,7 +292,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                     Kelola →
                   </button>
                 </div>
-                <div id="hub-radar-list" class="flex-1 flex flex-col divide-y divide-[var(--acc-rule)]"></div>
+                <div id="hub-radar-list" class="flex-1 flex flex-col divide-y divide-[var(--acc-rule)]" set:html={buildAccountCompactRowsSkeleton(3)}></div>
               </div>
             </div>
           </section>
@@ -317,10 +319,10 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                   </button>
                 ))}
               </div>
-              <span id="orders-count-label" class="font-mono text-[11px] text-[var(--acc-subtle)]">0 order</span>
+              <span id="orders-count-label" class="font-mono text-[11px] text-[var(--acc-subtle)]" set:html={buildPublicInlineSkeleton('52px', '12px')}></span>
             </div>
 
-            <div id="account-orders-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]"></div>
+            <div id="account-orders-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]" set:html={buildAccountOrderRowsSkeleton(4)}></div>
           </section>
 
           <!-- ==================== TAB 3: WISHLIST ==================== -->
@@ -331,7 +333,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                 Jelajahi Katalog →
               </a>
             </div>
-            <div id="account-wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            <div id="account-wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" set:html={buildAccountWishlistSkeleton(6)}></div>
           </section>
 
           <!-- ==================== TAB 4: WAITLIST ==================== -->
@@ -344,7 +346,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
                 Jelajahi Katalog →
               </a>
             </div>
-            <div id="account-waitlist-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]"></div>
+            <div id="account-waitlist-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]" set:html={buildAccountWaitlistSkeleton(3)}></div>
           </section>
 
           <!-- ==================== TAB 5: STATUS REFUND ==================== -->
@@ -352,18 +354,18 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
             <div id="refunds-summary-strip" class="hidden acc-card rounded-xl grid grid-cols-3 divide-x divide-[var(--acc-rule)] overflow-hidden">
               <div class="p-3.5">
                 <span data-i18n="accountHub.refundSummaryTotal" class="text-[11px] text-[var(--acc-subtle)] block">Total Di-refund</span>
-                <span id="refund-sum-total" class="tabular-nums text-base font-bold text-[var(--acc-ink)] mt-0.5 block">Rp 0</span>
+                <span id="refund-sum-total" class="tabular-nums text-base font-bold text-[var(--acc-ink)] mt-0.5 block" set:html={buildPublicInlineSkeleton('88px', '18px')}></span>
               </div>
               <div class="p-3.5">
                 <span data-i18n="accountHub.refundSummaryPending" class="text-[11px] text-[var(--acc-subtle)] block">Diproses</span>
-                <span id="refund-sum-pending" class="tabular-nums text-base font-bold text-[var(--acc-ink)] mt-0.5 block">0</span>
+                <span id="refund-sum-pending" class="tabular-nums text-base font-bold text-[var(--acc-ink)] mt-0.5 block" set:html={buildPublicInlineSkeleton('32px', '18px')}></span>
               </div>
               <div class="p-3.5">
                 <span data-i18n="accountHub.refundSummaryDone" class="text-[11px] text-[var(--acc-subtle)] block">Selesai</span>
-                <span id="refund-sum-done" class="tabular-nums text-base font-bold text-[var(--acc-ok)] mt-0.5 block">0</span>
+                <span id="refund-sum-done" class="tabular-nums text-base font-bold text-[var(--acc-ok)] mt-0.5 block" set:html={buildPublicInlineSkeleton('32px', '18px')}></span>
               </div>
             </div>
-            <div id="account-refunds-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]"></div>
+            <div id="account-refunds-list" class="acc-card rounded-xl overflow-hidden divide-y divide-[var(--acc-rule)]" set:html={buildAccountRefundsSkeleton(3)}></div>
           </section>
         </main>
       </div>
@@ -520,7 +522,17 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
   import { api, resolveAssetUrl } from '../lib/api';
   import { fetchCurrentUser, isAdmin, isAuthenticated, isOrganizer, redirectToLogin, USER_ROLES } from '../lib/auth';
   import { toggleBookmark } from '../lib/events';
+  import { EMPTY_STATE_ICONS, type EmptyStateIconKey } from '../components/ui/icons';
   import { escapeHtml, formatCountdown, formatDateIndo, formatRupiah } from '../lib/formatters';
+  import {
+    buildAccountCompactRowsSkeleton,
+    buildAccountNextStageSkeleton,
+    buildAccountOrderRowsSkeleton,
+    buildAccountRefundsSkeleton,
+    buildAccountWaitlistSkeleton,
+    buildAccountWishlistSkeleton,
+    buildPublicInlineSkeleton,
+  } from '../lib/publicSkeletons';
   import { localizeApiError, translate } from '../scripts/i18n';
 
   function formatDateTile(iso?: string): { mon: string; day: string } {
@@ -645,6 +657,30 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
       if (cachedUser) paintProfile(cachedUser);
       setIdentityEditMode(false);
     });
+
+    function renderAccEmpty(opts: {
+      icon: EmptyStateIconKey;
+      title: string;
+      desc: string;
+      tone?: 'default' | 'accent' | 'ok';
+      compact?: boolean;
+      actionHtml?: string;
+    }): string {
+      const toneCls = opts.tone && opts.tone !== 'default' ? ` is-${opts.tone}` : '';
+      const szCls = opts.compact ? ' ag-empty-icon--sm' : '';
+      const svgSz = opts.compact ? 'w-4 h-4' : 'w-6 h-6';
+      const pad = opts.compact ? 'p-6 my-auto' : 'p-10';
+      return `<div class="${pad} flex flex-col items-center justify-center text-center gap-2">
+        <span class="ag-empty-icon${szCls}${toneCls}" aria-hidden="true">
+          <svg class="${svgSz}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${EMPTY_STATE_ICONS[opts.icon]}</svg>
+        </span>
+        <div class="flex flex-col items-center gap-0.5">
+          <h3 class="text-sm font-bold text-[var(--acc-ink)]">${escapeHtml(opts.title)}</h3>
+          <p class="text-xs text-[var(--acc-subtle)] max-w-sm leading-relaxed">${escapeHtml(opts.desc)}</p>
+        </div>
+        ${opts.actionHtml ? `<div class="mt-1.5">${opts.actionHtml}</div>` : ''}
+      </div>`;
+    }
 
     function syncFilterChips() {
       filterChips.forEach((chip) => {
@@ -962,10 +998,8 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
           hubNextStage.innerHTML = `
             <div class="acc-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-lg border border-[var(--acc-rule)] flex items-center justify-center shrink-0" style="background: var(--acc-wash); color: var(--acc-accent);">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                  </svg>
+                <div class="ag-empty-icon ag-empty-icon--sm is-accent" aria-hidden="true">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${EMPTY_STATE_ICONS.ticketStub}</svg>
                 </div>
                 <div>
                   <h2 class="text-sm font-bold text-[var(--acc-ink)]">${escapeHtml(translate('accountHub.emptyStageCompactTitle'))}</h2>
@@ -983,7 +1017,12 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
       // Recent Orders Card
       if (hubRecentOrders) {
         if (orders.length === 0) {
-          hubRecentOrders.innerHTML = `<div class="p-6 text-center text-xs text-[var(--acc-subtle)] my-auto">${escapeHtml(translate('accountHub.emptyOrdersShort'))}</div>`;
+          hubRecentOrders.innerHTML = renderAccEmpty({
+            icon: 'receipt',
+            title: translate('accountHub.emptyOrdersShortTitle'),
+            desc: translate('accountHub.emptyOrdersShort'),
+            compact: true,
+          });
         } else {
           hubRecentOrders.innerHTML = orders
             .slice(0, 3)
@@ -1038,7 +1077,13 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
         hubRadarList.innerHTML =
           itemsHtml.length > 0
             ? itemsHtml.join('')
-            : `<div class="p-6 text-center text-xs text-[var(--acc-subtle)] my-auto">${escapeHtml(translate('accountHub.radarCompactEmpty'))}</div>`;
+            : renderAccEmpty({
+                icon: 'heartBookmark',
+                title: translate('accountHub.radarCompactEmptyTitle'),
+                desc: translate('accountHub.radarCompactEmpty'),
+                tone: 'accent',
+                compact: true,
+              });
       }
 
       startCountdownLoop();
@@ -1069,10 +1114,20 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
         ordersCountLabel.textContent = translate('accountHub.orderCount', { count: Array.isArray(rows) ? rows.length : 0 });
       }
       if (!Array.isArray(rows) || rows.length === 0) {
-        const emptyText = statusFilter
-          ? translate('accountHub.ordersEmptyStatus', { status: statusFilter })
-          : translate('accountHub.ordersEmpty');
-        ordersList.innerHTML = `<div class="p-10 text-center text-xs text-[var(--acc-subtle)]">${escapeHtml(emptyText)}</div>`;
+        ordersList.innerHTML = statusFilter
+          ? renderAccEmpty({
+              icon: 'filterEmpty',
+              title: translate('accountHub.ordersEmptyStatusTitle'),
+              desc: translate('accountHub.ordersEmptyStatus', { status: statusFilter }),
+              actionHtml: `<button type="button" data-order-reset-filter class="acc-btn-secondary px-3.5 py-2 text-xs font-semibold cursor-pointer">${escapeHtml(translate('accountHub.showAllOrdersBtn'))}</button>`,
+            })
+          : renderAccEmpty({
+              icon: 'receipt',
+              title: translate('accountHub.ordersEmptyTitle'),
+              desc: translate('accountHub.ordersEmpty'),
+              tone: 'accent',
+              actionHtml: `<a href="/events" class="acc-btn-primary inline-flex px-4 py-2 text-xs font-semibold">${escapeHtml(translate('accountHub.browseConcertsBtn'))}</a>`,
+            });
         return;
       }
 
@@ -1128,7 +1183,8 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
     async function loadOrders() {
       if (!ordersList) return;
       if (countdownInterval) window.clearInterval(countdownInterval);
-      ordersList.innerHTML = `<div class="p-8 text-center text-xs font-mono text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.ordersLoading'))}</div>`;
+      if (ordersCountLabel) ordersCountLabel.innerHTML = buildPublicInlineSkeleton('52px', '12px');
+      ordersList.innerHTML = buildAccountOrderRowsSkeleton(4);
       const q = currentOrderFilter ? `?status=${encodeURIComponent(currentOrderFilter)}` : '';
       try {
         const rows = await api.get<any[]>(`/orders${q}`);
@@ -1141,11 +1197,19 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
         }
         renderOrdersList(list, currentOrderFilter);
       } catch (err: any) {
+        if (ordersCountLabel) ordersCountLabel.textContent = '—';
         ordersList.innerHTML = `<div class="p-6 text-center text-xs font-mono" style="color:var(--acc-danger);">${escapeHtml(localizeApiError(err?.message, 'accountHub.ordersLoadErr'))}</div>`;
       }
     }
 
     ordersList?.addEventListener('click', async (e) => {
+      const resetFilterBtn = (e.target as HTMLElement).closest('[data-order-reset-filter]');
+      if (resetFilterBtn) {
+        currentOrderFilter = '';
+        syncFilterChips();
+        await loadOrders();
+        return;
+      }
       const btn = (e.target as HTMLElement).closest('[data-cancel-order]') as HTMLButtonElement | null;
       if (!btn) return;
       const code = btn.dataset.cancelOrder;
@@ -1171,7 +1235,13 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
     function renderWishlistGrid(rows: any[]) {
       if (!wishlistGrid) return;
       if (!Array.isArray(rows) || rows.length === 0) {
-        wishlistGrid.innerHTML = `<div class="col-span-full acc-card rounded-xl p-10 text-center text-xs text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.wishlistEmpty'))}</div>`;
+        wishlistGrid.innerHTML = `<div class="col-span-full acc-card rounded-xl">${renderAccEmpty({
+          icon: 'heartOutline',
+          title: translate('accountHub.wishlistEmptyTitle'),
+          desc: translate('accountHub.wishlistEmptyDesc'),
+          tone: 'accent',
+          actionHtml: `<a href="/events" class="acc-btn-primary inline-flex px-4 py-2 text-xs font-semibold">${escapeHtml(translate('accountHub.browseConcertsBtn'))}</a>`,
+        })}</div>`;
         return;
       }
       wishlistGrid.innerHTML = rows
@@ -1230,7 +1300,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
 
     async function loadWishlist() {
       if (!wishlistGrid) return;
-      wishlistGrid.innerHTML = `<div class="col-span-full acc-card rounded-xl p-8 text-center text-xs font-mono text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.wishlistLoading'))}</div>`;
+      wishlistGrid.innerHTML = buildAccountWishlistSkeleton(6);
       try {
         const rows = await api.get<any[]>('/users/bookmarks');
         if (isDisposed) return;
@@ -1259,7 +1329,12 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
     function renderWaitlistsList(rows: any[]) {
       if (!waitlistList) return;
       if (!Array.isArray(rows) || rows.length === 0) {
-        waitlistList.innerHTML = `<div class="p-10 text-center text-xs text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.waitlistEmpty'))}</div>`;
+        waitlistList.innerHTML = renderAccEmpty({
+          icon: 'hourglass',
+          title: translate('accountHub.waitlistEmptyTitle'),
+          desc: translate('accountHub.waitlistEmptyDesc'),
+          actionHtml: `<a href="/events" class="acc-btn-secondary inline-flex px-4 py-2 text-xs font-semibold">${escapeHtml(translate('accountHub.browseConcertsBtn'))}</a>`,
+        });
         return;
       }
       waitlistList.innerHTML = rows
@@ -1301,7 +1376,7 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
 
     async function loadWaitlists() {
       if (!waitlistList) return;
-      waitlistList.innerHTML = `<div class="p-8 text-center text-xs font-mono text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.waitlistLoading'))}</div>`;
+      waitlistList.innerHTML = buildAccountWaitlistSkeleton(3);
       try {
         const rows = await api.get<any[]>('/users/waitlists');
         if (isDisposed) return;
@@ -1332,7 +1407,12 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
       if (!refundsList) return;
       if (!Array.isArray(rows) || rows.length === 0) {
         refundsSummaryStrip?.classList.add('hidden');
-        refundsList.innerHTML = `<div class="p-10 text-center text-xs text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.refundsEmpty'))}</div>`;
+        refundsList.innerHTML = renderAccEmpty({
+          icon: 'refundCheck',
+          title: translate('accountHub.refundsEmptyTitle'),
+          desc: translate('accountHub.refundsEmptyCalm'),
+          tone: 'ok',
+        });
         return;
       }
 
@@ -1368,7 +1448,11 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
 
     async function loadRefunds() {
       if (!refundsList) return;
-      refundsList.innerHTML = `<div class="p-8 text-center text-xs font-mono text-[var(--acc-subtle)]">${escapeHtml(translate('accountHub.refundsLoading'))}</div>`;
+      if (refundSumTotal) refundSumTotal.innerHTML = buildPublicInlineSkeleton('88px', '18px');
+      if (refundSumPending) refundSumPending.innerHTML = buildPublicInlineSkeleton('32px', '18px');
+      if (refundSumDone) refundSumDone.innerHTML = buildPublicInlineSkeleton('32px', '18px');
+      refundsSummaryStrip?.classList.remove('hidden');
+      refundsList.innerHTML = buildAccountRefundsSkeleton(3);
       try {
         const rows = await api.get<any[]>('/users/refunds');
         if (isDisposed) return;

@@ -169,7 +169,7 @@ if (rawTab && rawTab !== 'overview') {
   import { bindInteractiveChartTooltips, formatPaymentChannelLabel, renderDailyRevenueChartSvg } from '../../lib/charts';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
-  import { renderProgressBar, renderRowNum, renderStatCardGrid, renderStatusTag, type TagTone } from '../../lib/ui';
+  import { renderEmptyState, renderProgressBar, renderRowNum, renderStatCardGrid, renderStatusTag, type TagTone } from '../../lib/ui';
   import {
     fmtEvStatus,
     mountOrganizerShell,
@@ -426,10 +426,14 @@ if (rawTab && rawTab !== 'overview') {
 
       eventFinancialsTbody.innerHTML =
         visible.length === 0
-          ? `<tr><td colspan="8" class="py-8 text-center" style="color: var(--subtle);">
-              <p class="mb-3">${escapeHtml(translate('organizerPage.finEmpty'))}</p>
-              <button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
-            </td></tr>`
+          ? `<tr><td colspan="8" class="py-6 text-center">${renderEmptyState({
+              icon: 'ledgerEmpty',
+              title: translate('organizerPage.finEmptyTitle'),
+              description: translate('organizerPage.finEmpty'),
+              tone: 'accent',
+              density: 'row',
+              actionHtml: `<button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>`,
+            })}</td></tr>`
           : visible
               .map((ef: any, idx: number) => {
                 const sold = Number(ef.sold_tickets || 0);
@@ -633,7 +637,14 @@ if (rawTab && rawTab !== 'overview') {
             </div>
           </li>`;
         }).join('')
-      : `<li class="ov-empty"><p class="mb-2">${escapeHtml(translate('organizerPage.recEmpty'))}</p><button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button></li>`;
+      : `<li class="ov-empty">${renderEmptyState({
+          icon: 'stageSpotlight',
+          title: translate('organizerPage.recEmptyTitle'),
+          description: translate('organizerPage.recEmpty'),
+          tone: 'accent',
+          density: 'compact',
+          actionHtml: `<button type="button" data-empty-create-ev class="studio-btn studio-btn-primary studio-btn-sm">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>`,
+        })}</li>`;
   }
 
   document.getElementById('org-panel-overview')?.addEventListener('keydown', (e) => {
@@ -810,7 +821,13 @@ if (rawTab && rawTab !== 'overview') {
 
       actionBox.innerHTML =
         actions.length === 0
-          ? `<p class="text-xs py-6 text-center" style="color: var(--subtle);">${escapeHtml(translate('organizerPage.actionCenterAllGood'))}</p>`
+          ? renderEmptyState({
+              icon: 'checkCircle',
+              title: translate('organizerPage.actionCenterAllGoodTitle'),
+              description: translate('organizerPage.actionCenterAllGood'),
+              tone: 'ok',
+              density: 'compact',
+            })
           : actions
               .slice(0, 6)
               .map(
@@ -888,7 +905,12 @@ if (rawTab && rawTab !== 'overview') {
 
       feedBox.innerHTML =
         items.length === 0
-          ? `<div class="ov-empty"><p>${escapeHtml(translate('organizerPage.liveFeedEmpty'))}</p></div>`
+          ? `<div class="ov-empty">${renderEmptyState({
+              icon: 'activityPulse',
+              title: translate('organizerPage.liveFeedEmptyTitle'),
+              description: translate('organizerPage.liveFeedEmpty'),
+              density: 'compact',
+            })}</div>`
           : items
               .slice(0, 5)
               .map(

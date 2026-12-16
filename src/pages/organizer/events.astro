@@ -71,7 +71,7 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
-  import { renderStatusTag } from '../../lib/ui';
+  import { renderEmptyState, renderStatusTag } from '../../lib/ui';
   import { renderEventCard } from '../../lib/uiEventCard';
   import {
     fmtEvStatus,
@@ -92,7 +92,7 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
     showStudioToast,
   } from '../../lib/studioDialogs';
   import { renderMiniZoneMapSvg } from '../../lib/studioZoneSvg';
-  import { buildEventsSkeleton } from '../../lib/studioSkeletons';
+  import { buildEventsSkeleton, buildSnapshotPanelSkeleton } from '../../lib/studioSkeletons';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initEventsPage() {
@@ -159,7 +159,12 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
   function renderSnapshotPanelHtml(detail: any): string {
     const cats = Array.isArray(detail?.categories) ? detail.categories : [];
     if (cats.length === 0) {
-      return `<div class="ev-snapshot-panel"><p class="text-xs" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.catEmpty'))}</p></div>`;
+      return `<div class="ev-snapshot-panel">${renderEmptyState({
+        icon: 'ticketLayers',
+        title: translate('organizerPage.catEmptyTitle'),
+        description: translate('organizerPage.catSnapshotEmptyDesc'),
+        density: 'inline',
+      })}</div>`;
     }
     const now = Date.now();
     const rowsHtml = cats
@@ -225,21 +230,27 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 
     if (myEvents.length === 0) {
       eventsListEl.classList.remove('is-grid');
-      eventsListEl.innerHTML = `<div class="studio-card p-10 text-center space-y-3">
-        <h3 class="text-base font-bold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.evEmptyAllTitle'))}</h3>
-        <p class="text-xs max-w-md mx-auto" style="color:var(--subtle);">${escapeHtml(translate('organizerPage.evEmptyAllDesc'))}</p>
-        <button type="button" data-ev-create-first class="studio-btn studio-btn-primary">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>
-      </div>`;
+      eventsListEl.innerHTML = `<div class="studio-card">${renderEmptyState({
+        icon: 'stageSpotlight',
+        title: translate('organizerPage.evEmptyAllTitle'),
+        description: translate('organizerPage.evEmptyAllDesc'),
+        tone: 'accent',
+        density: 'card',
+        actionHtml: `<button type="button" data-ev-create-first class="studio-btn studio-btn-primary">+ ${escapeHtml(translate('organizerPage.firstEventCta'))}</button>`,
+      })}</div>`;
       return;
     }
 
     const filtered = getFilteredEvents();
     if (filtered.length === 0) {
       eventsListEl.classList.remove('is-grid');
-      eventsListEl.innerHTML = `<div class="studio-card p-10 text-center space-y-3">
-        <p class="text-sm font-semibold" style="color:var(--ink);">${escapeHtml(translate('organizerPage.noFilteredEvents'))}</p>
-        <button type="button" data-ev-reset-filters class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>
-      </div>`;
+      eventsListEl.innerHTML = `<div class="studio-card">${renderEmptyState({
+        icon: 'filterEmpty',
+        title: translate('organizerPage.noFilteredEvents'),
+        description: translate('organizerPage.noFilteredEventsDesc'),
+        density: 'card',
+        actionHtml: `<button type="button" data-ev-reset-filters class="studio-btn studio-btn-secondary studio-btn-sm">${escapeHtml(translate('organizerPage.evResetFilter'))}</button>`,
+      })}</div>`;
       return;
     }
 
@@ -310,7 +321,7 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
                   </div>
                 </details>`;
         const expandedPanelHtml = isSnapOpen
-          ? (snapDetail ? renderSnapshotPanelHtml(snapDetail) : `<div class="ev-snapshot-panel"><div class="h-16 studio-skeleton"></div><div class="h-28 studio-skeleton"></div></div>`)
+          ? (snapDetail ? renderSnapshotPanelHtml(snapDetail) : buildSnapshotPanelSkeleton())
           : '';
 
         return renderEventCard({

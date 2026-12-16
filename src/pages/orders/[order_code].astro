@@ -11,10 +11,45 @@ import Footer from '../../components/landing/Footer.astro';
 >
   <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-4xl mx-auto w-full">
     
-    <!-- Loading Skeleton Placeholder -->
-    <div id="order-loading-skeleton" class="animate-pulse space-y-6">
-      <div class="h-8 bg-neutral-200 dark:bg-white/5 rounded-xl w-1/3"></div>
-      <div class="h-64 bg-neutral-200/70 dark:bg-dark-plum/70 rounded-3xl border border-neutral-200 dark:border-white/10"></div>
+    <!-- Loading Skeleton Placeholder (Shape-Matched Banner + Order Summary) -->
+    <div id="order-loading-skeleton" class="space-y-8" aria-hidden="true">
+      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div class="space-y-2.5 flex-1 w-full">
+          <span class="ag-skeleton ag-sk-line" style="width:154px;height:11px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:72%;height:32px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:210px;height:12px;"></span>
+        </div>
+        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 min-w-[140px] flex flex-col items-center gap-2">
+          <span class="ag-skeleton ag-sk-line" style="width:88px;height:9px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:94px;height:32px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:98px;height:9px;"></span>
+        </div>
+      </div>
+
+      <div class="p-7 sm:p-9 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/10 space-y-6">
+        <span class="ag-skeleton ag-sk-line pb-1" style="width:240px;height:24px;"></span>
+        <div class="flex items-start gap-4 pt-2 border-t border-neutral-200 dark:border-white/10">
+          <span class="ag-skeleton shrink-0" style="width:64px;height:64px;border-radius:16px;"></span>
+          <div class="flex-1 space-y-2">
+            <span class="ag-skeleton ag-sk-line" style="width:58%;height:18px;"></span>
+            <span class="ag-skeleton ag-sk-line" style="width:72%;height:12px;"></span>
+            <span class="ag-skeleton ag-sk-line" style="width:42%;height:12px;"></span>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <span class="ag-skeleton block w-full" style="height:56px;border-radius:16px;"></span>
+          <span class="ag-skeleton block w-full" style="height:56px;border-radius:16px;"></span>
+        </div>
+        <div class="space-y-2.5 py-4 border-t border-b border-neutral-200 dark:border-white/10">
+          <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:96px;height:12px;"></span><span class="ag-skeleton ag-sk-line" style="width:88px;height:12px;"></span></div>
+          <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:142px;height:12px;"></span><span class="ag-skeleton ag-sk-line" style="width:72px;height:12px;"></span></div>
+          <div class="flex justify-between pt-2 border-t border-neutral-200 dark:border-white/10"><span class="ag-skeleton ag-sk-line" style="width:168px;height:16px;"></span><span class="ag-skeleton ag-sk-line" style="width:128px;height:28px;"></span></div>
+        </div>
+        <div class="space-y-3">
+          <span class="ag-skeleton block w-full" style="height:52px;border-radius:16px;"></span>
+          <span class="ag-skeleton block w-full" style="height:44px;border-radius:16px;"></span>
+        </div>
+      </div>
     </div>
 
     <!-- Main Order Container (Hidden until client loads order) -->

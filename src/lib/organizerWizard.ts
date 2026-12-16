@@ -2,7 +2,9 @@ import { api, resolveAssetUrl } from './api';
 import { escapeHtml, formatDateIndo, formatRupiah } from './formatters';
 import { closeStudioDrawer, fmtEvStatus, showInlineMsg, toLocalInputValue } from './organizerShell';
 import { confirmStudioDialog, copyToClipboard } from './studioDialogs';
+import { buildModalCategorySkeleton, buildModalVoucherSkeleton } from './studioSkeletons';
 import { renderMiniZoneMapSvg } from './studioZoneSvg';
+import { renderEmptyState } from './ui';
 import { getStoredLanguage, localizeApiError, translate } from '../scripts/i18n';
 import type { VenueMapPickerController } from '../scripts/venueMapPicker';
 
@@ -786,6 +788,9 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
   }
 
   async function hydrateModalEventDetail(evId: number) {
+    evModalScrollBody?.setAttribute('aria-busy', 'true');
+    if (evCategoriesList) evCategoriesList.innerHTML = buildModalCategorySkeleton(3);
+    if (evVouchersList) evVouchersList.innerHTML = buildModalVoucherSkeleton(3);
     try {
       const detail = await api.get<any>(`/events/${evId}`);
       editingEventDetail = detail;
@@ -850,7 +855,11 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
       }
       syncWizardChrome();
     } catch (err: any) {
+      if (evCategoriesList) evCategoriesList.innerHTML = '';
+      if (evVouchersList) evVouchersList.innerHTML = '';
       showInlineMsg(document.getElementById('ev-info-feedback'), localizeApiError(err?.message, 'organizerPage.loadDetailErr'), true);
+    } finally {
+      evModalScrollBody?.removeAttribute('aria-busy');
     }
   }
 
@@ -1038,7 +1047,12 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     if (!evCategoriesList) return;
     const cats = Array.isArray(detail.categories) ? detail.categories : [];
     if (cats.length === 0) {
-      evCategoriesList.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('organizerPage.catEmpty'))}</p>`;
+      evCategoriesList.innerHTML = renderEmptyState({
+        icon: 'ticketLayers',
+        title: translate('organizerPage.catEmptyTitle'),
+        description: translate('organizerPage.catEmpty'),
+        density: 'inline',
+      });
       return;
     }
     evCategoriesList.innerHTML = cats
@@ -1220,7 +1234,12 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
     if (!evVouchersList) return;
     const rows = modalVouchersCache;
     if (rows.length === 0) {
-      evVouchersList.innerHTML = `<p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(translate('organizerPage.vchEmpty'))}</p>`;
+      evVouchersList.innerHTML = renderEmptyState({
+        icon: 'promoTag',
+        title: translate('organizerPage.vchEmptyTitle'),
+        description: translate('organizerPage.vchEmpty'),
+        density: 'inline',
+      });
       syncWizardChrome();
       return;
     }
@@ -1269,6 +1288,7 @@ export function createEventStudioWizard(deps: EventStudioWizardDeps): EventStudi
 
   async function loadModalVouchers(evId: number) {
     if (!evVouchersList) return;
+    evVouchersList.innerHTML = buildModalVoucherSkeleton(3);
     try {
       const list = await api.get<any[]>(`/events/${evId}/vouchers`);
       modalVouchersCache = Array.isArray(list) ? list : [];

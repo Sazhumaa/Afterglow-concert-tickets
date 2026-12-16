@@ -7,6 +7,7 @@ import Select from '../../components/ui/Select.astro';
 import { MOCK_CATEGORIES } from '../../data/mockCategories';
 import { CATEGORY_SEARCH_MAP, fetchEvents, type BackendEvent } from '../../lib/events';
 import { formatRupiah, formatDateIndo } from '../../lib/formatters';
+import { EMPTY_STATE_ICONS } from '../../components/ui/icons';
 
 const searchParams = Astro.url.searchParams;
 const initialQuery = searchParams.get('q') || '';
@@ -35,6 +36,7 @@ const initialEvents = await fetchEvents({
   scope: 'public',
   limit: 24,
 });
+const hasInitialFilter = Boolean(effectiveInitialQuery || initialKota || initialGenre);
 
 function getEventStatus(event: BackendEvent) {
   const isSoldOut = Boolean(event.is_sold_out || Number(event.available_quota) <= 0);
@@ -331,22 +333,36 @@ function getEventStatus(event: BackendEvent) {
       <span id="events-pagination-info" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
     </div>
 
-    <!-- Empty Search State -->
+    <!-- Empty Search / Zero-Catalog State -->
     <div id="events-empty-state" class={initialEvents.length === 0 ? 'text-center py-20' : 'hidden text-center py-20'}>
-      <div class="w-20 h-20 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 flex items-center justify-center mx-auto mb-4 text-neutral-400 dark:text-muted-gray shadow-sm dark:shadow-none">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+      <div
+        id="events-empty-icon"
+        class={`ag-empty-icon ag-empty-icon--lg mx-auto mb-5 ${hasInitialFilter ? '' : 'is-accent'}`}
+        aria-hidden="true"
+      >
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" set:html={hasInitialFilter ? EMPTY_STATE_ICONS.searchOff : EMPTY_STATE_ICONS.stageSpotlight} />
       </div>
-      <h3 data-i18n="eventsCatalog.emptyTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">KONSER TIDAK DITEMUKAN</h3>
-      <p data-i18n="eventsCatalog.emptyDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto">
-        Tidak ada jadwal konser yang cocok dengan kata kunci pencarianmu. Coba cari nama musisi lain atau reset filter.
+      <h3
+        id="events-empty-title"
+        data-i18n={hasInitialFilter ? 'eventsCatalog.emptyTitle' : 'eventsCatalog.noEventsTitle'}
+        class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2"
+      >
+        {hasInitialFilter ? 'KONSER TIDAK DITEMUKAN' : 'BELUM ADA PANGGUNG TERBUKA'}
+      </h3>
+      <p
+        id="events-empty-desc"
+        data-i18n={hasInitialFilter ? 'eventsCatalog.emptyDesc' : 'eventsCatalog.noEventsDesc'}
+        class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed"
+      >
+        {hasInitialFilter
+          ? 'Tidak ada jadwal konser yang cocok dengan kata kunci pencarianmu. Coba cari nama musisi lain atau reset filter.'
+          : 'Belum ada konser yang sedang membuka penjualan tiket saat ini. Pantau terus untuk line-up terbaru.'}
       </p>
       <button
         type="button"
         id="events-reset-filter-btn"
         data-i18n="eventsCatalog.resetFilter"
-        class="mt-6 px-6 py-2.5 rounded-full bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider transition-all"
+        class={`${hasInitialFilter ? '' : 'hidden '}mt-6 px-6 py-2.5 rounded-full bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider transition-all`}
       >
         Reset Semua Filter
       </button>
@@ -365,6 +381,7 @@ function getEventStatus(event: BackendEvent) {
   import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { CATEGORY_SEARCH_MAP, fetchEvents, toggleBookmark, type BackendEvent } from '../../lib/events';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { EMPTY_STATE_ICONS } from '../../components/ui/icons';
   import { translate } from '../../scripts/i18n';
 
   function renderCatalogCard(event: BackendEvent, isSaved: boolean): string {
@@ -482,8 +499,33 @@ function getEventStatus(event: BackendEvent) {
     const sortSelect = document.getElementById('events-sort-select') as HTMLSelectElement | null;
     const catBtns = document.querySelectorAll<HTMLButtonElement>('.cat-filter-btn');
     const emptyState = document.getElementById('events-empty-state');
+    const emptyIconWrap = document.getElementById('events-empty-icon');
+    const emptyTitle = document.getElementById('events-empty-title');
+    const emptyDesc = document.getElementById('events-empty-desc');
     const grid = document.getElementById('events-grid-container');
     const resetBtn = document.getElementById('events-reset-filter-btn');
+
+    function syncEmptyState(show: boolean, hasFilter: boolean) {
+      if (!emptyState) return;
+      emptyState.classList.toggle('hidden', !show);
+      if (!show) return;
+      if (emptyIconWrap) {
+        emptyIconWrap.classList.toggle('is-accent', !hasFilter);
+        const svg = emptyIconWrap.querySelector('svg');
+        if (svg) svg.innerHTML = hasFilter ? EMPTY_STATE_ICONS.searchOff : EMPTY_STATE_ICONS.stageSpotlight;
+      }
+      if (emptyTitle) {
+        const key = hasFilter ? 'eventsCatalog.emptyTitle' : 'eventsCatalog.noEventsTitle';
+        emptyTitle.setAttribute('data-i18n', key);
+        emptyTitle.textContent = translate(key);
+      }
+      if (emptyDesc) {
+        const key = hasFilter ? 'eventsCatalog.emptyDesc' : 'eventsCatalog.noEventsDesc';
+        emptyDesc.setAttribute('data-i18n', key);
+        emptyDesc.textContent = translate(key);
+      }
+      resetBtn?.classList.toggle('hidden', !hasFilter);
+    }
     const loadMoreWrap = document.getElementById('events-load-more-wrap');
     const loadMoreBtn = document.getElementById('events-load-more-btn') as HTMLButtonElement | null;
     const paginationInfo = document.getElementById('events-pagination-info');
@@ -601,8 +643,7 @@ function getEventStatus(event: BackendEvent) {
           currentOffset = events.length;
         }
 
-        if (currentOffset === 0) emptyState?.classList.remove('hidden');
-        else emptyState?.classList.add('hidden');
+        syncEmptyState(currentOffset === 0, Boolean(effectiveQ || genre || kota));
 
         if (loadMoreWrap) {
           loadMoreWrap.classList.toggle('hidden', events.length < PAGE_LIMIT);
@@ -628,8 +669,7 @@ function getEventStatus(event: BackendEvent) {
             card.classList.add('hidden');
           }
         });
-        if (visible === 0) emptyState?.classList.remove('hidden');
-        else emptyState?.classList.add('hidden');
+        syncEmptyState(visible === 0, Boolean(term || genreTerm || cityTerm));
         loadMoreWrap?.classList.add('hidden');
       } finally {
         if (!isDisposed) {

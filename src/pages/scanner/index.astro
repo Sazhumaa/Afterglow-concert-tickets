@@ -516,8 +516,9 @@ import Select from '../../components/ui/Select.astro';
         <div class="h-1.5 w-full rounded-full overflow-hidden bg-[var(--sc-ring-track)]">
           <div id="mobile-stat-bar" class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-electric-magenta to-emerald-500" style="width: 0%;"></div>
         </div>
-        <div id="mobile-last-scan-line" class="flex items-center gap-2 text-[11px] font-mono text-[var(--sc-muted)] truncate">
-          <span data-i18n="scannerPage.historyEmpty">Belum ada aktivitas pemindaian di perangkat ini.</span>
+        <div id="mobile-last-scan-line" class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--sc-muted)] truncate">
+          <svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          <span data-i18n="scannerPage.historyEmpty" class="truncate">Belum ada aktivitas pemindaian di perangkat ini.</span>
         </div>
       </div>
       <span class="sc-icon-btn w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
@@ -1080,6 +1081,7 @@ import Select from '../../components/ui/Select.astro';
     type CameraFacingMode,
   } from '../../lib/cameraScanner';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { EMPTY_STATE_ICONS } from '../../components/ui/icons';
   import { decodeQrFromCanvas, getJsQrDecoder, isNativeQrDetectorSupported, parseQrPayload } from '../../lib/qr';
   import {
     enqueueOfflineScan,
@@ -1577,7 +1579,7 @@ import Select from '../../components/ui/Select.astro';
       if (mobileLastScanLine) {
         const last = historyItems[0];
         if (!last) {
-          mobileLastScanLine.innerHTML = `<span>${escapeHtml(translate('scannerPage.historyEmpty'))}</span>`;
+          mobileLastScanLine.innerHTML = `<svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${EMPTY_STATE_ICONS.scanFrame}</svg><span class="truncate">${escapeHtml(translate('scannerPage.historyEmpty'))}</span>`;
         } else {
           const colorVar =
             last.status === 'VALID'
@@ -1601,11 +1603,24 @@ import Select from '../../components/ui/Select.astro';
           ? cachedAttendanceData.recent_checkins.slice(0, 12)
           : [];
         if (checkins.length === 0) {
-          const msg = !isAuthenticated() || !hasOrganizerAccess()
-            ? translate('scannerPage.statsCrewNote')
-            : translate('scannerPage.attNoCheckins');
+          const isLocked = !isAuthenticated() || !hasOrganizerAccess();
+          const title = isLocked
+            ? translate('scannerPage.serverLockedTitle')
+            : translate('scannerPage.attNoCheckinsTitle');
+          const msg = isLocked
+            ? translate('scannerPage.serverLockedDesc')
+            : translate('scannerPage.attNoCheckinsDesc');
+          const iconBody = isLocked ? EMPTY_STATE_ICONS.lock : EMPTY_STATE_ICONS.doorGate;
           return {
-            html: `<p class="py-5 text-center text-xs font-mono text-[var(--sc-muted)]">${escapeHtml(msg)}</p>`,
+            html: `<div class="py-7 px-3 flex flex-col items-center text-center gap-2">
+              <span class="w-10 h-10 rounded-xl flex items-center justify-center border border-dashed border-[var(--sc-border-strong)] bg-[var(--sc-surface)] text-[var(--sc-muted)]" aria-hidden="true">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${iconBody}</svg>
+              </span>
+              <div class="flex flex-col items-center gap-0.5">
+                <strong class="text-xs font-bold text-[var(--sc-fg)]">${escapeHtml(title)}</strong>
+                <p class="text-[11px] font-mono text-[var(--sc-muted)] max-w-[26ch] leading-relaxed">${escapeHtml(msg)}</p>
+              </div>
+            </div>`,
             countText: '0',
           };
         }
@@ -1632,7 +1647,15 @@ import Select from '../../components/ui/Select.astro';
 
       if (historyItems.length === 0) {
         return {
-          html: `<p class="py-5 text-center text-xs font-mono text-[var(--sc-muted)]">${escapeHtml(translate('scannerPage.historyEmpty'))}</p>`,
+          html: `<div class="py-7 px-3 flex flex-col items-center text-center gap-2">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center border border-dashed border-[var(--sc-border-strong)] bg-[var(--sc-surface)] text-[var(--sc-muted)]" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${EMPTY_STATE_ICONS.scanFrame}</svg>
+            </span>
+            <div class="flex flex-col items-center gap-0.5">
+              <strong class="text-xs font-bold text-[var(--sc-fg)]">${escapeHtml(translate('scannerPage.historyEmptyTitle'))}</strong>
+              <p class="text-[11px] font-mono text-[var(--sc-muted)] max-w-[26ch] leading-relaxed">${escapeHtml(translate('scannerPage.historyEmptyDesc'))}</p>
+            </div>
+          </div>`,
           countText: '0/10',
         };
       }

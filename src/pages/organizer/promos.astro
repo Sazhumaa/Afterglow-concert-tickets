@@ -246,7 +246,16 @@ import { buildKpiSkeletons, buildPromosRowsSkeleton } from '../../lib/studioSkel
       });
 
     if (rows.length === 0) {
-      promosTbody.innerHTML = renderEmptyRow(7, translate('organizerPage.promosEmpty'));
+      const hasPromoFilter = Boolean(evFilter || stFilter || q);
+      promosTbody.innerHTML = renderEmptyRow(7, {
+        icon: hasPromoFilter ? 'filterEmpty' : 'promoTag',
+        title: hasPromoFilter
+          ? translate('organizerPage.promosFilterEmptyTitle')
+          : translate('organizerPage.promosEmptyTitle'),
+        description: hasPromoFilter
+          ? translate('organizerPage.promosFilterEmpty')
+          : translate('organizerPage.promosEmpty'),
+      });
       if (promosTableFoot) promosTableFoot.hidden = true;
       return;
     }
