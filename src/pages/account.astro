@@ -406,13 +406,13 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
   }
 
   html.dark .acc-shell {
-    --acc-bg: #0b090b;
-    --acc-surface: #161217;
-    --acc-surface-alt: #1f1921;
-    --acc-rule: #302832;
-    --acc-rule-strong: #463a49;
-    --acc-ink: #fcf8fb;
-    --acc-subtle: #b4a8b8;
+    --acc-bg: var(--ag-dark-bg, #140e13);
+    --acc-surface: var(--ag-dark-surface, #1f171e);
+    --acc-surface-alt: var(--ag-dark-elevated, #291e27);
+    --acc-rule: #3b2f3c;
+    --acc-rule-strong: #524355;
+    --acc-ink: #faf2f7;
+    --acc-subtle: var(--ag-dark-muted, #cfbac7);
     --acc-accent: #fa89c3;
     --acc-accent-solid: #b52e75;
     --acc-accent-hover: #cc3a87;
@@ -426,8 +426,8 @@ const initialTab = ['hub', 'orders', 'wishlist', 'waitlist', 'refunds'].includes
     --acc-info: #67e8f9;
     --acc-info-bg: #06b6d422;
     --acc-avatar-bg: #f2f0f4;
-    --acc-avatar-fg: #161217;
-    --acc-thumb-bg: #28212b;
+    --acc-avatar-fg: #1f171e;
+    --acc-thumb-bg: #322732;
   }
 
   .acc-shell .acc-card {

@@ -69,7 +69,7 @@ const eventCards = events.map((ev) => ({
 >
   {!organizer ? (
     <div class="pt-36 pb-28 px-4 sm:px-6 lg:px-12 max-w-3xl mx-auto w-full text-center">
-      <div class="p-8 sm:p-12 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-xl space-y-5">
+      <div class="p-8 sm:p-12 rounded-3xl bg-white dark:bg-dark-surface/85 border border-neutral-200 dark:border-white/15 shadow-xl space-y-5">
         <span
           class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta"
           data-i18n={errorStatus === 404 ? 'organizerPublic.err404Tag' : undefined}
@@ -83,7 +83,7 @@ const eventCards = events.map((ev) => ({
         >
           {errorStatus === 404 ? 'PROMOTOR BELUM TERDAFTAR' : 'GAGAL MEMUAT PROMOTOR'}
         </h1>
-        <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray max-w-xl mx-auto">
+        <p class="text-sm sm:text-base text-neutral-600 dark:text-dark-muted max-w-xl mx-auto">
           {errorMessage}
         </p>
         <div class="pt-4 flex flex-wrap justify-center gap-3">
@@ -99,7 +99,7 @@ const eventCards = events.map((ev) => ({
   ) : (
     <div class="pt-32 pb-24 px-6 lg:px-12 max-w-7xl mx-auto w-full space-y-12">
       <!-- Verified Promoter Header -->
-      <div class="p-8 sm:p-10 rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="p-8 sm:p-10 rounded-3xl bg-white dark:bg-dark-surface/90 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-start sm:items-center gap-5">
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-electric-magenta/15 border border-electric-magenta/40 flex items-center justify-center font-display text-4xl text-electric-magenta shrink-0">
             {organizer.organization_name.charAt(0).toUpperCase()}
@@ -110,7 +110,7 @@ const eventCards = events.map((ev) => ({
                 PROMOTOR RESMI TERVERIFIKASI
               </span>
               <span
-                class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray"
+                class="text-[11px] font-mono text-neutral-500 dark:text-dark-muted"
                 data-org-since-year={String(joinedYear)}
                 data-org-id={String(organizer.id)}
               >
@@ -123,9 +123,9 @@ const eventCards = events.map((ev) => ({
           </div>
         </div>
 
-        <div class="flex items-center gap-6 px-5 py-3.5 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 shrink-0">
+        <div class="flex items-center gap-6 px-5 py-3.5 rounded-2xl bg-neutral-50 dark:bg-dark-canvas/70 border border-neutral-200 dark:border-white/[0.16] shrink-0">
           <div>
-            <span data-i18n="organizerPublic.activeConcerts" class="text-[10px] font-mono uppercase text-neutral-500 dark:text-muted-gray block">Konser Aktif</span>
+            <span data-i18n="organizerPublic.activeConcerts" class="text-[10px] font-mono uppercase text-neutral-500 dark:text-dark-muted block">Konser Aktif</span>
             <strong class="font-display text-3xl text-electric-magenta">{events.length}</strong>
           </div>
           <a href="/events" data-i18n="organizerPublic.allConcerts" class="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider transition-colors">
@@ -136,12 +136,12 @@ const eventCards = events.map((ev) => ({
 
       <!-- Promoter Active Concerts Grid -->
       {events.length === 0 ? (
-        <div class="p-12 rounded-3xl bg-white dark:bg-dark-plum/60 border border-neutral-200 dark:border-white/10 text-center space-y-3">
+        <div class="p-12 rounded-3xl bg-white dark:bg-dark-surface/60 border border-neutral-200 dark:border-white/[0.16] text-center space-y-3">
           <div class="ag-empty-icon ag-empty-icon--lg mx-auto mb-1" aria-hidden="true">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" set:html={EMPTY_STATE_ICONS.calendarOff} />
           </div>
           <h2 data-i18n="organizerPublic.emptyTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">BELUM ADA JADWAL KONSER AKTIF</h2>
-          <p data-i18n="organizerPublic.emptyDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed">
+          <p data-i18n="organizerPublic.emptyDesc" class="text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto leading-relaxed">
             Promotor ini belum memiliki konser yang sedang dibuka untuk penjualan tiket publik saat ini.
           </p>
           <div class="pt-3">
@@ -153,15 +153,15 @@ const eventCards = events.map((ev) => ({
       ) : (
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {eventCards.map((ev) => (
-            <article class="rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/[0.08] shadow-sm dark:shadow-none overflow-hidden flex flex-col group hover:border-electric-magenta/50 hover:shadow-magenta-glow transition-all duration-300">
-              <a href={`/events/${ev.id}`} class="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100 dark:bg-void-black block">
+            <article class="rounded-2xl bg-white dark:bg-dark-surface border border-neutral-200 dark:border-white/[0.15] shadow-sm dark:shadow-none overflow-hidden flex flex-col group hover:border-electric-magenta/50 hover:shadow-magenta-glow transition-all duration-300">
+              <a href={`/events/${ev.id}`} class="relative w-full aspect-[16/10] overflow-hidden bg-neutral-100 dark:bg-dark-canvas block">
                 <img
                   src={ev.poster_url || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80'}
                   alt={ev.nama_event}
                   class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/50 dark:from-dark-plum via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 dark:from-dark-surface via-transparent to-transparent"></div>
                 <div class="absolute top-4 right-4">
                   {ev.isSoldOut ? (
                     <span data-i18n="organizerPublic.soldOut" class="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-black/80 backdrop-blur-md text-neutral-300 border border-white/15 font-mono">HABIS TERJUAL</span>
@@ -192,13 +192,13 @@ const eventCards = events.map((ev) => ({
                       {ev.nama_event}
                     </h2>
                   </a>
-                  <p class="text-sm text-neutral-700 dark:text-muted-gray mt-2 line-clamp-1 font-medium">{ev.artis}</p>
-                  <p class="text-xs text-neutral-500 dark:text-muted-gray/70 mt-1 truncate">{ev.alamat}</p>
+                  <p class="text-sm text-neutral-700 dark:text-dark-muted mt-2 line-clamp-1 font-medium">{ev.artis}</p>
+                  <p class="text-xs text-neutral-500 dark:text-dark-muted/70 mt-1 truncate">{ev.alamat}</p>
                 </div>
 
-                <div class="pt-4 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between">
+                <div class="pt-4 border-t border-neutral-200 dark:border-white/[0.15] flex items-center justify-between">
                   <div>
-                    <span data-i18n="organizerPublic.startingFrom" class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">Mulai Dari</span>
+                    <span data-i18n="organizerPublic.startingFrom" class="text-[10px] text-neutral-500 dark:text-dark-muted uppercase tracking-wider block font-mono">Mulai Dari</span>
                     <span class="font-display text-2xl text-neutral-950 dark:text-soft-white">
                       {formatRupiah(ev.min_price)}
                     </span>

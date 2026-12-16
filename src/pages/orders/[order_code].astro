@@ -5,267 +5,649 @@ import RootLayout from '../../layouts/RootLayout.astro';
 import Footer from '../../components/landing/Footer.astro';
 ---
 
-<RootLayout 
-  title="Selesaikan Pembayaran Tiket — AFTERGLOW" 
+<RootLayout
+  title="Selesaikan Pembayaran Tiket — AFTERGLOW"
   description="Konfirmasi pesanan tiket konser dan selesaikan transaksi dalam 15 menit."
 >
-  <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-4xl mx-auto w-full">
-    
-    <!-- Loading Skeleton Placeholder (Shape-Matched Banner + Order Summary) -->
+  <div class="relative pt-28 pb-24 px-6 lg:px-12 max-w-7xl mx-auto w-full">
+
+    <!-- Loading Skeleton Placeholder (Shape-Matched Sharp Split Pass) -->
     <div id="order-loading-skeleton" class="space-y-8" aria-hidden="true">
-      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div class="space-y-2.5 flex-1 w-full">
-          <span class="ag-skeleton ag-sk-line" style="width:154px;height:11px;"></span>
-          <span class="ag-skeleton ag-sk-line" style="width:72%;height:32px;"></span>
-          <span class="ag-skeleton ag-sk-line" style="width:210px;height:12px;"></span>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-neutral-200 dark:border-white/[0.16]">
+        <div class="space-y-3 flex-1">
+          <span class="ag-skeleton ag-sk-line" style="width:260px;height:13px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:min(440px,80%);height:46px;"></span>
+          <span class="ag-skeleton ag-sk-line" style="width:310px;height:18px;"></span>
         </div>
-        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/10 min-w-[140px] flex flex-col items-center gap-2">
-          <span class="ag-skeleton ag-sk-line" style="width:88px;height:9px;"></span>
-          <span class="ag-skeleton ag-sk-line" style="width:94px;height:32px;"></span>
-          <span class="ag-skeleton ag-sk-line" style="width:98px;height:9px;"></span>
+        <div class="rounded-md border border-neutral-200 dark:border-white/[0.16] bg-white dark:bg-dark-surface min-w-[248px] px-5 py-3.5 flex items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="ag-skeleton ag-sk-line" style="width:88px;height:11px;"></span>
+            <span class="ag-skeleton ag-sk-line" style="width:110px;height:10px;"></span>
+          </div>
+          <span class="ag-skeleton ag-sk-line" style="width:74px;height:32px;"></span>
         </div>
       </div>
 
-      <div class="p-7 sm:p-9 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/10 space-y-6">
-        <span class="ag-skeleton ag-sk-line pb-1" style="width:240px;height:24px;"></span>
-        <div class="flex items-start gap-4 pt-2 border-t border-neutral-200 dark:border-white/10">
-          <span class="ag-skeleton shrink-0" style="width:64px;height:64px;border-radius:16px;"></span>
-          <div class="flex-1 space-y-2">
-            <span class="ag-skeleton ag-sk-line" style="width:58%;height:18px;"></span>
-            <span class="ag-skeleton ag-sk-line" style="width:72%;height:12px;"></span>
-            <span class="ag-skeleton ag-sk-line" style="width:42%;height:12px;"></span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="rounded-lg border border-neutral-200 dark:border-white/[0.16] bg-white dark:bg-dark-surface overflow-hidden">
+            <span class="ag-skeleton block w-full aspect-[16/7.2]" style="border-radius:0;"></span>
+            <div class="px-6 py-4 border-b border-neutral-200 dark:border-white/[0.16]">
+              <span class="ag-skeleton ag-sk-line" style="width:65%;height:14px;"></span>
+            </div>
+            <div class="p-6 space-y-4">
+              <div class="flex justify-between">
+                <span class="ag-skeleton ag-sk-line" style="width:112px;height:12px;"></span>
+                <span class="ag-skeleton ag-sk-line" style="width:60px;height:12px;"></span>
+              </div>
+              <span class="ag-skeleton block w-full" style="height:72px;border-radius:6px;"></span>
+              <span class="ag-skeleton block w-full" style="height:44px;border-radius:6px;"></span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-neutral-200 dark:border-white/[0.16] bg-white dark:bg-dark-surface p-6 sm:p-7 space-y-5">
+            <span class="ag-skeleton ag-sk-line" style="width:220px;height:22px;"></span>
+            <span class="ag-skeleton block w-full" style="height:56px;border-radius:6px;"></span>
+            <span class="ag-skeleton block w-full" style="height:56px;border-radius:6px;"></span>
+            <span class="ag-skeleton block w-full" style="height:56px;border-radius:6px;"></span>
           </div>
         </div>
-        <div class="space-y-2.5">
-          <span class="ag-skeleton block w-full" style="height:56px;border-radius:16px;"></span>
-          <span class="ag-skeleton block w-full" style="height:56px;border-radius:16px;"></span>
-        </div>
-        <div class="space-y-2.5 py-4 border-t border-b border-neutral-200 dark:border-white/10">
-          <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:96px;height:12px;"></span><span class="ag-skeleton ag-sk-line" style="width:88px;height:12px;"></span></div>
-          <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:142px;height:12px;"></span><span class="ag-skeleton ag-sk-line" style="width:72px;height:12px;"></span></div>
-          <div class="flex justify-between pt-2 border-t border-neutral-200 dark:border-white/10"><span class="ag-skeleton ag-sk-line" style="width:168px;height:16px;"></span><span class="ag-skeleton ag-sk-line" style="width:128px;height:28px;"></span></div>
-        </div>
-        <div class="space-y-3">
-          <span class="ag-skeleton block w-full" style="height:52px;border-radius:16px;"></span>
-          <span class="ag-skeleton block w-full" style="height:44px;border-radius:16px;"></span>
+
+        <div class="lg:col-span-5 rounded-lg border border-neutral-200 dark:border-white/[0.16] bg-white dark:bg-dark-surface p-6 sm:p-7 space-y-6">
+          <div class="space-y-1.5">
+            <span class="ag-skeleton ag-sk-line" style="width:140px;height:12px;"></span>
+            <span class="ag-skeleton ag-sk-line" style="width:82%;height:14px;"></span>
+          </div>
+          <div class="space-y-3 pt-1">
+            <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:116px;height:14px;"></span><span class="ag-skeleton ag-sk-line" style="width:92px;height:14px;"></span></div>
+            <div class="flex justify-between"><span class="ag-skeleton ag-sk-line" style="width:168px;height:14px;"></span><span class="ag-skeleton ag-sk-line" style="width:76px;height:14px;"></span></div>
+          </div>
+          <div class="pt-5 border-t border-neutral-200 dark:border-white/[0.16] flex justify-between items-baseline">
+            <span class="ag-skeleton ag-sk-line" style="width:120px;height:18px;"></span>
+            <span class="ag-skeleton ag-sk-line" style="width:148px;height:38px;"></span>
+          </div>
+          <div class="space-y-3">
+            <span class="ag-skeleton block w-full" style="height:54px;border-radius:6px;"></span>
+            <span class="ag-skeleton block w-full" style="height:46px;border-radius:6px;"></span>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Main Order Container (Hidden until client loads order) -->
     <div id="order-content" class="hidden space-y-8">
-      
-      <!-- Top Status Banner with 15-Minute Countdown -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-plum border border-electric-magenta/40 shadow-magenta-glow backdrop-blur-xl relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-electric-magenta animate-ping"></span>
-            <span data-i18n="ordersPage.badge" class="text-xs font-mono font-bold tracking-widest text-electric-magenta uppercase">
-              RESERVASI KUOTA AKTIF
-            </span>
-          </div>
-          <h1 data-i18n="ordersPage.title" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white tracking-wide">
-            SELESAIKAN PEMBAYARAN TIKET
-          </h1>
-          <p class="text-xs text-neutral-600 dark:text-muted-gray">
-            <span data-i18n="orderCheckout.txCodeLabel">Kode Transaksi:</span> <strong id="order-code-display" class="font-mono text-neutral-950 dark:text-soft-white tracking-wider">ORD-XXXX</strong>
-          </p>
-        </div>
 
-        <!-- 15-Minute Countdown Clock Disc -->
-        <div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/80 border border-neutral-200 dark:border-white/15 min-w-[140px] text-center shadow-sm dark:shadow-lg">
-          <span data-i18n="ordersPage.timerLabel" class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase tracking-wider mb-1">SISA WAKTU BAYAR</span>
-          <span id="order-countdown-timer" class="font-display text-4xl text-electric-magenta tracking-widest animate-pulse">
-            15:00
-          </span>
-          <span data-i18n="orderCheckout.timerSub" class="text-[9px] text-neutral-500 dark:text-muted-gray mt-1 font-mono">Sebelum Kuota Dilepas</span>
-        </div>
-      </div>
-
-      <!-- Order Summary Card -->
-      <div class="p-7 sm:p-9 rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none backdrop-blur-xl space-y-6">
-        <h2 data-i18n="ordersPage.summaryTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white border-b border-neutral-200 dark:border-white/10 pb-4">
-          RINCIAN TIKET YANG DIPESAN
-        </h2>
-
-        <!-- Event Basic Info -->
-        <div class="flex items-start gap-4">
-          <div class="w-16 h-16 rounded-2xl bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 overflow-hidden shrink-0">
-            <img 
-              id="order-event-poster" 
-              src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=300&q=80" 
-              alt="Poster Event" 
-              class="w-full h-full object-cover" 
-            />
-          </div>
-          <div>
-            <h3 id="order-event-title" class="font-bold text-lg text-neutral-950 dark:text-soft-white">Nama Konser Musik</h3>
-            <p id="order-event-venue" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">Gelora Bung Karno Stadium, Jakarta</p>
-            <p id="order-event-date" class="text-xs text-electric-magenta font-mono font-semibold mt-1">-</p>
-          </div>
-        </div>
-
-        <!-- Purchased Ticket Items List -->
-        <div id="order-items-list" class="space-y-3 pt-2">
-          <!-- Dynamically injected item rows -->
-        </div>
-
-        <!-- Applied Promo Badge (Shown when voucher was attached at checkout) -->
-        <div id="order-voucher-badge" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-between">
-          <div>
-            <span data-i18n="orderCheckout.voucherTag" class="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block">Kode Promo Diterapkan</span>
-            <strong id="order-voucher-code" class="font-mono text-sm text-neutral-950 dark:text-soft-white"></strong>
-          </div>
-          <span data-i18n="orderCheckout.voucherActive" class="px-2.5 py-1 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">ACTIVE</span>
-        </div>
-
-        <!-- Transparent Price Breakdown (5% Platform Fee) -->
-        <div class="space-y-2 py-4 border-t border-b border-neutral-200 dark:border-white/10 text-xs font-mono">
-          <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-            <span data-i18n="orderCheckout.subtotalLabel">Subtotal Tiket:</span>
-            <span id="order-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-          </div>
-          <div id="order-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
-            <span data-i18n="orderCheckout.discountLabel">Potongan Diskon Voucher:</span>
-            <span id="order-discount-amount">- Rp 0</span>
-          </div>
-          <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-            <span data-i18n="orderCheckout.feeLabel">Platform & Escrow Fee (5%):</span>
-            <span id="order-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-          </div>
-          <div class="flex justify-between text-base font-bold pt-3 border-t border-neutral-200 dark:border-white/10">
-            <span data-i18n="orderCheckout.totalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Pembayaran Lunas:</span>
-            <span id="order-final-amount" class="font-display text-3xl text-electric-magenta">Rp 0</span>
-          </div>
-        </div>
-
-        <!-- Payment Action Feedback -->
-        <div id="order-action-msg" class="hidden p-3.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-mono text-neutral-600 dark:text-muted-gray"></div>
-
-        <!-- Payment Actions (Xendit Invoice OR Mock Payment + Cancel) -->
-        <div class="space-y-3 pt-2">
-          <!-- XENDIT LIVE INVOICE CONTAINER -->
-          <div id="xendit-payment-box" class="hidden space-y-3">
-            <a
-              id="xendit-pay-link"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full py-4 px-6 rounded-2xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01]"
-            >
-              <span data-i18n="orderCheckout.xenditPayBtn">LANJUTKAN BAYAR VIA XENDIT INVOICE (QRIS / VA / E-WALLET)</span>
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </a>
+      <!-- Open-Canvas Header (Zero Foggy Glow Card / Plain Editorial Eyebrow) -->
+      <header class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-black/10 dark:border-white/[0.18]">
+        <div class="space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest">
+            <span data-i18n="ordersPage.badge" class="text-electric-magenta">RESERVASI AKTIF</span>
+            <span class="text-neutral-400 dark:text-white/30" aria-hidden="true">•</span>
             <button
-              id="check-status-btn"
+              id="order-copy-code-btn"
               type="button"
-              data-i18n="orderCheckout.checkStatusBtn"
-              class="w-full py-3 px-6 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-xs font-bold tracking-wider uppercase transition-all"
+              title="Salin kode transaksi"
+              class="inline-flex items-center gap-1.5 text-neutral-950 dark:text-soft-white hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors cursor-pointer"
             >
-              Saya Sudah Bayar — Cek Status Transaksi Sekarang
+              <span id="order-code-display">ORD-XXXX</span>
+              <svg class="w-4 h-4 text-neutral-500 dark:text-dark-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="1"></rect>
+                <path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path>
+              </svg>
+              <span id="order-copy-feedback" class="hidden text-xs text-electric-magenta font-bold normal-case tracking-normal"></span>
             </button>
           </div>
 
-          <!-- DEV MOCK PAY BUTTON -->
-          <button 
-            id="mock-pay-btn" 
-            type="button" 
-            class="hidden w-full py-4 px-6 rounded-2xl bg-electric-magenta text-white font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
-          >
-            <span class="btn-text" data-i18n="orderCheckout.mockPayBtn">⚡ SIMULASIKAN PEMBAYARAN INSTAN (MOCK PAY)</span>
-            <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-          </button>
+          <h1 data-i18n="ordersPage.title" class="font-display text-4xl sm:text-5xl lg:text-[54px] text-neutral-950 dark:text-soft-white tracking-wide leading-[0.94] uppercase">
+            SELESAIKAN PEMBAYARAN
+          </h1>
 
-          <!-- CANCEL ORDER BUTTON -->
-          <button 
-            id="cancel-order-btn" 
-            type="button" 
-            data-i18n="orderCheckout.cancelOrderBtn"
-            class="w-full py-3 px-6 rounded-2xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-500/40 text-xs font-semibold tracking-wider uppercase transition-colors"
-          >
-            Batalkan Pesanan Ini (Kembalikan Kuota)
-          </button>
+          <!-- Sharp Numbered Step Tracker -->
+          <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs pt-0.5">
+            <span class="inline-flex items-center gap-2 text-neutral-600 dark:text-dark-muted">
+              <span class="w-5 h-5 rounded-[3px] bg-black/10 dark:bg-white/10 text-neutral-950 dark:text-soft-white inline-flex items-center justify-center">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="square" d="M5 12l5 5L20 7"></path>
+                </svg>
+              </span>
+              <span data-i18n="orderCheckout.step1">Pilih Tiket</span>
+            </span>
+            <span class="w-6 h-px bg-black/20 dark:bg-white/20" aria-hidden="true"></span>
+            <span class="inline-flex items-center gap-2 font-bold text-neutral-950 dark:text-soft-white">
+              <span class="w-6 h-5 rounded-[3px] bg-electric-magenta text-white inline-flex items-center justify-center text-[11px] font-bold">02</span>
+              <span data-i18n="orderCheckout.step2">Pembayaran</span>
+            </span>
+            <span class="w-6 h-px bg-black/15 dark:bg-white/15" aria-hidden="true"></span>
+            <span class="inline-flex items-center gap-2 text-neutral-500 dark:text-dark-muted/75">
+              <span class="w-6 h-5 rounded-[3px] border border-black/15 dark:border-white/15 inline-flex items-center justify-center text-[11px]">03</span>
+              <span data-i18n="orderCheckout.step3">E-Tiket QR</span>
+            </span>
+          </div>
         </div>
+
+        <!-- Steady Non-Blinking Countdown Module -->
+        <div
+          id="order-timer-card"
+          class="rounded-md border border-black/10 dark:border-white/[0.18] bg-white dark:bg-dark-surface min-w-[256px] overflow-hidden shrink-0 transition-colors"
+        >
+          <div class="px-5 py-3 flex items-center justify-between gap-5">
+            <div class="space-y-0.5">
+              <div
+                id="order-timer-label-wrap"
+                class="font-mono text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-dark-muted flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path stroke-linecap="square" d="M12 7v5l3 2"></path>
+                </svg>
+                <span id="order-timer-label-text" data-i18n="ordersPage.timerLabel">Batas Bayar</span>
+              </div>
+              <div data-i18n="orderCheckout.timerSub" class="font-mono text-[11px] text-neutral-500 dark:text-dark-muted/85">
+                Sebelum kuota lepas
+              </div>
+            </div>
+            <span
+              id="order-countdown-timer"
+              class="font-mono text-3xl font-bold tabular-nums leading-none text-neutral-950 dark:text-soft-white"
+            >
+              15:00
+            </span>
+          </div>
+          <div class="h-[3px] w-full bg-black/10 dark:bg-white/10">
+            <div id="order-timer-progress" class="h-full bg-electric-magenta transition-all duration-700" style="width:100%;"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2-Column Wide Split Grid (Left naturally taller so Right sticks & tracks smoothly) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- LEFT COLUMN: Concert Pass + Clear All-Ages Guide -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Sharp Architectural Concert Pass -->
+          <section class="rounded-lg border border-black/[0.12] dark:border-white/[0.18] bg-white dark:bg-dark-surface overflow-hidden">
+            <!-- Cinematic Poster Band with Registration Corner Marks -->
+            <div class="relative aspect-[16/7.2] ag-order-poster-fallback ag-order-stage-beams flex flex-col justify-between p-6 overflow-hidden">
+              <img
+                id="order-event-poster"
+                src=""
+                alt="Poster Event"
+                class="hidden absolute inset-0 w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/55 pointer-events-none"></div>
+
+              <!-- Print Registration Corner Marks -->
+              <span aria-hidden="true" class="ag-reg-mark top-3.5 left-3.5 border-t border-l"></span>
+              <span aria-hidden="true" class="ag-reg-mark top-3.5 right-3.5 border-t border-r"></span>
+              <span aria-hidden="true" class="ag-reg-mark bottom-3.5 left-3.5 border-b border-l"></span>
+              <span aria-hidden="true" class="ag-reg-mark bottom-3.5 right-3.5 border-b border-r"></span>
+
+              <div class="relative z-10 flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-widest text-white/95">
+                <span id="order-event-brand" class="text-[#FF85C2] font-bold truncate drop-shadow-sm">AFTERGLOW LIVE</span>
+                <span id="order-pass-hold-label" class="shrink-0 drop-shadow-sm">HOLD · 01 PASS</span>
+              </div>
+
+              <div class="relative z-10 space-y-1.5">
+                <h2 id="order-event-title" class="font-display text-3xl sm:text-4xl uppercase text-white tracking-wide leading-none">
+                  Nama Konser Musik
+                </h2>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/90 font-mono">
+                  <span class="inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16"></rect>
+                      <path stroke-linecap="square" d="M16 3v4M8 3v4M3 10h18"></path>
+                    </svg>
+                    <span id="order-event-date">-</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Venue Strip -->
+            <div class="px-6 py-4 border-b border-black/10 dark:border-white/[0.18] flex items-center gap-2.5 text-sm text-neutral-700 dark:text-dark-muted">
+              <svg class="w-4 h-4 shrink-0 text-neutral-500 dark:text-dark-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"></path>
+                <circle cx="12" cy="10" r="2.2"></circle>
+              </svg>
+              <span id="order-event-venue" class="leading-snug">-</span>
+            </div>
+
+            <!-- Ticket Items + Right Vertical Stub Barcode Strip -->
+            <div class="flex items-stretch">
+              <div class="flex-1 p-6 space-y-4 min-w-0">
+                <div class="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-dark-muted">
+                  <span data-i18n="orderCheckout.itemsLabel">Rincian Tiket</span>
+                  <span id="order-items-count">1 Item</span>
+                </div>
+
+                <div id="order-items-list" class="space-y-3">
+                  <!-- Dynamically injected item rows -->
+                </div>
+
+                <!-- Subtle Dashed Inline Promo Row -->
+                <div
+                  id="order-voucher-badge"
+                  class="hidden flex items-center justify-between gap-3 px-4 py-3 rounded-md border border-dashed border-emerald-600/40 dark:border-emerald-500/45 text-emerald-800 dark:text-emerald-300 text-sm font-mono"
+                >
+                  <span class="inline-flex items-center gap-2 min-w-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="square" stroke-linejoin="miter" d="M20.6 13.4l-7.2 7.2L3 10.2V4h6.2l11.4 9.4z"></path>
+                      <circle cx="7.5" cy="8" r="1" fill="currentColor"></circle>
+                    </svg>
+                    <span id="order-voucher-text" class="truncate">Promo terpasang</span>
+                  </span>
+                  <span id="order-voucher-inline-discount" class="font-bold tabular-nums shrink-0">- Rp 0</span>
+                </div>
+              </div>
+
+              <!-- Vertical Stub Barcode Strip (safe gap, zero overlap) -->
+              <div
+                aria-hidden="true"
+                class="hidden sm:flex w-16 border-l border-dashed border-black/15 dark:border-white/15 flex-col items-center justify-center gap-4 py-5 bg-[#FAF7F9] dark:bg-white/[0.02] text-[#120C11]/25 dark:text-[#F8F0F5]/30 shrink-0"
+              >
+                <div class="w-6 flex-1 min-h-[44px] max-h-[84px] ag-mini-barcode"></div>
+                <span id="order-stub-code" class="font-mono text-[11px] font-bold tracking-widest leading-none ag-vertical-code">#ORD</span>
+              </div>
+            </div>
+
+            <!-- Perforated Notch Divider -->
+            <div aria-hidden="true" class="relative flex items-center h-5">
+              <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border-r border-black/[0.12] dark:border-white/[0.18] -ml-[7px] shrink-0"></span>
+              <div class="flex-1 ag-perf-rule"></div>
+              <span class="w-3.5 h-3.5 rounded-full bg-[#FAF7F9] dark:bg-dark-canvas border-l border-black/[0.12] dark:border-white/[0.18] -mr-[7px] shrink-0"></span>
+            </div>
+
+            <div class="px-6 pb-5 pt-1.5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-neutral-600 dark:text-dark-muted">
+              <span data-i18n="orderCheckout.antiScalpNote">E-Ticket QR terbit otomatis pas lunas</span>
+              <span class="inline-flex items-center gap-1.5 text-neutral-950 dark:text-soft-white font-semibold">
+                <svg class="w-4 h-4 shrink-0 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="square" stroke-linejoin="miter" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+                  <path stroke-linecap="square" d="M9 12l2 2 4-4"></path>
+                </svg>
+                <span data-i18n="orderCheckout.antiScalpBadge">Anti-Calo</span>
+              </span>
+            </div>
+          </section>
+
+          <!-- Readable Step-by-Step Guide (Helps all ages & gives sticky right column natural travel) -->
+          <section class="rounded-lg border border-black/[0.12] dark:border-white/[0.18] bg-white dark:bg-dark-surface p-6 sm:p-7 space-y-6">
+            <div class="space-y-1">
+              <span data-i18n="orderCheckout.guideEyebrow" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                PANDUAN SINGKAT
+              </span>
+              <h2 data-i18n="orderCheckout.guideTitle" class="font-display text-2xl sm:text-3xl tracking-wide text-neutral-950 dark:text-soft-white uppercase leading-none">
+                Langkah Setelah Membayar
+              </h2>
+            </div>
+
+            <ol class="space-y-5">
+              <li class="flex items-start gap-4">
+                <span class="w-8 h-7 rounded-[4px] bg-[#FAF7F9] dark:bg-white/5 border border-black/10 dark:border-white/15 font-mono text-xs font-bold text-electric-magenta flex items-center justify-center shrink-0 mt-0.5">01</span>
+                <div class="space-y-1">
+                  <h3 data-i18n="orderCheckout.guide1Title" class="text-base font-bold text-neutral-950 dark:text-soft-white leading-snug">
+                    Selesaikan bayar sebelum waktu habis
+                  </h3>
+                  <p data-i18n="orderCheckout.guide1Desc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
+                    Pilih QRIS, Virtual Account, atau E-Wallet di halaman Xendit. Selama batas waktu masih berjalan, kuota tiketmu terkunci khusus untuk pesanan ini.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-4">
+                <span class="w-8 h-7 rounded-[4px] bg-[#FAF7F9] dark:bg-white/5 border border-black/10 dark:border-white/15 font-mono text-xs font-bold text-electric-magenta flex items-center justify-center shrink-0 mt-0.5">02</span>
+                <div class="space-y-1">
+                  <h3 data-i18n="orderCheckout.guide2Title" class="text-base font-bold text-neutral-950 dark:text-soft-white leading-snug">
+                    E-Ticket QR terbit otomatis
+                  </h3>
+                  <p data-i18n="orderCheckout.guide2Desc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
+                    Setelah pembayaran terkonfirmasi, E-Ticket langsung muncul di menu Tiket Saya dan dikirim ke email akunmu tanpa perlu kirim bukti transfer.
+                  </p>
+                </div>
+              </li>
+
+              <li class="flex items-start gap-4">
+                <span class="w-8 h-7 rounded-[4px] bg-[#FAF7F9] dark:bg-white/5 border border-black/10 dark:border-white/15 font-mono text-xs font-bold text-electric-magenta flex items-center justify-center shrink-0 mt-0.5">03</span>
+                <div class="space-y-1">
+                  <h3 data-i18n="orderCheckout.guide3Title" class="text-base font-bold text-neutral-950 dark:text-soft-white leading-snug">
+                    Bawa QR dinamis &amp; identitas di pintu masuk
+                  </h3>
+                  <p data-i18n="orderCheckout.guide3Desc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
+                    Kode QR di Tiket Saya berubah tiap 30 detik (anti-screenshot). Tunjukkan langsung dari layar HP beserta KTP/SIM saat check-in di gate.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="pt-5 border-t border-black/10 dark:border-white/[0.18] flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div class="text-neutral-600 dark:text-dark-muted">
+                <strong data-i18n="orderCheckout.guideHelpLabel" class="text-neutral-950 dark:text-soft-white font-semibold">Bayar lewat batas waktu?</strong>
+                <span data-i18n="orderCheckout.guideHelpDesc" class="ml-1">Dana otomatis tercatat ke antrean refund platform.</span>
+              </div>
+              <a
+                href="/faq"
+                data-i18n="orderCheckout.guideFaqLink"
+                class="font-mono text-xs font-bold uppercase tracking-wider text-electric-magenta hover:underline shrink-0"
+              >
+                Lihat FAQ →
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT: Sharp Sticky Payment Summary Card (Glides alongside left column when scrolling) -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-24 lg:self-start rounded-lg border border-black/[0.12] dark:border-white/[0.18] bg-white dark:bg-dark-surface p-6 sm:p-7 space-y-6">
+          <div class="space-y-1">
+            <h2 data-i18n="ordersPage.summaryTitle" class="font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+              RINGKASAN TAGIHAN
+            </h2>
+            <p id="order-summary-desc" data-i18n="orderCheckout.summaryDesc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
+              Pembayaran diproses aman melalui Xendit Invoice.
+            </p>
+          </div>
+
+          <!-- Ledger Breakdown -->
+          <div class="space-y-3 text-sm font-mono pt-1">
+            <div class="flex items-center justify-between gap-3 text-neutral-600 dark:text-dark-muted">
+              <span id="order-subtotal-label">Subtotal tiket</span>
+              <span id="order-subtotal" class="text-neutral-950 dark:text-soft-white tabular-nums font-medium">Rp 0</span>
+            </div>
+            <div id="order-discount-row" class="hidden flex items-center justify-between gap-3 text-emerald-700 dark:text-emerald-400">
+              <span id="order-discount-label" data-i18n="orderCheckout.discountLabel">Diskon voucher</span>
+              <span id="order-discount-amount" class="tabular-nums font-semibold">- Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 text-neutral-600 dark:text-dark-muted">
+              <span data-i18n="orderCheckout.feeLabel">Biaya layanan &amp; escrow (5%)</span>
+              <span id="order-platform-fee" class="text-neutral-950 dark:text-soft-white tabular-nums font-medium">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Total Due -->
+          <div class="pt-5 border-t border-black/10 dark:border-white/[0.18] flex items-baseline justify-between gap-4">
+            <div>
+              <div data-i18n="orderCheckout.totalLabel" class="text-base font-bold text-neutral-950 dark:text-soft-white">Total Tagihan</div>
+              <div data-i18n="orderCheckout.totalSub" class="text-xs text-neutral-500 dark:text-dark-muted mt-0.5">Sudah termasuk fee</div>
+            </div>
+            <span id="order-final-amount" class="font-display text-4xl sm:text-[44px] leading-none tabular-nums text-neutral-950 dark:text-soft-white shrink-0">Rp 0</span>
+          </div>
+
+          <!-- Payment Action Feedback -->
+          <div id="order-action-msg" class="hidden p-3.5 rounded-md bg-neutral-100 dark:bg-white/5 border border-black/10 dark:border-white/[0.16] text-sm font-mono text-neutral-600 dark:text-dark-muted"></div>
+
+          <!-- Action Hierarchy -->
+          <div class="space-y-3 pt-1">
+            <!-- XENDIT LIVE INVOICE CONTAINER -->
+            <div id="xendit-payment-box" class="hidden space-y-3">
+              <a
+                id="xendit-pay-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full py-4 px-5 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-[15px] uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+              >
+                <span data-i18n="orderCheckout.xenditPayBtn">Lanjutkan Bayar</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="square" stroke-linejoin="miter" d="M7 17L17 7M8 7h9v9"></path>
+                </svg>
+              </a>
+
+              <button
+                id="check-status-btn"
+                type="button"
+                class="w-full py-3 px-4 rounded-md border border-black/15 dark:border-white/[0.18] bg-white dark:bg-transparent hover:bg-[#FAF7F9] dark:hover:bg-white/[0.06] hover:border-black/30 dark:hover:border-white/30 text-neutral-950 dark:text-soft-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="square" d="M4 4v5h5M20 20v-5h-5M5.6 15a8 8 0 0013.6 1.5M18.4 9A8 8 0 004.8 7.5"></path>
+                </svg>
+                <span id="check-status-text" data-i18n="orderCheckout.checkStatusBtn">Sudah bayar? Cek status transaksi</span>
+              </button>
+            </div>
+
+            <!-- DEV MOCK PAY BUTTON -->
+            <button
+              id="mock-pay-btn"
+              type="button"
+              class="hidden w-full py-4 px-5 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-[15px] uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <span class="btn-text" data-i18n="orderCheckout.mockPayBtn">Simulasikan Bayar Instan (Mock Pay)</span>
+              <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </button>
+
+            <!-- Quiet Tertiary Cancel Link -->
+            <div class="pt-1 text-center">
+              <button
+                id="cancel-order-btn"
+                type="button"
+                data-i18n="orderCheckout.cancelOrderBtn"
+                class="text-sm font-medium text-neutral-500 dark:text-dark-muted hover:text-red-600 dark:hover:text-red-400 underline underline-offset-4 decoration-current/30 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Batalkan pesanan &amp; kembalikan kuota
+              </button>
+            </div>
+          </div>
+
+          <!-- Payment Channel Icons Strip (3×3 balanced grid on desktop, shown honestly for Xendit) -->
+          <div id="xendit-channels-strip" class="hidden pt-5 border-t border-black/10 dark:border-white/[0.18] space-y-3">
+            <div class="flex items-center justify-between gap-2 font-mono text-xs text-neutral-600 dark:text-dark-muted">
+              <span data-i18n="orderCheckout.channelsTitle" class="uppercase tracking-wider font-bold">Channel di Xendit</span>
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="9"></rect>
+                  <path stroke-linecap="square" d="M8 11V7a4 4 0 018 0v4"></path>
+                </svg>
+                <span data-i18n="orderCheckout.sslLabel">Enkripsi SSL</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <!-- QRIS -->
+              <span class="ag-pay-chip" title="QRIS — Semua bank & e-wallet">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <rect x="1" y="1" width="6" height="6" stroke="#E11D48" stroke-width="1.6"></rect>
+                  <rect x="3" y="3" width="2" height="2" fill="#E11D48"></rect>
+                  <rect x="11" y="1" width="6" height="6" stroke="currentColor" stroke-width="1.6"></rect>
+                  <rect x="13" y="3" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="1" y="11" width="6" height="6" stroke="currentColor" stroke-width="1.6"></rect>
+                  <rect x="3" y="13" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="11" y="11" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="15" y="11" width="2" height="2" fill="#E11D48"></rect>
+                  <rect x="11" y="15" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="13" y="13" width="4" height="4" fill="currentColor" opacity="0.25"></rect>
+                </svg>
+                <span class="font-mono font-extrabold tracking-wider">QRIS</span>
+              </span>
+
+              <!-- BCA -->
+              <span class="ag-pay-chip" title="BCA Virtual Account">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#005BAC] dark:text-[#60A5FA]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 8c2-4 5-5 6-5s4 1 6 5c-2 4-5 5-6 5s-4-1-6-5z" stroke="currentColor" stroke-width="1.6"></path>
+                  <circle cx="8" cy="8" r="1.8" fill="currentColor"></circle>
+                </svg>
+                <span class="font-extrabold tracking-wider text-[#005BAC] dark:text-[#60A5FA]">BCA</span>
+              </span>
+
+              <!-- Mandiri -->
+              <span class="ag-pay-chip" title="Mandiri Virtual Account">
+                <svg class="w-4 h-3.5 shrink-0" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+                  <path d="M1 8.5Q5 3 9 7t8-2" stroke="#F59E0B" stroke-width="2" stroke-linecap="square"></path>
+                  <path d="M1 11.5Q5 6 9 10t8-2" class="stroke-[#003D79] dark:stroke-[#FBBF24]" stroke-width="1.8" stroke-linecap="square"></path>
+                </svg>
+                <span class="font-extrabold lowercase tracking-tight text-[#003D79] dark:text-[#FBBF24]">mandiri</span>
+              </span>
+
+              <!-- BNI -->
+              <span class="ag-pay-chip" title="BNI Virtual Account">
+                <span class="w-1.5 h-3.5 rounded-[1px] shrink-0 bg-[#0F766E] dark:bg-[#2DD4BF]" aria-hidden="true"></span>
+                <span class="font-extrabold tracking-wider text-[#EA580C] dark:text-[#FB923C]">BNI</span>
+              </span>
+
+              <!-- BRI -->
+              <span class="ag-pay-chip" title="BRI Virtual Account">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#00529C] dark:text-[#60A5FA]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2" y="2" width="12" height="12" stroke="currentColor" stroke-width="1.6"></rect>
+                  <path d="M5 11V5h3.5a2 2 0 010 4H5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+                </svg>
+                <span class="font-extrabold tracking-wider text-[#00529C] dark:text-[#60A5FA]">BRI</span>
+              </span>
+
+              <!-- GoPay -->
+              <span class="ag-pay-chip" title="GoPay">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#0081A0] dark:text-[#38BDF8]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="3" width="13" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"></rect>
+                  <circle cx="10.8" cy="8" r="1.4" fill="currentColor"></circle>
+                </svg>
+                <span class="font-bold lowercase">gopay</span>
+              </span>
+
+              <!-- OVO -->
+              <span class="ag-pay-chip" title="OVO">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#4C2A86] dark:text-[#C084FC]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="2.4"></circle>
+                </svg>
+                <span class="font-extrabold tracking-widest text-[#4C2A86] dark:text-[#C084FC]">OVO</span>
+              </span>
+
+              <!-- DANA -->
+              <span class="ag-pay-chip" title="DANA">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#108EE9] dark:text-[#60A5FA]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 6.2Q5 3.5 8 6.2t6 0v3.8q-3 2.5-6 0t-6 0z" fill="currentColor"></path>
+                </svg>
+                <span class="font-extrabold tracking-wider text-[#108EE9] dark:text-[#60A5FA]">DANA</span>
+              </span>
+
+              <!-- ShopeePay -->
+              <span class="ag-pay-chip" title="ShopeePay">
+                <svg class="w-3.5 h-3.5 shrink-0 text-[#EE4D2D] dark:text-[#FB923C]" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 6h10l-.8 7.5H3.8L3 6z" stroke="currentColor" stroke-width="1.6"></path>
+                  <path d="M5.8 6V4.5a2.2 2.2 0 014.4 0V6" stroke="currentColor" stroke-width="1.5"></path>
+                </svg>
+                <span class="font-bold">ShopeePay</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Escrow Trust Footnote -->
+          <div class="pt-5 border-t border-black/10 dark:border-white/[0.18] flex items-start gap-2.5 text-xs text-neutral-600 dark:text-dark-muted leading-relaxed">
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="square" stroke-linejoin="miter" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+              <path stroke-linecap="square" d="M9 12l2 2 4-4"></path>
+            </svg>
+            <span data-i18n="orderCheckout.escrowNote">Dana disimpan aman di escrow AFTERGLOW hingga konser digelar.</span>
+          </div>
+        </aside>
       </div>
     </div>
 
     <!-- Expired / Cancelled / Refunded State -->
-    <div id="order-expired-state" class="hidden text-center py-20 max-w-xl mx-auto">
-      <div class="w-20 h-20 rounded-full bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-500/40 flex items-center justify-center mx-auto mb-4 text-red-600 dark:text-red-400">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <div id="order-expired-state" class="hidden text-center py-16 max-w-lg mx-auto space-y-5">
+      <div class="w-12 h-12 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/40 flex items-center justify-center mx-auto text-red-600 dark:text-red-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="square" d="M12 3L2 20h20L12 3zM12 9v5M12 17h.01"></path>
         </svg>
       </div>
-      <h2 id="order-closed-title" data-i18n="orderCheckout.closedExpiredTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">SESI RESERVASI TELAH BERAKHIR</h2>
-      <p id="order-closed-desc" data-i18n="orderCheckout.closedExpiredDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
-        Batas waktu pembayaran 15 menit telah habis dan kuota tiket telah dikembalikan ke katalog publik secara otomatis.
-      </p>
+      <div class="space-y-1.5">
+        <h2 id="order-closed-title" data-i18n="orderCheckout.closedExpiredTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white leading-none">
+          SESI RESERVASI TELAH BERAKHIR
+        </h2>
+        <p id="order-closed-desc" data-i18n="orderCheckout.closedExpiredDesc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed pt-1">
+          Batas waktu pembayaran 15 menit telah habis dan kuota tiket telah dikembalikan secara otomatis.
+        </p>
+      </div>
 
-      <div id="order-late-payment-box" class="hidden mb-6 p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/40 text-left space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span data-i18n="orderCheckout.lateBoxTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-            Perlindungan Dana Pembeli (Path B)
-          </span>
-          <span id="order-late-refund-status" class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 text-[10px] font-mono font-bold uppercase">
-            PENDING
-          </span>
+      <div id="order-late-payment-box" class="hidden p-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 text-left space-y-1.5">
+        <div class="flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <span data-i18n="orderCheckout.lateBoxTitle">Perlindungan Dana Pembeli (Path B)</span>
+          <span id="order-late-refund-status">PENDING</span>
         </div>
         <p id="order-late-refund-reason" data-i18n="orderCheckout.lateBoxDesc" class="text-xs text-amber-900 dark:text-amber-100/90 leading-relaxed">
           Pembayaran masuk setelah batas reservasi berakhir. Dana otomatis dimasukkan ke antrean pengembalian dana platform.
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <a id="order-refund-track-link" href="/account?tab=refunds" data-i18n="orderCheckout.trackRefund" class="hidden px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 border border-neutral-200 dark:border-white/15 text-neutral-900 dark:text-soft-white font-bold text-xs uppercase tracking-wider transition-all">
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a
+          id="order-refund-track-link"
+          href="/account?tab=refunds"
+          data-i18n="orderCheckout.trackRefund"
+          class="hidden px-5 py-3 rounded-md bg-white dark:bg-transparent hover:bg-[#FAF7F9] dark:hover:bg-white/[0.06] border border-black/15 dark:border-white/[0.18] text-neutral-950 dark:text-soft-white font-semibold text-xs uppercase tracking-wider transition-colors"
+        >
           Pantau Status Refund →
         </a>
-        <a href="/events" data-i18n="orderCheckout.findOtherTickets" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+        <a
+          href="/events"
+          data-i18n="orderCheckout.findOtherTickets"
+          class="px-5 py-3 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+        >
           CARI TIKET LAIN
         </a>
       </div>
     </div>
 
     <!-- Paid Order Stay-View / Resend Panel (when ?stay=1 is used or direct access) -->
-    <div id="order-paid-state" class="hidden text-center py-20 max-w-xl mx-auto">
-      <div class="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 flex items-center justify-center mx-auto mb-4 text-emerald-600 dark:text-emerald-400">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <div id="order-paid-state" class="hidden text-center py-16 max-w-lg mx-auto space-y-5">
+      <div class="w-12 h-12 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/40 flex items-center justify-center mx-auto text-emerald-700 dark:text-emerald-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="square" d="M5 12l5 5L20 7"></path>
         </svg>
       </div>
-      <h2 data-i18n="ordersPage.paidTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">PEMBAYARAN LUNAS</h2>
-      <p data-i18n="orderCheckout.paidDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
-        Tiket konser Anda telah terbit. Buka kuitansi resmi atau kirim ulang E-Ticket ke email akun Anda.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <a id="order-open-receipt-link" href="/orders" data-i18n="ordersPage.openReceipt" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <div class="space-y-1.5">
+        <h2 data-i18n="ordersPage.paidTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white leading-none">
+          PEMBAYARAN LUNAS
+        </h2>
+        <p data-i18n="orderCheckout.paidDesc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed pt-1">
+          Tiket konser Anda telah terbit. Buka kuitansi resmi atau kirim ulang E-Ticket ke email akun Anda.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a
+          id="order-open-receipt-link"
+          href="/orders"
+          data-i18n="ordersPage.openReceipt"
+          class="px-5 py-3 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-xs uppercase tracking-wider transition-colors"
+        >
           Buka Kuitansi Resmi →
         </a>
-        <button id="order-resend-ticket-btn" type="button" data-i18n="ordersPage.resendBtn" class="px-6 py-3 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50">
+        <button
+          id="order-resend-ticket-btn"
+          type="button"
+          data-i18n="ordersPage.resendBtn"
+          class="px-5 py-3 rounded-md bg-white dark:bg-transparent hover:bg-[#FAF7F9] dark:hover:bg-white/[0.06] border border-black/15 dark:border-white/[0.18] text-neutral-950 dark:text-soft-white font-semibold text-xs uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer"
+        >
           Kirim Ulang E-Ticket
         </button>
       </div>
-      <p id="order-resend-feedback" class="hidden mt-4 px-4 py-2.5 rounded-xl border text-xs font-mono"></p>
+      <p id="order-resend-feedback" class="hidden px-4 py-2.5 rounded-md border text-xs font-mono"></p>
     </div>
 
     <!-- Order Not Found / Error / Unauthorized State -->
-    <div id="order-error-state" class="hidden text-center py-20">
-      <div class="w-20 h-20 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex items-center justify-center mx-auto mb-4 text-electric-magenta">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+    <div id="order-error-state" class="hidden text-center py-16 max-w-lg mx-auto space-y-5">
+      <div class="w-12 h-12 rounded-md bg-white dark:bg-dark-surface border border-black/[0.12] dark:border-white/15 flex items-center justify-center mx-auto text-electric-magenta">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="square" d="M12 3L2 20h20L12 3zM12 9v5M12 17h.01"></path>
         </svg>
       </div>
-      <h2 id="order-error-title" data-i18n="orderCheckout.errDefaultTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">ORDER TIDAK DAPAT DIMUAT</h2>
-      <p id="order-error-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6"></p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <button id="order-login-btn" type="button" data-i18n="orderCheckout.loginBtn" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <div class="space-y-1.5">
+        <h2 id="order-error-title" data-i18n="orderCheckout.errDefaultTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white leading-none">
+          ORDER TIDAK DAPAT DIMUAT
+        </h2>
+        <p id="order-error-desc" class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed pt-1"></p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+        <button
+          id="order-login-btn"
+          type="button"
+          data-i18n="orderCheckout.loginBtn"
+          class="hidden px-5 py-3 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+        >
           Masuk Ke Akun
         </button>
-        <a href="/events" data-i18n="orderCheckout.backCatalog" class="px-6 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 text-neutral-900 dark:text-soft-white border border-neutral-200 dark:border-transparent font-bold text-xs uppercase tracking-wider transition-all">
+        <a
+          href="/events"
+          data-i18n="orderCheckout.backCatalog"
+          class="px-5 py-3 rounded-md bg-white dark:bg-transparent hover:bg-[#FAF7F9] dark:hover:bg-white/[0.06] border border-black/15 dark:border-white/[0.18] text-neutral-950 dark:text-soft-white font-semibold text-xs uppercase tracking-wider transition-colors"
+        >
           Kembali ke Katalog
         </a>
       </div>
@@ -275,6 +657,79 @@ import Footer from '../../components/landing/Footer.astro';
 
   <Footer />
 </RootLayout>
+
+<style>
+  .ag-order-poster-fallback {
+    background:
+      radial-gradient(circle at 76% 28%, rgba(209, 77, 145, 0.72) 0%, rgba(112, 38, 79, 0.48) 36%, rgba(11, 9, 11, 0) 68%),
+      radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.42) 0%, rgba(11, 9, 11, 0) 56%),
+      linear-gradient(135deg, #100911 0%, #210F1E 50%, #0B090B 100%);
+  }
+
+  .ag-order-stage-beams {
+    background-image:
+      linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, 0.09) 39%, transparent 44%),
+      linear-gradient(66deg, transparent 54%, rgba(209, 77, 145, 0.2) 63%, transparent 68%);
+  }
+
+  .ag-reg-mark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .ag-perf-rule {
+    height: 1px;
+    background-image: repeating-linear-gradient(to right, rgba(18, 12, 17, 0.2) 0 5px, transparent 5px 10px);
+  }
+
+  :global(html.dark) .ag-perf-rule {
+    background-image: repeating-linear-gradient(to right, rgba(248, 240, 245, 0.2) 0 5px, transparent 5px 10px);
+  }
+
+  .ag-mini-barcode {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      currentColor 0 2px,
+      transparent 2px 4px,
+      currentColor 4px 5px,
+      transparent 5px 8px,
+      currentColor 8px 11px,
+      transparent 11px 13px
+    );
+  }
+
+  .ag-vertical-code {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .ag-pay-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2.35rem;
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    border-radius: 0.25rem;
+    border: 1px solid rgba(18, 12, 17, 0.12);
+    background-color: #FFFFFF;
+    color: #120C11;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  :global(html.dark) .ag-pay-chip {
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: #181117;
+    color: #F8F0F5;
+  }
+</style>
 
 <script>
   import { api, ApiError, resolveAssetUrl } from '../../lib/api';
@@ -302,26 +757,44 @@ import Footer from '../../components/landing/Footer.astro';
     const loginBtn = document.getElementById('order-login-btn');
 
     const codeDisplay = document.getElementById('order-code-display');
+    const copyCodeBtn = document.getElementById('order-copy-code-btn');
+    const copyFeedback = document.getElementById('order-copy-feedback');
+    const stubCodeEl = document.getElementById('order-stub-code');
+
+    const timerCard = document.getElementById('order-timer-card');
+    const timerLabelWrap = document.getElementById('order-timer-label-wrap');
+    const timerLabelText = document.getElementById('order-timer-label-text');
     const countdownTimer = document.getElementById('order-countdown-timer');
+    const timerProgress = document.getElementById('order-timer-progress');
+
     const eventPoster = document.getElementById('order-event-poster') as HTMLImageElement | null;
+    const eventBrand = document.getElementById('order-event-brand');
+    const passHoldLabel = document.getElementById('order-pass-hold-label');
     const eventTitle = document.getElementById('order-event-title');
     const eventVenue = document.getElementById('order-event-venue');
     const eventDate = document.getElementById('order-event-date');
+    const itemsCountEl = document.getElementById('order-items-count');
     const itemsList = document.getElementById('order-items-list');
 
     const voucherBadge = document.getElementById('order-voucher-badge');
-    const voucherCodeEl = document.getElementById('order-voucher-code');
+    const voucherTextEl = document.getElementById('order-voucher-text');
+    const voucherInlineDiscount = document.getElementById('order-voucher-inline-discount');
 
+    const summaryDescEl = document.getElementById('order-summary-desc');
+    const subtotalLabel = document.getElementById('order-subtotal-label');
     const subtotalDisplay = document.getElementById('order-subtotal');
     const discountRow = document.getElementById('order-discount-row');
+    const discountLabel = document.getElementById('order-discount-label');
     const discountAmount = document.getElementById('order-discount-amount');
     const platformFeeDisplay = document.getElementById('order-platform-fee');
     const finalAmountDisplay = document.getElementById('order-final-amount');
     const actionMsg = document.getElementById('order-action-msg');
 
     const xenditBox = document.getElementById('xendit-payment-box');
+    const xenditChannelsStrip = document.getElementById('xendit-channels-strip');
     const xenditLink = document.getElementById('xendit-pay-link') as HTMLAnchorElement | null;
     const checkStatusBtn = document.getElementById('check-status-btn') as HTMLButtonElement | null;
+    const checkStatusText = document.getElementById('check-status-text');
     const mockPayBtn = document.getElementById('mock-pay-btn') as HTMLButtonElement | null;
     const cancelBtn = document.getElementById('cancel-order-btn') as HTMLButtonElement | null;
     const paidStateEl = document.getElementById('order-paid-state');
@@ -329,9 +802,11 @@ import Footer from '../../components/landing/Footer.astro';
     const orderResendBtn = document.getElementById('order-resend-ticket-btn') as HTMLButtonElement | null;
     const orderResendFeedback = document.getElementById('order-resend-feedback');
 
+    const RESERVATION_WINDOW_SECONDS = 15 * 60;
     let timerInterval: any = null;
     let pollingInterval: any = null;
     let resendTimer: any = null;
+    let copyTimeout: any = null;
     let resendCooldown = 0;
     let pollCount = 0;
     const MAX_POLLS = 40; // 40 x 3s = 2 minutes
@@ -346,13 +821,35 @@ import Footer from '../../components/landing/Footer.astro';
       redirectToLogin();
     });
 
+    copyCodeBtn?.addEventListener('click', async () => {
+      const codeToCopy = currentOrderSnapshot?.order_code || orderCode;
+      if (!codeToCopy) return;
+      try {
+        await navigator.clipboard.writeText(String(codeToCopy));
+      } catch {
+        // Ignore clipboard errors in restricted browsers
+      }
+      if (copyFeedback) {
+        copyFeedback.textContent = translate('orderCheckout.copiedCode');
+        copyFeedback.classList.remove('hidden');
+        clearTimeout(copyTimeout);
+        copyTimeout = setTimeout(() => {
+          copyFeedback.classList.add('hidden');
+        }, 1800);
+      }
+    });
+
+    eventPoster?.addEventListener('error', () => {
+      eventPoster.classList.add('hidden');
+    });
+
     function showFeedback(text: string, isErr = false) {
       if (!actionMsg) return;
       actionMsg.textContent = text;
-      actionMsg.className = `p-3.5 rounded-xl border text-xs font-mono ${
+      actionMsg.className = `p-3 rounded-md border text-xs font-mono ${
         isErr
-          ? 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300'
-          : 'bg-neutral-100 dark:bg-white/5 border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-muted-gray'
+          ? 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/35 text-red-700 dark:text-red-300'
+          : 'bg-neutral-100 dark:bg-white/5 border-black/10 dark:border-white/[0.16] text-neutral-600 dark:text-dark-muted'
       }`;
       actionMsg.classList.remove('hidden');
     }
@@ -368,6 +865,12 @@ import Footer from '../../components/landing/Footer.astro';
       else loginBtn?.classList.add('hidden');
     }
 
+    function extractStubCode(code: string): string {
+      const segs = String(code || '').split('-').filter(Boolean);
+      const tail = segs[segs.length - 1] || code || 'ORD';
+      return `#${tail.slice(0, 6).toUpperCase()}`;
+    }
+
     async function loadOrderDetail() {
       currentErrorRender = null;
       if (orderCode === 'demo') {
@@ -377,13 +880,15 @@ import Footer from '../../components/landing/Footer.astro';
           nama_event: 'AFTERGLOW FESTIVAL 2026: VOID INCEPTION',
           poster_url: '',
           alamat: 'Gelora Bung Karno Stadium, Jakarta',
+          kota: 'Jakarta',
           tanggal_mulai: new Date(Date.now() + 7 * 86400000).toISOString(),
           status: 'pending',
           payment_mode: 'mock',
           total_amount: 1500000,
-          diskon_amount: 0,
-          platform_fee: calculatePlatformFee(1500000),
-          final_amount: 1500000 + calculatePlatformFee(1500000),
+          kode_voucher: 'SOUNDTIXUKK',
+          diskon_amount: 50000,
+          platform_fee: calculatePlatformFee(1450000),
+          final_amount: 1450000 + calculatePlatformFee(1450000),
           payment_expires_at: new Date(Date.now() + 14 * 60 * 1000).toISOString(),
           items: [{ nama_kategori: 'VIP PANGGUNG', qty: 1, harga_per_tiket: 1500000, subtotal: 1500000 }],
         });
@@ -481,7 +986,7 @@ import Footer from '../../components/landing/Footer.astro';
         await api.post(`/orders/${orderCode}/resend`, {});
         if (orderResendFeedback) {
           orderResendFeedback.textContent = translate('orderCheckout.resendSuccess');
-          orderResendFeedback.className = 'mt-4 px-4 py-2.5 rounded-xl border text-xs font-mono bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-700 dark:text-emerald-300';
+          orderResendFeedback.className = 'px-4 py-2.5 rounded-md border text-xs font-mono bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-700 dark:text-emerald-300';
           orderResendFeedback.classList.remove('hidden');
         }
         resendCooldown = 60;
@@ -504,7 +1009,7 @@ import Footer from '../../components/landing/Footer.astro';
       } catch (err: any) {
         if (orderResendFeedback) {
           orderResendFeedback.textContent = localizeApiError(err?.message, 'orderCheckout.resendFail');
-          orderResendFeedback.className = 'mt-4 px-4 py-2.5 rounded-xl border text-xs font-mono bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300';
+          orderResendFeedback.className = 'px-4 py-2.5 rounded-md border text-xs font-mono bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/35 text-red-700 dark:text-red-300';
           orderResendFeedback.classList.remove('hidden');
         }
         orderResendBtn.disabled = false;
@@ -543,13 +1048,43 @@ import Footer from '../../components/landing/Footer.astro';
       content?.classList.remove('hidden');
 
       if (codeDisplay) codeDisplay.textContent = order.order_code;
-      if (eventPoster) eventPoster.src = resolveAssetUrl(order.poster_url);
+      if (copyCodeBtn) copyCodeBtn.title = translate('orderCheckout.copyCode');
+      if (stubCodeEl) stubCodeEl.textContent = extractStubCode(order.order_code);
+
+      if (eventPoster) {
+        if (order.poster_url) {
+          eventPoster.src = resolveAssetUrl(order.poster_url);
+          eventPoster.classList.remove('hidden');
+        } else {
+          eventPoster.classList.add('hidden');
+        }
+      }
+
+      if (eventBrand) {
+        const orgTag = order.organizer_name || order.organization_name || 'AFTERGLOW LIVE';
+        const city = order.kota ? ` • ${String(order.kota).toUpperCase()}` : '';
+        eventBrand.textContent = `${String(orgTag).toUpperCase()}${city}`;
+      }
       if (eventTitle) eventTitle.textContent = order.nama_event || 'AFTERGLOW Live Concert';
       if (eventVenue) eventVenue.textContent = order.alamat || '-';
       if (eventDate) eventDate.textContent = formatDateIndo(order.tanggal_mulai);
 
-      if (itemsList && Array.isArray(order.items)) {
-        itemsList.innerHTML = order.items
+      const items = Array.isArray(order.items) ? order.items : [];
+      const totalQty = items.reduce((acc: number, it: any) => acc + Number(it.qty || 1), 0) || 1;
+      const paddedQty = String(totalQty).padStart(2, '0');
+
+      if (passHoldLabel) {
+        passHoldLabel.textContent = translate('orderCheckout.passHoldLabel', { count: paddedQty });
+      }
+      if (itemsCountEl) {
+        itemsCountEl.textContent = translate('orderCheckout.itemsCount', { count: totalQty });
+      }
+      if (subtotalLabel) {
+        subtotalLabel.textContent = `${translate('orderCheckout.subtotalLabel')} (${totalQty}×)`;
+      }
+
+      if (itemsList) {
+        itemsList.innerHTML = items
           .map((item: any) => {
             const unitPrice = Number(item.harga_per_tiket ?? item.price ?? item.harga ?? 0);
             const qty = Number(item.qty || 1);
@@ -560,12 +1095,12 @@ import Footer from '../../components/landing/Footer.astro';
               price: formatRupiah(unitPrice),
             });
             return `
-              <div class="flex items-center justify-between p-3.5 rounded-xl bg-neutral-50 dark:bg-void-black/70 border border-neutral-200 dark:border-white/5 text-xs">
-                <div>
-                  <span class="font-bold text-neutral-950 dark:text-soft-white block">${escapeHtml(catName)}</span>
-                  <span class="text-neutral-600 dark:text-muted-gray">${escapeHtml(metaText)}</span>
+              <div class="flex items-center justify-between gap-4 py-4 px-5 rounded-md bg-[#FAF7F9] dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.16]">
+                <div class="space-y-1 min-w-0">
+                  <span class="text-base font-bold text-neutral-950 dark:text-soft-white block truncate">${escapeHtml(catName)}</span>
+                  <span class="font-mono text-sm text-neutral-600 dark:text-dark-muted">${escapeHtml(metaText)}</span>
                 </div>
-                <span class="font-mono font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(formatRupiah(sub))}</span>
+                <span class="font-mono text-base font-bold tabular-nums text-neutral-950 dark:text-soft-white shrink-0">${escapeHtml(formatRupiah(sub))}</span>
               </div>
             `;
           })
@@ -573,9 +1108,14 @@ import Footer from '../../components/landing/Footer.astro';
       }
 
       const discountVal = Number(order.diskon_amount || 0);
-      if (order.kode_voucher && voucherBadge && voucherCodeEl) {
+      const promoCode = order.kode_voucher ? String(order.kode_voucher) : '';
+
+      if (promoCode && voucherBadge && voucherTextEl) {
         voucherBadge.classList.remove('hidden');
-        voucherCodeEl.textContent = String(order.kode_voucher);
+        voucherTextEl.textContent = translate('orderCheckout.promoInline', { code: promoCode });
+        if (voucherInlineDiscount) {
+          voucherInlineDiscount.textContent = discountVal > 0 ? `- ${formatRupiah(discountVal)}` : '';
+        }
       } else {
         voucherBadge?.classList.add('hidden');
       }
@@ -583,6 +1123,11 @@ import Footer from '../../components/landing/Footer.astro';
       if (discountRow && discountAmount) {
         if (discountVal > 0) {
           discountRow.classList.remove('hidden');
+          if (discountLabel) {
+            discountLabel.textContent = promoCode
+              ? translate('orderCheckout.discountPrefix', { code: promoCode })
+              : translate('orderCheckout.discountLabel');
+          }
           discountAmount.textContent = `- ${formatRupiah(discountVal)}`;
         } else {
           discountRow.classList.add('hidden');
@@ -597,6 +1142,8 @@ import Footer from '../../components/landing/Footer.astro';
       if (order.payment_mode === 'xendit') {
         mockPayBtn?.classList.add('hidden');
         xenditBox?.classList.remove('hidden');
+        xenditChannelsStrip?.classList.remove('hidden');
+        if (summaryDescEl) summaryDescEl.textContent = translate('orderCheckout.summaryDesc');
         if (xenditLink) {
           if (order.payment_url) {
             xenditLink.href = order.payment_url;
@@ -608,7 +1155,9 @@ import Footer from '../../components/landing/Footer.astro';
         }
       } else {
         xenditBox?.classList.add('hidden');
+        xenditChannelsStrip?.classList.add('hidden');
         mockPayBtn?.classList.remove('hidden');
+        if (summaryDescEl) summaryDescEl.textContent = translate('orderCheckout.summaryDescMock');
       }
 
       if (order.payment_expires_at) {
@@ -617,6 +1166,44 @@ import Footer from '../../components/landing/Footer.astro';
 
       if (orderCode !== 'demo' && !pollingInterval) {
         startPolling();
+      }
+    }
+
+    function applyTimerVisuals(remaining: number) {
+      const urgent = remaining <= 120;
+      const pct = Math.max(2, Math.min(100, (remaining / RESERVATION_WINDOW_SECONDS) * 100));
+
+      if (timerProgress) {
+        timerProgress.style.width = `${pct}%`;
+        timerProgress.className = `h-full transition-all duration-700 ${
+          urgent ? 'bg-red-600 dark:bg-red-400' : 'bg-electric-magenta'
+        }`;
+      }
+
+      if (timerCard) {
+        timerCard.className = `rounded-md border min-w-[256px] overflow-hidden shrink-0 transition-colors ${
+          urgent
+            ? 'border-red-500/45 bg-red-50/75 dark:bg-red-500/[0.08]'
+            : 'border-black/10 dark:border-white/[0.18] bg-white dark:bg-dark-surface'
+        }`;
+      }
+
+      if (timerLabelWrap) {
+        timerLabelWrap.className = `font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
+          urgent ? 'text-red-600 dark:text-red-400' : 'text-neutral-700 dark:text-dark-muted'
+        }`;
+      }
+
+      if (timerLabelText) {
+        timerLabelText.textContent = urgent
+          ? translate('orderCheckout.timerUrgent')
+          : translate('ordersPage.timerLabel');
+      }
+
+      if (countdownTimer) {
+        countdownTimer.className = `font-mono text-3xl font-bold tabular-nums leading-none ${
+          urgent ? 'text-red-600 dark:text-red-400' : 'text-neutral-950 dark:text-soft-white'
+        }`;
       }
     }
 
@@ -629,6 +1216,7 @@ import Footer from '../../components/landing/Footer.astro';
         const remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
         const { formatted } = formatCountdown(remaining);
         if (countdownTimer) countdownTimer.textContent = formatted;
+        applyTimerVisuals(remaining);
 
         if (remaining <= 0) {
           clearInterval(timerInterval);
@@ -713,10 +1301,10 @@ import Footer from '../../components/landing/Footer.astro';
       if (!checkStatusBtn || checkStatusCooldown) return;
       checkStatusCooldown = true;
       checkStatusBtn.disabled = true;
-      checkStatusBtn.textContent = translate('orderCheckout.syncingGateway');
+      if (checkStatusText) checkStatusText.textContent = translate('orderCheckout.syncingGateway');
       await checkOrderStatusOnce(true, true);
       if (isDisposed) return;
-      checkStatusBtn.textContent = translate('orderCheckout.checkStatusBtn');
+      if (checkStatusText) checkStatusText.textContent = translate('orderCheckout.checkStatusBtn');
       setTimeout(() => {
         checkStatusCooldown = false;
         if (checkStatusBtn && !isDisposed) checkStatusBtn.disabled = false;
@@ -789,6 +1377,7 @@ import Footer from '../../components/landing/Footer.astro';
       clearInterval(timerInterval);
       clearInterval(pollingInterval);
       clearInterval(resendTimer);
+      clearTimeout(copyTimeout);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
     };

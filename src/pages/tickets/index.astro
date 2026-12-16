@@ -24,7 +24,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
         <div class="font-mono text-[11px] font-bold uppercase tracking-widest mb-2 flex flex-wrap items-center gap-2">
           <span data-i18n="ticketsPage.badge" class="text-electric-magenta">PASS RESMI</span>
           <span id="tickets-eyebrow-sep" class="hidden text-neutral-400 dark:text-white/25">•</span>
-          <span id="tickets-eyebrow-meta" class="hidden text-neutral-500 dark:text-muted-gray"></span>
+          <span id="tickets-eyebrow-meta" class="hidden text-neutral-500 dark:text-dark-muted"></span>
         </div>
         <h1
           data-i18n="ticketsPage.title"
@@ -34,7 +34,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
         </h1>
         <p
           data-i18n="ticketsPage.subtitle"
-          class="text-sm text-neutral-600 dark:text-muted-gray mt-2 max-w-2xl leading-relaxed"
+          class="text-sm text-neutral-600 dark:text-dark-muted mt-2 max-w-2xl leading-relaxed"
         >
           Buka Boarding Pass QR resmi dan tunjukkan ke kru pemindai di pintu gerbang venue konser.
         </p>
@@ -99,7 +99,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
       <div class="w-full md:w-64 shrink-0 md:pb-2">
         <div class="relative">
           <svg
-            class="w-3.5 h-3.5 text-neutral-400 dark:text-muted-gray absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            class="w-3.5 h-3.5 text-neutral-400 dark:text-dark-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -175,7 +175,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
       <h2 data-i18n="ticketsWallet.authTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white mb-2">
         MASUK UNTUK MELIHAT E-TIKET
       </h2>
-      <p data-i18n="ticketsWallet.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6 leading-relaxed">
+      <p data-i18n="ticketsWallet.authDesc" class="text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto mb-6 leading-relaxed">
         E-tiket dan QR secret gate bersifat pribadi dan hanya tersedia saat kamu masuk menggunakan akun pembeli.
       </p>
       <button id="tickets-login-btn" type="button" data-i18n="ticketsWallet.loginBtn" class="ag-btn-primary px-7 py-3 rounded-full font-bold text-xs uppercase tracking-wider cursor-pointer">
@@ -203,7 +203,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
       <h2 id="empty-state-title" data-i18n="ticketsWallet.emptyTitleDefault" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white mb-2">
         BELUM ADA TIKET KONSER
       </h2>
-      <p id="empty-state-desc" data-i18n="ticketsWallet.emptyDescDefault" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6 leading-relaxed">
+      <p id="empty-state-desc" data-i18n="ticketsWallet.emptyDescDefault" class="text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto mb-6 leading-relaxed">
         Kamu belum memiliki tiket pada kategori ini. Jelajahi jadwal konser dan amankan tiket resmimu!
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
@@ -233,7 +233,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
     <div id="tickets-grid" class="relative z-10 space-y-6 hidden"></div>
 
     <!-- Security Footnote -->
-    <div class="relative z-10 mt-10 pt-5 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-muted-gray">
+    <div class="relative z-10 mt-10 pt-5 border-t border-neutral-200 dark:border-white/[0.16] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-dark-muted">
       <div class="flex items-center gap-2">
         <svg class="w-4 h-4 shrink-0 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -378,26 +378,26 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
       <div>
         <span data-i18n="ticketsWallet.renameTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Identitas Gelang Konser</span>
         <h3 data-i18n="ticketsWallet.renameTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-1 leading-none">UBAH NAMA PEMEGANG TIKET</h3>
-        <p data-i18n="ticketsWallet.renameDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1.5 leading-relaxed">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
+        <p data-i18n="ticketsWallet.renameDesc" class="text-xs text-neutral-600 dark:text-dark-muted mt-1.5 leading-relaxed">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
       </div>
       <form id="rename-owner-form" class="space-y-4">
         <input type="hidden" id="rename-ticket-code" />
         <div>
-          <label for="rename-owner-input" data-i18n="ticketsWallet.renameLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Nama Lengkap Baru</label>
+          <label for="rename-owner-input" data-i18n="ticketsWallet.renameLabel" class="text-xs font-mono text-neutral-600 dark:text-dark-muted block mb-1.5">Nama Lengkap Baru</label>
           <input
             id="rename-owner-input"
             type="text"
             minlength="2"
             maxlength="100"
             required
-            class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"
+            class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white focus:outline-none focus:border-electric-magenta"
             data-i18n-placeholder="ticketsWallet.renamePlaceholder"
             placeholder="Sesuai KTP/Identitas"
           />
         </div>
         <p id="rename-owner-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
         <div class="flex gap-3">
-          <button type="button" id="cancel-rename-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-bold uppercase text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
+          <button type="button" id="cancel-rename-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/[0.16] text-xs font-bold uppercase text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
             Batal
           </button>
           <button type="submit" id="save-rename-btn" data-i18n="ticketsWallet.renameSave" class="ag-btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold uppercase cursor-pointer">
@@ -415,27 +415,27 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
         <span data-i18n="ticketsWallet.transferTag" class="text-[10px] font-mono font-bold uppercase tracking-wider text-electric-magenta">HANDOVER RESMI ANTI-CALO</span>
         <h3 data-i18n="ticketsWallet.transferTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-1 leading-none">TRANSFER E-TIKET KE AKUN LAIN</h3>
         <p id="transfer-ticket-code-label" class="text-[11px] font-mono font-bold text-electric-magenta mt-2"></p>
-        <p data-i18n="ticketsWallet.transferDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1 leading-relaxed">
+        <p data-i18n="ticketsWallet.transferDesc" class="text-xs text-neutral-600 dark:text-dark-muted mt-1 leading-relaxed">
           Saat penerima menyetujui transfer, kepemilikan tiket pindah permanen dan QR Secret lama langsung dinonaktifkan (anti-screenshot).
         </p>
       </div>
       <form id="transfer-ticket-form" class="space-y-4">
         <input type="hidden" id="transfer-ticket-code" />
         <div>
-          <label for="transfer-email-input" data-i18n="ticketsWallet.transferEmailLabel" class="text-xs font-mono text-neutral-600 dark:text-muted-gray block mb-1.5">Email Akun AFTERGLOW Penerima</label>
+          <label for="transfer-email-input" data-i18n="ticketsWallet.transferEmailLabel" class="text-xs font-mono text-neutral-600 dark:text-dark-muted block mb-1.5">Email Akun AFTERGLOW Penerima</label>
           <input
             id="transfer-email-input"
             type="email"
             required
             placeholder="teman@email.com"
             data-i18n-placeholder="ticketsWallet.transferEmailPh"
-            class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-void-black border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"
+            class="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-dark-canvas border border-neutral-300 dark:border-white/15 text-sm font-mono text-neutral-950 dark:text-soft-white placeholder:text-neutral-400 focus:outline-none focus:border-electric-magenta"
           />
         </div>
         <p id="transfer-ticket-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
         <p id="transfer-ticket-ok" class="hidden text-xs font-mono text-emerald-600 dark:text-emerald-400"></p>
         <div class="flex gap-3">
-          <button type="button" id="cancel-transfer-modal-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono font-semibold text-neutral-700 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
+          <button type="button" id="cancel-transfer-modal-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono font-semibold text-neutral-700 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
             Batal
           </button>
           <button type="submit" id="send-transfer-btn" data-i18n="ticketsWallet.transferSendBtn" class="ag-btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold uppercase cursor-pointer">
@@ -1978,7 +1978,7 @@ import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
             <div class="space-y-1">
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-electric-magenta block">${escapeHtml(translate('ticketsWallet.transferInboxTitle'))}</span>
               <h3 class="font-display text-2xl leading-none text-neutral-950 dark:text-soft-white">${escapeHtml(t.nama_event)} — ${escapeHtml(t.nama_kategori)}</h3>
-              <p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(t.ticket_code)} • ${escapeHtml(translate('ticketsWallet.transferFrom', { name: t.sender_name || '-', email: t.sender_email || '' }))}</p>
+              <p class="text-xs font-mono text-neutral-600 dark:text-dark-muted">${escapeHtml(t.ticket_code)} • ${escapeHtml(translate('ticketsWallet.transferFrom', { name: t.sender_name || '-', email: t.sender_email || '' }))}</p>
             </div>
             <button
               type="button"

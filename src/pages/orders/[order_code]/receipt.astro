@@ -13,8 +13,8 @@ import Footer from '../../../components/landing/Footer.astro';
   <div class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-3xl mx-auto w-full">
 
     <!-- Loading Skeleton (Shape-Matched Printable Receipt) -->
-    <div id="receipt-loading" class="rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-8 sm:p-12 space-y-6" aria-hidden="true">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-neutral-200 dark:border-white/10">
+    <div id="receipt-loading" class="rounded-3xl bg-white dark:bg-dark-surface/90 border border-neutral-200 dark:border-white/15 p-8 sm:p-12 space-y-6" aria-hidden="true">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-neutral-200 dark:border-white/[0.16]">
         <div class="space-y-2">
           <span class="ag-skeleton ag-sk-line" style="width:164px;height:34px;"></span>
           <span class="ag-skeleton ag-sk-line" style="width:220px;height:11px;"></span>
@@ -22,18 +22,18 @@ import Footer from '../../../components/landing/Footer.astro';
         </div>
         <span class="ag-skeleton" style="width:164px;height:56px;border-radius:16px;"></span>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pb-8 border-b border-neutral-200 dark:border-white/10">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pb-8 border-b border-neutral-200 dark:border-white/[0.16]">
         <div class="space-y-1.5"><span class="ag-skeleton ag-sk-line" style="width:74px;height:9px;"></span><span class="ag-skeleton ag-sk-line" style="width:108px;height:14px;"></span></div>
         <div class="space-y-1.5"><span class="ag-skeleton ag-sk-line" style="width:82px;height:9px;"></span><span class="ag-skeleton ag-sk-line" style="width:94px;height:14px;"></span></div>
         <div class="space-y-1.5"><span class="ag-skeleton ag-sk-line" style="width:82px;height:9px;"></span><span class="ag-skeleton ag-sk-line" style="width:86px;height:14px;"></span></div>
         <div class="space-y-1.5"><span class="ag-skeleton ag-sk-line" style="width:62px;height:9px;"></span><span class="ag-skeleton ag-sk-line" style="width:128px;height:14px;"></span></div>
       </div>
-      <div class="space-y-2 pb-6 border-b border-neutral-200 dark:border-white/10">
+      <div class="space-y-2 pb-6 border-b border-neutral-200 dark:border-white/[0.16]">
         <span class="ag-skeleton ag-sk-line" style="width:124px;height:10px;"></span>
         <span class="ag-skeleton ag-sk-line" style="width:64%;height:26px;"></span>
         <span class="ag-skeleton ag-sk-line" style="width:48%;height:12px;"></span>
       </div>
-      <div class="space-y-3 pb-6 border-b border-neutral-200 dark:border-white/10">
+      <div class="space-y-3 pb-6 border-b border-neutral-200 dark:border-white/[0.16]">
         <div class="flex justify-between gap-4"><span class="ag-skeleton ag-sk-line" style="width:38%;height:13px;"></span><span class="ag-skeleton ag-sk-line" style="width:18%;height:13px;"></span></div>
         <div class="flex justify-between gap-4"><span class="ag-skeleton ag-sk-line" style="width:32%;height:13px;"></span><span class="ag-skeleton ag-sk-line" style="width:16%;height:13px;"></span></div>
         <div class="flex justify-between gap-4"><span class="ag-skeleton ag-sk-line" style="width:44%;height:13px;"></span><span class="ag-skeleton ag-sk-line" style="width:20%;height:13px;"></span></div>
@@ -47,13 +47,13 @@ import Footer from '../../../components/landing/Footer.astro';
 
     <!-- Error / Unauthorized State -->
     <div id="receipt-error-state" class="hidden text-center py-20">
-      <div class="w-20 h-20 rounded-full bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex items-center justify-center mx-auto mb-4 text-electric-magenta">
+      <div class="w-20 h-20 rounded-full bg-white dark:bg-dark-surface border border-neutral-200 dark:border-white/15 shadow-sm dark:shadow-none flex items-center justify-center mx-auto mb-4 text-electric-magenta">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       </div>
       <h2 id="receipt-error-title" data-i18n="orderReceipt.errTitle" class="font-display text-4xl text-neutral-950 dark:text-soft-white mb-2">KUITANSI TIDAK TERSEDIA</h2>
-      <p id="receipt-error-desc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6"></p>
+      <p id="receipt-error-desc" class="text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto mb-6"></p>
       <div class="flex flex-wrap justify-center gap-3">
         <a id="receipt-pay-link" href="#" data-i18n="orderReceipt.finishPay" class="hidden px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
           Selesaikan Pembayaran
@@ -68,10 +68,10 @@ import Footer from '../../../components/landing/Footer.astro';
     </div>
     
     <!-- Printable Invoice Container -->
-    <div id="receipt-container" class="hidden rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-8 sm:p-12 shadow-2xl backdrop-blur-2xl text-neutral-950 dark:text-soft-white print:bg-white print:text-black print:border-none print:shadow-none">
+    <div id="receipt-container" class="hidden rounded-3xl bg-white dark:bg-dark-surface/90 border border-neutral-200 dark:border-white/15 p-8 sm:p-12 shadow-2xl backdrop-blur-2xl text-neutral-950 dark:text-soft-white print:bg-white print:text-black print:border-none print:shadow-none">
       
       <!-- Top Receipt Header: Brand & PAID Stamp -->
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-neutral-200 dark:border-white/10 print:border-black/20">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20">
         <div>
           <div class="inline-flex items-center gap-2.5">
             <BrandMark tight class="w-9 h-[26px] shrink-0 text-neutral-950 dark:text-soft-white print:text-black" />
@@ -79,10 +79,10 @@ import Footer from '../../../components/landing/Footer.astro';
               AFTERGLOW
             </span>
           </div>
-          <span data-i18n="receiptPage.subtitle" class="text-xs font-mono text-neutral-600 dark:text-muted-gray print:text-neutral-600 block mt-0.5">
+          <span data-i18n="receiptPage.subtitle" class="text-xs font-mono text-neutral-600 dark:text-dark-muted print:text-neutral-600 block mt-0.5">
             PLATFORM TIKET KONSER RESMI BERLISENSI
           </span>
-          <p class="text-[11px] text-neutral-500 dark:text-muted-gray print:text-neutral-500 font-mono mt-1">
+          <p class="text-[11px] text-neutral-500 dark:text-dark-muted print:text-neutral-500 font-mono mt-1">
             NPWP: 01.345.678.9-012.000 • afterglow.id
           </p>
         </div>
@@ -100,42 +100,42 @@ import Footer from '../../../components/landing/Footer.astro';
       </div>
 
       <!-- Transaction Meta Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 py-8 border-b border-neutral-200 dark:border-white/10 print:border-black/20 text-xs font-mono">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 py-8 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20 text-xs font-mono">
         <div>
-          <span data-i18n="orderReceipt.metaOrderCode" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">KODE ORDER:</span>
+          <span data-i18n="orderReceipt.metaOrderCode" class="text-neutral-500 dark:text-dark-muted print:text-neutral-500 block">KODE ORDER:</span>
           <strong id="receipt-order-code" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">ORD-XXXX</strong>
         </div>
         <div>
-          <span data-i18n="orderReceipt.metaPaidDate" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">TANGGAL LUNAS:</span>
+          <span data-i18n="orderReceipt.metaPaidDate" class="text-neutral-500 dark:text-dark-muted print:text-neutral-500 block">TANGGAL LUNAS:</span>
           <strong id="receipt-paid-at" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">-</strong>
         </div>
         <div>
-          <span data-i18n="orderReceipt.metaMethod" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">METODE BAYAR:</span>
+          <span data-i18n="orderReceipt.metaMethod" class="text-neutral-500 dark:text-dark-muted print:text-neutral-500 block">METODE BAYAR:</span>
           <strong id="receipt-channel" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5">MOCK PAY</strong>
         </div>
         <div>
-          <span data-i18n="orderReceipt.metaBuyer" class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 block">PEMBELI:</span>
+          <span data-i18n="orderReceipt.metaBuyer" class="text-neutral-500 dark:text-dark-muted print:text-neutral-500 block">PEMBELI:</span>
           <strong id="receipt-buyer-email" class="text-neutral-950 dark:text-soft-white print:text-black text-sm block mt-0.5 truncate">-</strong>
         </div>
       </div>
 
       <!-- Concert Info Banner -->
-      <div class="py-6 border-b border-neutral-200 dark:border-white/10 print:border-black/20">
+      <div class="py-6 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20">
         <span data-i18n="receiptPage.eventTag" class="text-[10px] font-mono font-bold tracking-widest text-electric-magenta print:text-pink-700 uppercase block mb-1">
           DETAIL EVENT KONSER
         </span>
         <h2 id="receipt-event-title" class="font-display text-3xl text-neutral-950 dark:text-soft-white print:text-black">
           AFTERGLOW LIVE CONCERT
         </h2>
-        <p id="receipt-event-venue" class="text-xs text-neutral-600 dark:text-muted-gray print:text-neutral-600 mt-1">-</p>
+        <p id="receipt-event-venue" class="text-xs text-neutral-600 dark:text-dark-muted print:text-neutral-600 mt-1">-</p>
         <p id="receipt-event-date" class="text-xs text-electric-magenta print:text-pink-700 font-mono font-semibold mt-1">-</p>
       </div>
 
       <!-- Ticket Items Table -->
-      <div class="py-6 border-b border-neutral-200 dark:border-white/10 print:border-black/20">
+      <div class="py-6 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20">
         <table class="w-full text-xs">
           <thead>
-            <tr class="text-neutral-500 dark:text-muted-gray print:text-neutral-500 font-mono border-b border-neutral-200 dark:border-white/10 print:border-black/20 pb-2">
+            <tr class="text-neutral-500 dark:text-dark-muted print:text-neutral-500 font-mono border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20 pb-2">
               <th data-i18n="orderReceipt.colCategory" class="text-left font-semibold pb-2">KATEGORI TIKET</th>
               <th data-i18n="orderReceipt.colQty" class="text-center font-semibold pb-2">QTY</th>
               <th data-i18n="orderReceipt.colUnitPrice" class="text-right font-semibold pb-2">HARGA SATUAN</th>
@@ -149,8 +149,8 @@ import Footer from '../../../components/landing/Footer.astro';
       </div>
 
       <!-- Financial Totals -->
-      <div class="py-6 border-b border-neutral-200 dark:border-white/10 print:border-black/20 space-y-2 text-xs font-mono">
-        <div class="flex justify-between text-neutral-600 dark:text-muted-gray print:text-neutral-600">
+      <div class="py-6 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20 space-y-2 text-xs font-mono">
+        <div class="flex justify-between text-neutral-600 dark:text-dark-muted print:text-neutral-600">
           <span data-i18n="orderReceipt.subtotalLabel">Subtotal Tiket:</span>
           <span id="receipt-subtotal" class="text-neutral-950 dark:text-soft-white print:text-black font-semibold">Rp 0</span>
         </div>
@@ -158,26 +158,26 @@ import Footer from '../../../components/landing/Footer.astro';
           <span><span data-i18n="orderReceipt.discountLabel">Diskon Voucher</span> (<span id="receipt-voucher-code"></span>):</span>
           <span id="receipt-discount" class="font-semibold">-Rp 0</span>
         </div>
-        <div class="flex justify-between text-neutral-600 dark:text-muted-gray print:text-neutral-600">
+        <div class="flex justify-between text-neutral-600 dark:text-dark-muted print:text-neutral-600">
           <span data-i18n="orderReceipt.feeLabel">Platform & Escrow Convenience Fee (5%):</span>
           <span id="receipt-platform-fee" class="text-neutral-950 dark:text-soft-white print:text-black font-semibold">Rp 0</span>
         </div>
-        <div class="flex justify-between text-sm font-bold pt-3 border-t border-neutral-200 dark:border-white/10 print:border-black/20">
+        <div class="flex justify-between text-sm font-bold pt-3 border-t border-neutral-200 dark:border-white/[0.16] print:border-black/20">
           <span data-i18n="orderReceipt.totalPaidLabel" class="text-neutral-950 dark:text-soft-white print:text-black font-sans">TOTAL TELAH DIBAYAR:</span>
           <span id="receipt-total-paid" class="font-display text-3xl text-electric-magenta print:text-pink-700">Rp 0</span>
         </div>
       </div>
 
       <!-- Issued Ticket Codes Summary -->
-      <div id="receipt-tickets-box" class="hidden py-5 border-b border-neutral-200 dark:border-white/10 print:border-black/20">
-        <span data-i18n="orderReceipt.issuedTicketsLabel" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block mb-2">
+      <div id="receipt-tickets-box" class="hidden py-5 border-b border-neutral-200 dark:border-white/[0.16] print:border-black/20">
+        <span data-i18n="orderReceipt.issuedTicketsLabel" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-dark-muted print:text-neutral-600 block mb-2">
           E-TIKET DITERBITKAN:
         </span>
         <div id="receipt-ticket-codes" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Escrow Guarantee & Legal Disclaimer -->
-      <div class="pt-6 text-[11px] text-neutral-500 dark:text-muted-gray print:text-neutral-500 space-y-2">
+      <div class="pt-6 text-[11px] text-neutral-500 dark:text-dark-muted print:text-neutral-500 space-y-2">
         <p data-i18n="orderReceipt.escrowGuarantee">
           Garansi Perlindungan Escrow AFTERGLOW: Dana pembayaran Anda disimpan aman dalam rekening bersama penampungan platform dan baru akan dicairkan ke promotor setelah konser berhasil digelar.
         </p>
@@ -242,7 +242,7 @@ import Footer from '../../../components/landing/Footer.astro';
           <h2 id="receipt-bundle-heading" class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white print:text-black">
             BUNDLE BOARDING PASS E-TIKET
           </h2>
-          <p data-i18n="orderReceipt.bundleSubheading" class="text-xs text-neutral-600 dark:text-muted-gray print:text-neutral-600">
+          <p data-i18n="orderReceipt.bundleSubheading" class="text-xs text-neutral-600 dark:text-dark-muted print:text-neutral-600">
             Simpan atau cetak lembar berikut sebagai arsip bukti pembelian.
           </p>
           <p class="mt-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35 text-[11px] font-mono text-amber-800 dark:text-amber-200 print:border-amber-600 print:text-amber-900">
@@ -535,8 +535,8 @@ import Footer from '../../../components/landing/Footer.astro';
             return `
               <tr class="py-2.5">
                 <td class="py-2.5 text-neutral-950 dark:text-soft-white print:text-black font-semibold">${escapeHtml(catName)}</td>
-                <td class="py-2.5 text-center text-neutral-600 dark:text-muted-gray print:text-neutral-600">${qty}</td>
-                <td class="py-2.5 text-right font-mono text-neutral-600 dark:text-muted-gray print:text-neutral-600">${escapeHtml(formatRupiah(unitPrice))}</td>
+                <td class="py-2.5 text-center text-neutral-600 dark:text-dark-muted print:text-neutral-600">${qty}</td>
+                <td class="py-2.5 text-right font-mono text-neutral-600 dark:text-dark-muted print:text-neutral-600">${escapeHtml(formatRupiah(unitPrice))}</td>
                 <td class="py-2.5 text-right font-mono text-neutral-950 dark:text-soft-white print:text-black font-bold">${escapeHtml(formatRupiah(sub))}</td>
               </tr>
             `;
@@ -568,7 +568,7 @@ import Footer from '../../../components/landing/Footer.astro';
           ticketCodesEl.innerHTML = tickets
             .map(
               (t: any) => `
-              <span class="px-3 py-1.5 rounded-lg bg-neutral-50 dark:bg-void-black/80 border border-neutral-200 dark:border-white/15 print:border-black/30 print:bg-neutral-100 text-neutral-900 dark:text-soft-white print:text-black font-mono text-[11px] font-bold">
+              <span class="px-3 py-1.5 rounded-lg bg-neutral-50 dark:bg-dark-canvas/80 border border-neutral-200 dark:border-white/15 print:border-black/30 print:bg-neutral-100 text-neutral-900 dark:text-soft-white print:text-black font-mono text-[11px] font-bold">
                 ${escapeHtml(t.ticket_code)} (${escapeHtml(String(t.status || 'active').toUpperCase())})
               </span>
             `
@@ -592,17 +592,17 @@ import Footer from '../../../components/landing/Footer.astro';
               const qrText = t.qr_payload || t.ticket_code;
               const qrSvg = isActive ? generateQrSvg(qrText, 4, 2) : '';
               return `
-                <article class="rounded-2xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-5 shadow-lg print:bg-white print:text-black print:border-black/30 print:shadow-none print:[break-inside:avoid] flex items-center justify-between gap-4">
+                <article class="rounded-2xl bg-white dark:bg-dark-surface/90 border border-neutral-200 dark:border-white/15 p-5 shadow-lg print:bg-white print:text-black print:border-black/30 print:shadow-none print:[break-inside:avoid] flex items-center justify-between gap-4">
                   <div class="min-w-0 flex-1 space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="px-2 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta print:text-pink-700 font-mono text-[10px] font-bold uppercase">PASS #${idx + 1}</span>
-                      <span class="font-mono text-[10px] font-bold uppercase text-neutral-500 dark:text-muted-gray print:text-neutral-600">${escapeHtml(t.nama_kategori || 'GENERAL')}</span>
+                      <span class="font-mono text-[10px] font-bold uppercase text-neutral-500 dark:text-dark-muted print:text-neutral-600">${escapeHtml(t.nama_kategori || 'GENERAL')}</span>
                     </div>
                     <h3 class="font-display text-xl text-neutral-950 dark:text-soft-white print:text-black truncate">${escapeHtml(eventName)}</h3>
-                    <p class="text-[11px] font-mono text-neutral-600 dark:text-muted-gray print:text-neutral-600 truncate">${escapeHtml(eventAddr)}</p>
+                    <p class="text-[11px] font-mono text-neutral-600 dark:text-dark-muted print:text-neutral-600 truncate">${escapeHtml(eventAddr)}</p>
                     <p class="text-[11px] font-mono text-electric-magenta print:text-pink-700">${escapeHtml(formatDateIndo(eventStart))}</p>
-                    <div class="pt-1.5 border-t border-neutral-200 dark:border-white/10 print:border-black/15 text-[11px] font-mono">
-                      <span class="text-neutral-500 dark:text-muted-gray print:text-neutral-600">${escapeHtml(translate('orderReceipt.bundleHolderLabel'))}</span>
+                    <div class="pt-1.5 border-t border-neutral-200 dark:border-white/[0.16] print:border-black/15 text-[11px] font-mono">
+                      <span class="text-neutral-500 dark:text-dark-muted print:text-neutral-600">${escapeHtml(translate('orderReceipt.bundleHolderLabel'))}</span>
                       <strong class="text-neutral-950 dark:text-soft-white print:text-black"> ${escapeHtml(t.owner_name || user.username || '-')}</strong>
                     </div>
                     <p class="font-mono text-xs font-bold tracking-wider text-neutral-950 dark:text-soft-white print:text-black">${escapeHtml(t.ticket_code)}</p>
@@ -611,7 +611,7 @@ import Footer from '../../../components/landing/Footer.astro';
                     ${
                       isActive
                         ? `<div class="p-2 rounded-xl bg-white border border-neutral-200 print:border-black/20 w-24 h-24 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">${qrSvg}</div>`
-                        : `<div class="w-24 h-24 rounded-xl bg-neutral-100 dark:bg-void-black border border-dashed border-neutral-300 dark:border-white/20 flex items-center justify-center p-2 text-center text-[9px] font-mono font-bold text-neutral-500 dark:text-muted-gray">${escapeHtml(isTransferred ? translate('orderReceipt.bundleTransferred') : String(t.status || 'INACTIVE').toUpperCase())}</div>`
+                        : `<div class="w-24 h-24 rounded-xl bg-neutral-100 dark:bg-dark-canvas border border-dashed border-neutral-300 dark:border-white/20 flex items-center justify-center p-2 text-center text-[9px] font-mono font-bold text-neutral-500 dark:text-dark-muted">${escapeHtml(isTransferred ? translate('orderReceipt.bundleTransferred') : String(t.status || 'INACTIVE').toUpperCase())}</div>`
                     }
                   </div>
                 </article>

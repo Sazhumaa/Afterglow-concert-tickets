@@ -65,21 +65,21 @@ function getEventStatus(event: BackendEvent) {
         <h1 data-i18n="eventsPage.title" class="font-display text-5xl sm:text-7xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.94]">
           JADWAL & TIKET KONSER
         </h1>
-        <p data-i18n="eventsPage.subtitle" class="text-neutral-600 dark:text-muted-gray text-sm sm:text-base max-w-xl leading-relaxed">
+        <p data-i18n="eventsPage.subtitle" class="text-neutral-600 dark:text-dark-muted text-sm sm:text-base max-w-xl leading-relaxed">
           Amankan tiket konser resmi dari promotor terpercaya. Tanpa calo, transaksi transparan, dan garansi masuk venue 100%.
         </p>
       </div>
 
       <!-- Subtle Editorial Live Telemetry -->
-      <div class="flex items-center gap-6 font-mono text-xs shrink-0 border-l border-neutral-200 dark:border-white/10 pl-5 py-1">
+      <div class="flex items-center gap-6 font-mono text-xs shrink-0 border-l border-neutral-200 dark:border-white/[0.16] pl-5 py-1">
         <div>
-          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-muted-gray">Shows Live</div>
+          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-dark-muted">Shows Live</div>
           <div id="events-live-count" class="text-2xl font-bold text-neutral-950 dark:text-soft-white">
             {String(initialEvents.length).padStart(2, '0')}
           </div>
         </div>
         <div>
-          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-muted-gray">Cities</div>
+          <div class="text-[10px] uppercase tracking-widest text-neutral-500 dark:text-dark-muted">Cities</div>
           <div class="text-2xl font-bold text-electric-magenta">
             {String(CITY_PRESETS.length).padStart(2, '0')}
           </div>
@@ -96,9 +96,9 @@ function getEventStatus(event: BackendEvent) {
           value={initialQuery}
           data-i18n-placeholder="eventsPage.searchPlaceholder"
           placeholder="Cari artis, konser, atau kota..." 
-          class="w-full px-4 py-3 pl-11 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all shadow-sm dark:shadow-none"
+          class="w-full px-4 py-3 pl-11 rounded-xl bg-white dark:bg-[#161115] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-dark-muted focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-all shadow-sm dark:shadow-none"
         />
-        <svg class="w-4 h-4 text-neutral-400 dark:text-muted-gray absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-neutral-400 dark:text-dark-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
@@ -150,14 +150,14 @@ function getEventStatus(event: BackendEvent) {
     </div>
 
     <!-- Numbered Architectural Line-Up Category Strip -->
-    <div class="relative z-10 border-y border-neutral-200 dark:border-white/10 py-1.5 mb-10">
+    <div class="relative z-10 border-y border-neutral-200 dark:border-white/[0.16] py-1.5 mb-10">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="category-filter-group">
         <button 
           data-category="all" 
           class={`cat-filter-btn group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shrink-0 transition-all ${
             initialCategory === 'all'
               ? 'font-semibold bg-electric-magenta/15 text-neutral-950 dark:text-white'
-              : 'font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
+              : 'font-medium text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
           }`}
         >
           <span class={`cat-num font-mono text-[10px] ${initialCategory === 'all' ? 'text-electric-magenta' : 'text-neutral-400 dark:text-white/30 group-hover:text-neutral-600 dark:group-hover:text-white/60'}`}>01</span>
@@ -172,7 +172,7 @@ function getEventStatus(event: BackendEvent) {
               class={`cat-filter-btn group flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shrink-0 transition-all ${
                 isActive
                   ? 'font-semibold bg-electric-magenta/15 text-neutral-950 dark:text-white'
-                  : 'font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
+                  : 'font-medium text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
               }`}
             >
               <span class={`cat-num font-mono text-[10px] ${isActive ? 'text-electric-magenta' : 'text-neutral-400 dark:text-white/30 group-hover:text-neutral-600 dark:group-hover:text-white/60'}`}>{num}</span>
@@ -195,7 +195,7 @@ function getEventStatus(event: BackendEvent) {
 
         return (
           <article 
-            class={`event-card rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-none overflow-hidden flex flex-col group transition-all duration-300 ${isSoldOut ? 'opacity-90 hover:opacity-100 hover:border-neutral-300 dark:hover:border-white/20' : 'hover:border-electric-magenta/60 hover:shadow-magenta-glow'}`}
+            class={`event-card rounded-2xl bg-white dark:bg-dark-surface border border-neutral-200/90 dark:border-white/[0.15] shadow-sm dark:shadow-none overflow-hidden flex flex-col group transition-all duration-300 ${isSoldOut ? 'opacity-90 hover:opacity-100 hover:border-neutral-300 dark:hover:border-white/20' : 'hover:border-electric-magenta/60 hover:shadow-magenta-glow'}`}
             data-event-id={event.id}
             data-search-text={`${event.nama_event} ${event.artis} ${event.alamat} ${event.kota || ''} ${event.genre || ''}`.toLowerCase()}
           >
@@ -248,7 +248,7 @@ function getEventStatus(event: BackendEvent) {
             <div class="p-5 flex flex-col flex-1 justify-between gap-4">
               <div>
                 <!-- Plain Editorial Eyebrow: Promotor • Genre | Date -->
-                <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-muted-gray mb-1.5">
+                <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-dark-muted mb-1.5">
                   <span class="truncate">{eyebrowLeft}</span>
                   <span data-i18n-date={event.tanggal_mulai} class="shrink-0 text-electric-magenta">
                     {formatDateIndo(event.tanggal_mulai, { showTime: false })}
@@ -265,8 +265,8 @@ function getEventStatus(event: BackendEvent) {
                   {event.artis}
                 </p>
 
-                <p class="text-xs text-neutral-500 dark:text-muted-gray mt-1 flex items-center gap-1.5 truncate">
-                  <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-muted-gray/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <p class="text-xs text-neutral-500 dark:text-dark-muted mt-1 flex items-center gap-1.5 truncate">
+                  <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-dark-muted/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
@@ -279,12 +279,12 @@ function getEventStatus(event: BackendEvent) {
                 <div>
                   {isSoldOut ? (
                     <>
-                      <span class="text-[10px] text-neutral-400 dark:text-muted-gray uppercase tracking-wider block font-mono">Status</span>
-                      <span class="font-display text-xl text-neutral-400 dark:text-muted-gray tracking-wide">TIKET HABIS</span>
+                      <span class="text-[10px] text-neutral-400 dark:text-dark-muted uppercase tracking-wider block font-mono">Status</span>
+                      <span class="font-display text-xl text-neutral-400 dark:text-dark-muted tracking-wide">TIKET HABIS</span>
                     </>
                   ) : (
                     <>
-                      <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">Mulai Dari</span>
+                      <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-dark-muted uppercase tracking-wider block font-mono">Mulai Dari</span>
                       <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wide">
                         {isFree ? 'GRATIS' : formatRupiah(event.min_price)}
                       </span>
@@ -293,7 +293,7 @@ function getEventStatus(event: BackendEvent) {
                 </div>
 
                 {isSoldOut ? (
-                  <button disabled data-i18n="eventsCatalog.ctaSold" class="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray font-mono text-[11px] font-bold uppercase tracking-wider cursor-not-allowed">
+                  <button disabled data-i18n="eventsCatalog.ctaSold" class="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-dark-muted font-mono text-[11px] font-bold uppercase tracking-wider cursor-not-allowed">
                     HABIS
                   </button>
                 ) : isPaused ? (
@@ -326,11 +326,11 @@ function getEventStatus(event: BackendEvent) {
         id="events-load-more-btn"
         type="button"
         data-i18n="eventsCatalog.loadMore"
-        class="px-7 py-3 rounded-full bg-white dark:bg-dark-plum border border-neutral-300 dark:border-white/15 hover:border-electric-magenta text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:text-electric-magenta shadow-sm dark:shadow-none transition-all"
+        class="px-7 py-3 rounded-full bg-white dark:bg-dark-surface border border-neutral-300 dark:border-white/15 hover:border-electric-magenta text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:text-electric-magenta shadow-sm dark:shadow-none transition-all"
       >
         Muat Lebih Banyak Konser ↓
       </button>
-      <span id="events-pagination-info" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray"></span>
+      <span id="events-pagination-info" class="text-[11px] font-mono text-neutral-500 dark:text-dark-muted"></span>
     </div>
 
     <!-- Empty Search / Zero-Catalog State -->
@@ -352,7 +352,7 @@ function getEventStatus(event: BackendEvent) {
       <p
         id="events-empty-desc"
         data-i18n={hasInitialFilter ? 'eventsCatalog.emptyDesc' : 'eventsCatalog.noEventsDesc'}
-        class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed"
+        class="text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto leading-relaxed"
       >
         {hasInitialFilter
           ? 'Tidak ada jadwal konser yang cocok dengan kata kunci pencarianmu. Coba cari nama musisi lain atau reset filter.'
@@ -409,16 +409,16 @@ function getEventStatus(event: BackendEvent) {
 
     const priceBlock = isSoldOut
       ? `
-        <span class="text-[10px] text-neutral-400 dark:text-muted-gray uppercase tracking-wider block font-mono">Status</span>
-        <span class="font-display text-xl text-neutral-400 dark:text-muted-gray tracking-wide">TIKET HABIS</span>
+        <span class="text-[10px] text-neutral-400 dark:text-dark-muted uppercase tracking-wider block font-mono">Status</span>
+        <span class="font-display text-xl text-neutral-400 dark:text-dark-muted tracking-wide">TIKET HABIS</span>
       `
       : `
-        <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-muted-gray uppercase tracking-wider block font-mono">${escapeHtml(translate('eventsCatalog.startingFrom'))}</span>
+        <span data-i18n="eventsCatalog.startingFrom" class="text-[10px] text-neutral-500 dark:text-dark-muted uppercase tracking-wider block font-mono">${escapeHtml(translate('eventsCatalog.startingFrom'))}</span>
         <span class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wide">${isFree ? 'GRATIS' : escapeHtml(formatRupiah(event.min_price))}</span>
       `;
 
     const actionCta = isSoldOut
-      ? `<button disabled data-i18n="eventsCatalog.ctaSold" class="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-muted-gray font-mono text-[11px] font-bold uppercase tracking-wider cursor-not-allowed">${escapeHtml(translate('eventsCatalog.ctaSold'))}</button>`
+      ? `<button disabled data-i18n="eventsCatalog.ctaSold" class="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-white/5 text-neutral-400 dark:text-dark-muted font-mono text-[11px] font-bold uppercase tracking-wider cursor-not-allowed">${escapeHtml(translate('eventsCatalog.ctaSold'))}</button>`
       : isPaused
       ? `<a href="/events/${event.id}" data-i18n="eventsCatalog.ctaView" class="px-4 py-2 rounded-lg bg-neutral-900 dark:bg-white/10 hover:bg-electric-magenta dark:hover:bg-electric-magenta text-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors">${escapeHtml(translate('eventsCatalog.ctaView'))} →</a>`
       : `<a href="/events/${event.id}" data-i18n="eventsCatalog.ctaWar" class="px-4 py-2 rounded-lg bg-electric-magenta hover:shadow-magenta-glow text-white font-mono text-[11px] font-bold uppercase tracking-wider hover:-translate-y-0.5 active:translate-y-0 transition-all">${escapeHtml(translate('eventsCatalog.ctaWar'))} →</a>`;
@@ -430,7 +430,7 @@ function getEventStatus(event: BackendEvent) {
 
     return `
       <article
-        class="event-card rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200/90 dark:border-white/[0.08] shadow-sm dark:shadow-none overflow-hidden flex flex-col group transition-all duration-300 ${cardHoverCls}"
+        class="event-card rounded-2xl bg-white dark:bg-dark-surface border border-neutral-200/90 dark:border-white/[0.15] shadow-sm dark:shadow-none overflow-hidden flex flex-col group transition-all duration-300 ${cardHoverCls}"
         data-event-id="${event.id}"
         data-search-text="${escapeHtml(`${event.nama_event} ${event.artis} ${event.alamat} ${event.kota || ''} ${event.genre || ''}`.toLowerCase())}"
       >
@@ -460,7 +460,7 @@ function getEventStatus(event: BackendEvent) {
 
         <div class="p-5 flex flex-col flex-1 justify-between gap-4">
           <div>
-            <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-muted-gray mb-1.5">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-dark-muted mb-1.5">
               <span class="truncate">${escapeHtml(eyebrowLeft)}</span>
               <span data-i18n-date="${escapeHtml(event.tanggal_mulai)}" class="shrink-0 text-electric-magenta">${escapeHtml(formatDateIndo(event.tanggal_mulai, { showTime: false }))}</span>
             </div>
@@ -472,8 +472,8 @@ function getEventStatus(event: BackendEvent) {
             </a>
 
             <p class="text-sm text-neutral-700 dark:text-soft-white/85 mt-1.5 line-clamp-1 font-medium">${escapeHtml(event.artis)}</p>
-            <p class="text-xs text-neutral-500 dark:text-muted-gray mt-1 flex items-center gap-1.5 truncate">
-              <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-muted-gray/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <p class="text-xs text-neutral-500 dark:text-dark-muted mt-1 flex items-center gap-1.5 truncate">
+              <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-dark-muted/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -694,7 +694,7 @@ function getEventStatus(event: BackendEvent) {
     sortSelect?.addEventListener('change', () => reloadCatalog(false));
 
     const activeTabCls = ['font-semibold', 'bg-electric-magenta/15', 'text-neutral-950', 'dark:text-white'];
-    const inactiveTabCls = ['font-medium', 'text-neutral-600', 'dark:text-muted-gray', 'hover:text-neutral-950', 'dark:hover:text-white', 'hover:bg-neutral-100', 'dark:hover:bg-white/5'];
+    const inactiveTabCls = ['font-medium', 'text-neutral-600', 'dark:text-dark-muted', 'hover:text-neutral-950', 'dark:hover:text-white', 'hover:bg-neutral-100', 'dark:hover:bg-white/5'];
     const activeNumCls = ['text-electric-magenta'];
     const inactiveNumCls = ['text-neutral-400', 'dark:text-white/30', 'group-hover:text-neutral-600', 'dark:group-hover:text-white/60'];
 
