@@ -115,10 +115,10 @@ export function applyLanguage(lang: Language, targetDoc: Document = document): v
 
     if (isActive) {
       btn.classList.add('bg-electric-magenta', 'text-white', 'shadow-sm');
-      btn.classList.remove('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
+      btn.classList.remove('text-neutral-500', 'dark:text-dark-muted', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
     } else {
       btn.classList.remove('bg-electric-magenta', 'text-white', 'shadow-sm');
-      btn.classList.add('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
+      btn.classList.add('text-neutral-500', 'dark:text-dark-muted', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
     }
   });
 
@@ -222,10 +222,10 @@ export function switchLanguageWithTransition(lang: Language): void {
     btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     if (isActive) {
       btn.classList.add('bg-electric-magenta', 'text-white', 'shadow-sm');
-      btn.classList.remove('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
+      btn.classList.remove('text-neutral-500', 'dark:text-dark-muted', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
     } else {
       btn.classList.remove('bg-electric-magenta', 'text-white', 'shadow-sm');
-      btn.classList.add('text-neutral-500', 'dark:text-muted-gray', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
+      btn.classList.add('text-neutral-500', 'dark:text-dark-muted', 'hover:text-neutral-900', 'dark:hover:text-soft-white');
     }
   });
 

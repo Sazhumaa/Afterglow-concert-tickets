@@ -16,6 +16,15 @@
   --color-light-card: #FFFFFF;
   --color-light-text: #120C11;
   --color-light-muted: #6B5B67;
+  /* Semantic Elevated Dark-Plum Scale (site-wide dark mode, preserves brand --color-void-black for light mode) */
+  --ag-dark-bg: #140E13;
+  --ag-dark-surface: #1F171E;
+  --ag-dark-elevated: #291E27;
+  --ag-dark-inset: #160F15;
+  --ag-dark-border: rgba(248, 240, 245, 0.16);
+  --ag-dark-border-strong: rgba(248, 240, 245, 0.24);
+  --ag-dark-muted: #CFBAC7;
+  --ag-dark-accent-text: #F279B8;
   --ease-cinematic: cubic-bezier(0.86, 0, 0.07, 1);
 }
 
@@ -33,8 +42,8 @@ html {
 }
 
 html.dark {
-  background-color: var(--color-void-black);
-  color: var(--color-soft-white);
+  background-color: var(--ag-dark-bg);
+  color: #FAF2F7;
   color-scheme: dark;
 }
 
@@ -57,8 +66,8 @@ body {
 }
 
 html.dark body {
-  background-color: var(--color-void-black);
-  color: var(--color-soft-white);
+  background-color: var(--ag-dark-bg);
+  color: #FAF2F7;
 }
 
 html:not(.dark) body {
@@ -79,7 +88,7 @@ html:not(.dark) body {
 
 /* Background Ghost Typography */
 html.dark .ghost-text {
-  -webkit-text-stroke: 1.5px rgba(248, 240, 245, 0.08);
+  -webkit-text-stroke: 1.5px rgba(248, 240, 245, 0.11);
   color: transparent;
   user-select: none;
   pointer-events: none;
@@ -313,9 +322,9 @@ html.theme-liquid-transition::view-transition-new(afterglow-wave-rim) {
   color: var(--color-light-muted);
 }
 html.dark .ag-empty-icon {
-  background: rgba(248, 240, 245, 0.05);
-  border-color: rgba(248, 240, 245, 0.18);
-  color: var(--color-muted-gray);
+  background: rgba(248, 240, 245, 0.06);
+  border-color: rgba(248, 240, 245, 0.22);
+  color: var(--ag-dark-muted);
 }
 .ag-empty-icon--sm {
   width: 40px;
@@ -346,4 +355,9 @@ html.dark .ag-empty-icon.is-ok {
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(110, 231, 183, 0.42);
   color: #6ee7b7;
+}
+
+/* Shared Dark-Mode Fallback Filter for OSM Raster MapLibre Tiles */
+.ag-osm-dark .maplibregl-canvas {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.85);
 }

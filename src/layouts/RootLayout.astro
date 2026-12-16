@@ -33,7 +33,7 @@ const {
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0B090B" />
+    <meta name="theme-color" content="#140E13" />
 
     <!-- Google Fonts Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,7 +68,7 @@ const {
 
           const themeMeta = document.querySelector('meta[name="theme-color"]');
           if (themeMeta) {
-            themeMeta.setAttribute('content', isDark ? '#0B090B' : '#FAF7F9');
+            themeMeta.setAttribute('content', isDark ? '#140E13' : '#FAF7F9');
           }
 
           const storedLang = localStorage.getItem('afterglow_lang') === 'en' ? 'en' : 'id';
@@ -89,7 +89,7 @@ const {
     <!-- Astro View Transitions Engine -->
     <ClientRouter />
   </head>
-  <body class="bg-[#FAF7F9] dark:bg-void-black text-neutral-900 dark:text-soft-white antialiased selection:bg-electric-magenta selection:text-white">
+  <body class="bg-[#FAF7F9] dark:bg-dark-canvas text-neutral-900 dark:text-[#FAF2F7] antialiased selection:bg-electric-magenta selection:text-white">
     <!-- Ambient Concert Embers Canvas (Desktop-only, throttled) -->
     {!hideEmbers && (
       <canvas 

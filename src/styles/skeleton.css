@@ -5,8 +5,8 @@
 }
 
 html.dark {
-  --ag-sk-base: #221b25;
-  --ag-sk-hi: #322836;
+  --ag-sk-base: #261d25;
+  --ag-sk-hi: #352934;
 }
 
 @keyframes agShimmer {

@@ -37,7 +37,7 @@ function applyThemeToRoot(root: HTMLElement, theme: Theme, doc: Document = docum
   root.classList.toggle('light', theme !== 'dark');
   const themeMeta = doc.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', theme === 'dark' ? '#0B090B' : '#FAF7F9');
+    themeMeta.setAttribute('content', theme === 'dark' ? '#140E13' : '#FAF7F9');
   }
 }
 

@@ -11,6 +11,13 @@ export default {
         'electric-magenta': '#D14D91',
         'soft-white': '#F8F0F5',
         'muted-gray': '#A58D9C',
+        /* Elevated Dark-Plum Semantic Scale */
+        'dark-canvas': '#140E13',
+        'dark-surface': '#1F171E',
+        'dark-elevated': '#291E27',
+        'dark-inset': '#160F15',
+        'dark-muted': '#CFBAC7',
+        'accent-bright': '#F279B8',
       },
       fontFamily: {
         display: ['"Bebas Neue"', 'Anton', 'Impact', 'sans-serif'],

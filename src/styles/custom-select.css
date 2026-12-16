@@ -49,17 +49,17 @@
 
 .dark .ag-cs[data-ag-cs-variant='studio'],
 .dark .ag-cs-popover[data-ag-cs-variant='studio'] {
-  --cs-bg: #0b090b;
-  --cs-surface: #161217;
-  --cs-surface-alt: #1f1921;
-  --cs-rule: #302832;
-  --cs-rule-strong: #463a49;
-  --cs-ink: #fcf8fb;
-  --cs-subtle: #b4a8b8;
+  --cs-bg: var(--ag-dark-bg, #140e13);
+  --cs-surface: var(--ag-dark-surface, #1f171e);
+  --cs-surface-alt: var(--ag-dark-elevated, #291e27);
+  --cs-rule: #3b2f3c;
+  --cs-rule-strong: #524355;
+  --cs-ink: #faf2f7;
+  --cs-subtle: var(--ag-dark-muted, #cfbac7);
   --cs-accent: #fa89c3;
   --cs-accent-solid: #d14d91;
   --cs-wash: #3a1f30;
-  --cs-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(209, 77, 145, 0.1);
+  --cs-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(242, 121, 184, 0.14);
 }
 
 .ag-cs[data-ag-cs-variant='catalog'],
@@ -83,33 +83,33 @@
 
 .dark .ag-cs[data-ag-cs-variant='catalog'],
 .dark .ag-cs-popover[data-ag-cs-variant='catalog'] {
-  --cs-bg: #161115;
-  --cs-surface: #181216;
-  --cs-surface-alt: #241b22;
-  --cs-rule: rgba(255, 255, 255, 0.1);
-  --cs-rule-strong: rgba(255, 255, 255, 0.16);
-  --cs-ink: #f8f0f5;
-  --cs-subtle: #a58d9c;
-  --cs-accent: #f38bc0;
+  --cs-bg: var(--ag-dark-inset, #160f15);
+  --cs-surface: var(--ag-dark-surface, #1f171e);
+  --cs-surface-alt: var(--ag-dark-elevated, #291e27);
+  --cs-rule: rgba(248, 240, 245, 0.16);
+  --cs-rule-strong: rgba(248, 240, 245, 0.24);
+  --cs-ink: #faf2f7;
+  --cs-subtle: var(--ag-dark-muted, #cfbac7);
+  --cs-accent: var(--ag-dark-accent-text, #f279b8);
   --cs-accent-solid: #d14d91;
-  --cs-wash: rgba(209, 77, 145, 0.2);
-  --cs-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(209, 77, 145, 0.14);
+  --cs-wash: rgba(209, 77, 145, 0.22);
+  --cs-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(242, 121, 184, 0.16);
 }
 
 .ag-cs[data-ag-cs-variant='scanner'],
 .ag-cs-popover[data-ag-cs-variant='scanner'] {
-  --cs-bg: var(--sc-surface-2, #181217);
-  --cs-surface: var(--sc-surface, #140f13);
-  --cs-surface-alt: rgba(255, 255, 255, 0.07);
-  --cs-rule: var(--sc-border, rgba(255, 255, 255, 0.12));
-  --cs-rule-strong: var(--sc-border, rgba(255, 255, 255, 0.18));
-  --cs-ink: var(--sc-text, #f8f0f5);
-  --cs-subtle: var(--sc-muted, #a58d9c);
-  --cs-accent: #f38bc0;
+  --cs-bg: var(--sc-surface-2, #291e27);
+  --cs-surface: var(--sc-surface, #1f171e);
+  --cs-surface-alt: rgba(255, 255, 255, 0.08);
+  --cs-rule: var(--sc-border, rgba(248, 240, 245, 0.16));
+  --cs-rule-strong: var(--sc-border, rgba(248, 240, 245, 0.24));
+  --cs-ink: var(--sc-text, #faf2f7);
+  --cs-subtle: var(--sc-muted, #cfbac7);
+  --cs-accent: var(--ag-dark-accent-text, #f279b8);
   --cs-accent-solid: #d14d91;
-  --cs-wash: rgba(209, 77, 145, 0.2);
+  --cs-wash: rgba(209, 77, 145, 0.22);
   --cs-radius: 12px;
-  --cs-shadow: 0 22px 52px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(209, 77, 145, 0.14);
+  --cs-shadow: 0 22px 52px -12px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(242, 121, 184, 0.16);
   --cs-font-size: 12px;
   --cs-min-h: 40px;
   --cs-px: 12px;
