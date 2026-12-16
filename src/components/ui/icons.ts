@@ -46,3 +46,76 @@ export const STUDIO_NAV_ICONS = {
   alert: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.4 12.82A1.75 1.75 0 004.41 19.3h15.18a1.75 1.75 0 001.52-2.62l-7.4-12.82a1.75 1.75 0 00-3.42 0z" />',
   terminal: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />',
 } as const;
+
+/**
+ * Semantic 24x24 stroke icons for context-matched empty states across public & console UI.
+ * Reuses existing primitives where identical to keep bundle weight minimal.
+ */
+export const EMPTY_STATE_ICONS = {
+  // Zero States (Concert / Stage / Commerce)
+  stageSpotlight:
+    '<path d="M4 20h16"/><path d="M7 20l3-9h4l3 9"/><path d="M12 3v3M5.5 5.5l2 2M18.5 5.5l-2 2"/><circle cx="12" cy="9.5" r="1.5"/>',
+  ticketStub: STUDIO_WATERMARK_ICONS.ticketAlt,
+  ticketLayers:
+    '<path d="M4 10a2 2 0 0 1 0 4v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2a2 2 0 0 1 0-4V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2Z"/><path d="M13 6v2m0 3v2m0 3v2"/>',
+  promoTag: STUDIO_WATERMARK_ICONS.tag,
+  receipt: STUDIO_WATERMARK_ICONS.receipt,
+  walletEmpty: STUDIO_WATERMARK_ICONS.wallet,
+  ledgerEmpty:
+    '<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h5M8 16h3"/>',
+  hourglass: STUDIO_WATERMARK_ICONS.hourglass,
+  heartOutline:
+    '<path d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0Z"/>',
+  heartBookmark:
+    '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/><path d="M12 7.5v5M9.5 10h5"/>',
+  scanFrame: STUDIO_WATERMARK_ICONS.scanFrame,
+  scanGate: STUDIO_NAV_ICONS.qr,
+  doorGate:
+    '<path d="M4 21h16M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M14 12h.01"/>',
+  clockPulse:
+    '<circle cx="12" cy="12" r="9"/><path d="M7.5 12h2l1.2-2.5 2 5 1.3-2.5h2.5"/>',
+  activityPulse: '<path d="M3 12h4l2.5-5 4 10 2.5-5h5"/>',
+  barChartOff:
+    '<path d="M4 20h16M7 16v-4M12 16v-7M17 16v-2"/><path d="M4 4l16 16" opacity="0.55"/>',
+  donutEmpty:
+    '<circle cx="12" cy="12" r="8" stroke-dasharray="3.5 3"/><circle cx="12" cy="12" r="4"/>',
+  barsEmpty: '<rect x="3" y="9" width="18" height="6" rx="2" stroke-dasharray="3 2.5"/>',
+  trophyStage:
+    '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+  terminalLog: STUDIO_NAV_ICONS.terminal,
+  mailInbox:
+    '<path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><path d="m22 8-10 6L2 8"/>',
+  refund: STUDIO_WATERMARK_ICONS.refund,
+  inbox:
+    '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l2 8v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z"/>',
+  lock:
+    '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  // Filter / Search Misses
+  searchOff:
+    '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5m0-5-5 5"/>',
+  searchTicket:
+    '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><circle cx="11.5" cy="12" r="2.5"/><path d="m13.5 14 2 2"/>',
+  filterEmpty:
+    '<path d="M3 5h18l-7 8v5l-4 2v-7Z"/><path d="M16 15l4 4m0-4-4 4"/>',
+  calendarOff: STUDIO_WATERMARK_ICONS.calendarX,
+  usersOff:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 9 4 4m0-4-4 4"/>',
+  // Positive / All Clear & Warning
+  shieldCheck: STUDIO_WATERMARK_ICONS.shieldCheck,
+  checkCircle: STUDIO_WATERMARK_ICONS.checkCircle,
+  warning: STUDIO_WATERMARK_ICONS.warning,
+  userCheck:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  clockCheck:
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="m16 17 2 2 3.5-3.5"/>',
+  calendarCheck:
+    '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="m9 15 2 2 4-4"/>',
+  walletCheck:
+    '<path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="m11 13 2 2 4-4"/>',
+  refundCheck:
+    '<path d="M3 10h10a8 8 0 0 1 8 8v1M3 10l5 5m-5-5 5-5"/><path d="m12 16 2 2 4-4"/>',
+  mailCheck:
+    '<path d="M22 10V8a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8"/><path d="m22 8-10 6L2 8m14 10 2 2 4-4"/>',
+} as const;
+
+export type EmptyStateIconKey = keyof typeof EMPTY_STATE_ICONS;

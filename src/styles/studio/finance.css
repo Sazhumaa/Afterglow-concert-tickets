@@ -87,7 +87,8 @@
 }
 .fin-hero-cta:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
 .fin-hero-cta:disabled { opacity: 0.45; cursor: not-allowed; }
-.fin-hero-card .studio-skeleton {
+.fin-hero-card .studio-skeleton,
+.fin-bank-card .studio-skeleton {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 25%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0.14) 75%);
   background-size: 200% 100%;
 }

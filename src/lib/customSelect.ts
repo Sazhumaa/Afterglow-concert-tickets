@@ -1,3 +1,4 @@
+import { EMPTY_STATE_ICONS } from '../components/ui/icons';
 import { translate } from '../scripts/i18n';
 import type { TranslationKey } from '../i18n/translations';
 
@@ -437,7 +438,20 @@ export function enhanceSelect(
     if (totalMatched === 0) {
       const empty = document.createElement('div');
       empty.className = 'ag-cs-popover__empty';
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'ag-cs-popover__empty-icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${trimmed ? EMPTY_STATE_ICONS.searchOff : EMPTY_STATE_ICONS.inbox}</svg>`;
+      empty.appendChild(iconWrap);
+      const titleEl = document.createElement('strong');
+      titleEl.className = 'ag-cs-popover__empty-title';
+      const titleKey = trimmed ? 'common.selectEmptyTitle' : 'common.selectNoOptionsTitle';
+      const titleFallback = translate(titleKey);
+      titleEl.textContent =
+        titleFallback !== titleKey ? titleFallback : trimmed ? 'Tidak Ditemukan' : 'Belum Ada Opsi';
+      empty.appendChild(titleEl);
       const msg = document.createElement('span');
+      msg.className = 'ag-cs-popover__empty-desc';
       msg.textContent = trimmed ? getDefaultEmptyText(opts) : getNoOptionsText();
       empty.appendChild(msg);
       if (trimmed && searchInput) {

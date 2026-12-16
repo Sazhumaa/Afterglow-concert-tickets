@@ -1,4 +1,5 @@
 import { escapeHtml, formatRupiah } from './formatters';
+import { renderEmptyIcon, renderEmptyState } from './ui';
 import { translate } from '../scripts/i18n';
 
 export interface DailyChartBar {
@@ -151,9 +152,12 @@ export function renderDailyRevenueChartSvg(
   options: DailyChartOptions
 ): string {
   if (!Array.isArray(bars) || bars.length === 0) {
-    return `<p class="text-xs font-medium text-neutral-500 dark:text-muted-gray py-8 text-center">${escapeHtml(
-      options.emptyText || translate('common.chartEmpty')
-    )}</p>`;
+    return renderEmptyState({
+      icon: 'barChartOff',
+      title: translate('common.chartEmptyTitle'),
+      description: options.emptyText || translate('common.chartEmpty'),
+      density: 'compact',
+    });
   }
 
   const mode = options.valueFormat || 'currency';
@@ -321,7 +325,7 @@ export function renderDailyRevenueChartSvg(
   `;
 
   const emptyOverlay = allZero
-    ? `<p class="text-xs text-neutral-500 dark:text-muted-gray text-center mt-2">${escapeHtml(options.emptyText || translate('common.chartEmpty'))}</p>`
+    ? `<p class="flex items-center justify-center gap-1.5 text-xs text-center mt-2" style="color:var(--subtle);">${renderEmptyIcon('activityPulse', 14)}<span>${escapeHtml(options.emptyText || translate('common.chartEmpty'))}</span></p>`
     : '';
 
   return `
@@ -411,7 +415,12 @@ export function renderDonutBreakdown(
 ): string {
   const valid = Array.isArray(items) ? items.filter((x) => Math.max(0, Number(x.value || 0)) > 0) : [];
   if (valid.length === 0) {
-    return `<p class="text-xs py-6 text-center" style="color:var(--subtle);">${escapeHtml(options.emptyText || translate('common.chartEmpty'))}</p>`;
+    return renderEmptyState({
+      icon: 'donutEmpty',
+      title: translate('common.chartDonutEmptyTitle'),
+      description: options.emptyText || translate('common.chartDonutEmptyDesc'),
+      density: 'compact',
+    });
   }
 
   const mode = options.valueFormat || 'currency';
@@ -598,7 +607,12 @@ export function renderSegmentedStatusBar(
   const valid = Array.isArray(items) ? items.filter((x) => Math.max(0, Number(x.value || 0)) > 0) : [];
   const total = valid.reduce((s, x) => s + Math.max(0, Number(x.value || 0)), 0);
   if (valid.length === 0 || total === 0) {
-    return `<p class="text-xs py-4" style="color:var(--subtle);">${escapeHtml(options.emptyText || translate('common.chartEmpty'))}</p>`;
+    return renderEmptyState({
+      icon: 'barsEmpty',
+      title: translate('common.chartStatusEmptyTitle'),
+      description: options.emptyText || translate('common.chartStatusEmptyDesc'),
+      density: 'compact',
+    });
   }
 
   const barSegments = valid
@@ -649,7 +663,12 @@ export function renderHorizontalBreakdown(
   options: { emptyText?: string; valueFormat?: 'currency' | 'count'; showPct?: boolean } = {}
 ): string {
   if (!Array.isArray(items) || items.length === 0) {
-    return `<p class="text-xs text-neutral-500 dark:text-muted-gray py-4">${escapeHtml(options.emptyText || translate('common.chartEmpty'))}</p>`;
+    return renderEmptyState({
+      icon: 'barChartOff',
+      title: translate('common.chartRankEmptyTitle'),
+      description: options.emptyText || translate('common.chartRankEmptyDesc'),
+      density: 'compact',
+    });
   }
 
   const total = Math.max(1, items.reduce((s, x) => s + Math.max(0, Number(x.value || 0)), 0));
@@ -708,7 +727,7 @@ const SHARE_PALETTE = ['#d14d91', '#7c3aed', '#0891b2', '#059669', '#d97706', '#
  */
 export function renderEventRevenueComparison(
   items: EventCompareBarItem[],
-  emptyText = 'Belum ada data omzet konser.'
+  emptyText?: string
 ): string {
   const active = [...items]
     .filter((x) => x.net > 0 || x.fee > 0 || x.discount > 0)
@@ -716,7 +735,12 @@ export function renderEventRevenueComparison(
   const inactiveCount = Math.max(0, items.length - active.length);
 
   if (active.length === 0) {
-    return `<p class="text-xs text-neutral-500 dark:text-muted-gray py-6 text-center">${escapeHtml(emptyText)}</p>`;
+    return renderEmptyState({
+      icon: 'trophyStage',
+      title: translate('common.chartCompareEmptyTitle'),
+      description: emptyText || translate('common.chartCompareEmptyDesc'),
+      density: 'compact',
+    });
   }
 
   const rawTotalNet = active.reduce((s, x) => s + Math.max(0, x.net), 0);

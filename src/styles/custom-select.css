@@ -466,6 +466,28 @@ html:not(.dark) .ag-cs-popover[data-ag-cs-variant='scanner'] {
   align-items: center;
   gap: 8px;
 }
+.ag-cs-popover__empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px dashed var(--cs-rule-strong);
+  color: var(--cs-subtle);
+  opacity: 0.9;
+}
+.ag-cs-popover__empty-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--cs-ink);
+}
+.ag-cs-popover__empty-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cs-subtle);
+}
 
 .ag-cs-popover__reset-btn {
   border: 1px solid var(--cs-rule-strong);

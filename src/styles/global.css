@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;700&family=Kalam:wght@700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import './skeleton.css';
 
 @tailwind base;
 @tailwind components;
@@ -296,4 +297,53 @@ html.theme-liquid-transition::view-transition-new(afterglow-wave-rim) {
     clip-path: none !important;
     transition: none !important;
   }
+}
+
+/* Public / Buyer Dashed Ticket-Stub Empty-State Icon Frame */
+.ag-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  background: rgba(18, 12, 17, 0.04);
+  border: 1px dashed rgba(18, 12, 17, 0.18);
+  color: var(--color-light-muted);
+}
+html.dark .ag-empty-icon {
+  background: rgba(248, 240, 245, 0.05);
+  border-color: rgba(248, 240, 245, 0.18);
+  color: var(--color-muted-gray);
+}
+.ag-empty-icon--sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.ag-empty-icon--lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+}
+.ag-empty-icon.is-accent {
+  background: rgba(209, 77, 145, 0.1);
+  border-color: rgba(209, 77, 145, 0.42);
+  color: #b52e75;
+}
+html.dark .ag-empty-icon.is-accent {
+  background: rgba(209, 77, 145, 0.14);
+  border-color: rgba(250, 137, 195, 0.45);
+  color: #fa89c3;
+}
+.ag-empty-icon.is-ok {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #047857;
+}
+html.dark .ag-empty-icon.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(110, 231, 183, 0.42);
+  color: #6ee7b7;
 }

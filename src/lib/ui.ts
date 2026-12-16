@@ -6,10 +6,23 @@
  * Keep this module lightweight: NEVER import heavy libraries (e.g. qrcode-generator) here.
  */
 import { escapeHtml } from './formatters';
-import { ROW_NUM_NOTCH_PATH } from '../components/ui/icons';
+import { EMPTY_STATE_ICONS, ROW_NUM_NOTCH_PATH, type EmptyStateIconKey } from '../components/ui/icons';
 import type { StatCardConfig, TagTone } from '../components/ui/types';
 
-export type { StatCardConfig, TagTone };
+export type { EmptyStateIconKey, StatCardConfig, TagTone };
+
+export type EmptyStateTone = 'default' | 'accent' | 'ok' | 'warn';
+export type EmptyStateDensity = 'card' | 'compact' | 'inline' | 'row';
+
+export interface EmptyStateOptions {
+  icon?: EmptyStateIconKey;
+  title: string;
+  description: string;
+  tone?: EmptyStateTone;
+  density?: EmptyStateDensity;
+  /** Pre-escaped button / anchor HTML rendered below the message */
+  actionHtml?: string;
+}
 
 export function renderStatCard(k: StatCardConfig): string {
   const isCompact = k.variant === 'compact';
@@ -81,8 +94,32 @@ export function renderRowNum(index: number, wide?: boolean): string {
   return `<span class="studio-row-num${isWide ? ' is-wide' : ''}" aria-hidden="true"><svg viewBox="0 0 28 22" preserveAspectRatio="none"><path d="${ROW_NUM_NOTCH_PATH}"/></svg><span>${num}</span></span>`;
 }
 
-export function renderEmptyRow(colspan: number, message: string, cellClass = 'py-8 text-center'): string {
-  return `<tr><td colspan="${colspan}" class="${cellClass}" style="color:var(--subtle);">${escapeHtml(message)}</td></tr>`;
+export function renderEmptyIcon(icon: EmptyStateIconKey, size = 20): string {
+  const body = EMPTY_STATE_ICONS[icon] || EMPTY_STATE_ICONS.inbox;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+
+export function renderEmptyState(opts: EmptyStateOptions): string {
+  const toneCls = opts.tone && opts.tone !== 'default' ? ` is-${opts.tone}` : '';
+  const density = opts.density || 'compact';
+  const iconSize = density === 'card' ? 26 : density === 'inline' ? 16 : 20;
+  const iconHtml = opts.icon
+    ? `<span class="studio-empty__icon" aria-hidden="true">${renderEmptyIcon(opts.icon, iconSize)}</span>`
+    : '';
+  const bodyHtml = `<div class="studio-empty__body"><strong class="studio-empty__title">${escapeHtml(opts.title)}</strong><p class="studio-empty__desc">${escapeHtml(opts.description)}</p></div>`;
+  const actHtml = opts.actionHtml ? `<div class="studio-empty__actions">${opts.actionHtml}</div>` : '';
+  return `<div class="studio-empty studio-empty--${density}${toneCls}">${iconHtml}${bodyHtml}${actHtml}</div>`;
+}
+
+export function renderEmptyRow(
+  colspan: number,
+  opts: Omit<EmptyStateOptions, 'density'> & { cellClass?: string }
+): string {
+  const { cellClass = 'py-8 text-center', ...rest } = opts;
+  return `<tr><td colspan="${colspan}" class="${cellClass}">${renderEmptyState({
+    ...rest,
+    density: 'row',
+  })}</td></tr>`;
 }
 
 export function renderTableFoot(summaryHtml: string, actionsHtml = ''): string {

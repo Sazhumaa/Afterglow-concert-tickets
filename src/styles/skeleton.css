@@ -1,0 +1,45 @@
+/* Global shape-matched shimmer skeleton primitives (zero-dep, light/dark + reduced motion) */
+:root {
+  --ag-sk-base: #efeaf0;
+  --ag-sk-hi: #e2dae4;
+}
+
+html.dark {
+  --ag-sk-base: #221b25;
+  --ag-sk-hi: #322836;
+}
+
+@keyframes agShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.ag-skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--ag-sk-base) 25%, var(--ag-sk-hi) 50%, var(--ag-sk-base) 75%);
+  background-size: 200% 100%;
+  animation: agShimmer 1.3s ease-in-out infinite;
+}
+
+/* Force light neutral shimmer inside light/printable white surfaces (e.g. boarding pass modal) */
+.ag-skeleton--light {
+  background: linear-gradient(90deg, #f1eef2 25%, #e3dde5 50%, #f1eef2 75%);
+  background-size: 200% 100%;
+  animation: agShimmer 1.3s ease-in-out infinite;
+}
+
+.ag-sk-line {
+  display: block;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-skeleton,
+  .ag-skeleton--light {
+    animation: none;
+    background: var(--ag-sk-base);
+  }
+  .ag-skeleton--light {
+    background: #ece8ee;
+  }
+}

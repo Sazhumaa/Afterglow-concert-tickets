@@ -437,3 +437,128 @@
 .studio-bar-comp { background: #06b6d4; }
 .studio-bar-over { background: #ef4444; }
 
+/* Contextual Empty States (Zero / Filter-Miss / All-Clear / Warn) */
+.studio-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px 16px;
+  color: var(--subtle);
+}
+.studio-empty--card {
+  padding: 36px 20px;
+  gap: 10px;
+}
+.studio-empty--compact {
+  padding: 22px 14px;
+  gap: 8px;
+}
+.studio-empty--row {
+  padding: 18px 12px;
+  gap: 7px;
+}
+.studio-empty--inline {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 10px 12px;
+  gap: 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--rule-strong);
+}
+.studio-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--rule-strong);
+  color: var(--subtle);
+}
+.studio-empty--card .studio-empty__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+.studio-empty--row .studio-empty__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.studio-empty--inline .studio-empty__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.studio-empty.is-accent .studio-empty__icon {
+  background: var(--wash);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent);
+}
+.studio-empty.is-ok .studio-empty__icon {
+  background: var(--ok-bg);
+  border-color: color-mix(in srgb, var(--ok) 38%, transparent);
+  color: var(--ok);
+}
+.studio-empty.is-warn .studio-empty__icon {
+  background: var(--warn-bg);
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+  color: var(--warn);
+}
+.studio-empty__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.studio-empty--inline .studio-empty__body {
+  align-items: flex-start;
+  gap: 2px;
+}
+.studio-empty__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.studio-empty--card .studio-empty__title {
+  font-size: 15px;
+}
+.studio-empty--inline .studio-empty__title {
+  font-size: 12px;
+}
+.studio-empty__desc {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--subtle);
+}
+.studio-empty--inline .studio-empty__desc {
+  max-width: none;
+  font-size: 11.5px;
+}
+.studio-empty.is-ok .studio-empty__title {
+  color: var(--ok);
+}
+.studio-empty.is-warn .studio-empty__title {
+  color: var(--warn);
+}
+.studio-empty__actions {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+

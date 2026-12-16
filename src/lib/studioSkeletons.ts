@@ -611,3 +611,495 @@ export function buildPayoutRowsSkeleton(rows = 3): string {
     )
     .join('');
 }
+
+/* ============================================================================
+ * Admin Command Center & Studio Sub-Modal Shape-Matched Shimmer Builders
+ * ============================================================================ */
+
+export function buildSettleCandidatesSkeleton(count = 2): string {
+  const twoCols = count > 1;
+  return Array.from({ length: count })
+    .map(
+      (_, idx) => `
+      <div class="${twoCols && count % 2 === 1 && idx === count - 1 ? 'xl:col-span-2 ' : ''}studio-subcard h-full flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-hidden="true">
+        <div class="min-w-0 flex-1 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="studio-skeleton" style="width:30px;height:22px;border-radius:6px;flex-shrink:0;"></span>
+            <span class="studio-skeleton" style="width:64px;height:20px;border-radius:999px;flex-shrink:0;"></span>
+            <span class="studio-skeleton sk-line" style="width:118px;height:11px;"></span>
+          </div>
+          <span class="studio-skeleton sk-line" style="width:${idx % 2 === 0 ? '68%' : '56%'};height:14px;"></span>
+          <span class="studio-skeleton sk-line" style="width:82%;height:11px;"></span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="flex flex-col items-end gap-1.5">
+            <span class="studio-skeleton sk-line" style="width:72px;height:9px;"></span>
+            <span class="studio-skeleton sk-line" style="width:118px;height:20px;"></span>
+          </div>
+          <span class="studio-skeleton" style="width:92px;height:32px;border-radius:8px;"></span>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+export function buildAdminPayoutCardsSkeleton(count = 4): string {
+  return Array.from({ length: count })
+    .map(
+      (_, idx) => `
+      <article class="studio-card h-full flex flex-col justify-between gap-3.5" aria-hidden="true">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="studio-skeleton" style="width:32px;height:22px;border-radius:6px;flex-shrink:0;"></span>
+              <span class="studio-skeleton" style="width:74px;height:20px;border-radius:999px;flex-shrink:0;"></span>
+            </div>
+            <span class="studio-skeleton sk-line" style="width:${idx % 2 === 0 ? '78%' : '64%'};height:14px;"></span>
+            <span class="studio-skeleton sk-line" style="width:62%;height:11px;"></span>
+            <span class="studio-skeleton sk-line" style="width:46%;height:10px;"></span>
+          </div>
+          <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
+            <span class="studio-skeleton sk-line" style="width:128px;height:22px;"></span>
+            <div class="flex gap-2">
+              <span class="studio-skeleton" style="width:72px;height:30px;border-radius:8px;"></span>
+              <span class="studio-skeleton" style="width:62px;height:30px;border-radius:8px;"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+}
+
+export function buildOrganizerCardsSkeleton(count = 4): string {
+  return Array.from({ length: count })
+    .map(
+      (_, idx) => `
+      <article class="studio-card h-full flex flex-col justify-between gap-3.5" aria-hidden="true">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="studio-skeleton" style="width:30px;height:22px;border-radius:6px;flex-shrink:0;"></span>
+              <span class="studio-skeleton" style="width:82px;height:20px;border-radius:999px;flex-shrink:0;"></span>
+              <span class="studio-skeleton sk-line" style="width:52px;height:10px;"></span>
+            </div>
+            <span class="studio-skeleton sk-line" style="width:${idx % 2 === 0 ? '62%' : '52%'};height:16px;"></span>
+            <span class="studio-skeleton sk-line" style="width:44%;height:11px;"></span>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <span class="studio-skeleton" style="width:82px;height:30px;border-radius:8px;"></span>
+            <span class="studio-skeleton" style="width:70px;height:30px;border-radius:8px;"></span>
+            <span class="studio-skeleton" style="width:58px;height:30px;border-radius:8px;"></span>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+}
+
+export function buildOrgBankDetailSkeleton(): string {
+  return `
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-hidden="true">
+      <div class="space-y-1.5">
+        <span class="studio-skeleton sk-line" style="width:54px;height:9px;"></span>
+        <span class="studio-skeleton sk-line" style="width:86%;height:13px;"></span>
+      </div>
+      <div class="space-y-1.5">
+        <span class="studio-skeleton sk-line" style="width:42px;height:9px;"></span>
+        <span class="studio-skeleton sk-line" style="width:72%;height:13px;"></span>
+      </div>
+      <div class="space-y-1.5">
+        <span class="studio-skeleton sk-line" style="width:76px;height:9px;"></span>
+        <span class="studio-skeleton sk-line" style="width:80%;height:13px;"></span>
+      </div>
+    </div>
+  `;
+}
+
+export function buildRefundCardsSkeleton(count = 4): string {
+  return Array.from({ length: count })
+    .map(
+      (_, idx) => `
+      <article class="studio-card h-full flex flex-col justify-between gap-3.5" aria-hidden="true">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-2 min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="studio-skeleton" style="width:30px;height:22px;border-radius:6px;flex-shrink:0;"></span>
+              <span class="studio-skeleton sk-line" style="width:112px;height:12px;"></span>
+              <span class="studio-skeleton" style="width:72px;height:20px;border-radius:999px;flex-shrink:0;"></span>
+            </div>
+            <span class="studio-skeleton sk-line" style="width:${idx % 2 === 0 ? '68%' : '58%'};height:14px;"></span>
+            <span class="studio-skeleton sk-line" style="width:52%;height:11px;"></span>
+            <span class="studio-skeleton block mt-1" style="width:100%;height:34px;border-radius:10px;"></span>
+          </div>
+          <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
+            <span class="studio-skeleton sk-line" style="width:118px;height:22px;"></span>
+            <span class="studio-skeleton" style="width:96px;height:30px;border-radius:8px;"></span>
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+}
+
+export function buildEventInspectModalSkeleton(): string {
+  const catRows = Array.from({ length: 3 })
+    .map(
+      () => `
+      <tr>
+        <td><span class="studio-skeleton sk-line" style="width:110px;height:12px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:82px;height:12px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:76px;height:11px;"></span></td>
+        <td><span class="studio-skeleton sk-line" style="width:56px;height:11px;"></span></td>
+        <td><span class="studio-skeleton block" style="width:68px;height:20px;border-radius:999px;"></span></td>
+      </tr>
+    `
+    )
+    .join('');
+  return `
+    <div class="space-y-5" aria-hidden="true">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <span class="studio-skeleton block w-full aspect-[4/3] rounded-xl"></span>
+        <div class="md:col-span-2 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="studio-skeleton" style="width:74px;height:20px;border-radius:999px;"></span>
+            <span class="studio-skeleton sk-line" style="width:128px;height:12px;"></span>
+          </div>
+          <span class="studio-skeleton sk-line" style="width:58%;height:15px;"></span>
+          <span class="studio-skeleton sk-line" style="width:100%;height:11px;"></span>
+          <span class="studio-skeleton sk-line" style="width:86%;height:11px;"></span>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            ${Array.from({ length: 4 })
+              .map(
+                () => `
+              <div class="space-y-1">
+                <span class="studio-skeleton sk-line" style="width:68px;height:9px;"></span>
+                <span class="studio-skeleton sk-line" style="width:82%;height:12px;"></span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="studio-skeleton sk-line" style="width:124px;height:10px;"></span>
+        <div class="studio-table-wrap rounded-xl" style="border:1px solid var(--rule);">
+          <table class="studio-table"><tbody>${catRows}</tbody></table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        ${Array.from({ length: 4 })
+          .map(
+            () => `
+          <div class="studio-subcard space-y-2">
+            <span class="studio-skeleton sk-line" style="width:86px;height:10px;"></span>
+            <span class="studio-skeleton sk-line" style="width:76%;height:11px;"></span>
+            <span class="studio-skeleton sk-line" style="width:60%;height:11px;"></span>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+/** Admin /admin/orders — exact 6 columns (No, Pesanan & Invoice, Pembeli, Konser, Nominal, Status & Dana). */
+export function buildAdminOrderRowsSkeleton(rows = 6): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        ${buildRowNumSkeletonCell()}
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:132px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:108px;height:10px;"></span>
+            <span class="studio-skeleton sk-line" style="width:94px;height:10px;"></span>
+          </div>
+        </td>
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:106px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:138px;height:10px;"></span>
+          </div>
+        </td>
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:142px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:98px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="studio-num">
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line ml-auto" style="width:86px;height:12px;"></span>
+            <span class="studio-skeleton sk-line ml-auto" style="width:102px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="studio-num">
+          <div class="inline-flex flex-col items-end gap-1.5">
+            <span class="studio-skeleton block" style="width:64px;height:20px;border-radius:999px;"></span>
+            <span class="studio-skeleton sk-line" style="width:78px;height:10px;"></span>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+/** Admin /admin top events table — exact 7 columns (No, Konser & Promotor, Status, Pesanan Lunas, Terjual/Kuota, Total Penjualan, Biaya Layanan). */
+export function buildAdminTopEventsRowsSkeleton(rows = 5): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        ${buildRowNumSkeletonCell()}
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:168px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:112px;height:10px;"></span>
+          </div>
+        </td>
+        <td><span class="studio-skeleton block" style="width:62px;height:20px;border-radius:999px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:36px;height:12px;"></span></td>
+        <td class="studio-num">
+          <div class="inline-flex flex-col items-end gap-1.5 min-w-[78px]">
+            <span class="studio-skeleton sk-line" style="width:60px;height:11px;"></span>
+            <span class="studio-skeleton block" style="width:78px;height:4px;border-radius:999px;"></span>
+          </div>
+        </td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:88px;height:12px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:74px;height:12px;"></span></td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+/** Admin /admin/users — exact 7 columns. */
+export function buildAdminUserRowsSkeleton(rows = 6): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        ${buildRowNumSkeletonCell()}
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:118px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:154px;height:10px;"></span>
+          </div>
+        </td>
+        <td><span class="studio-skeleton block" style="width:68px;height:20px;border-radius:999px;"></span></td>
+        <td><span class="studio-skeleton block" style="width:84px;height:20px;border-radius:999px;"></span></td>
+        <td>
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:116px;height:11px;"></span>
+            <span class="studio-skeleton sk-line" style="width:68px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:28px;height:12px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton sk-line ml-auto" style="width:78px;height:11px;"></span></td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+/** Admin /admin/radar scans table — exact 3 columns. */
+export function buildRadarScansRowsSkeleton(rows = 4): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        <td class="pr-3">
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:118px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:136px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="pr-3"><span class="studio-skeleton block" style="width:88px;height:20px;border-radius:999px;"></span></td>
+        <td class="studio-num">
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line ml-auto" style="width:28px;height:11px;"></span>
+            <span class="studio-skeleton sk-line ml-auto" style="width:74px;height:10px;"></span>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+/** Admin /admin/radar churn & late-payment tables — exact 2 columns. */
+export function buildRadarTwoColRowsSkeleton(rows = 4): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        <td class="pr-3">
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:132px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:162px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="studio-num">
+          <div class="inline-flex flex-col items-end gap-1.5">
+            <span class="studio-skeleton block" style="width:82px;height:18px;border-radius:999px;"></span>
+            <span class="studio-skeleton sk-line" style="width:94px;height:10px;"></span>
+          </div>
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+export function buildOutboxSummarySkeleton(): string {
+  return `
+    <span class="studio-skeleton" style="width:78px;height:22px;border-radius:999px;" aria-hidden="true"></span>
+    <span class="studio-skeleton" style="width:86px;height:22px;border-radius:999px;" aria-hidden="true"></span>
+    <span class="studio-skeleton" style="width:68px;height:22px;border-radius:999px;" aria-hidden="true"></span>
+  `;
+}
+
+/** Admin /admin/audit email outbox table — exact 4 columns. */
+export function buildOutboxRowsSkeleton(rows = 5): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        <td class="pr-3">
+          <div class="space-y-1.5">
+            <span class="studio-skeleton sk-line" style="width:154px;height:12px;"></span>
+            <span class="studio-skeleton sk-line" style="width:188px;height:10px;"></span>
+          </div>
+        </td>
+        <td class="pr-3"><span class="studio-skeleton block" style="width:66px;height:20px;border-radius:999px;"></span></td>
+        <td class="pr-3"><span class="studio-skeleton sk-line" style="width:164px;height:11px;"></span></td>
+        <td class="studio-num"><span class="studio-skeleton ml-auto block" style="width:62px;height:26px;border-radius:7px;"></span></td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+/** Admin /admin/audit logs table — exact 6 columns. */
+export function buildAuditLogRowsSkeleton(rows = 6): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <tr aria-hidden="true">
+        ${buildRowNumSkeletonCell()}
+        <td><span class="studio-skeleton sk-line" style="width:106px;height:11px;"></span></td>
+        <td><span class="studio-skeleton block" style="width:94px;height:20px;border-radius:999px;"></span></td>
+        <td><span class="studio-skeleton sk-line" style="width:76px;height:11px;"></span></td>
+        <td><span class="studio-skeleton sk-line" style="width:112px;height:11px;"></span></td>
+        <td><span class="studio-skeleton sk-line" style="width:176px;height:11px;"></span></td>
+      </tr>
+    `
+    )
+    .join('');
+}
+
+export function buildAllocRibbonLoadingHtml(segments: Array<{ label: string; color: string }>): string {
+  return `
+    <div class="fin-alloc-head" aria-hidden="true">
+      <div class="fin-alloc-legend">
+        ${segments
+          .map(
+            (s) => `
+          <span class="fin-alloc-item">
+            <i style="background:${s.color};"></i>
+            ${s.label} <span class="studio-skeleton inline-block align-middle" style="width:68px;height:11px;border-radius:5px;"></span>
+          </span>
+        `
+          )
+          .join('')}
+      </div>
+      <span class="studio-skeleton inline-block align-middle" style="width:132px;height:13px;border-radius:5px;"></span>
+    </div>
+    <div class="fin-alloc-bar">
+      <span class="studio-skeleton block w-full h-full" style="border-radius:999px;"></span>
+    </div>
+  `;
+}
+
+export function buildModalCategorySkeleton(rows = 3): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <div class="studio-subcard flex items-center justify-between gap-3" aria-hidden="true">
+        <div class="space-y-1.5 flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="studio-skeleton sk-line" style="width:118px;height:13px;"></span>
+            <span class="studio-skeleton" style="width:54px;height:18px;border-radius:999px;"></span>
+          </div>
+          <span class="studio-skeleton sk-line" style="width:66%;height:10px;"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="studio-skeleton" style="width:52px;height:28px;border-radius:7px;"></span>
+          <span class="studio-skeleton" style="width:52px;height:28px;border-radius:7px;"></span>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+export function buildModalVoucherSkeleton(rows = 3): string {
+  return Array.from({ length: rows })
+    .map(
+      () => `
+      <div class="studio-subcard flex items-center justify-between gap-3" aria-hidden="true">
+        <div class="space-y-1.5 flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="studio-skeleton sk-line" style="width:92px;height:13px;"></span>
+            <span class="studio-skeleton" style="width:52px;height:18px;border-radius:999px;"></span>
+          </div>
+          <span class="studio-skeleton sk-line" style="width:58%;height:10px;"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="studio-skeleton" style="width:56px;height:28px;border-radius:7px;"></span>
+          <span class="studio-skeleton" style="width:52px;height:28px;border-radius:7px;"></span>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+export function buildSnapshotPanelSkeleton(): string {
+  return `
+    <div class="ev-snapshot-panel" aria-hidden="true">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <span class="studio-skeleton sk-line" style="width:94px;height:10px;"></span>
+        ${Array.from({ length: 3 })
+          .map(
+            () => `
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="studio-skeleton sk-line" style="width:132px;height:12px;"></span>
+              <span class="studio-skeleton sk-line" style="width:88px;height:11px;"></span>
+            </div>
+            <span class="studio-skeleton block w-full" style="height:6px;border-radius:999px;"></span>
+            <span class="studio-skeleton sk-line" style="width:168px;height:9px;"></span>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+      <div class="studio-subcard" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;">
+        <span class="studio-skeleton sk-line" style="width:92px;height:10px;"></span>
+        <span class="studio-skeleton block w-full" style="height:112px;border-radius:10px;"></span>
+      </div>
+    </div>
+  `;
+}
