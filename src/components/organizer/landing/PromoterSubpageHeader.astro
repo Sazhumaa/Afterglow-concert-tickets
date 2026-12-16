@@ -7,7 +7,7 @@ import BrandMark from '../../common/BrandMark.astro';
 
 <header
   id="promoter-subpage-header"
-  class="sticky top-0 z-40 w-full bg-[#FAF7F9]/90 dark:bg-void-black/90 backdrop-blur-xl border-b border-neutral-200/80 dark:border-white/[0.08]"
+  class="sticky top-0 z-40 w-full bg-[#FAF7F9]/90 dark:bg-dark-canvas/90 backdrop-blur-xl border-b border-neutral-200/80 dark:border-white/[0.15]"
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
     <!-- Brand -->
@@ -34,7 +34,7 @@ import BrandMark from '../../common/BrandMark.astro';
         href="#studio-core"
         data-subnav-link="studio-core"
         data-i18n="organizerLanding.navCore"
-        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-dark-muted hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
       >
         Solusi
       </a>
@@ -42,7 +42,7 @@ import BrandMark from '../../common/BrandMark.astro';
         href="#studio-flow"
         data-subnav-link="studio-flow"
         data-i18n="organizerLanding.navFlow"
-        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-dark-muted hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
       >
         Cara Pakai
       </a>
@@ -50,7 +50,7 @@ import BrandMark from '../../common/BrandMark.astro';
         href="#studio-pricing"
         data-subnav-link="studio-pricing"
         data-i18n="organizerLanding.navPricing"
-        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-dark-muted hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
       >
         Paket &amp; Harga
       </a>
@@ -58,7 +58,7 @@ import BrandMark from '../../common/BrandMark.astro';
         href="#studio-cta"
         data-subnav-link="studio-cta"
         data-i18n="organizerLanding.navStart"
-        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-muted-gray hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
+        class="text-xs font-mono font-semibold uppercase tracking-wider text-neutral-600 dark:text-dark-muted hover:text-electric-magenta dark:hover:text-electric-magenta transition-colors"
       >
         Mulai
       </a>
@@ -68,7 +68,7 @@ import BrandMark from '../../common/BrandMark.astro';
     <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
       <!-- Language Switcher (auto-wired by global i18n.ts via [data-lang-btn]) -->
       <div
-        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-white/5 text-xs font-mono font-bold"
+        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/[0.16] bg-white/80 dark:bg-white/5 text-xs font-mono font-bold"
         role="group"
         aria-label="Pilih Bahasa / Select Language"
       >
@@ -83,7 +83,7 @@ import BrandMark from '../../common/BrandMark.astro';
         <button
           type="button"
           data-lang-btn="en"
-          class="px-2 py-0.5 rounded-full transition-all duration-200 text-[10px] uppercase font-bold text-neutral-500 dark:text-muted-gray hover:text-neutral-900 dark:hover:text-soft-white cursor-pointer"
+          class="px-2 py-0.5 rounded-full transition-all duration-200 text-[10px] uppercase font-bold text-neutral-500 dark:text-dark-muted hover:text-neutral-900 dark:hover:text-soft-white cursor-pointer"
           aria-pressed="false"
         >
           EN
@@ -96,7 +96,7 @@ import BrandMark from '../../common/BrandMark.astro';
         data-theme-toggle
         aria-label="Toggle Dark / Light Mode"
         title="Toggle Dark / Light Mode"
-        class="w-9 h-9 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all cursor-pointer"
+        class="w-9 h-9 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/[0.16] bg-white/80 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all cursor-pointer"
       >
         <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="4"></circle>
@@ -110,7 +110,7 @@ import BrandMark from '../../common/BrandMark.astro';
       <!-- Back to Home -->
       <a
         href="/"
-        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/10 border border-neutral-200 dark:border-white/10 text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white transition-all"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/10 border border-neutral-200 dark:border-white/[0.16] text-[11px] font-mono font-semibold text-neutral-700 dark:text-soft-white transition-all"
       >
         <svg class="w-3.5 h-3.5 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
