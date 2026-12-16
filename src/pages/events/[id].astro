@@ -3,7 +3,6 @@ export const prerender = false;
 
 import RootLayout from '../../layouts/RootLayout.astro';
 import Footer from '../../components/landing/Footer.astro';
-import VenueZoneMap from '../../components/events/VenueZoneMap.astro';
 import { ApiError } from '../../lib/api';
 import { fetchEventById, getCategoryMaxLimit, type BackendEvent } from '../../lib/events';
 import { formatRupiah, formatDateIndo, getGoogleMapsUrl, getGoogleCalendarUrl } from '../../lib/formatters';
@@ -43,19 +42,31 @@ const mappedCategories = categories.map((cat, idx) => {
   const saleState = cat.sale_state || 'on_sale';
   const isUpcoming = saleState === 'upcoming';
   const isEnded = saleState === 'ended';
-  const isCatSoldOut = Boolean(!cat.kuota_tersedia || Number(cat.kuota_tersedia) <= 0);
+  const avail = Math.max(0, Number(cat.kuota_tersedia || 0));
+  const total = Math.max(avail, Number(cat.kuota_total || 0));
+  const isCatSoldOut = avail <= 0;
   const isSaleLocked = isUpcoming || isEnded;
+  const maxLimit = getCategoryMaxLimit(cat);
+  const isLimited = !isCatSoldOut && !isSaleLocked && (avail <= 10 || (total > 0 && avail / total <= 0.2));
   return {
     ...cat,
     saleState,
     isUpcoming,
     isEnded,
     isSaleLocked,
-    maxLimit: getCategoryMaxLimit(cat),
+    avail,
+    total,
+    maxLimit,
     isCatSoldOut,
+    isLimited,
     isDefaultSelected: idx === firstAvailableIdx,
   };
 });
+
+const minPrice =
+  mappedCategories.length > 0
+    ? Math.min(...mappedCategories.map((c) => Number(c.harga || 0)))
+    : Number(event?.min_price || 0);
 
 const mapsUrl = event ? getGoogleMapsUrl(event.alamat, event.lat, event.lng) : '#';
 const calendarUrl = event ? getGoogleCalendarUrl(event) : '#';
@@ -75,6 +86,19 @@ const hasCoords = Boolean(
     !(Number(event.lat) === 0 && Number(event.lng) === 0)
 );
 const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` : '/events';
+const promoterName = event?.organization_name || 'Promotor Resmi';
+const promoterInitial = promoterName.trim().charAt(0).toUpperCase() || 'P';
+const showCountdown = Boolean(event && event.status !== 'dibatalkan' && event.status !== 'selesai' && event.tanggal_mulai);
+const lineupCount = event?.lineup?.length || 0;
+const rundownCount = event?.rundown?.length || 0;
+const rulesCount = event?.rules?.length || 0;
+const posterSrc =
+  event?.poster_url ||
+  'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80';
+const venueShort = event?.alamat ? event.alamat.split(',')[0].trim() : '';
+const fullDesc = (event?.deskripsi || '').trim();
+const isLongDesc = fullDesc.length > 220;
+const shortDesc = isLongDesc ? `${fullDesc.slice(0, 220).replace(/\s+\S*$/, '')}…` : fullDesc;
 ---
 
 <RootLayout
@@ -82,29 +106,29 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
   description={event ? `Beli tiket resmi ${event.nama_event} di ${event.alamat}. Rasakan dentuman panggung live.` : 'Detail konser tidak tersedia atau tidak ditemukan.'}
 >
   {!event ? (
-    <div class="pt-36 pb-28 px-4 sm:px-6 lg:px-12 max-w-3xl mx-auto w-full text-center">
-      <div class="p-8 sm:p-12 rounded-3xl bg-white dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 shadow-xl space-y-5">
+    <div class="pt-32 pb-28 px-4 sm:px-6 lg:px-12 max-w-2xl mx-auto w-full text-center">
+      <div class="p-8 sm:p-12 rounded-md bg-white dark:bg-dark-surface border border-black/[0.12] dark:border-white/[0.18] space-y-5">
         <span
           data-i18n={loadErrorStatus === 404 ? 'eventDetail.err404Tag' : undefined}
           data-err-status={loadErrorStatus !== 404 ? String(loadErrorStatus) : undefined}
-          class="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta border border-electric-magenta/30"
+          class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1"
         >
           {loadErrorStatus === 404 ? 'EVENT HILANG' : `STATUS ${loadErrorStatus}`}
         </span>
         <h1
           data-i18n={loadErrorStatus === 404 ? 'eventDetail.err404Title' : 'eventDetail.errFailTitle'}
-          class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide"
+          class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide leading-none"
         >
           {loadErrorStatus === 404 ? 'KONSER TIDAK DITEMUKAN' : 'GAGAL MEMUAT KONSER'}
         </h1>
-        <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray max-w-xl mx-auto">
+        <p class="text-sm sm:text-base text-neutral-600 dark:text-dark-muted max-w-lg mx-auto leading-relaxed">
           {loadErrorMessage}
         </p>
         <div class="pt-4 flex flex-wrap justify-center gap-3">
           <a
             href="/events"
             data-i18n="eventDetail.backCatalog"
-            class="px-6 py-3 rounded-full bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
+            class="px-5 py-2.5 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white text-xs font-bold uppercase tracking-wider transition-colors"
           >
             Kembali ke Katalog Konser
           </a>
@@ -112,7 +136,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
             type="button"
             onclick="window.location.reload()"
             data-i18n="eventDetail.reloadPage"
-            class="px-6 py-3 rounded-full bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/15 text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:border-electric-magenta transition-all"
+            class="px-5 py-2.5 rounded-md bg-transparent border border-black/15 dark:border-white/20 text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
           >
             Muat Ulang Halaman
           </button>
@@ -120,348 +144,822 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       </div>
     </div>
   ) : (
-    <div class="relative pb-24 w-full">
-      <!-- 1. RECTANGULAR STAGE BANNER CONTAINER (Full-Width, No Card Frame, No Ticket Prices) -->
-      <section class="relative w-full overflow-hidden border-b border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-void-black pt-28 pb-10 sm:pb-12">
-        <!-- Ambient Poster Backdrop & Stage Light Wash -->
-        {event.poster_url && (
-          <img
-            src={event.poster_url}
-            alt=""
-            aria-hidden="true"
-            class="absolute inset-0 w-full h-full object-cover object-center opacity-15 dark:opacity-25 blur-2xl scale-110 pointer-events-none select-none"
-          />
-        )}
-        <div class="absolute inset-0 bg-gradient-to-b from-[#FAF7F9]/85 via-[#FAF7F9]/90 to-[#FAF7F9] dark:from-void-black/75 dark:via-void-black/85 dark:to-void-black pointer-events-none"></div>
-        <div class="absolute inset-0 stage-light-beam pointer-events-none"></div>
+    <div class="relative w-full pt-24 sm:pt-28 pb-24 dark:bg-dark-canvas">
+      <div class="ag-page-top-wash absolute inset-x-0 top-0 h-[440px] pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-6">
+        <!-- Minimal Single-Line Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-dark-muted min-w-0">
+          <a href="/" data-i18n="eventDetail.crumbHome" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors shrink-0">HOME</a>
+          <span class="opacity-40" aria-hidden="true">/</span>
+          <a href="/events" data-i18n="eventDetail.crumbConcerts" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors shrink-0">KONSER</a>
+          <span class="opacity-40" aria-hidden="true">/</span>
+          <span class="text-neutral-950 dark:text-soft-white font-semibold truncate max-w-[220px] sm:max-w-md">{event.nama_event}</span>
+        </nav>
 
-        <!-- Subtle Background Ghost Typography -->
-        <div
-          class="ghost-text absolute -bottom-4 right-6 text-[76px] sm:text-[120px] lg:text-[155px] leading-none opacity-35 dark:opacity-55"
-          aria-hidden="true"
-        >
-          {event.nama_event.split(':')[0].slice(0, 18)}
-        </div>
+        <!-- DICE-Inspired Asymmetric 2-Column Spine (Sticky Left Poster + Single Tabless Reading Column) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <!-- LEFT RAIL (4 cols): Sticky Square Poster + Countdown/Quota + Escrow Guarantee -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-24 lg:self-start space-y-4">
+            <div
+              data-tilt
+              class="ag-poster-frame relative aspect-square rounded-md overflow-hidden border border-black/[0.12] dark:border-white/15 bg-[#0B090B] select-none"
+            >
+              <img
+                src={posterSrc}
+                alt={event.nama_event}
+                decoding="async"
+                fetchpriority="high"
+                class="absolute inset-0 w-full h-full object-cover object-center brightness-95 contrast-105"
+              />
+              <div class="ag-poster-glare absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/35 pointer-events-none" aria-hidden="true"></div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-          <!-- Top Bar: Breadcrumb + Availability & Wishlist -->
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
-            <nav class="flex items-center gap-2 text-xs font-mono text-neutral-500 dark:text-muted-gray">
-              <a href="/" data-i18n="eventDetail.crumbHome" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">HOME</a>
-              <span>/</span>
-              <a href="/events" data-i18n="eventDetail.crumbConcerts" class="hover:text-neutral-950 dark:hover:text-soft-white transition-colors">KONSER</a>
-              <span>/</span>
-              <span class="text-electric-magenta truncate max-w-[180px] sm:max-w-md">{event.nama_event}</span>
-            </nav>
-
-            <div class="flex items-center gap-2.5">
-              {event.status === 'dibatalkan' ? (
-                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30">
-                  DIBATALKAN
-                </span>
-              ) : event.status === 'selesai' || isAllEnded ? (
-                <span class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/15">
-                  PENJUALAN SELESAI
-                </span>
-              ) : isSoldOut ? (
-                <span data-i18n="eventDetail.statusSoldOut" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-neutral-200/70 dark:bg-white/5 text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/15">
-                  HABIS TERJUAL
-                </span>
-              ) : isPaused ? (
-                <span data-i18n="eventDetail.statusPaused" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                  PENJUALAN DIJEDA
-                </span>
-              ) : (
-                <span data-i18n="eventDetail.statusAvailable" class="px-3 py-1 rounded-md text-[11px] font-mono font-bold tracking-wider uppercase bg-electric-magenta/10 text-electric-magenta border border-electric-magenta/30">
-                  TIKET TERSEDIA
-                </span>
-              )}
-
-              <button
-                type="button"
-                id="detail-bookmark-btn"
-                data-event-id={event.id}
-                data-i18n-aria="eventDetail.wishlistAria"
-                aria-label="Simpan ke Wishlist"
-                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 text-xs font-semibold text-neutral-900 dark:text-soft-white shadow-sm dark:shadow-none hover:border-electric-magenta hover:text-electric-magenta transition-all"
-              >
-                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-                <span id="detail-bookmark-label" data-i18n="eventDetail.saveBtn">Simpan</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Rectangular Banner Split: Editorial Artwork Strip + Stage Identity -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <!-- Rectangular Poster Frame (4 cols) -->
-            <div class="lg:col-span-4">
-              <div class="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-[5/4] overflow-hidden bg-void-black border border-neutral-200 dark:border-white/15 shadow-2xl group">
-                <img
-                  src={event.poster_url || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80'}
-                  alt={event.nama_event}
-                  class="w-full h-full object-cover object-center filter brightness-95 contrast-105 group-hover:scale-105 transition-transform duration-700"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-void-black/90 via-void-black/25 to-transparent"></div>
-
-                <div class="absolute top-3.5 left-3.5">
-                  <a
-                    href={promoterHref}
-                    class="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase bg-void-black/85 backdrop-blur-md text-soft-white border border-white/15 hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-                  >
-                    <span data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}>{event.organization_name || 'Promotor Resmi'}</span>
-                    <span aria-hidden="true">-&gt;</span>
-                  </a>
+              <div class="relative z-10 h-full p-5 flex flex-col justify-between text-white">
+                <div class="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest">
+                  {event.genre ? (
+                    <span class="text-[#FF85C2] font-bold truncate">{event.genre}</span>
+                  ) : (
+                    <span data-i18n="eventsPage.detailBadge" class="text-[#FF85C2] font-bold truncate">KONSER RESMI</span>
+                  )}
+                  {event.kota && (
+                    <span class="text-white/80 shrink-0">{event.kota}</span>
+                  )}
                 </div>
 
-                <div class="absolute bottom-4 left-4 right-4">
-                  <span data-i18n="eventDetail.headlineArtist" class="text-[10px] font-mono text-electric-magenta uppercase tracking-wider block mb-0.5">HEADLINE ARTIST</span>
-                  <p class="font-display text-2xl sm:text-3xl text-soft-white leading-tight drop-shadow-md">
+                <div class="space-y-3">
+                  <p class="font-display text-2xl sm:text-3xl uppercase leading-tight text-white tracking-wide pr-20">
                     {event.artis}
                   </p>
+                  <div class="flex items-center justify-between gap-3">
+                    <a
+                      href={promoterHref}
+                      class="font-mono text-xs text-white/80 hover:text-[#FF85C2] transition-colors truncate"
+                    >
+                      <span data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}>
+                        {promoterName}
+                      </span>
+                    </a>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        id="detail-bookmark-btn"
+                        data-event-id={event.id}
+                        data-i18n-aria="eventDetail.wishlistAria"
+                        aria-label="Simpan ke Wishlist"
+                        title="Simpan ke Wishlist"
+                        class="w-9 h-9 rounded-full bg-black/55 border border-white/25 text-white hover:border-electric-magenta flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 6.5 5.5 5.5 0 0121.5 12c-2.5 4.5-9.5 9-9.5 9z"></path>
+                        </svg>
+                      </button>
+
+                      <button
+                        type="button"
+                        id="detail-share-btn"
+                        data-share-title={event.nama_event}
+                        aria-label="Bagikan konser"
+                        title="Bagikan konser"
+                        class="w-9 h-9 rounded-full bg-black/55 border border-white/25 text-white hover:border-electric-magenta flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <svg data-share-icon class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="18" cy="5" r="3"></circle>
+                          <circle cx="6" cy="12" r="3"></circle>
+                          <circle cx="18" cy="19" r="3"></circle>
+                          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
+                        </svg>
+                        <svg data-share-check class="hidden w-4 h-4 text-emerald-300 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Banner Info (8 cols) -->
-            <div class="lg:col-span-8 space-y-5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span data-i18n="eventsPage.detailBadge" class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase">
-                  KONSER MUSIK RESMI
-                </span>
-                {event.genre && (
-                  <span class="px-2 py-0.5 rounded bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta text-[10px] font-mono font-bold uppercase">
-                    {event.genre}
-                  </span>
-                )}
-                {event.kota && (
-                  <span class="px-2 py-0.5 rounded bg-neutral-200/80 dark:bg-white/10 text-neutral-700 dark:text-soft-white text-[10px] font-mono font-bold uppercase">
-                    {event.kota}
-                  </span>
-                )}
-              </div>
+            <!-- Compact Live Countdown & Quota Strip (replaces fake audio bar) -->
+            <div class="rounded-md border border-[#120C11]/15 dark:border-white/[0.18] border-l-[3px] border-l-electric-magenta bg-white dark:bg-dark-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              {showCountdown ? (
+                <div data-show-countdown={event.tanggal_mulai} class="min-w-0">
+                  <div data-i18n="eventDetail.countdownLabel" class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-dark-muted">
+                    Menuju Hari H
+                  </div>
+                  <div id="inline-show-cd" class="font-mono text-sm font-bold tabular-nums text-neutral-950 dark:text-soft-white mt-0.5">
+                    --h --j --m --d
+                  </div>
+                </div>
+              ) : (
+                <div class="min-w-0">
+                  <div class="font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-dark-muted">Status</div>
+                  <div class="font-mono text-sm font-bold text-neutral-950 dark:text-soft-white mt-0.5">
+                    {event.status === 'dibatalkan' ? 'Dibatalkan' : 'Selesai'}
+                  </div>
+                </div>
+              )}
 
-              <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] text-neutral-950 dark:text-soft-white tracking-wide leading-[0.95]">
+              <div class="text-right shrink-0">
+                <div class="font-mono text-xs font-bold text-electric-magenta tabular-nums">
+                  <span data-cat-remaining={String(event.available_quota)}>Sisa {event.available_quota} Tiket</span>
+                </div>
+                <div class="font-mono text-[11px] text-neutral-500 dark:text-dark-muted tabular-nums mt-0.5">
+                  <span data-filled-pct={String(occupancyPct)}>{occupancyPct}% terisi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Concise Anti-Scalp & Escrow Guarantee -->
+            <div class="flex items-start gap-2.5 text-xs text-neutral-600 dark:text-dark-muted leading-relaxed px-0.5">
+              <svg class="w-4 h-4 shrink-0 text-electric-magenta mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="square" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+                <path stroke-linecap="square" d="M9 12l2 2 4-4"></path>
+              </svg>
+              <span data-i18n="eventDetail.escrowGuaranteeShort">
+                AFTERGLOW melindungi pembeli dari calo. E-Ticket QR dinamis anti-screenshot, dana aman di escrow sampai konser selesai.
+              </span>
+            </div>
+          </aside>
+
+          <!-- RIGHT COLUMN (8 cols): Single Tabless Vertical Reading Column -->
+          <div class="lg:col-span-8 space-y-8 min-w-0">
+            <!-- 1. Title & Key Meta Block -->
+            <header class="space-y-3">
+              <h1 class="font-display text-4xl sm:text-5xl lg:text-[60px] uppercase leading-[0.94] tracking-wide text-neutral-950 dark:text-soft-white">
                 {event.nama_event}
               </h1>
 
-              <p class="text-sm sm:text-base text-neutral-600 dark:text-muted-gray leading-relaxed max-w-3xl">
-                {event.deskripsi}
-              </p>
-
-              <!-- Event Date & Venue Info + Quick Actions (Clean 2-Row Separation) -->
-              <div class="space-y-3">
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-neutral-700 dark:text-soft-white">
-                  <div class="inline-flex items-center gap-2 font-medium">
-                    <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai)}</span>
-                  </div>
-
-                  <span class="hidden sm:inline text-neutral-400 dark:text-muted-gray/50">•</span>
-
-                  <div class="inline-flex items-center gap-2 font-medium">
-                    <svg class="w-4 h-4 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>{event.alamat}</span>
-                  </div>
+              <div class="space-y-1">
+                {venueShort && (
+                  <div class="text-base font-bold text-neutral-950 dark:text-soft-white">{venueShort}</div>
+                )}
+                <div class="font-mono text-sm font-bold text-electric-magenta tabular-nums">
+                  <span data-i18n-date={event.tanggal_mulai}>{formatDateIndo(event.tanggal_mulai)}</span>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2.5 text-xs">
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-                  >
-                    <svg class="w-3.5 h-3.5 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                    </svg>
-                    <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-
-                  <a
-                    href={calendarUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 dark:bg-dark-plum/85 border border-neutral-200 dark:border-white/15 font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
-                  >
-                    <svg class="w-3.5 h-3.5 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span data-i18n="eventsPage.calBtn">Simpan Kalender</span>
-                  </a>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-dark-muted pt-1 font-mono">
+                  {event.kota && (
+                    <span class="inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5 text-electric-magenta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"></path>
+                        <circle cx="12" cy="10" r="2.2"></circle>
+                      </svg>
+                      {event.kota}
+                    </span>
+                  )}
+                  {event.kota && event.genre && <span aria-hidden="true">•</span>}
+                  {event.genre && <span>{event.genre}</span>}
+                  {(event.kota || event.genre) && <span aria-hidden="true">•</span>}
+                  {event.status === 'dibatalkan' ? (
+                    <span class="font-bold text-red-600 dark:text-red-400">DIBATALKAN</span>
+                  ) : event.status === 'selesai' || isAllEnded ? (
+                    <span class="font-bold">PENJUALAN SELESAI</span>
+                  ) : isSoldOut ? (
+                    <span data-i18n="eventDetail.statusSoldOut" class="font-bold">HABIS TERJUAL</span>
+                  ) : isPaused ? (
+                    <span data-i18n="eventDetail.statusPaused" class="font-bold text-amber-700 dark:text-amber-300">PENJUALAN DIJEDA</span>
+                  ) : (
+                    <span data-i18n="eventDetail.statusAvailable" class="font-bold text-emerald-700 dark:text-emerald-400">TIKET TERSEDIA</span>
+                  )}
                 </div>
               </div>
+            </header>
 
-              <!-- Live Stage Occupancy Bar -->
-              <div class="max-w-2xl pt-1">
-                <div class="flex items-center justify-between text-xs font-mono mb-1.5">
-                  <span data-i18n="eventDetail.occupancyLabel" class="text-neutral-500 dark:text-muted-gray uppercase">Okupansi Venue &amp; Kuota Panggung:</span>
-                  <span data-occupancy-pct={String(occupancyPct)} class="text-electric-magenta font-bold">{occupancyPct}% Terisi</span>
+            <!-- 2. DICE-Style High-Contrast Price & Action Bar (Void Black anchor in BOTH Light & Dark!) -->
+            <div class="rounded-md border border-[#120C11] dark:border-white/15 bg-[#120C11] dark:bg-dark-elevated text-white overflow-hidden">
+              <div class="p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div data-i18n="eventDetail.startingFrom" class="font-mono text-xs text-white/65">
+                    Mulai dari
+                  </div>
+                  <div class="font-display text-3xl sm:text-4xl leading-none tabular-nums text-white mt-0.5">
+                    {mappedCategories.length > 0 || minPrice > 0 ? formatRupiah(minPrice) : 'TBA'}
+                  </div>
+                  <div data-i18n="eventDetail.feeCalcNote" class="text-xs text-white/60 mt-1">
+                    Fee transparan 5% dihitung saat checkout.
+                  </div>
                 </div>
-                <div class="w-full h-2 bg-neutral-200 dark:bg-white/10 overflow-hidden">
-                  <div
-                    class="h-full bg-gradient-to-r from-electric-magenta to-deep-magenta transition-all duration-1000"
-                    style={`width: ${occupancyPct}%;`}
-                  ></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] text-neutral-600 dark:text-muted-gray mt-1.5 font-mono">
-                  <span><span data-i18n="eventDetail.venueCapacity">Kapasitas Gedung:</span> <strong data-audience-count={venueCapacity.toLocaleString('id-ID')}>{venueCapacity.toLocaleString('id-ID')} Penonton</strong></span>
-                  <span><span data-i18n="eventDetail.remainingQuota">Sisa Kuota:</span> <strong data-ticket-quota={String(event.available_quota)}>{event.available_quota} Tiket</strong></span>
-                </div>
+
+                {!isCheckoutBlocked ? (
+                  <button
+                    type="button"
+                    id="jump-checkout-btn"
+                    class="px-6 py-3 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <span data-i18n="eventDetail.goCheckout">Lanjut Checkout</span> ↓
+                  </button>
+                ) : (
+                  <span class="px-5 py-2.5 rounded-md border border-white/20 font-mono text-xs font-bold uppercase tracking-wider text-white/75">
+                    {event.status === 'dibatalkan'
+                      ? 'DIBATALKAN'
+                      : event.status === 'selesai' || isAllEnded
+                      ? 'PENJUALAN BERAKHIR'
+                      : isPaused
+                      ? 'PENJUALAN DIJEDA'
+                      : isSoldOut
+                      ? 'TIKET HABIS'
+                      : 'BELUM DIBUKA'}
+                  </span>
+                )}
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. STAGE EXPERIENCE HUB (Lineup, Rundown, Syarat & Fasilitas, Lokasi) BEFORE Ticket Prices -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 mt-10">
-        <div class="rounded-3xl bg-white dark:bg-dark-plum/80 border border-neutral-200 dark:border-white/15 shadow-lg overflow-hidden">
-          <!-- Hub Tab Navigation -->
-          <div
-            class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-void-black/60"
-            role="tablist"
-            aria-label="Informasi Panggung Konser"
-          >
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                data-stage-tab="lineup"
-                role="tab"
-                aria-selected="true"
-                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all bg-electric-magenta text-white shadow-sm cursor-pointer"
-              >
-                Lineup &amp; Rundown
-                {event.rundown && event.rundown.length > 0 && (
-                  <span class="stage-tab-badge ml-1.5 px-1.5 py-0.5 rounded bg-black/20 text-white font-mono text-[10px]">{event.rundown.length}</span>
-                )}
-              </button>
 
               <button
                 type="button"
-                data-stage-tab="rules"
-                role="tab"
-                aria-selected="false"
-                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
+                id="toggle-voucher-shortcut"
+                class="w-full px-5 py-3 border-t border-white/10 bg-white/[0.05] hover:bg-white/[0.09] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
               >
-                Syarat &amp; Fasilitas
-                {event.rules && event.rules.length > 0 && (
-                  <span class="stage-tab-badge ml-1.5 px-1.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta font-mono text-[10px]">{event.rules.length}</span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                data-stage-tab="location"
-                role="tab"
-                aria-selected="false"
-                class="stage-hub-tab px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer"
-              >
-                Lokasi &amp; Peta Venue
-              </button>
-            </div>
-
-            <a
-              href="#war-arena-box"
-              class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-electric-magenta hover:underline"
-            >
-              <span>Langsung Pilih Pass</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-
-          <!-- Tab Panel 1: Lineup & Scalable Rundown -->
-          <div data-stage-panel="lineup" class="p-6 sm:p-8 space-y-8">
-            <div>
-              <div class="mb-5">
-                <span data-i18n="eventDetail.lineupEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                  SUSUNAN PENGISI ACARA
+                <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
+                  <svg class="w-4 h-4 text-[#FF85C2] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"></path>
+                    <circle cx="7.5" cy="7.5" r="1.2"></circle>
+                  </svg>
+                  <span data-i18n="eventDetail.voucherShortcut">Punya kode voucher?</span>
                 </span>
-                <h2 data-i18n="eventDetail.lineupTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">LINEUP MUSISI PANGGUNG</h2>
+                <span data-i18n="eventDetail.voucherShortcutHint" class="text-xs text-white/60 hidden sm:inline">
+                  Potongan langsung saat checkout
+                </span>
+              </button>
+            </div>
+
+            <!-- 3. WAR TIKET ARENA (Directly After Price Bar — Fastest Checkout Path!) -->
+            <section
+              id="war-arena-box"
+              data-event-id={event.id}
+              data-event-paused={isPaused ? '1' : '0'}
+              class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-4 scroll-mt-24"
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-3">
+                <span data-i18n="eventDetail.chooseCatTitle" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                  PILIH KATEGORI TIKET
+                </span>
+                <span class="font-mono text-xs text-neutral-500 dark:text-dark-muted tabular-nums">
+                  <span data-i18n="eventDetail.occupancyInline">Okupansi</span>
+                  <strong class="text-electric-magenta ml-1" data-occupancy-pct={String(occupancyPct)}>{occupancyPct}%</strong>
+                  <span class="mx-1.5 opacity-40">·</span>
+                  <span data-i18n="eventDetail.capacityInline">Kapasitas</span>
+                  <strong class="text-neutral-900 dark:text-soft-white ml-1" data-audience-count={venueCapacity.toLocaleString('id-ID')}>
+                    {venueCapacity.toLocaleString('id-ID')}
+                  </strong>
+                </span>
               </div>
 
-              {event.lineup && event.lineup.length > 0 ? (
-                <>
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    {event.lineup.slice(0, 2).map((performer) => (
-                      <div class="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-neutral-50 to-white dark:from-void-black dark:to-dark-plum border border-electric-magenta/40 flex items-center gap-4 group hover:border-electric-magenta transition-all shadow-sm dark:shadow-none">
-                        <div class="w-16 h-16 rounded-2xl bg-electric-magenta text-white flex items-center justify-center font-display text-3xl shrink-0 shadow-magenta-glow group-hover:scale-105 transition-transform">
-                          {performer.name.replace(/^\./, '').charAt(0)}
+              {(isClosedEvent || isAllEnded) && (
+                <div class="p-4 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35">
+                  <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-red-700 dark:text-red-300 block mb-1">
+                    {event.status === 'dibatalkan' ? 'KONSER DIBATALKAN' : event.status === 'selesai' ? 'KONSER TELAH SELESAI' : isAllEnded ? 'SELURUH PERIODE PENJUALAN DITUTUP' : 'PENJUALAN BELUM DIBUKA'}
+                  </span>
+                  <p class="text-xs text-red-800 dark:text-red-200 leading-relaxed">
+                    {event.status === 'dibatalkan'
+                      ? (event.rejection_reason || 'Konser ini dibatalkan secara resmi. Pemesanan baru dinonaktifkan.')
+                      : 'Penjualan tiket untuk konser ini sudah tidak menerima pemesanan baru.'}
+                  </p>
+                </div>
+              )}
+
+              {isPaused && !isClosedEvent && (
+                <div class="p-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
+                  <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
+                    PENJUALAN TIKET DIJEDA SEMENTARA
+                  </span>
+                  <p data-i18n="eventDetail.pausedDesc" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                    Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.
+                  </p>
+                </div>
+              )}
+
+              <div class="space-y-3" id="ticket-categories-list">
+                {mappedCategories.length === 0 ? (
+                  <div class="rounded-md border border-dashed border-black/15 dark:border-white/15 bg-white dark:bg-dark-surface p-10 text-center space-y-2.5">
+                    <div class="ag-empty-icon mx-auto" aria-hidden="true">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" set:html={EMPTY_STATE_ICONS.ticketLayers} />
+                    </div>
+                    <h3 data-i18n="eventDetail.categoriesEmptyTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">
+                      KATEGORI TIKET BELUM DIBUKA
+                    </h3>
+                    <p data-i18n="eventDetail.categoriesEmptyDesc" class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted max-w-md mx-auto leading-relaxed">
+                      Promotor sedang menyiapkan harga dan kuota tiket untuk konser ini.
+                    </p>
+                  </div>
+                ) : mappedCategories.map((cat) => {
+                  const initialQty = cat.isDefaultSelected && !isCheckoutBlocked ? 1 : 0;
+                  const maxAllowed = Math.max(0, Math.min(cat.maxLimit, cat.avail));
+                  const remainingAfterSel = Math.max(0, cat.avail - initialQty);
+                  const barRatio = cat.total > 0 ? Math.max(0.04, Math.min(1, remainingAfterSel / cat.total)) : 0;
+                  return (
+                    <div
+                      class={`category-card rounded-md border overflow-hidden transition-colors bg-white dark:bg-dark-surface ${
+                        cat.isCatSoldOut || cat.isEnded
+                          ? 'opacity-65 border-black/[0.12] dark:border-white/[0.18]'
+                          : cat.isUpcoming
+                          ? 'border-amber-500/40 bg-amber-500/[0.03] dark:bg-dark-surface'
+                          : initialQty > 0
+                          ? 'border-electric-magenta border-l-[3px] border-l-electric-magenta'
+                          : 'border-black/[0.12] dark:border-white/[0.18] hover:border-black/30 dark:hover:border-white/30'
+                      }`}
+                      data-cat-id={cat.id}
+                      data-cat-price={cat.harga}
+                      data-cat-name={cat.nama_kategori}
+                      data-cat-max={maxAllowed}
+                      data-cat-limit={cat.maxLimit}
+                      data-cat-available={cat.avail}
+                      data-cat-total={cat.total}
+                      data-cat-qty={initialQty}
+                      data-sales-start={cat.sales_start_at || ''}
+                      data-sales-end={cat.sales_end_at || ''}
+                      data-sale-state={cat.saleState}
+                    >
+                      <div class="flex items-stretch">
+                        <div class="flex-1 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 min-w-0">
+                          <div class="space-y-1.5 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-baseline gap-2.5">
+                              <h3 class="text-base font-bold text-neutral-950 dark:text-soft-white">{cat.nama_kategori}</h3>
+                              {cat.isCatSoldOut ? (
+                                <span data-sale-badge data-i18n="eventDetail.catSoldOut" class="font-mono text-[11px] font-bold uppercase text-neutral-500 dark:text-dark-muted">
+                                  HABIS
+                                </span>
+                              ) : cat.isUpcoming ? (
+                                <span data-sale-badge data-i18n="eventDetail.catUpcoming" class="font-mono text-[11px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                                  PRESALE SEGERA
+                                </span>
+                              ) : cat.isEnded ? (
+                                <span data-sale-badge data-i18n="eventDetail.catEnded" class="font-mono text-[11px] font-bold uppercase text-neutral-500 dark:text-dark-muted">
+                                  PENJUALAN TUTUP
+                                </span>
+                              ) : cat.isLimited ? (
+                                <span data-sale-badge data-i18n="eventDetail.catTagLimited" class="font-mono text-[11px] font-bold uppercase text-electric-magenta">
+                                  Terbatas
+                                </span>
+                              ) : null}
+                            </div>
+
+                            {cat.deskripsi && (
+                              <p class="text-xs text-neutral-600 dark:text-dark-muted leading-relaxed">{cat.deskripsi}</p>
+                            )}
+
+                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-neutral-500 dark:text-dark-muted tabular-nums">
+                              <span data-cat-live-wrap data-cat-total={String(cat.total)}>
+                                Sisa <strong class="text-neutral-950 dark:text-soft-white" data-cat-live-left>{remainingAfterSel}</strong>/{cat.total}
+                              </span>
+                              <span aria-hidden="true">•</span>
+                              <span data-cat-max-short={String(cat.maxLimit)}>Maks. {cat.maxLimit}/akun</span>
+                            </div>
+
+                            {!cat.isCatSoldOut && !cat.isEnded && (
+                              <div class="h-[2px] max-w-[160px] bg-black/10 dark:bg-white/10 overflow-hidden" aria-hidden="true">
+                                <div
+                                  data-cat-quota-bar
+                                  class={`h-full origin-left transition-transform duration-200 ${
+                                    initialQty > 0 ? 'bg-electric-magenta' : 'bg-black/25 dark:bg-white/30'
+                                  }`}
+                                  style={`transform: scaleX(${barRatio.toFixed(3)});`}
+                                ></div>
+                              </div>
+                            )}
+
+                            {cat.isUpcoming && cat.sales_start_at && (
+                              <div
+                                data-presale-countdown={cat.sales_start_at}
+                                data-cat-id={cat.id}
+                                class="mt-1.5 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-amber-800 dark:text-amber-300"
+                              >
+                                <span class="w-1.5 h-1.5 bg-amber-500 shrink-0" aria-hidden="true"></span>
+                                <span class="presale-prefix" data-i18n="eventDetail.saleCountdownPrefix">War Tiket Dibuka Dalam:</span>
+                                <strong class="presale-clock tabular-nums tracking-wider">--:--:--</strong>
+                              </div>
+                            )}
+
+                            {cat.isCatSoldOut && event.status !== 'selesai' && event.status !== 'dibatalkan' && (
+                              <div class="pt-1.5">
+                                <button
+                                  type="button"
+                                  data-waitlist-btn
+                                  data-cat-id={cat.id}
+                                  data-event-id={event.id}
+                                  data-joined="false"
+                                  class="waitlist-toggle-btn px-3 py-1.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-colors cursor-pointer"
+                                  data-i18n="eventDetail.waitlistJoin"
+                                >
+                                  Masuk Waitlist
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          <div class="flex items-center gap-4 shrink-0">
+                            <span class="font-display text-2xl sm:text-3xl tabular-nums leading-none text-neutral-950 dark:text-soft-white">
+                              {formatRupiah(cat.harga)}
+                            </span>
+
+                            <div class="inline-flex items-center rounded border border-black/[0.12] dark:border-white/[0.15] bg-[#FAF7F9] dark:bg-white/[0.04] overflow-hidden">
+                              <button
+                                type="button"
+                                class="cat-qty-minus w-8 h-8 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-soft-white hover:bg-electric-magenta hover:text-white active:scale-95 transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                data-cat-id={cat.id}
+                                disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused || initialQty <= 0}
+                                aria-label={`Kurangi jumlah ${cat.nama_kategori}`}
+                              >
+                                −
+                              </button>
+                              <span
+                                class="cat-qty-value w-8 text-center font-mono text-sm font-bold tabular-nums text-neutral-950 dark:text-soft-white"
+                                data-cat-id={cat.id}
+                              >
+                                {initialQty}
+                              </span>
+                              <button
+                                type="button"
+                                class="cat-qty-plus w-8 h-8 flex items-center justify-center font-bold text-sm text-neutral-900 dark:text-soft-white hover:bg-electric-magenta hover:text-white active:scale-95 transition-colors disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                                data-cat-id={cat.id}
+                                disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused || initialQty >= maxAllowed}
+                                aria-label={`Tambah jumlah ${cat.nama_kategori}`}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                        <div class="min-w-0 flex-1">
-                          <span class="inline-block text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-electric-magenta/15 text-electric-magenta uppercase">
-                            {performer.role || 'Headliner'}
-                          </span>
-                          <h3 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white mt-1 truncate">{performer.name}</h3>
-                          <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-xs font-mono text-neutral-600 dark:text-muted-gray">
-                            {performer.time || 'Waktu TBA'}
-                          </p>
+
+                        <div
+                          data-cat-stub
+                          aria-hidden="true"
+                          class={`hidden sm:flex w-9 border-l border-dashed border-black/[0.12] dark:border-white/[0.18] items-center justify-center shrink-0 transition-colors ${
+                            initialQty > 0
+                              ? 'text-electric-magenta/70 bg-electric-magenta/[0.04]'
+                              : 'text-black/15 dark:text-white/20 bg-[#FAF7F9] dark:bg-white/[0.02]'
+                          }`}
+                        >
+                          <div class="w-3 h-12 ag-mini-barcode"></div>
                         </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <!-- Inline Checkout Summary & Voucher Box -->
+              <div
+                id="checkout-summary-box"
+                class="rounded-md border border-[#120C11]/20 dark:border-white/15 bg-white dark:bg-dark-surface overflow-hidden scroll-mt-24"
+              >
+                <div class="px-5 py-3.5 bg-[#F5EDF2] dark:bg-white/[0.04] border-b border-[#120C11]/10 dark:border-white/15 flex items-baseline justify-between gap-3">
+                  <span data-i18n="eventDetail.summaryTitle" class="font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                    Ringkasan Pilihan Tiket
+                  </span>
+                  <span id="summary-total-qty" class="font-mono text-xs font-bold text-[#120C11]/75 dark:text-dark-muted tabular-nums">
+                    0 Tiket
+                  </span>
+                </div>
+                <div class="p-5 space-y-4">
+
+                <div id="selected-items-breakdown" class="space-y-1.5 text-sm">
+                  <p class="text-xs text-neutral-500 dark:text-dark-muted">Pilih minimal 1 tiket dari kategori di atas.</p>
+                </div>
+
+                <!-- Voucher Promo Input -->
+                <div class="pt-3 border-t border-black/10 dark:border-white/15 space-y-2">
+                  <label for="detail-voucher-input" data-i18n="eventDetail.voucherLabel" class="sr-only">
+                    Punya Kode Voucher Konser?
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      id="detail-voucher-input"
+                      data-i18n-placeholder="eventDetail.voucherPlaceholder"
+                      placeholder="MASUKKAN KODE VOUCHER"
+                      class="flex-1 min-w-0 px-3 py-2 rounded border border-black/15 dark:border-white/15 bg-[#FAF7F9] dark:bg-dark-inset text-xs font-mono uppercase text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-dark-muted/60 focus:outline-none focus:border-electric-magenta"
+                    />
+                    <button
+                      type="button"
+                      id="detail-voucher-btn"
+                      data-i18n="eventDetail.voucherApply"
+                      disabled={isPaused}
+                      class="px-4 py-2 rounded bg-[#120C11] hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      Pakai
+                    </button>
+                    <button
+                      type="button"
+                      id="detail-voucher-clear"
+                      data-i18n="eventDetail.voucherClear"
+                      class="hidden px-3 py-2 rounded border border-red-300 dark:border-red-500/35 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                  <p id="detail-voucher-msg" class="hidden text-[11px] font-mono"></p>
+                </div>
+
+                <!-- Transparent Fee Ledger -->
+                <div class="space-y-1.5 pt-3 border-t border-black/10 dark:border-white/15 font-mono text-xs">
+                  <div class="flex justify-between gap-3 text-neutral-600 dark:text-dark-muted">
+                    <span data-i18n="eventDetail.subtotalLabel">Subtotal Tiket:</span>
+                    <span id="summary-subtotal" class="tabular-nums text-neutral-950 dark:text-soft-white">Rp 0</span>
+                  </div>
+                  <div id="summary-discount-row" class="hidden flex justify-between gap-3 text-emerald-700 dark:text-emerald-400">
+                    <span><span data-i18n="eventDetail.discountLabel">Diskon Voucher</span> (<span id="summary-discount-code"></span>)</span>
+                    <span id="summary-discount" class="tabular-nums font-semibold">−Rp 0</span>
+                  </div>
+                  <div class="flex justify-between gap-3 text-neutral-600 dark:text-dark-muted">
+                    <span data-i18n="eventDetail.feeLabel">Platform &amp; Convenience Fee (5%):</span>
+                    <span id="summary-platform-fee" class="tabular-nums text-neutral-950 dark:text-soft-white">Rp 0</span>
+                  </div>
+                </div>
+
+                <!-- Inline Checkout Error & Pending Conflict Resolution -->
+                <div id="checkout-error-box" class="hidden p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono"></div>
+
+                <div id="pending-order-conflict-box" class="hidden p-4 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35 space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <span data-i18n="eventDetail.conflictBadge" class="text-[10px] font-mono uppercase tracking-wider text-amber-800 dark:text-amber-300 font-bold block">
+                        Order Aktif Masih Berlangsung
+                      </span>
+                      <p id="conflict-order-text" data-i18n="eventDetail.conflictDefault" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
+                        Kamu masih memiliki order pending untuk konser ini. Selesaikan atau batalkan sebelum membuat order baru.
+                      </p>
+                    </div>
+                    <span id="conflict-order-code" class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-bold shrink-0"></span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <a
+                      id="conflict-continue-btn"
+                      href="/account?tab=orders"
+                      data-i18n="eventDetail.conflictContinue"
+                      class="px-3.5 py-2 rounded bg-amber-400 hover:bg-amber-300 text-[#0B090B] text-xs font-bold uppercase tracking-wider transition-colors"
+                    >
+                      Lanjutkan Pembayaran
+                    </a>
+                    <button
+                      type="button"
+                      id="conflict-cancel-btn"
+                      data-i18n="eventDetail.conflictCancel"
+                      class="px-3.5 py-2 rounded bg-red-50 dark:bg-red-500/15 border border-red-300 dark:border-red-500/35 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    >
+                      Batalkan Order Sebelumnya
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Grand Total + Primary Checkout CTA -->
+                <div class="pt-4 border-t border-black/15 dark:border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div data-i18n="eventDetail.grandTotalLabel" class="text-xs font-semibold text-neutral-500 dark:text-dark-muted">
+                      Total Tagihan
+                    </div>
+                    <div id="summary-grand-total" class="font-display text-4xl leading-none tabular-nums text-neutral-950 dark:text-soft-white mt-0.5">
+                      Rp 0
+                    </div>
+                  </div>
+
+                  <button
+                    id="checkout-trigger-btn"
+                    type="button"
+                    class="py-3.5 px-7 rounded-md bg-electric-magenta hover:bg-[#b83f7d] text-white font-bold text-sm tracking-wider uppercase inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                    disabled={isCheckoutBlocked}
+                  >
+                    <span class="btn-text" data-i18n={isPaused && !isClosedEvent ? 'eventDetail.ctaPaused' : !isCheckoutBlocked ? 'eventDetail.ctaWar' : undefined}>
+                      {event.status === 'dibatalkan'
+                        ? 'KONSER DIBATALKAN'
+                        : event.status === 'selesai' || isAllEnded
+                        ? 'PENJUALAN BERAKHIR'
+                        : isPaused
+                        ? 'PENJUALAN DIJEDA SEMENTARA'
+                        : isSoldOut
+                        ? 'TIKET HABIS'
+                        : 'LANJUTKAN CHECKOUT'}
+                    </span>
+                    <svg class="w-4 h-4 shrink-0 btn-arrow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="square" d="M5 12h14M13 6l6 6-6 6"></path>
+                    </svg>
+                    <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <p data-i18n="eventDetail.gateNote" class="text-[11px] text-neutral-500 dark:text-dark-muted leading-relaxed">
+                  1 QR berlaku 1× scan masuk. Wajib identitas sesuai nama pemegang tiket.
+                </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. About, Rules & Venue Facilities (High-Contrast Editorial Hierarchy) -->
+            <section class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-7">
+              <div class="space-y-3">
+                <span data-i18n="eventDetail.aboutEyebrow" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                  TENTANG KONSER
+                </span>
+
+                {fullDesc && (
+                  <div class="space-y-2.5 max-w-3xl">
+                    <p
+                      id="about-desc-text"
+                      data-short={shortDesc}
+                      data-full={fullDesc}
+                      class="text-base sm:text-lg lg:text-[19px] font-medium text-[#120C11] dark:text-[#F8F0F5] leading-relaxed"
+                    >
+                      {shortDesc}
+                    </p>
+                    {isLongDesc && (
+                      <button
+                        type="button"
+                        id="about-read-more-btn"
+                        data-expanded="false"
+                        data-i18n="eventDetail.readMore"
+                        class="text-xs font-mono font-bold uppercase tracking-wider text-electric-magenta hover:text-[#120C11] dark:hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+                      >
+                        Baca selengkapnya
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <!-- Entry Rules Sub-Block -->
+              <div class="space-y-3.5">
+                <div class="flex items-baseline justify-between gap-4">
+                  <h2 data-i18n="eventDetail.rulesTitle" class="font-display text-2xl sm:text-3xl uppercase leading-none tracking-wide text-[#120C11] dark:text-[#F8F0F5]">
+                    SYARAT &amp; KETENTUAN MASUK VENUE
+                  </h2>
+                  {rulesCount > 0 && (
+                    <span class="font-mono text-xs font-bold text-[#120C11]/60 dark:text-dark-muted tabular-nums shrink-0">
+                      {String(rulesCount).padStart(2, '0')} POIN
+                    </span>
+                  )}
+                </div>
+
+                {rulesCount > 0 ? (
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {event.rules!.map((rule, idx) => (
+                      <div class="rounded-md border border-[#120C11]/15 dark:border-white/[0.18] border-l-[3px] border-l-electric-magenta bg-white dark:bg-dark-surface p-4 flex items-start gap-3.5">
+                        <span class="w-7 h-7 rounded bg-[#120C11] dark:bg-white/10 text-[#FF85C2] font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span class="text-sm font-medium text-[#120C11]/90 dark:text-[#F8F0F5]/90 leading-relaxed">
+                          {rule}
+                        </span>
                       </div>
                     ))}
                   </div>
+                ) : (
+                  <p class="text-sm font-medium text-[#120C11]/85 dark:text-[#F8F0F5]/85 leading-relaxed max-w-2xl">
+                    Penonton tetap wajib membawa kartu identitas resmi (KTP/SIM/Kartu Pelajar) dan E-Ticket QR AFTERGLOW saat gate scanning.
+                  </p>
+                )}
+              </div>
 
-                  {event.lineup.length > 2 && (
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                      {event.lineup.slice(2).map((performer) => (
-                        <div class="p-4 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 hover:border-electric-magenta/50 transition-all">
-                          <span class="text-[10px] font-mono font-bold text-electric-magenta uppercase block">
-                            {performer.role || 'Artist'}
-                          </span>
-                          <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white mt-0.5 truncate">{performer.name}</h4>
-                          <p data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined} class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray mt-1">
-                            {performer.time || 'Waktu TBA'}
-                          </p>
+              <!-- Venue Facilities Sub-Block -->
+              {event.facilities && event.facilities.length > 0 && (
+                <div class="space-y-3 pt-1">
+                  <span data-i18n="eventDetail.facilitiesTitle" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-[#120C11]/70 dark:text-dark-muted">
+                    FASILITAS VENUE GEDUNG
+                  </span>
+                  <div class="flex flex-wrap gap-2.5">
+                    {event.facilities.map((fac) => (
+                      <span class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded border border-[#120C11]/15 dark:border-white/15 bg-[#F4ECF1] dark:bg-white/[0.06] text-xs sm:text-[13px] font-bold text-[#120C11] dark:text-[#F8F0F5]">
+                        <span class="w-2 h-2 bg-electric-magenta shrink-0" aria-hidden="true"></span>
+                        <span>{fac}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <!-- 5. Performer Lineup (Uniform 2x2 Cards per User Preference!) -->
+            <section class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <span data-i18n="eventDetail.lineupEyebrow" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                  SUSUNAN PENGISI ACARA
+                </span>
+                {lineupCount > 0 && (
+                  <span data-lineup-count={String(lineupCount)} class="font-mono text-xs sm:text-sm text-neutral-500 dark:text-dark-muted tabular-nums">
+                    {lineupCount} musisi
+                  </span>
+                )}
+              </div>
+
+              {event.lineup && event.lineup.length > 0 ? (
+                <div id="lineup-card-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {event.lineup.map((performer, idx) => {
+                    const roleText = performer.role || 'Artist';
+                    const timeText = performer.time || 'Waktu TBA';
+                    return (
+                      <div
+                        data-lineup-card
+                        data-artist-idx={String(idx)}
+                        class="rounded-md border border-[#120C11]/15 dark:border-white/[0.18] bg-white dark:bg-dark-surface p-4 sm:p-5 flex items-center justify-between gap-3.5 transition-colors hover:border-electric-magenta/60"
+                      >
+                        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                          {performer.photo_url ? (
+                            <img
+                              src={performer.photo_url}
+                              alt={performer.name}
+                              loading="lazy"
+                              decoding="async"
+                              class="w-14 h-14 rounded object-cover border border-black/10 dark:border-white/15 shrink-0"
+                            />
+                          ) : (
+                            <div class="w-14 h-14 rounded ag-poster-art-alt border border-white/10 text-white font-display text-3xl flex items-center justify-center shrink-0 tabular-nums">
+                              {String(idx + 1).padStart(2, '0')}
+                            </div>
+                          )}
+                          <div class="min-w-0 flex-1">
+                            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-electric-magenta">
+                              {roleText}
+                            </div>
+                            <h3 class="font-display text-2xl sm:text-3xl uppercase leading-[0.98] text-[#120C11] dark:text-soft-white tracking-wide mt-0.5 break-words">
+                              {performer.name}
+                            </h3>
+                            <div
+                              data-i18n={!performer.time ? 'eventDetail.timeTba' : undefined}
+                              class="font-mono text-xs font-bold tabular-nums text-[#120C11]/70 dark:text-soft-white/75 mt-1"
+                            >
+                              {timeText}
+                            </div>
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </>
+
+                        <button
+                          type="button"
+                          data-remind-btn
+                          data-artist-idx={String(idx)}
+                          aria-pressed="false"
+                          aria-label={`Ingatkan ${performer.name}`}
+                          class="inline-flex items-center justify-center w-9 h-9 rounded border border-[#120C11]/15 dark:border-white/15 text-[#120C11]/55 dark:text-dark-muted hover:border-electric-magenta hover:text-electric-magenta transition-colors cursor-pointer shrink-0"
+                        >
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zM13.7 21a2 2 0 01-3.4 0"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               ) : (
-                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                <div class="p-6 rounded-md bg-white dark:bg-dark-surface border border-dashed border-black/15 dark:border-white/15 text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
                   Penyelenggara belum mencantumkan daftar lineup musisi secara rinci untuk acara ini. Pantau terus pembaruan line-up resmi dari promotor.
                 </div>
               )}
-            </div>
+            </section>
 
-            <div class="pt-7 border-t border-neutral-200 dark:border-white/10">
-              <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-                <div>
-                  <span data-i18n="eventDetail.rundownEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                    JADWAL &amp; WAKTU ACARA
-                  </span>
-                  <h2 data-i18n="eventDetail.rundownTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">RUNDOWN PANGGUNG KONSER</h2>
-                </div>
-                {event.rundown && event.rundown.length > 0 && (
-                  <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
-                    {event.rundown.length} SLOT ACARA
+            <!-- 6. Show Schedule (Approved Ref C Flat Tracklist!) -->
+            <section class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <span data-i18n="eventDetail.rundownEyebrow" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                  JADWAL &amp; WAKTU ACARA
+                </span>
+                {rundownCount > 0 && (
+                  <span id="rundown-pin-status" class="font-mono text-xs sm:text-sm text-neutral-500 dark:text-dark-muted">
+                    Klik slot untuk pin
                   </span>
                 )}
               </div>
 
               {event.rundown && event.rundown.length > 0 ? (
                 <>
-                  <div id="rundown-timeline-list" class="relative pl-6 space-y-4 border-l-2 border-electric-magenta/30 ml-2">
+                  <div id="rundown-timeline-list" class="divide-y divide-black/10 dark:divide-white/[0.14] border-y border-black/15 dark:border-white/20">
                     {event.rundown.map((item, idx) => (
-                      <div class={`rundown-item relative ${idx >= 4 ? 'hidden' : ''}`} data-rundown-extra={idx >= 4 ? '1' : undefined}>
-                        <span class="w-3 h-3 rounded-full bg-electric-magenta ring-4 ring-white dark:ring-dark-plum absolute -left-[31px] top-1.5"></span>
-                        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/55 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-3">
-                          <span class="px-3 py-1 rounded-lg bg-white dark:bg-dark-plum border border-electric-magenta/40 text-electric-magenta font-mono text-xs font-bold shrink-0 w-fit">
+                      <button
+                        type="button"
+                        data-rundown-pin={String(idx)}
+                        data-rundown-extra={idx >= 4 ? '1' : undefined}
+                        aria-pressed="false"
+                        class={`w-full py-5 sm:py-6 px-3 flex items-center justify-between gap-6 text-left transition-colors cursor-pointer hover:bg-black/[0.03] dark:hover:bg-white/[0.04] ${
+                          idx >= 4 ? 'hidden' : ''
+                        }`}
+                      >
+                        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-10 min-w-0 flex-1">
+                          <span data-pin-time class="font-mono text-sm sm:text-[15px] font-bold tabular-nums w-24 sm:w-28 shrink-0 text-neutral-500 dark:text-dark-muted">
                             {item.time}
                           </span>
                           <div class="min-w-0">
-                            <h4 class="font-bold text-sm text-neutral-950 dark:text-soft-white">{item.title}</h4>
-                            <p class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">{item.description}</p>
+                            <span class="text-base sm:text-lg font-bold text-neutral-950 dark:text-soft-white">{item.title}</span>
+                            {item.description && (
+                              <>
+                                <span class="hidden lg:inline text-sm text-neutral-500 dark:text-dark-muted ml-3">
+                                  {item.description}
+                                </span>
+                                <p class="lg:hidden text-xs sm:text-sm text-neutral-500 dark:text-dark-muted mt-1 leading-relaxed">
+                                  {item.description}
+                                </p>
+                              </>
+                            )}
                           </div>
                         </div>
-                      </div>
+                        <svg
+                          data-pin-icon
+                          class="w-5 h-5 shrink-0 text-neutral-400 dark:text-dark-muted transition-colors"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 4h12v17l-6-4-6 4V4z"></path>
+                        </svg>
+                      </button>
                     ))}
                   </div>
 
@@ -471,534 +969,191 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
                       id="rundown-expand-btn"
                       data-total-count={String(event.rundown.length)}
                       data-expanded="false"
-                      class="mt-5 w-full py-2.5 px-4 rounded-xl border border-neutral-200 dark:border-white/15 bg-neutral-50 dark:bg-void-black/60 hover:border-electric-magenta text-xs font-mono font-bold text-electric-magenta transition-colors cursor-pointer"
+                      class="w-full py-3.5 px-4 border-b border-black/15 dark:border-white/20 hover:bg-black/[0.03] dark:hover:bg-white/[0.04] text-xs sm:text-sm font-mono font-bold text-electric-magenta transition-colors cursor-pointer"
                     >
                       Tampilkan Semua {event.rundown.length} Jadwal Rundown ▼
                     </button>
                   )}
                 </>
               ) : (
-                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
+                <div class="py-6 border-y border-dashed border-black/15 dark:border-white/15 text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
                   Penyelenggara belum mempublikasikan jadwal rundown panggung secara detail. Informasi jam buka gate dan susunan penampilan akan diumumkan menjelang hari H.
                 </div>
               )}
-            </div>
-          </div>
+            </section>
 
-          <!-- Tab Panel 2: Syarat & Ketentuan + Fasilitas Venue -->
-          <div data-stage-panel="rules" class="hidden p-6 sm:p-8 space-y-8">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div>
-                  <span class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                    PRASYARAT &amp; KEAMANAN VENUE
-                  </span>
-                  <h2 data-i18n="eventDetail.rulesTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white">SYARAT &amp; KETENTUAN MASUK VENUE</h2>
-                </div>
-                {event.rules && event.rules.length > 0 && (
-                  <span class="px-2.5 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 text-electric-magenta font-mono text-[11px] font-bold">
-                    {event.rules.length} ATURAN WAJIB
-                  </span>
-                )}
-              </div>
-
-              {event.rules && event.rules.length > 0 ? (
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {event.rules.map((rule, idx) => (
-                    <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 flex items-start gap-3 text-xs leading-relaxed">
-                      <span class="font-mono font-bold text-electric-magenta shrink-0 px-2 py-0.5 rounded bg-electric-magenta/10">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span class="text-neutral-700 dark:text-muted-gray">{rule}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
-                  Penyelenggara belum mencantumkan syarat khusus tambahan. Penonton tetap wajib membawa kartu identitas resmi (KTP/SIM/Kartu Pelajar) dan E-Ticket QR AFTERGLOW saat gate scanning.
-                </div>
-              )}
-            </div>
-
-            <div class="pt-6 border-t border-neutral-200 dark:border-white/10">
-              <span data-i18n="eventDetail.facilitiesEyebrow" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                KENYAMANAN PENONTON
+            <!-- 7. Venue & Lazy MapLibre (loads only via IntersectionObserver!) -->
+            <section id="venue-map-section" class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-4">
+              <span data-i18n="eventDetail.venuePinLabel" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                PIN LOKASI VENUE
               </span>
-              <h3 data-i18n="eventDetail.facilitiesTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mb-4">FASILITAS VENUE GEDUNG</h3>
 
-              {event.facilities && event.facilities.length > 0 ? (
-                <div class="flex flex-wrap gap-2.5">
-                  {event.facilities.map((fac) => (
-                    <span class="px-4 py-2 rounded-xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10 text-xs font-medium text-neutral-900 dark:text-soft-white flex items-center gap-2">
-                      <span class="w-2 h-2 rounded-full bg-electric-magenta"></span>
-                      <span>{fac}</span>
-                    </span>
-                  ))}
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="space-y-1 min-w-0">
+                  {venueShort && (
+                    <h2 class="font-display text-3xl sm:text-4xl uppercase leading-none text-neutral-950 dark:text-soft-white">
+                      {venueShort}
+                    </h2>
+                  )}
+                  <p class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted">{event.alamat}</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 shrink-0">
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-black/15 dark:border-white/20 text-xs font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                  >
+                    <span data-i18n="eventDetail.mapsShort">Maps</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="square" d="M7 17L17 7M8 7h9v9"></path>
+                    </svg>
+                  </a>
+                  <a
+                    href={calendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-black/15 dark:border-white/20 text-xs font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="square" d="M12 5v14M5 12h14"></path>
+                    </svg>
+                    <span data-i18n="eventDetail.calendarShort">Kalender</span>
+                  </a>
+                </div>
+              </div>
+
+              {hasCoords ? (
+                <div class="rounded-md overflow-hidden border border-black/[0.12] dark:border-white/[0.18]">
+                  <div
+                    id="event-venue-map"
+                    data-lat={String(event.lat)}
+                    data-lng={String(event.lng)}
+                    data-venue={event.alamat}
+                    class="w-full h-64 sm:h-72 bg-neutral-100 dark:bg-dark-surface"
+                  ></div>
                 </div>
               ) : (
-                <div class="p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
-                  Penyelenggara belum merinci daftar fasilitas gedung pada halaman ini.
-                </div>
-              )}
-            </div>
-          </div>
-
-          <!-- Tab Panel 3: Lokasi & Peta Venue -->
-          <div data-stage-panel="location" class="hidden p-6 sm:p-8 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span data-i18n="eventDetail.venuePinLabel" class="text-[11px] font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-                  PIN LOKASI VENUE
-                </span>
-                <h2 class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">{event.alamat}</h2>
-              </div>
-              {hasCoords && (
-                <span class="text-xs font-mono text-neutral-500 dark:text-muted-gray">
-                  {Number(event.lat).toFixed(4)}, {Number(event.lng).toFixed(4)}
-                </span>
-              )}
-            </div>
-
-            {hasCoords ? (
-              <div class="rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/15">
-                <div
-                  id="event-venue-map"
-                  data-lat={String(event.lat)}
-                  data-lng={String(event.lng)}
-                  data-venue={event.alamat}
-                  class="w-full h-72 bg-neutral-100 dark:bg-void-black"
-                ></div>
-              </div>
-            ) : (
-              <div class="p-6 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-dashed border-neutral-300 dark:border-white/15 space-y-3">
-                <p class="text-xs text-neutral-600 dark:text-muted-gray leading-relaxed">
-                  Penyelenggara belum menyematkan titik koordinat peta interaktif untuk venue ini. Gunakan tombol rute di bawah untuk membuka alamat di Google Maps.
-                </p>
-                <a
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow transition-all"
-                >
-                  <span data-i18n="eventsPage.mapsBtn">Rute Google Maps</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================ -->
-      <!-- 3. WAR TIKET ARENA: PASS SELECTION + STICKY CHECKOUT DOCK        -->
-      <!-- Placed AFTER Lineup/Rundown/Rules so user sees stage info first  -->
-      <!-- ================================================================ -->
-      <section
-        id="war-arena-box"
-        data-event-id={event.id}
-        data-event-paused={isPaused ? '1' : '0'}
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 mt-12 scroll-mt-24"
-      >
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
-          <div>
-            <span class="text-xs font-mono font-bold tracking-[0.25em] text-electric-magenta uppercase block mb-1">
-              TICKET PASS SELECTION
-            </span>
-            <h2 data-i18n="eventDetail.chooseCatTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white">
-              PILIH KATEGORI TIKET
-            </h2>
-            <p data-i18n="eventDetail.chooseCatDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-0.5">
-              Atur jumlah tiket tiap kelas dalam satu checkout sekaligus.
-            </p>
-          </div>
-          <span data-i18n="eventDetail.transparentFee" class="px-3 py-1 rounded-lg bg-electric-magenta/10 dark:bg-electric-magenta/15 border border-electric-magenta/30 dark:border-electric-magenta/40 text-electric-magenta font-mono text-[11px] font-bold">
-            BIAYA TRANSPARAN 5%
-          </span>
-        </div>
-
-        {(isClosedEvent || isAllEnded) && (
-          <div class="mb-6 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35">
-            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-red-700 dark:text-red-300 block mb-1">
-              {event.status === 'dibatalkan' ? 'KONSER DIBATALKAN' : event.status === 'selesai' ? 'KONSER TELAH SELESAI' : isAllEnded ? 'SELURUH PERIODE PENJUALAN DITUTUP' : 'PENJUALAN BELUM DIBUKA'}
-            </span>
-            <p class="text-xs text-red-800 dark:text-red-200 leading-relaxed">
-              {event.status === 'dibatalkan'
-                ? (event.rejection_reason || 'Konser ini dibatalkan secara resmi. Pemesanan baru dinonaktifkan.')
-                : 'Penjualan tiket untuk konser ini sudah tidak menerima pemesanan baru.'}
-            </p>
-          </div>
-        )}
-
-        {isPaused && !isClosedEvent && (
-          <div class="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
-            <span data-i18n="eventDetail.pausedTitle" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block mb-1">
-              PENJUALAN TIKET DIJEDA SEMENTARA
-            </span>
-            <p data-i18n="eventDetail.pausedDesc" class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-              Promotor sedang menjeda sesi penjualan tiket konser ini untuk sementara. Tombol checkout dinonaktifkan hingga penjualan dibuka kembali.
-            </p>
-          </div>
-        )}
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <!-- LEFT COLUMN (7 cols): Optional Zone Map + Ticket-Stub Pass Cards -->
-          <div class="lg:col-span-7 space-y-5">
-            <VenueZoneMap preset={event.venue_layout_preset} categories={mappedCategories} />
-
-            <div class="space-y-4" id="ticket-categories-list">
-              {mappedCategories.length === 0 ? (
-                <div class="rounded-2xl border border-dashed border-neutral-300 dark:border-white/15 bg-neutral-50/80 dark:bg-void-black/50 p-10 text-center space-y-2.5">
-                  <div class="ag-empty-icon mx-auto" aria-hidden="true">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" set:html={EMPTY_STATE_ICONS.ticketLayers} />
-                  </div>
-                  <h3 data-i18n="eventDetail.categoriesEmptyTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">
-                    KATEGORI TIKET BELUM DIBUKA
-                  </h3>
-                  <p data-i18n="eventDetail.categoriesEmptyDesc" class="text-xs sm:text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto leading-relaxed">
-                    Promotor sedang menyiapkan harga dan kuota tiket untuk konser ini.
+                <div class="p-6 rounded-md bg-white dark:bg-dark-surface border border-dashed border-black/15 dark:border-white/15 space-y-2">
+                  <p class="text-xs sm:text-sm text-neutral-600 dark:text-dark-muted leading-relaxed">
+                    Penyelenggara belum menyematkan titik koordinat peta interaktif untuk venue ini. Gunakan tombol Maps di atas untuk rute menuju lokasi.
                   </p>
                 </div>
-              ) : mappedCategories.map((cat) => {
-                const initialQty = cat.isDefaultSelected && !isCheckoutBlocked ? 1 : 0;
-                const maxAllowed = Math.max(0, Math.min(cat.maxLimit, Number(cat.kuota_tersedia || 0)));
-                return (
-                  <div
-                    class={`category-card relative p-5 sm:p-6 rounded-2xl border transition-all ${
-                      cat.isCatSoldOut || cat.isEnded
-                        ? 'opacity-60 bg-neutral-100 dark:bg-void-black/40 border-neutral-200 dark:border-white/5'
-                        : cat.isUpcoming
-                        ? 'bg-amber-500/[0.04] dark:bg-void-black/60 border-amber-500/35'
-                        : initialQty > 0
-                        ? 'bg-electric-magenta/[0.06] dark:bg-void-black/80 border-electric-magenta shadow-magenta-glow'
-                        : 'bg-neutral-50 dark:bg-void-black/50 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25'
-                    }`}
-                    data-cat-id={cat.id}
-                    data-cat-price={cat.harga}
-                    data-cat-name={cat.nama_kategori}
-                    data-cat-max={maxAllowed}
-                    data-cat-limit={cat.maxLimit}
-                    data-cat-available={cat.kuota_tersedia}
-                    data-cat-qty={initialQty}
-                    data-sales-start={cat.sales_start_at || ''}
-                    data-sales-end={cat.sales_end_at || ''}
-                    data-sale-state={cat.saleState}
-                    data-zone-code={cat.zone_code || ''}
-                  >
-                    {/* Ticket-Stub Left & Right Notches */}
-                    <span aria-hidden="true" class="hidden sm:block absolute top-1/2 -left-2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border-r border-neutral-200 dark:border-white/15"></span>
-                    <span aria-hidden="true" class="hidden sm:block absolute top-1/2 -right-2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#FAF7F9] dark:bg-void-black border-l border-neutral-200 dark:border-white/15"></span>
+              )}
+            </section>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div class="flex-1 sm:pr-5 sm:border-r sm:border-dashed border-neutral-200 dark:border-white/15">
-                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span class="w-2.5 h-2.5 rounded-full cat-indicator bg-electric-magenta"></span>
-                          <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">{cat.nama_kategori}</h3>
-                          {cat.isCatSoldOut ? (
-                            <span data-i18n="eventDetail.catSoldOut" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
-                              HABIS
-                            </span>
-                          ) : cat.isUpcoming ? (
-                            <span data-sale-badge data-i18n="eventDetail.catUpcoming" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
-                              PRESALE SEGERA
-                            </span>
-                          ) : cat.isEnded ? (
-                            <span data-sale-badge data-i18n="eventDetail.catEnded" class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10">
-                              PENJUALAN TUTUP
-                            </span>
-                          ) : (
-                            <span data-cat-remaining={String(cat.kuota_tersedia)} class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta">
-                              Sisa {cat.kuota_tersedia} Tiket
-                            </span>
-                          )}
-                        </div>
-                        <p data-i18n={!cat.deskripsi ? 'eventDetail.catDefaultDesc' : undefined} class="text-xs text-neutral-600 dark:text-muted-gray">{cat.deskripsi || 'Akses resmi arena konser AFTERGLOW.'}</p>
-                        <span
-                          data-cat-limit-label={String(cat.maxLimit)}
-                          data-cat-price-formatted={formatRupiah(cat.harga)}
-                          class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray mt-1.5 inline-block"
-                        >
-                          Maks {cat.maxLimit} tiket / akun • {formatRupiah(cat.harga)} / tiket
-                        </span>
+            <!-- 8. Promoter Section -->
+            <section class="pt-8 border-t border-[#120C11]/20 dark:border-white/15 space-y-4">
+              <span data-i18n="eventDetail.promoterSectionEyebrow" class="inline-block font-mono text-xs font-bold uppercase tracking-widest text-electric-magenta">
+                PROMOTOR RESMI
+              </span>
 
-                        {cat.isUpcoming && cat.sales_start_at && (
-                          <div
-                            data-presale-countdown={cat.sales_start_at}
-                            data-cat-id={cat.id}
-                            class="mt-2 flex w-fit items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[10px] font-mono text-amber-700 dark:text-amber-300"
-                          >
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span class="presale-prefix" data-i18n="eventDetail.saleCountdownPrefix">War Tiket Dibuka Dalam:</span>
-                            <strong class="presale-clock tabular-nums tracking-wider">--:--:--</strong>
-                          </div>
-                        )}
-
-                        {cat.isCatSoldOut && event.status !== 'selesai' && event.status !== 'dibatalkan' && (
-                          <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              data-waitlist-btn
-                              data-cat-id={cat.id}
-                              data-event-id={event.id}
-                              data-joined="false"
-                              class="waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-all"
-                              data-i18n="eventDetail.waitlistJoin"
-                            >
-                              Masuk Waitlist
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0 sm:pl-2">
-                        <span class="font-display text-2xl sm:text-3xl text-neutral-950 dark:text-soft-white">
-                          {formatRupiah(cat.harga)}
-                        </span>
-
-                        <div class="flex items-center gap-2 p-1 rounded-xl bg-white dark:bg-void-black/80 border border-neutral-200 dark:border-white/15">
-                          <button
-                            type="button"
-                            class="cat-qty-minus w-8 h-8 rounded-lg font-bold text-neutral-900 dark:text-soft-white flex items-center justify-center hover:bg-electric-magenta hover:text-white active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
-                            data-cat-id={cat.id}
-                            disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
-                            aria-label={`Kurangi jumlah ${cat.nama_kategori}`}
-                          >
-                            -
-                          </button>
-                          <span
-                            class="cat-qty-value font-display text-2xl text-neutral-950 dark:text-soft-white w-7 text-center"
-                            data-cat-id={cat.id}
-                          >
-                            {initialQty}
-                          </span>
-                          <button
-                            type="button"
-                            class="cat-qty-plus w-8 h-8 rounded-lg font-bold text-neutral-900 dark:text-soft-white flex items-center justify-center hover:bg-electric-magenta hover:text-white active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
-                            data-cat-id={cat.id}
-                            disabled={cat.isCatSoldOut || cat.isSaleLocked || isPaused}
-                            aria-label={`Tambah jumlah ${cat.nama_kategori}`}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-12 h-12 rounded ag-poster-art-alt border border-white/10 text-white font-display text-2xl flex items-center justify-center shrink-0">
+                    {promoterInitial}
+                  </div>
+                  <div class="min-w-0">
+                    <div
+                      data-i18n={!event.organization_name ? 'eventDetail.officialPromoter' : undefined}
+                      class="text-base font-bold text-neutral-950 dark:text-soft-white truncate"
+                    >
+                      {promoterName}
+                    </div>
+                    <div data-i18n="eventDetail.promoterVerifiedSub" class="font-mono text-xs text-neutral-500 dark:text-dark-muted">
+                      Penyelenggara terverifikasi AFTERGLOW
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+
+                <a
+                  href={promoterHref}
+                  class="px-4 py-2 rounded border border-black/15 dark:border-white/20 text-xs font-semibold text-neutral-900 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta transition-colors shrink-0"
+                >
+                  <span data-i18n="eventDetail.viewMoreShows">Lihat Konser Lain</span> →
+                </a>
+              </div>
+            </section>
           </div>
-
-          <!-- RIGHT COLUMN (5 cols): STICKY DIGITAL CONCERT PASS CHECKOUT DOCK -->
-          <aside class="lg:col-span-5 lg:sticky lg:top-24">
-            <div class="rounded-3xl bg-white dark:bg-dark-plum/90 border border-neutral-200 dark:border-white/15 p-6 sm:p-7 backdrop-blur-xl shadow-xl space-y-5">
-              <div class="flex items-center justify-between pb-4 border-b border-dashed border-neutral-200 dark:border-white/15">
-                <div>
-                  <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-electric-magenta block">
-                    RINGKASAN WAR TIKET
-                  </span>
-                  <h3 data-i18n="eventDetail.summaryTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white uppercase">
-                    Ringkasan Pilihan Tiket
-                  </h3>
-                </div>
-                <span id="summary-total-qty" class="px-3 py-1 rounded-full bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta font-mono text-xs font-bold">
-                  0 Tiket
-                </span>
-              </div>
-
-              <!-- Selected Cart Items Breakdown -->
-              <div id="selected-items-breakdown" class="space-y-2 text-xs text-neutral-600 dark:text-muted-gray">
-                <span>Pilih minimal 1 tiket dari kategori di samping.</span>
-              </div>
-
-              <!-- Voucher Promo Preview Input -->
-              <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 border border-neutral-200 dark:border-white/10">
-                <label for="detail-voucher-input" data-i18n="eventDetail.voucherLabel" class="text-xs font-bold text-neutral-950 dark:text-soft-white block mb-2">
-                  Punya Kode Voucher Konser?
-                </label>
-                <div class="flex gap-2">
-                  <input
-                    type="text"
-                    id="detail-voucher-input"
-                    data-i18n-placeholder="eventDetail.voucherPlaceholder"
-                    placeholder="MASUKKAN KODE VOUCHER"
-                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-void-black border border-neutral-300 dark:border-white/15 text-xs font-mono uppercase text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-muted-gray/60 focus:outline-none focus:border-electric-magenta"
-                  />
-                  <button
-                    type="button"
-                    id="detail-voucher-btn"
-                    data-i18n="eventDetail.voucherApply"
-                    disabled={isPaused}
-                    class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-electric-magenta dark:bg-white/10 dark:hover:bg-electric-magenta text-white dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40"
-                  >
-                    Pakai
-                  </button>
-                  <button
-                    type="button"
-                    id="detail-voucher-clear"
-                    data-i18n="eventDetail.voucherClear"
-                    class="hidden px-3 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    Hapus
-                  </button>
-                </div>
-                <p id="detail-voucher-msg" class="hidden text-[11px] font-mono mt-2"></p>
-              </div>
-
-              <!-- Price Summary (Transparent 5% Fee Breakdown) -->
-              <div class="space-y-2 py-4 border-t border-b border-dashed border-neutral-200 dark:border-white/15 text-xs font-mono">
-                <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                  <span data-i18n="eventDetail.subtotalLabel">Subtotal Tiket:</span>
-                  <span id="summary-subtotal" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-                </div>
-                <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 dark:text-emerald-400">
-                  <span><span data-i18n="eventDetail.discountLabel">Diskon Voucher</span> (<span id="summary-discount-code"></span>):</span>
-                  <span id="summary-discount">-Rp 0</span>
-                </div>
-                <div class="flex justify-between text-neutral-600 dark:text-muted-gray">
-                  <span data-i18n="eventDetail.feeLabel">Platform &amp; Convenience Fee (5%):</span>
-                  <span id="summary-platform-fee" class="text-neutral-950 dark:text-soft-white">Rp 0</span>
-                </div>
-                <div class="flex justify-between items-baseline text-sm font-bold pt-2 border-t border-neutral-200 dark:border-white/10">
-                  <span data-i18n="eventDetail.grandTotalLabel" class="text-neutral-950 dark:text-soft-white font-sans">Total Tagihan Lunas:</span>
-                  <span id="summary-grand-total" class="font-display text-3xl text-electric-magenta">Rp 0</span>
-                </div>
-              </div>
-
-              <!-- Pre-Checkout Gate Requirement Reminder -->
-              <div class="p-3 rounded-2xl bg-electric-magenta/[0.06] dark:bg-electric-magenta/10 border border-electric-magenta/25 text-[11px] text-neutral-700 dark:text-muted-gray leading-relaxed">
-                <strong class="text-neutral-950 dark:text-soft-white">Prasyarat Gate:</strong> Wajib bawa kartu identitas asli sesuai nama E-Ticket. 1 QR hanya berlaku 1× scan masuk.
-              </div>
-
-              <!-- Inline Checkout Error & Pending Conflict Resolution -->
-              <div id="checkout-error-box" class="hidden p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono"></div>
-
-              <div id="pending-order-conflict-box" class="hidden p-5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/35">
-                <div class="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <span data-i18n="eventDetail.conflictBadge" class="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-300 font-bold block">
-                      Order Aktif Masih Berlangsung
-                    </span>
-                    <p id="conflict-order-text" data-i18n="eventDetail.conflictDefault" class="text-xs text-neutral-800 dark:text-soft-white mt-1 leading-relaxed">
-                      Kamu masih memiliki order pending untuk konser ini. Selesaikan atau batalkan sebelum membuat order baru.
-                    </p>
-                  </div>
-                  <span id="conflict-order-code" class="px-2.5 py-1 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-bold shrink-0"></span>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <a
-                    id="conflict-continue-btn"
-                    href="/account?tab=orders"
-                    data-i18n="eventDetail.conflictContinue"
-                    class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-void-black text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    Lanjutkan Pembayaran
-                  </a>
-                  <button
-                    type="button"
-                    id="conflict-cancel-btn"
-                    data-i18n="eventDetail.conflictCancel"
-                    class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/25 text-xs font-bold uppercase tracking-wider transition-all"
-                  >
-                    Batalkan Order Sebelumnya
-                  </button>
-                </div>
-              </div>
-
-              <!-- Checkout CTA Button -->
-              <button
-                id="checkout-trigger-btn"
-                type="button"
-                class="w-full py-4 px-8 rounded-2xl bg-electric-magenta text-white font-bold text-sm sm:text-base tracking-wider uppercase flex items-center justify-center gap-3 hover:shadow-magenta-glow transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
-                disabled={isCheckoutBlocked}
-              >
-                <span class="btn-text" data-i18n={isPaused && !isClosedEvent ? 'eventDetail.ctaPaused' : !isCheckoutBlocked ? 'eventDetail.ctaWar' : undefined}>
-                  {event.status === 'dibatalkan'
-                    ? 'KONSER DIBATALKAN'
-                    : event.status === 'selesai' || isAllEnded
-                    ? 'PENJUALAN BERAKHIR'
-                    : isPaused
-                    ? 'PENJUALAN DIJEDA SEMENTARA'
-                    : isSoldOut
-                    ? 'TIKET HABIS'
-                    : 'LANJUTKAN CHECKOUT'}
-                </span>
-                <svg class="w-5 h-5 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-              </button>
-            </div>
-          </aside>
         </div>
-      </section>
+      </div>
     </div>
   )}
 
   <Footer />
+</RootLayout>
 
-<script is:inline>
-  (function () {
-    if (window.__afterglowStageHubBound) return;
-    window.__afterglowStageHubBound = true;
+<style>
+  .ag-page-top-wash {
+    background:
+      radial-gradient(ellipse 68% 72% at 16% 18%, rgba(209, 77, 145, 0.14) 0%, rgba(112, 38, 79, 0.05) 45%, transparent 74%),
+      radial-gradient(ellipse 55% 65% at 88% 12%, rgba(32, 21, 29, 0.08) 0%, transparent 70%),
+      linear-gradient(180deg, #F2E9EF 0%, rgba(250, 247, 249, 0) 100%);
+  }
 
-    document.addEventListener('click', function (e) {
-      var targetEl = e.target;
-      if (!(targetEl instanceof Element)) return;
+  :global(.dark) .ag-page-top-wash {
+    background:
+      radial-gradient(ellipse 68% 72% at 18% 16%, rgba(209, 77, 145, 0.22) 0%, rgba(112, 38, 79, 0.14) 44%, transparent 72%),
+      radial-gradient(ellipse 52% 60% at 86% 10%, rgba(112, 38, 79, 0.18) 0%, transparent 70%);
+  }
 
-      var tabBtn = targetEl.closest('.stage-hub-tab');
-      if (tabBtn) {
-        e.preventDefault();
-        var targetTab = tabBtn.getAttribute('data-stage-tab');
-        if (!targetTab) return;
+  .ag-poster-art-alt {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(209, 77, 145, 0.55) 0%, rgba(11, 9, 11, 0) 62%),
+      linear-gradient(140deg, #1b0f19 0%, #0B090B 100%);
+  }
 
-        var allTabs = document.querySelectorAll('.stage-hub-tab');
-        allTabs.forEach(function (btn) {
-          var active = btn === tabBtn;
-          btn.setAttribute('aria-selected', active ? 'true' : 'false');
-          btn.classList.toggle('bg-electric-magenta', active);
-          btn.classList.toggle('text-white', active);
-          btn.classList.toggle('shadow-sm', active);
-          btn.classList.toggle('text-neutral-600', !active);
-          btn.classList.toggle('dark:text-muted-gray', !active);
-          btn.classList.toggle('hover:bg-neutral-200/60', !active);
-          btn.classList.toggle('dark:hover:bg-white/5', !active);
+  .ag-poster-frame {
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-          var badge = btn.querySelector('.stage-tab-badge');
-          if (badge) {
-            badge.classList.toggle('bg-black/20', active);
-            badge.classList.toggle('text-white', active);
-            badge.classList.toggle('bg-electric-magenta/15', !active);
-            badge.classList.toggle('text-electric-magenta', !active);
-          }
-        });
+  .ag-poster-glare {
+    opacity: 0;
+    background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 40%), rgba(255, 190, 224, 0.22), transparent 65%);
+    transition: opacity 180ms ease;
+  }
 
-        document.querySelectorAll('[data-stage-panel]').forEach(function (panel) {
-          panel.classList.toggle('hidden', panel.getAttribute('data-stage-panel') !== targetTab);
-        });
+  .ag-price-bump {
+    animation: agPriceBump 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-        window.dispatchEvent(new CustomEvent('afterglow:stage-tab-change', { detail: { tab: targetTab } }));
-        return;
-      }
+  @keyframes agPriceBump {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.05);
+      color: #D14D91;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
 
-      var expandBtn = targetEl.closest('#rundown-expand-btn');
-      if (expandBtn) {
-        e.preventDefault();
-        var isExpanded = expandBtn.getAttribute('data-expanded') === 'true';
-        var nextExpanded = !isExpanded;
-        expandBtn.setAttribute('data-expanded', String(nextExpanded));
+  .ag-mini-barcode {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      currentColor 0 2px,
+      transparent 2px 4px,
+      currentColor 4px 5px,
+      transparent 5px 8px,
+      currentColor 8px 11px,
+      transparent 11px 13px
+    );
+  }
 
-        document.querySelectorAll('[data-rundown-extra="1"]').forEach(function (item) {
-          item.classList.toggle('hidden', !nextExpanded);
-        });
-
-        var total = expandBtn.getAttribute('data-total-count') || '';
-        expandBtn.textContent = nextExpanded
-          ? 'Ringkas Jadwal Rundown ▲'
-          : 'Tampilkan Semua ' + total + ' Jadwal Rundown ▼';
-      }
-    });
-  })();
-</script>
+  @media (prefers-reduced-motion: reduce) {
+    .ag-poster-frame,
+    .ag-poster-glare {
+      transition: none !important;
+    }
+    .ag-price-bump {
+      animation: none !important;
+    }
+  }
+</style>
 
 <script>
   import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
@@ -1028,8 +1183,29 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     categoryId: number;
     name: string;
     price: number;
+    limit: number;
+    available: number;
+    total: number;
     max: number;
     qty: number;
+  }
+
+  function readStoredIndexSet(key: string): Set<number> {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return new Set();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return new Set();
+      return new Set(parsed.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n >= 0));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function writeStoredIndexSet(key: string, set: Set<number>) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(Array.from(set).sort((a, b) => a - b)));
+    } catch {}
   }
 
   function syncDetailLocale() {
@@ -1040,56 +1216,61 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       const iso = el.dataset.i18nDate;
       if (iso) el.textContent = formatDateIndo(iso);
     });
-    document.querySelectorAll<HTMLElement>('[data-promoter-name]').forEach((el) => {
-      el.textContent = translate('eventDetail.promoterPrefix', { name: el.dataset.promoterName || '' });
-    });
     document.querySelectorAll<HTMLElement>('[data-occupancy-pct]').forEach((el) => {
-      el.textContent = translate('eventDetail.occupancyFilled', { pct: el.dataset.occupancyPct || '0' });
+      el.textContent = `${el.dataset.occupancyPct || '0'}%`;
+    });
+    document.querySelectorAll<HTMLElement>('[data-filled-pct]').forEach((el) => {
+      el.textContent = translate('eventDetail.filledShort', { pct: el.dataset.filledPct || '0' });
     });
     document.querySelectorAll<HTMLElement>('[data-audience-count]').forEach((el) => {
-      el.textContent = translate('eventDetail.audienceUnit', { count: el.dataset.audienceCount || '0' });
+      el.textContent = el.dataset.audienceCount || '0';
     });
-    document.querySelectorAll<HTMLElement>('[data-ticket-quota]').forEach((el) => {
-      el.textContent = translate('eventDetail.ticketQuotaUnit', { count: el.dataset.ticketQuota || '0' });
+    document.querySelectorAll<HTMLElement>('[data-lineup-count]').forEach((el) => {
+      el.textContent = translate('eventDetail.lineupCount', { count: el.dataset.lineupCount || '0' });
     });
     document.querySelectorAll<HTMLElement>('[data-cat-remaining]').forEach((el) => {
       el.textContent = translate('eventDetail.catRemaining', { count: el.dataset.catRemaining || '0' });
     });
-    document.querySelectorAll<HTMLElement>('[data-cat-limit-label]').forEach((el) => {
-      el.textContent = translate('eventDetail.catMaxPerAcc', {
-        max: el.dataset.catLimitLabel || '0',
-        price: el.dataset.catPriceFormatted || 'Rp 0',
-      });
+    document.querySelectorAll<HTMLElement>('[data-cat-max-short]').forEach((el) => {
+      el.textContent = translate('eventDetail.catMaxShort', { max: el.dataset.catMaxShort || '0' });
     });
   }
 
-  function initWarArena() {
+  function initWarArena(): () => void {
     syncDetailLocale();
+    const ac = new AbortController();
+    const { signal } = ac;
+
     const arenaBox = document.getElementById('war-arena-box');
     const eventId = Number(arenaBox?.dataset.eventId || window.location.pathname.split('/').filter(Boolean).pop() || 0);
     const isPaused = arenaBox?.dataset.eventPaused === '1';
 
+    // --- 1. Lazy MapLibre via IntersectionObserver (zero war-tiket overhead!) ---
     let venueMap: MapLibreMap | null = null;
     let venueMapLoading = false;
+    let mapObserver: IntersectionObserver | null = null;
+    let themeObserver: MutationObserver | null = null;
+    let mapFallbackApplied = false;
+    let currentMapDark = document.documentElement.classList.contains('dark');
+    const syncMapDarkFilter = (container: HTMLElement | null) => {
+      if (!container) return;
+      container.classList.toggle('ag-osm-dark', mapFallbackApplied && currentMapDark);
+    };
     const ensureVenueMap = async () => {
-      if (venueMap) {
-        requestAnimationFrame(() => venueMap?.resize());
-        return;
-      }
-      if (venueMapLoading) return;
+      if (venueMap || venueMapLoading) return;
       const mapContainer = document.getElementById('event-venue-map');
-      if (!mapContainer || mapContainer.offsetParent === null) return;
+      if (!mapContainer) return;
       const lat = Number(mapContainer.dataset.lat);
       const lng = Number(mapContainer.dataset.lng);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-      const isDark = document.documentElement.classList.contains('dark');
+      currentMapDark = document.documentElement.classList.contains('dark');
       venueMapLoading = true;
       try {
         const { AttributionControl, Map: MapLibreMapCtor, Marker, NavigationControl } = await import('maplibre-gl');
         venueMap = new MapLibreMapCtor({
           container: mapContainer,
-          style: isDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE,
+          style: currentMapDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE,
           center: [lng, lat],
           zoom: 14,
           attributionControl: false,
@@ -1097,13 +1278,24 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         venueMap.addControl(new AttributionControl({ compact: true }), 'bottom-right');
         venueMap.addControl(new NavigationControl({ showCompass: false }), 'top-right');
         new Marker({ color: '#D14D91', draggable: false }).setLngLat([lng, lat]).addTo(venueMap);
-        let fallbackApplied = false;
         venueMap.on('error', () => {
-          if (!fallbackApplied && venueMap) {
-            fallbackApplied = true;
+          if (!mapFallbackApplied && venueMap) {
+            mapFallbackApplied = true;
             venueMap.setStyle(OSM_RASTER_FALLBACK);
+            syncMapDarkFilter(mapContainer);
           }
         });
+        themeObserver = new MutationObserver(() => {
+          const nextDark = document.documentElement.classList.contains('dark');
+          if (nextDark === currentMapDark || !venueMap) return;
+          currentMapDark = nextDark;
+          if (mapFallbackApplied) {
+            syncMapDarkFilter(mapContainer);
+          } else {
+            venueMap.setStyle(nextDark ? CARTO_DARK_STYLE : CARTO_LIGHT_STYLE);
+          }
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       } catch (mapErr) {
         console.warn('[Venue Map Init Error]:', mapErr);
       } finally {
@@ -1111,25 +1303,279 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       }
     };
 
-    // Initialize map immediately only if location panel is already visible
-    ensureVenueMap();
-
-    const onStageTabChange = (ev: Event) => {
-      const tab = (ev as CustomEvent<{ tab?: string }>).detail?.tab;
-      if (tab === 'location') {
-        requestAnimationFrame(ensureVenueMap);
-      }
-    };
-    window.addEventListener('afterglow:stage-tab-change', onStageTabChange);
+    const mapTarget = document.getElementById('event-venue-map');
+    if (mapTarget && 'IntersectionObserver' in window) {
+      mapObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            mapObserver?.disconnect();
+            mapObserver = null;
+            ensureVenueMap();
+          }
+        },
+        { rootMargin: '260px' }
+      );
+      mapObserver.observe(mapTarget);
+    } else if (mapTarget) {
+      ensureVenueMap();
+    }
 
     if (!arenaBox) {
-      window.addEventListener('afterglow:langchange', syncDetailLocale);
+      window.addEventListener('afterglow:langchange', syncDetailLocale, { signal });
       return () => {
-        window.removeEventListener('afterglow:langchange', syncDetailLocale);
+        ac.abort();
+        mapObserver?.disconnect();
+        themeObserver?.disconnect();
         if (venueMap) venueMap.remove();
       };
     }
 
+    // --- 2. Desktop-Only Lightweight 3D Poster Tilt ---
+    let tiltRaf = 0;
+    const canTilt =
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (canTilt) {
+      document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+        const glare = card.querySelector<HTMLElement>('.ag-poster-glare');
+        let lastX = 0.5;
+        let lastY = 0.5;
+        card.addEventListener(
+          'pointerenter',
+          () => {
+            card.style.willChange = 'transform';
+          },
+          { signal }
+        );
+        card.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            lastX = (e.clientX - rect.left) / rect.width;
+            lastY = (e.clientY - rect.top) / rect.height;
+            if (tiltRaf) return;
+            tiltRaf = requestAnimationFrame(() => {
+              tiltRaf = 0;
+              const rx = (0.5 - lastY) * 6;
+              const ry = (lastX - 0.5) * 6;
+              card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+              if (glare) {
+                glare.style.opacity = '1';
+                glare.style.setProperty('--gx', `${(lastX * 100).toFixed(1)}%`);
+                glare.style.setProperty('--gy', `${(lastY * 100).toFixed(1)}%`);
+              }
+            });
+          },
+          { signal }
+        );
+        card.addEventListener(
+          'pointerleave',
+          () => {
+            if (tiltRaf) {
+              cancelAnimationFrame(tiltRaf);
+              tiltRaf = 0;
+            }
+            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+            card.style.willChange = '';
+            if (glare) glare.style.opacity = '0';
+          },
+          { signal }
+        );
+      });
+    }
+
+    // --- 3. Share Button, Price-Bar Shortcuts & About Read More ---
+    const shareBtn = document.getElementById('detail-share-btn');
+    let shareResetTimer: number | null = null;
+    shareBtn?.addEventListener(
+      'click',
+      async () => {
+        const title = shareBtn.dataset.shareTitle || document.title;
+        const url = window.location.href;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title, url });
+            return;
+          }
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+          }
+          const icon = shareBtn.querySelector<SVGElement>('[data-share-icon]');
+          const check = shareBtn.querySelector<SVGElement>('[data-share-check]');
+          icon?.classList.add('hidden');
+          check?.classList.remove('hidden');
+          shareBtn.title = translate('eventDetail.shareCopied');
+          if (shareResetTimer) window.clearTimeout(shareResetTimer);
+          shareResetTimer = window.setTimeout(() => {
+            icon?.classList.remove('hidden');
+            check?.classList.add('hidden');
+            shareBtn.title = translate('eventDetail.shareBtn');
+          }, 1600);
+        } catch {}
+      },
+      { signal }
+    );
+
+    const voucherInput = document.getElementById('detail-voucher-input') as HTMLInputElement | null;
+    document.getElementById('jump-checkout-btn')?.addEventListener(
+      'click',
+      () => {
+        document.getElementById('checkout-summary-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      },
+      { signal }
+    );
+    document.getElementById('toggle-voucher-shortcut')?.addEventListener(
+      'click',
+      () => {
+        voucherInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => voucherInput?.focus({ preventScroll: true }), 260);
+      },
+      { signal }
+    );
+
+    const aboutBtn = document.getElementById('about-read-more-btn');
+    const aboutText = document.getElementById('about-desc-text');
+    aboutBtn?.addEventListener(
+      'click',
+      () => {
+        if (!aboutText) return;
+        const nextExpanded = aboutBtn.getAttribute('data-expanded') !== 'true';
+        aboutBtn.setAttribute('data-expanded', String(nextExpanded));
+        aboutText.textContent = nextExpanded ? aboutText.dataset.full || '' : aboutText.dataset.short || '';
+        aboutBtn.textContent = translate(nextExpanded ? 'eventDetail.readLess' : 'eventDetail.readMore');
+      },
+      { signal }
+    );
+
+    // --- 4. Uniform Performer Cards + 1-Click Local Reminders ---
+    const remindKey = `afterglow_remind_ev_${eventId}`;
+    const remindedSet = readStoredIndexSet(remindKey);
+    const lineupCards = Array.from(document.querySelectorAll<HTMLElement>('[data-lineup-card]'));
+
+    const paintRemindButtons = () => {
+      lineupCards.forEach((card) => {
+        const idx = Number(card.dataset.artistIdx ?? -1);
+        const on = remindedSet.has(idx);
+        card.classList.toggle('border-electric-magenta', on);
+        card.classList.toggle('border-[#120C11]/15', !on);
+        card.classList.toggle('dark:border-white/[0.18]', !on);
+        card.classList.toggle('hover:border-electric-magenta/60', !on);
+
+        const btn = card.querySelector<HTMLButtonElement>('[data-remind-btn]');
+        const svg = btn?.querySelector('svg');
+        if (btn) {
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.title = translate(on ? 'eventDetail.remindedSet' : 'eventDetail.remindSet');
+          btn.className = on
+            ? 'inline-flex items-center justify-center w-9 h-9 rounded border border-electric-magenta bg-electric-magenta text-white transition-colors cursor-pointer shrink-0'
+            : 'inline-flex items-center justify-center w-9 h-9 rounded border border-[#120C11]/15 dark:border-white/15 text-[#120C11]/55 dark:text-dark-muted hover:border-electric-magenta hover:text-electric-magenta transition-colors cursor-pointer shrink-0';
+        }
+        if (svg) svg.setAttribute('fill', on ? 'currentColor' : 'none');
+      });
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-remind-btn]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const idx = Number(btn.dataset.artistIdx ?? -1);
+          if (idx < 0) return;
+          if (remindedSet.has(idx)) remindedSet.delete(idx);
+          else remindedSet.add(idx);
+          writeStoredIndexSet(remindKey, remindedSet);
+          paintRemindButtons();
+        },
+        { signal }
+      );
+    });
+    paintRemindButtons();
+
+    // --- 5. Ref C Tracklist Show Schedule + Click-to-Pin + Expand/Collapse ---
+    const pinsKey = `afterglow_pins_ev_${eventId}`;
+    const pinnedSet = readStoredIndexSet(pinsKey);
+    const pinStatus = document.getElementById('rundown-pin-status');
+    const pinButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-rundown-pin]'));
+    const expandBtn = document.getElementById('rundown-expand-btn');
+
+    const paintRundownPins = () => {
+      let activeCount = 0;
+      pinButtons.forEach((btn) => {
+        const idx = Number(btn.dataset.rundownPin ?? -1);
+        const pinned = pinnedSet.has(idx);
+        if (pinned) activeCount++;
+        btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+        btn.classList.toggle('bg-electric-magenta/[0.06]', pinned);
+        btn.classList.toggle('dark:bg-electric-magenta/15', pinned);
+        btn.classList.toggle('hover:bg-black/[0.03]', !pinned);
+        btn.classList.toggle('dark:hover:bg-white/[0.04]', !pinned);
+        const timeEl = btn.querySelector<HTMLElement>('[data-pin-time]');
+        if (timeEl) {
+          timeEl.classList.toggle('text-electric-magenta', pinned);
+          timeEl.classList.toggle('text-neutral-500', !pinned);
+          timeEl.classList.toggle('dark:text-dark-muted', !pinned);
+        }
+        const iconEl = btn.querySelector<SVGElement>('[data-pin-icon]');
+        if (iconEl) {
+          iconEl.setAttribute('fill', pinned ? 'currentColor' : 'none');
+          iconEl.classList.toggle('text-electric-magenta', pinned);
+          iconEl.classList.toggle('text-neutral-400', !pinned);
+          iconEl.classList.toggle('dark:text-dark-muted', !pinned);
+        }
+      });
+      if (pinStatus) {
+        if (activeCount > 0) {
+          pinStatus.textContent = translate('eventDetail.rundownPinnedCount', { count: activeCount });
+          pinStatus.classList.add('text-electric-magenta');
+          pinStatus.classList.remove('text-neutral-500', 'dark:text-dark-muted');
+        } else {
+          pinStatus.textContent = translate('eventDetail.rundownHint');
+          pinStatus.classList.remove('text-electric-magenta');
+          pinStatus.classList.add('text-neutral-500', 'dark:text-dark-muted');
+        }
+      }
+    };
+
+    const paintExpandBtn = () => {
+      if (!expandBtn) return;
+      const expanded = expandBtn.getAttribute('data-expanded') === 'true';
+      const total = expandBtn.getAttribute('data-total-count') || '';
+      expandBtn.textContent = expanded
+        ? `${translate('eventDetail.rundownCollapse')} ▲`
+        : `${translate('eventDetail.rundownShowAll', { count: total })} ▼`;
+    };
+
+    pinButtons.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const idx = Number(btn.dataset.rundownPin ?? -1);
+          if (idx < 0) return;
+          if (pinnedSet.has(idx)) pinnedSet.delete(idx);
+          else pinnedSet.add(idx);
+          writeStoredIndexSet(pinsKey, pinnedSet);
+          paintRundownPins();
+        },
+        { signal }
+      );
+    });
+
+    expandBtn?.addEventListener(
+      'click',
+      () => {
+        const nextExpanded = expandBtn.getAttribute('data-expanded') !== 'true';
+        expandBtn.setAttribute('data-expanded', String(nextExpanded));
+        document.querySelectorAll('[data-rundown-extra="1"]').forEach((item) => {
+          item.classList.toggle('hidden', !nextExpanded);
+        });
+        paintExpandBtn();
+      },
+      { signal }
+    );
+    paintRundownPins();
+    paintExpandBtn();
+
+    // --- 6. Ticket Cart, Voucher, Wishlist, Waitlist & Atomic Checkout ---
     const categoryCards = document.querySelectorAll<HTMLElement>('.category-card');
     const summaryTotalQty = document.getElementById('summary-total-qty');
     const breakdownBox = document.getElementById('selected-items-breakdown');
@@ -1141,7 +1587,6 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     const grandTotalDisplay = document.getElementById('summary-grand-total');
     const checkoutBtn = document.getElementById('checkout-trigger-btn') as HTMLButtonElement | null;
 
-    const voucherInput = document.getElementById('detail-voucher-input') as HTMLInputElement | null;
     const voucherBtn = document.getElementById('detail-voucher-btn') as HTMLButtonElement | null;
     const voucherClearBtn = document.getElementById('detail-voucher-clear') as HTMLButtonElement | null;
     const voucherMsg = document.getElementById('detail-voucher-msg');
@@ -1154,16 +1599,21 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     const conflictCancelBtn = document.getElementById('conflict-cancel-btn') as HTMLButtonElement | null;
 
     const bookmarkBtn = document.getElementById('detail-bookmark-btn') as HTMLButtonElement | null;
-    const bookmarkLabel = document.getElementById('detail-bookmark-label');
 
     const cartMap = new Map<number, TierCartItem>();
     categoryCards.forEach((card) => {
       const catId = Number(card.dataset.catId || 0);
       if (!catId) return;
+      const available = Number(card.dataset.catAvailable || 0);
+      const total = Number(card.dataset.catTotal || available);
+      const limit = Number(card.dataset.catLimit || 4);
       cartMap.set(catId, {
         categoryId: catId,
         name: card.dataset.catName || `Tier #${catId}`,
         price: Number(card.dataset.catPrice || 0),
+        limit,
+        available,
+        total,
         max: Number(card.dataset.catMax || 0),
         qty: Number(card.dataset.catQty || 0),
       });
@@ -1173,6 +1623,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     let appliedDiscountAmount = 0;
     let appliedPlatformFee: number | null = null;
     let isSavedState = false;
+    let lastGrandTotal: number | null = null;
 
     let cartSignature = '';
     let idempotencyKey = crypto.randomUUID();
@@ -1201,13 +1652,13 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     function setVoucherFeedback(text: string, type: 'success' | 'error' | 'hidden') {
       if (!voucherMsg) return;
       if (type === 'hidden') {
-        voucherMsg.className = 'hidden text-[11px] font-mono mt-2';
+        voucherMsg.className = 'hidden text-[11px] font-mono';
         voucherMsg.textContent = '';
         return;
       }
       voucherMsg.textContent = text;
-      voucherMsg.className = `text-[11px] font-mono mt-2 ${
-        type === 'success' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+      voucherMsg.className = `text-[11px] font-mono ${
+        type === 'success' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
       }`;
     }
 
@@ -1221,15 +1672,13 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       isSavedState = saved;
       if (!bookmarkBtn) return;
       const svg = bookmarkBtn.querySelector('svg');
-      if (saved) {
-        bookmarkBtn.classList.add('border-electric-magenta', 'text-electric-magenta');
-        svg?.setAttribute('fill', 'currentColor');
-        if (bookmarkLabel) bookmarkLabel.textContent = translate('eventDetail.savedBtn');
-      } else {
-        bookmarkBtn.classList.remove('border-electric-magenta', 'text-electric-magenta');
-        svg?.setAttribute('fill', 'none');
-        if (bookmarkLabel) bookmarkLabel.textContent = translate('eventDetail.saveBtn');
-      }
+      bookmarkBtn.classList.toggle('bg-electric-magenta', saved);
+      bookmarkBtn.classList.toggle('border-electric-magenta', saved);
+      bookmarkBtn.classList.toggle('bg-black/55', !saved);
+      bookmarkBtn.classList.toggle('border-white/25', !saved);
+      bookmarkBtn.title = translate(saved ? 'eventDetail.savedBtn' : 'eventDetail.saveBtn');
+      bookmarkBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      svg?.setAttribute('fill', saved ? 'currentColor' : 'none');
     }
 
     async function syncBookmarkStatus() {
@@ -1244,19 +1693,23 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       } catch {}
     }
 
-    bookmarkBtn?.addEventListener('click', async () => {
-      if (!isAuthenticated()) {
-        redirectToLogin();
-        return;
-      }
-      if (!eventId) return;
-      try {
-        const res = await toggleBookmark(eventId);
-        setBookmarkUi(Boolean(res.bookmarked ?? res.is_bookmarked));
-      } catch (err: any) {
-        console.error('[Bookmark Error]:', err);
-      }
-    });
+    bookmarkBtn?.addEventListener(
+      'click',
+      async () => {
+        if (!isAuthenticated()) {
+          redirectToLogin();
+          return;
+        }
+        if (!eventId) return;
+        try {
+          const res = await toggleBookmark(eventId);
+          setBookmarkUi(Boolean(res.bookmarked ?? res.is_bookmarked));
+        } catch (err: any) {
+          console.error('[Bookmark Error]:', err);
+        }
+      },
+      { signal }
+    );
 
     async function revalidateAppliedVoucherIfNeeded() {
       if (!appliedVoucherCode) return;
@@ -1296,19 +1749,48 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         const qtySpan = card.querySelector<HTMLElement>('.cat-qty-value');
         const minusBtn = card.querySelector<HTMLButtonElement>('.cat-qty-minus');
         const plusBtn = card.querySelector<HTMLButtonElement>('.cat-qty-plus');
+        const leftWrap = card.querySelector<HTMLElement>('[data-cat-live-wrap]');
+        const quotaBar = card.querySelector<HTMLElement>('[data-cat-quota-bar]');
+        const stub = card.querySelector<HTMLElement>('[data-cat-stub]');
+
+        const liveLeft = Math.max(0, item.available - item.qty);
+        if (leftWrap) {
+          const isEn = (window.__getLang?.() || 'id') === 'en';
+          leftWrap.innerHTML = isEn
+            ? `<strong class="text-neutral-950 dark:text-soft-white">${liveLeft}</strong>/${item.total} left`
+            : `Sisa <strong class="text-neutral-950 dark:text-soft-white">${liveLeft}</strong>/${item.total}`;
+        }
+
+        if (quotaBar && item.total > 0) {
+          const ratio = Math.max(0.04, Math.min(1, liveLeft / item.total));
+          quotaBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
+          quotaBar.classList.toggle('bg-electric-magenta', item.qty > 0);
+          quotaBar.classList.toggle('bg-black/25', item.qty <= 0);
+          quotaBar.classList.toggle('dark:bg-white/30', item.qty <= 0);
+        }
 
         if (qtySpan) qtySpan.textContent = String(item.qty);
-        if (minusBtn) minusBtn.disabled = isPaused || item.max <= 0 || item.qty <= 0;
-        if (plusBtn) plusBtn.disabled = isPaused || item.max <= 0 || item.qty >= item.max;
+        const state = card.dataset.saleState || 'on_sale';
+        const locked = state === 'upcoming' || state === 'ended';
+        if (minusBtn) minusBtn.disabled = isPaused || locked || item.max <= 0 || item.qty <= 0;
+        if (plusBtn) plusBtn.disabled = isPaused || locked || item.max <= 0 || item.qty >= item.max;
 
-        if (item.max <= 0) return;
+        if (item.max <= 0 || locked) return;
 
-        if (item.qty > 0) {
-          card.classList.remove('bg-neutral-50', 'dark:bg-void-black/50', 'border-neutral-200', 'dark:border-white/10');
-          card.classList.add('bg-electric-magenta/[0.06]', 'dark:bg-void-black/80', 'border-electric-magenta', 'shadow-magenta-glow');
-        } else {
-          card.classList.remove('bg-electric-magenta/[0.06]', 'dark:bg-void-black/80', 'border-electric-magenta', 'shadow-magenta-glow');
-          card.classList.add('bg-neutral-50', 'dark:bg-void-black/50', 'border-neutral-200', 'dark:border-white/10');
+        const selected = item.qty > 0;
+        card.classList.toggle('border-electric-magenta', selected);
+        card.classList.toggle('border-l-[3px]', selected);
+        card.classList.toggle('border-l-electric-magenta', selected);
+        card.classList.toggle('border-black/[0.12]', !selected);
+        card.classList.toggle('dark:border-white/[0.18]', !selected);
+
+        if (stub) {
+          stub.classList.toggle('text-electric-magenta/70', selected);
+          stub.classList.toggle('bg-electric-magenta/[0.04]', selected);
+          stub.classList.toggle('text-black/15', !selected);
+          stub.classList.toggle('dark:text-white/20', !selected);
+          stub.classList.toggle('bg-[#FAF7F9]', !selected);
+          stub.classList.toggle('dark:bg-white/[0.02]', !selected);
         }
       });
     }
@@ -1331,14 +1813,14 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
       if (summaryTotalQty) summaryTotalQty.textContent = translate('eventDetail.qtyUnit', { count: totalQty });
       if (breakdownBox) {
         if (activeItems.length === 0) {
-          breakdownBox.innerHTML = `<span>${escapeHtml(translate('eventDetail.selectMinOne'))}</span>`;
+          breakdownBox.innerHTML = `<p class="text-xs text-neutral-500 dark:text-dark-muted">${escapeHtml(translate('eventDetail.selectMinOne'))}</p>`;
         } else {
           breakdownBox.innerHTML = activeItems
             .map(
               (item) => `
-              <div class="flex items-center justify-between gap-2 text-neutral-800 dark:text-soft-white font-mono">
-                <span>${item.qty}x ${escapeHtml(item.name)}</span>
-                <span class="font-semibold">${escapeHtml(formatRupiah(item.price * item.qty))}</span>
+              <div class="flex justify-between gap-3">
+                <span class="text-neutral-600 dark:text-dark-muted"><strong class="text-neutral-950 dark:text-soft-white tabular-nums">${item.qty}×</strong> ${escapeHtml(item.name)}</span>
+                <span class="font-mono font-semibold tabular-nums text-neutral-950 dark:text-soft-white shrink-0">${escapeHtml(formatRupiah(item.price * item.qty))}</span>
               </div>`
             )
             .join('');
@@ -1350,13 +1832,21 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         if (appliedVoucherCode && safeDiscount > 0) {
           discountRow.classList.remove('hidden');
           discountCodeSpan.textContent = appliedVoucherCode;
-          discountDisplay.textContent = `-${formatRupiah(safeDiscount)}`;
+          discountDisplay.textContent = `−${formatRupiah(safeDiscount)}`;
         } else {
           discountRow.classList.add('hidden');
         }
       }
       if (feeDisplay) feeDisplay.textContent = formatRupiah(platformFee);
-      if (grandTotalDisplay) grandTotalDisplay.textContent = formatRupiah(grandTotal);
+      if (grandTotalDisplay) {
+        grandTotalDisplay.textContent = formatRupiah(grandTotal);
+        if (lastGrandTotal !== null && lastGrandTotal !== grandTotal) {
+          grandTotalDisplay.classList.remove('ag-price-bump');
+          void grandTotalDisplay.offsetWidth;
+          grandTotalDisplay.classList.add('ag-price-bump');
+        }
+        lastGrandTotal = grandTotal;
+      }
 
       if (checkoutBtn) {
         checkoutBtn.disabled = isPaused || activeItems.length === 0;
@@ -1378,146 +1868,120 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
 
     categoryCards.forEach((card) => {
       const catId = Number(card.dataset.catId || 0);
-      const minusBtn = card.querySelector<HTMLButtonElement>('.cat-qty-minus');
-      const plusBtn = card.querySelector<HTMLButtonElement>('.cat-qty-plus');
-
-      minusBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        adjustTierQty(catId, -1);
-      });
-      plusBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        adjustTierQty(catId, 1);
-      });
+      card.querySelector<HTMLButtonElement>('.cat-qty-minus')?.addEventListener(
+        'click',
+        (e) => {
+          e.stopPropagation();
+          adjustTierQty(catId, -1);
+        },
+        { signal }
+      );
+      card.querySelector<HTMLButtonElement>('.cat-qty-plus')?.addEventListener(
+        'click',
+        (e) => {
+          e.stopPropagation();
+          adjustTierQty(catId, 1);
+        },
+        { signal }
+      );
     });
 
-    const zoneInspector = document.getElementById('venue-zone-inspector');
-    const zoneGroups = document.querySelectorAll<SVGGElement>('[data-zone-shape]');
-
-    function highlightZone(zoneCode: string | null) {
-      zoneGroups.forEach((g) => {
-        g.classList.toggle('is-zone-active', Boolean(zoneCode && g.dataset.zoneShape === zoneCode));
-      });
-      categoryCards.forEach((c) => {
-        c.classList.toggle('ring-2', Boolean(zoneCode && c.dataset.zoneCode === zoneCode));
-        c.classList.toggle('ring-electric-magenta', Boolean(zoneCode && c.dataset.zoneCode === zoneCode));
-      });
-      if (!zoneInspector || !zoneCode) return;
-      const activeGroup = Array.from(zoneGroups).find((g) => g.dataset.zoneShape === zoneCode);
-      if (activeGroup) {
-        const name = activeGroup.dataset.zoneCatName || zoneCode;
-        const price = activeGroup.dataset.zonePrice || '';
-        const avail = Number(activeGroup.dataset.zoneAvail || 0);
-        const isEn = (window.__getLang?.() || 'id') === 'en';
-        zoneInspector.innerHTML = `
-          <span class="font-bold text-neutral-950 dark:text-soft-white">${escapeHtml(name)}</span>
-          <span class="text-electric-magenta font-bold">${escapeHtml(price)} • ${avail > 0 ? (isEn ? `${avail} left` : `Sisa ${avail}`) : (isEn ? 'SOLD OUT' : 'HABIS')}</span>
-        `;
-      }
-    }
-
-    zoneGroups.forEach((g) => {
-      const zoneCode = g.dataset.zoneShape || null;
-      if (!zoneCode) return;
-      g.addEventListener('mouseenter', () => highlightZone(zoneCode));
-      g.addEventListener('click', () => {
-        highlightZone(zoneCode);
-        const targetCard = Array.from(categoryCards).find((c) => c.dataset.zoneCode === zoneCode);
-        if (targetCard) {
-          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    voucherBtn?.addEventListener(
+      'click',
+      async () => {
+        if (!isAuthenticated()) {
+          redirectToLogin();
+          return;
         }
-      });
-    });
+        const code = voucherInput?.value.trim().toUpperCase() || '';
+        if (!code) {
+          setVoucherFeedback(translate('eventDetail.voucherEnterFirst'), 'error');
+          return;
+        }
+        const subtotal = getCartSubtotal();
+        if (subtotal <= 0) {
+          setVoucherFeedback(translate('eventDetail.voucherSelectTicketFirst'), 'error');
+          return;
+        }
 
-    categoryCards.forEach((card) => {
-      const zc = card.dataset.zoneCode || null;
-      if (!zc) return;
-      card.addEventListener('mouseenter', () => highlightZone(zc));
-      card.addEventListener('click', () => highlightZone(zc));
-    });
+        voucherBtn.disabled = true;
+        voucherBtn.textContent = '...';
+        try {
+          const res = await validateVoucher(code, eventId, subtotal);
+          appliedVoucherCode = res.kode_voucher;
+          appliedDiscountAmount = Number(res.diskon_amount || 0);
+          appliedPlatformFee = res.platform_fee !== undefined ? Number(res.platform_fee) : null;
+          if (voucherInput) voucherInput.value = appliedVoucherCode;
+          voucherClearBtn?.classList.remove('hidden');
+          setVoucherFeedback(
+            translate('eventDetail.voucherValid', {
+              code: appliedVoucherCode,
+              amount: formatRupiah(appliedDiscountAmount),
+            }),
+            'success'
+          );
+          updateTotals();
+        } catch (err: any) {
+          appliedVoucherCode = '';
+          appliedDiscountAmount = 0;
+          appliedPlatformFee = null;
+          voucherClearBtn?.classList.add('hidden');
+          setVoucherFeedback(localizeApiError(err?.message, 'eventDetail.voucherInvalidErr'), 'error');
+          updateTotals();
+        } finally {
+          voucherBtn.disabled = isPaused;
+          voucherBtn.textContent = translate('eventDetail.voucherApply');
+        }
+      },
+      { signal }
+    );
 
-    voucherBtn?.addEventListener('click', async () => {
-      if (!isAuthenticated()) {
-        redirectToLogin();
-        return;
-      }
-      const code = voucherInput?.value.trim().toUpperCase() || '';
-      if (!code) {
-        setVoucherFeedback(translate('eventDetail.voucherEnterFirst'), 'error');
-        return;
-      }
-      const subtotal = getCartSubtotal();
-      if (subtotal <= 0) {
-        setVoucherFeedback(translate('eventDetail.voucherSelectTicketFirst'), 'error');
-        return;
-      }
-
-      voucherBtn.disabled = true;
-      voucherBtn.textContent = '...';
-      try {
-        const res = await validateVoucher(code, eventId, subtotal);
-        appliedVoucherCode = res.kode_voucher;
-        appliedDiscountAmount = Number(res.diskon_amount || 0);
-        appliedPlatformFee = res.platform_fee !== undefined ? Number(res.platform_fee) : null;
-        if (voucherInput) voucherInput.value = appliedVoucherCode;
-        voucherClearBtn?.classList.remove('hidden');
-        setVoucherFeedback(
-          translate('eventDetail.voucherValid', {
-            code: appliedVoucherCode,
-            amount: formatRupiah(appliedDiscountAmount),
-          }),
-          'success'
-        );
-        updateTotals();
-      } catch (err: any) {
+    voucherClearBtn?.addEventListener(
+      'click',
+      () => {
         appliedVoucherCode = '';
         appliedDiscountAmount = 0;
         appliedPlatformFee = null;
-        voucherClearBtn?.classList.add('hidden');
-        setVoucherFeedback(localizeApiError(err?.message, 'eventDetail.voucherInvalidErr'), 'error');
+        if (voucherInput) voucherInput.value = '';
+        voucherClearBtn.classList.add('hidden');
+        setVoucherFeedback('', 'hidden');
         updateTotals();
-      } finally {
-        voucherBtn.disabled = isPaused;
-        voucherBtn.textContent = translate('eventDetail.voucherApply');
-      }
-    });
+      },
+      { signal }
+    );
 
-    voucherClearBtn?.addEventListener('click', () => {
-      appliedVoucherCode = '';
-      appliedDiscountAmount = 0;
-      appliedPlatformFee = null;
-      if (voucherInput) voucherInput.value = '';
-      voucherClearBtn.classList.add('hidden');
-      setVoucherFeedback('', 'hidden');
-      updateTotals();
-    });
-
-    conflictCancelBtn?.addEventListener('click', async () => {
-      if (!conflictOrderCode) return;
-      conflictCancelBtn.disabled = true;
-      conflictCancelBtn.textContent = translate('eventDetail.cancelling');
-      try {
-        await api.post(`/orders/${conflictOrderCode}/cancel`, {});
-        conflictBox?.classList.add('hidden');
-        conflictOrderCode = '';
-        idempotencyKey = crypto.randomUUID();
-        window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
-        if (errorBox) {
-          errorBox.className = 'mb-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 font-mono';
-          errorBox.textContent = translate('eventDetail.conflictCancelledMsg');
-          errorBox.classList.remove('hidden');
+    conflictCancelBtn?.addEventListener(
+      'click',
+      async () => {
+        if (!conflictOrderCode) return;
+        conflictCancelBtn.disabled = true;
+        conflictCancelBtn.textContent = translate('eventDetail.cancelling');
+        try {
+          await api.post(`/orders/${conflictOrderCode}/cancel`, {});
+          conflictBox?.classList.add('hidden');
+          conflictOrderCode = '';
+          idempotencyKey = crypto.randomUUID();
+          window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
+          if (errorBox) {
+            errorBox.className =
+              'p-3.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/35 text-xs text-emerald-700 dark:text-emerald-300 font-mono';
+            errorBox.textContent = translate('eventDetail.conflictCancelledMsg');
+            errorBox.classList.remove('hidden');
+          }
+        } catch (err: any) {
+          if (errorBox) {
+            errorBox.className =
+              'p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono';
+            errorBox.textContent = localizeApiError(err?.message, 'eventDetail.conflictCancelErr');
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          conflictCancelBtn.disabled = false;
+          conflictCancelBtn.textContent = translate('eventDetail.conflictCancel');
         }
-      } catch (err: any) {
-        if (errorBox) {
-          errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-          errorBox.textContent = localizeApiError(err?.message, 'eventDetail.conflictCancelErr');
-          errorBox.classList.remove('hidden');
-        }
-      } finally {
-        conflictCancelBtn.disabled = false;
-        conflictCancelBtn.textContent = translate('eventDetail.conflictCancel');
-      }
-    });
+      },
+      { signal }
+    );
 
     const joinedWaitlistCats = new Set<number>();
 
@@ -1527,13 +1991,10 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         const joined = joinedWaitlistCats.has(catId);
         btn.dataset.joined = joined ? 'true' : 'false';
         btn.textContent = translate(joined ? 'eventDetail.waitlistJoined' : 'eventDetail.waitlistJoin');
-        if (joined) {
-          btn.title = translate('eventDetail.waitlistLeaveHint');
-          btn.className = 'waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 transition-all';
-        } else {
-          btn.removeAttribute('title');
-          btn.className = 'waitlist-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-all';
-        }
+        btn.title = joined ? translate('eventDetail.waitlistLeaveHint') : '';
+        btn.className = joined
+          ? 'waitlist-toggle-btn px-3 py-1.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 transition-colors cursor-pointer'
+          : 'waitlist-toggle-btn px-3 py-1.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider border border-electric-magenta/40 bg-electric-magenta/10 text-electric-magenta hover:bg-electric-magenta hover:text-white transition-colors cursor-pointer';
       });
     }
 
@@ -1555,41 +2016,47 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     }
 
     document.querySelectorAll<HTMLButtonElement>('[data-waitlist-btn]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (!isAuthenticated()) {
-          redirectToLogin();
-          return;
-        }
-        const catId = Number(btn.dataset.catId || 0);
-        if (!catId) return;
-        const currentlyJoined = joinedWaitlistCats.has(catId);
-        btn.disabled = true;
-        btn.textContent = translate('eventDetail.waitlistSyncing');
-        clearErrorAndConflict();
-        try {
-          if (currentlyJoined) {
-            await api.delete(`/events/${eventId}/categories/${catId}/waitlist`);
-            joinedWaitlistCats.delete(catId);
-          } else {
-            await api.post(`/events/${eventId}/categories/${catId}/waitlist`, {});
-            joinedWaitlistCats.add(catId);
+      btn.addEventListener(
+        'click',
+        async () => {
+          if (!isAuthenticated()) {
+            redirectToLogin();
+            return;
           }
-        } catch (err: any) {
-          if (errorBox) {
-            errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-            errorBox.textContent = localizeApiError(err?.message, 'eventDetail.waitlistErr');
-            errorBox.classList.remove('hidden');
+          const catId = Number(btn.dataset.catId || 0);
+          if (!catId) return;
+          const currentlyJoined = joinedWaitlistCats.has(catId);
+          btn.disabled = true;
+          btn.textContent = translate('eventDetail.waitlistSyncing');
+          clearErrorAndConflict();
+          try {
+            if (currentlyJoined) {
+              await api.delete(`/events/${eventId}/categories/${catId}/waitlist`);
+              joinedWaitlistCats.delete(catId);
+            } else {
+              await api.post(`/events/${eventId}/categories/${catId}/waitlist`, {});
+              joinedWaitlistCats.add(catId);
+            }
+          } catch (err: any) {
+            if (errorBox) {
+              errorBox.className =
+                'p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono';
+              errorBox.textContent = localizeApiError(err?.message, 'eventDetail.waitlistErr');
+              errorBox.classList.remove('hidden');
+            }
+          } finally {
+            btn.disabled = false;
+            renderWaitlistButtons();
           }
-        } finally {
-          btn.disabled = false;
-          renderWaitlistButtons();
-        }
-      });
+        },
+        { signal }
+      );
     });
 
     updateTotals();
     syncBookmarkStatus();
     syncWaitlistStates();
+
     const onAuthChanged = () => {
       syncBookmarkStatus();
       syncWaitlistStates();
@@ -1597,8 +2064,15 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     const onLangChanged = () => {
       syncDetailLocale();
       setBookmarkUi(isSavedState);
+      paintRemindButtons();
+      paintRundownPins();
+      paintExpandBtn();
       renderWaitlistButtons();
       updateTotals();
+      if (aboutBtn && aboutText) {
+        const exp = aboutBtn.getAttribute('data-expanded') === 'true';
+        aboutBtn.textContent = translate(exp ? 'eventDetail.readLess' : 'eventDetail.readMore');
+      }
       if (appliedVoucherCode) {
         setVoucherFeedback(
           translate('eventDetail.voucherActive', {
@@ -1608,91 +2082,107 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           'success'
         );
       }
+      tickAllCountdowns();
     };
-    window.addEventListener('afterglow-auth-changed', onAuthChanged);
-    window.addEventListener('afterglow:langchange', onLangChanged);
+    window.addEventListener('afterglow-auth-changed', onAuthChanged, { signal });
+    window.addEventListener('afterglow:langchange', onLangChanged, { signal });
 
-    checkoutBtn?.addEventListener('click', async () => {
-      if (isPaused) return;
-      if (!isAuthenticated()) {
-        redirectToLogin();
-        return;
-      }
-
-      clearErrorAndConflict();
-
-      const items = getActiveItems().map((item) => ({
-        category_id: item.categoryId,
-        qty: item.qty,
-      }));
-
-      if (items.length === 0) {
-        if (errorBox) {
-          errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-          errorBox.textContent = translate('eventDetail.checkoutSelectMinErr');
-          errorBox.classList.remove('hidden');
+    checkoutBtn?.addEventListener(
+      'click',
+      async () => {
+        if (isPaused) return;
+        if (!isAuthenticated()) {
+          redirectToLogin();
+          return;
         }
-        return;
-      }
 
-      checkoutBtn.disabled = true;
-      const text = checkoutBtn.querySelector('.btn-text');
-      const spinner = checkoutBtn.querySelector('.btn-spinner');
-      text?.classList.add('opacity-50');
-      spinner?.classList.remove('hidden');
+        clearErrorAndConflict();
 
-      try {
-        const res = await api.post(
-          '/orders/checkout',
-          {
-            event_id: eventId,
-            items,
-            ...(appliedVoucherCode ? { voucher_code: appliedVoucherCode } : {}),
-            idempotency_key: idempotencyKey,
-          },
-          { idempotencyKey }
-        );
+        const items = getActiveItems().map((item) => ({
+          category_id: item.categoryId,
+          qty: item.qty,
+        }));
 
-        window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
-        window.location.href = `/orders/${res.order_code}`;
-      } catch (err: any) {
-        const msg = localizeApiError(err?.message, 'eventDetail.checkoutFailErr');
-        const isConflict =
-          (err instanceof ApiError && err.status === 409) ||
-          (msg.toLowerCase().includes('order') && msg.toLowerCase().includes('pending')) ||
-          /ORD-[A-Z0-9-]+/i.test(msg);
+        if (items.length === 0) {
+          if (errorBox) {
+            errorBox.className =
+              'p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono';
+            errorBox.textContent = translate('eventDetail.checkoutSelectMinErr');
+            errorBox.classList.remove('hidden');
+          }
+          return;
+        }
 
-        if (isConflict) {
-          let activeCode = msg.match(/ORD-[A-Z0-9-]+/i)?.[0] || '';
-          try {
-            const active = await api.get<{ order_code?: string; nama_event?: string } | null>('/users/active-order');
-            if (active?.order_code) activeCode = active.order_code;
-          } catch {}
+        checkoutBtn.disabled = true;
+        const text = checkoutBtn.querySelector('.btn-text');
+        const arrow = checkoutBtn.querySelector('.btn-arrow');
+        const spinner = checkoutBtn.querySelector('.btn-spinner');
+        text?.classList.add('opacity-50');
+        arrow?.classList.add('hidden');
+        spinner?.classList.remove('hidden');
 
-          if (activeCode && conflictBox) {
-            conflictOrderCode = activeCode;
-            if (conflictCodeBadge) conflictCodeBadge.textContent = activeCode;
-            if (conflictText) conflictText.textContent = msg;
-            if (conflictContinueBtn) conflictContinueBtn.href = `/orders/${activeCode}`;
-            conflictBox.classList.remove('hidden');
+        try {
+          const res = await api.post(
+            '/orders/checkout',
+            {
+              event_id: eventId,
+              items,
+              ...(appliedVoucherCode ? { voucher_code: appliedVoucherCode } : {}),
+              idempotency_key: idempotencyKey,
+            },
+            { idempotencyKey }
+          );
+
+          window.dispatchEvent(new CustomEvent('afterglow-order-updated'));
+          window.location.href = `/orders/${res.order_code}`;
+        } catch (err: any) {
+          const msg = localizeApiError(err?.message, 'eventDetail.checkoutFailErr');
+          const isConflict =
+            (err instanceof ApiError && err.status === 409) ||
+            (msg.toLowerCase().includes('order') && msg.toLowerCase().includes('pending')) ||
+            /ORD-[A-Z0-9-]+/i.test(msg);
+
+          if (isConflict) {
+            let activeCode = msg.match(/ORD-[A-Z0-9-]+/i)?.[0] || '';
+            try {
+              const active = await api.get<{ order_code?: string; nama_event?: string } | null>('/users/active-order');
+              if (active?.order_code) activeCode = active.order_code;
+            } catch {}
+
+            if (activeCode && conflictBox) {
+              conflictOrderCode = activeCode;
+              if (conflictCodeBadge) conflictCodeBadge.textContent = activeCode;
+              if (conflictText) conflictText.textContent = msg;
+              if (conflictContinueBtn) conflictContinueBtn.href = `/orders/${activeCode}`;
+              conflictBox.classList.remove('hidden');
+            } else if (errorBox) {
+              errorBox.className =
+                'p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono';
+              errorBox.textContent = msg;
+              errorBox.classList.remove('hidden');
+            }
           } else if (errorBox) {
-            errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
+            errorBox.className =
+              'p-3.5 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/35 text-xs text-red-700 dark:text-red-300 font-mono';
             errorBox.textContent = msg;
             errorBox.classList.remove('hidden');
           }
-        } else if (errorBox) {
-          errorBox.className = 'mb-4 p-4 rounded-2xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-300 font-mono';
-          errorBox.textContent = msg;
-          errorBox.classList.remove('hidden');
+
+          checkoutBtn.disabled = isPaused || getActiveItems().length === 0;
+          text?.classList.remove('opacity-50');
+          arrow?.classList.remove('hidden');
+          spinner?.classList.add('hidden');
         }
+      },
+      { signal }
+    );
 
-        checkoutBtn.disabled = isPaused || getActiveItems().length === 0;
-        text?.classList.remove('opacity-50');
-        spinner?.classList.add('hidden');
-      }
-    });
+    // --- 7. Single Lightweight Countdown Loop (skips hidden tab, handles inline hero + presale) ---
+    const showCdWrap = document.querySelector<HTMLElement>('[data-show-countdown]');
+    const inlineCdEl = document.getElementById('inline-show-cd');
+    const showTargetMs = showCdWrap?.dataset.showCountdown ? Date.parse(showCdWrap.dataset.showCountdown) : NaN;
 
-    const formatPresaleCountdown = (diffMs: number): string => {
+    const formatCompactCountdown = (diffMs: number): string => {
       const totalSec = Math.max(0, Math.floor(diffMs / 1000));
       const days = Math.floor(totalSec / 86400);
       const hours = Math.floor((totalSec % 86400) / 3600);
@@ -1710,12 +2200,26 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
         : `${pad(hours)}j ${pad(mins)}m ${pad(secs)}d`;
     };
 
-    const tickPresaleCountdowns = () => {
+    let hasActiveTimer = false;
+    const tickAllCountdowns = () => {
       const now = Date.now();
       const isEn = (window.__getLang?.() || 'id') === 'en';
       let needsTotalRecalc = false;
+      let keepRunning = false;
 
-      document.querySelectorAll<HTMLElement>('.category-card').forEach((card) => {
+      if (inlineCdEl && !Number.isNaN(showTargetMs)) {
+        const diff = showTargetMs - now;
+        if (diff > 0) {
+          keepRunning = true;
+          inlineCdEl.textContent = formatCompactCountdown(diff);
+        } else {
+          inlineCdEl.textContent = translate('eventDetail.countdownLive');
+          inlineCdEl.classList.add('text-emerald-600', 'dark:text-emerald-400');
+        }
+      }
+
+      categoryCards.forEach((card) => {
+        const catId = Number(card.dataset.catId || 0);
         const startRaw = card.dataset.salesStart || '';
         const endRaw = card.dataset.salesEnd || '';
         const state = card.dataset.saleState || 'on_sale';
@@ -1728,73 +2232,102 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
           const banner = card.querySelector<HTMLElement>('[data-presale-countdown]');
           const clock = banner?.querySelector<HTMLElement>('.presale-clock');
           if (diff > 0) {
-            if (clock) clock.textContent = formatPresaleCountdown(diff);
+            keepRunning = true;
+            if (clock) clock.textContent = formatCompactCountdown(diff);
           } else {
             const hasEnded = !Number.isNaN(endMs) && now >= endMs;
             card.dataset.saleState = hasEnded ? 'ended' : 'on_sale';
+            const item = cartMap.get(catId);
+            if (item) {
+              item.max = hasEnded ? 0 : Math.max(0, Math.min(item.limit, avail));
+            }
             if (banner) {
               if (hasEnded) {
                 banner.classList.add('hidden');
               } else {
-                banner.className = 'mt-2 flex w-fit items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono text-emerald-600 dark:text-emerald-300 font-bold';
-                banner.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>${isEn ? 'TICKET WAR IS LIVE NOW!' : 'WAR TIKET DIBUKA SEKARANG!'}</span>`;
+                banner.className =
+                  'mt-1.5 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-bold';
+                banner.innerHTML = `<span class="w-1.5 h-1.5 bg-emerald-500 shrink-0" aria-hidden="true"></span><span>${
+                  isEn ? 'TICKET WAR IS LIVE NOW!' : 'WAR TIKET DIBUKA SEKARANG!'
+                }</span>`;
               }
             }
             const badge = card.querySelector<HTMLElement>('[data-sale-badge]');
             if (badge && !hasEnded && avail > 0) {
-              badge.removeAttribute('data-i18n');
-              badge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-electric-magenta/10 dark:bg-electric-magenta/20 text-electric-magenta';
-              badge.textContent = isEn ? `${avail} Tickets Left` : `Sisa ${avail} Tiket`;
+              badge.remove();
             } else if (badge && hasEnded) {
+              badge.className = 'font-mono text-[11px] font-bold uppercase text-neutral-500 dark:text-dark-muted';
               badge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
             }
             if (!hasEnded && !isPaused && avail > 0) {
-              card.querySelectorAll<HTMLButtonElement>('.cat-qty-minus, .cat-qty-plus').forEach((btn) => {
-                btn.disabled = false;
-              });
-              card.classList.remove('border-amber-500/35', 'bg-amber-500/[0.04]', 'dark:bg-void-black/60');
-              card.classList.add('border-neutral-200', 'dark:border-white/10');
+              card.classList.remove('border-amber-500/40', 'bg-amber-500/[0.03]');
+              card.classList.add('border-black/[0.12]', 'dark:border-white/[0.18]');
+              needsTotalRecalc = true;
             }
+            if (!hasEnded && !Number.isNaN(endMs) && endMs > now) keepRunning = true;
           }
-        } else if ((state === 'on_sale' || state === 'active') && !Number.isNaN(endMs) && now >= endMs) {
-          card.dataset.saleState = 'ended';
-          if (Number(card.dataset.catQty || 0) > 0) {
-            card.dataset.catQty = '0';
-            const qtyEl = card.querySelector<HTMLElement>('.cat-qty-value');
-            if (qtyEl) qtyEl.textContent = '0';
+        } else if ((state === 'on_sale' || state === 'active') && !Number.isNaN(endMs)) {
+          if (now < endMs) {
+            keepRunning = true;
+          } else {
+            card.dataset.saleState = 'ended';
+            const item = cartMap.get(catId);
+            if (item) {
+              item.max = 0;
+              if (item.qty > 0) {
+                item.qty = 0;
+                needsTotalRecalc = true;
+              }
+            }
+            card.classList.add('opacity-65');
+            const badge = card.querySelector<HTMLElement>('[data-sale-badge]');
+            if (badge) {
+              badge.className = 'font-mono text-[11px] font-bold uppercase text-neutral-500 dark:text-dark-muted';
+              badge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
+            } else {
+              const titleEl = card.querySelector('h3');
+              if (titleEl && titleEl.parentElement) {
+                const endedBadge = document.createElement('span');
+                endedBadge.dataset.saleBadge = '';
+                endedBadge.className = 'font-mono text-[11px] font-bold uppercase text-neutral-500 dark:text-dark-muted';
+                endedBadge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
+                titleEl.parentElement.appendChild(endedBadge);
+              }
+            }
             needsTotalRecalc = true;
-          }
-          card.querySelectorAll<HTMLButtonElement>('.cat-qty-minus, .cat-qty-plus').forEach((btn) => {
-            btn.disabled = true;
-          });
-          card.classList.add('opacity-60');
-          const remBadge = card.querySelector<HTMLElement>('[data-cat-remaining], [data-sale-badge]');
-          if (remBadge) {
-            remBadge.className = 'px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-200 dark:bg-black text-neutral-600 dark:text-muted-gray border border-neutral-300 dark:border-white/10';
-            remBadge.textContent = isEn ? 'SALE ENDED' : 'PENJUALAN TUTUP';
           }
         }
       });
 
-      if (needsTotalRecalc) {
-        updateTotals();
-      }
+      if (needsTotalRecalc) updateTotals();
+      hasActiveTimer = keepRunning;
     };
 
-    const hasTimedCategories = Array.from(document.querySelectorAll<HTMLElement>('.category-card')).some(
-      (c) => Boolean(c.dataset.salesStart || c.dataset.salesEnd)
-    );
-    let presaleTimer: number | null = null;
-    if (hasTimedCategories) {
-      tickPresaleCountdowns();
-      presaleTimer = window.setInterval(tickPresaleCountdowns, 1000);
+    let masterTimer: number | null = null;
+    const hasCountdownTargets =
+      (inlineCdEl && !Number.isNaN(showTargetMs)) ||
+      Array.from(categoryCards).some((c) => Boolean(c.dataset.salesStart || c.dataset.salesEnd));
+    if (hasCountdownTargets) {
+      tickAllCountdowns();
+      if (hasActiveTimer) {
+        masterTimer = window.setInterval(() => {
+          if (document.hidden) return;
+          tickAllCountdowns();
+          if (!hasActiveTimer && masterTimer !== null) {
+            window.clearInterval(masterTimer);
+            masterTimer = null;
+          }
+        }, 1000);
+      }
     }
 
     return () => {
-      window.removeEventListener('afterglow-auth-changed', onAuthChanged);
-      window.removeEventListener('afterglow:langchange', onLangChanged);
-      window.removeEventListener('afterglow:stage-tab-change', onStageTabChange);
-      if (presaleTimer) window.clearInterval(presaleTimer);
+      ac.abort();
+      mapObserver?.disconnect();
+      themeObserver?.disconnect();
+      if (tiltRaf) cancelAnimationFrame(tiltRaf);
+      if (shareResetTimer) window.clearTimeout(shareResetTimer);
+      if (masterTimer !== null) window.clearInterval(masterTimer);
       if (venueMap) venueMap.remove();
     };
   }
@@ -1805,8 +2338,7 @@ const promoterHref = event?.organizer_id ? `/organizers/${event.organizer_id}` :
     warArenaCleanup = initWarArena();
   };
   document.addEventListener('astro:page-load', mountWarArena);
-  if (document.readyState !== 'loading' && !warArenaCleanup && document.querySelector('.stage-hub-tab')) {
+  if (document.readyState !== 'loading' && !warArenaCleanup && document.getElementById('war-arena-box')) {
     mountWarArena();
   }
 </script>
-</RootLayout>
