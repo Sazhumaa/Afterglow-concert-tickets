@@ -1,191 +1,384 @@
 ---
 import RootLayout from '../../layouts/RootLayout.astro';
 import Footer from '../../components/landing/Footer.astro';
+import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
 ---
 
-<RootLayout 
-  title="Tiket Konser Saya — AFTERGLOW Digital Pass" 
+<RootLayout
+  title="Tiket Konser Saya — AFTERGLOW Digital Pass"
   description="Dompet tiket konser resmi digital berstempel barcode dinamis anti-pemalsuan."
 >
   <div id="tickets-page-main" class="relative pt-28 pb-24 px-4 sm:px-6 lg:px-12 max-w-5xl mx-auto w-full print:hidden">
-    
+    <!-- Subtle editorial watermark & stage dot ambiance -->
+    <div
+      aria-hidden="true"
+      class="ag-tickets-watermark font-display pointer-events-none select-none hidden sm:block"
+    >
+      PASS
+    </div>
+    <div aria-hidden="true" class="ag-stage-dots pointer-events-none"></div>
+
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+    <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
       <div>
-        <span data-i18n="ticketsPage.badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-2">
-          PASS RESMI
-        </span>
-        <h1 data-i18n="ticketsPage.title" class="font-display text-4xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
+        <div class="font-mono text-[11px] font-bold uppercase tracking-widest mb-2 flex flex-wrap items-center gap-2">
+          <span data-i18n="ticketsPage.badge" class="text-electric-magenta">PASS RESMI</span>
+          <span id="tickets-eyebrow-sep" class="hidden text-neutral-400 dark:text-white/25">•</span>
+          <span id="tickets-eyebrow-meta" class="hidden text-neutral-500 dark:text-muted-gray"></span>
+        </div>
+        <h1
+          data-i18n="ticketsPage.title"
+          class="font-display text-5xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide leading-[0.94]"
+        >
           TIKET KONSER SAYA
         </h1>
-        <p data-i18n="ticketsPage.subtitle" class="text-sm text-neutral-600 dark:text-muted-gray mt-1 max-w-xl">
+        <p
+          data-i18n="ticketsPage.subtitle"
+          class="text-sm text-neutral-600 dark:text-muted-gray mt-2 max-w-2xl leading-relaxed"
+        >
           Buka Boarding Pass QR resmi dan tunjukkan ke kru pemindai di pintu gerbang venue konser.
         </p>
       </div>
+    </div>
 
-      <!-- Filter Tabs -->
-      <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none shrink-0 text-xs font-mono font-semibold" id="ticket-status-tabs">
-        <button data-tab="active" data-i18n="ticketsPage.tabActive" class="ticket-tab-btn px-4 py-2 rounded-xl bg-electric-magenta text-white shadow-magenta-glow">
-          Siap Masuk
+    <!-- Flush Editorial Filter Rail -->
+    <div class="ag-filter-rail relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-6 mb-8">
+      <div
+        id="ticket-status-tabs"
+        role="tablist"
+        aria-label="Filter status tiket konser"
+        data-i18n-aria="ticketsPage.filterAria"
+        class="ag-tab-rail no-scrollbar"
+      >
+        <span id="ticket-tab-bar" aria-hidden="true" class="ag-tab-bar"></span>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="active"
+          class="ticket-tab-btn is-active"
+        >
+          <svg class="ag-tab-icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+          </svg>
+          <span data-i18n="ticketsPage.tabActive" class="ag-tab-label">Siap Masuk</span>
+          <span class="ag-tab-count" data-tab-count="active">0</span>
         </button>
-        <button data-tab="used" data-i18n="ticketsPage.tabUsed" class="ticket-tab-btn px-4 py-2 rounded-xl text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
-          Sudah Dipindai
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="used"
+          class="ticket-tab-btn"
+        >
+          <svg class="ag-tab-icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span data-i18n="ticketsPage.tabUsed" class="ag-tab-label">Sudah Dipindai</span>
+          <span class="ag-tab-count" data-tab-count="used">0</span>
         </button>
-        <button data-tab="cancelled" data-i18n="ticketsPage.tabCancelled" class="ticket-tab-btn px-4 py-2 rounded-xl text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
-          Dibatalkan
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="cancelled"
+          class="ticket-tab-btn"
+        >
+          <svg class="ag-tab-icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M12 21a9 9 0 100-18 9 9 0 000 18z" />
+          </svg>
+          <span data-i18n="ticketsPage.tabCancelled" class="ag-tab-label">Dibatalkan</span>
+          <span class="ag-tab-count" data-tab-count="cancelled">0</span>
         </button>
+      </div>
+
+      <!-- Compact Quick Search -->
+      <div class="w-full md:w-64 shrink-0 md:pb-2">
+        <div class="relative">
+          <svg
+            class="w-3.5 h-3.5 text-neutral-400 dark:text-muted-gray absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="tickets-search-input"
+            type="search"
+            autocomplete="off"
+            data-i18n-placeholder="ticketsPage.searchPlaceholder"
+            placeholder="Cari konser, venue, atau kode..."
+            class="ag-search-input w-full h-9 pl-9 pr-8 rounded-xl text-xs font-medium"
+          />
+          <button
+            id="tickets-search-clear"
+            type="button"
+            data-i18n-aria="ticketsPage.searchClearAria"
+            aria-label="Hapus pencarian tiket"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md items-center justify-center text-neutral-400 hover:text-neutral-900 dark:hover:text-soft-white hover:bg-neutral-200/70 dark:hover:bg-white/10 transition-colors"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Loading Skeleton Placeholder -->
-    <div id="tickets-loading" class="animate-pulse space-y-6">
-      <div class="h-56 bg-neutral-200/70 dark:bg-dark-plum/60 rounded-3xl border border-neutral-200 dark:border-white/10"></div>
-      <div class="h-56 bg-neutral-200/70 dark:bg-dark-plum/60 rounded-3xl border border-neutral-200 dark:border-white/10"></div>
+    <!-- Loading Skeleton Placeholder (Boarding Pass Silhouette) -->
+    <div id="tickets-loading" class="relative z-10 space-y-6" aria-hidden="true">
+      <div class="ag-pass-skeleton">
+        <div class="ag-skel-poster ag-skeleton" style="border-radius:0;"></div>
+        <div class="ag-skel-body">
+          <div class="h-4 w-32 ag-skeleton"></div>
+          <div class="h-8 w-3/4 ag-skeleton"></div>
+          <div class="h-3 w-1/2 ag-skeleton"></div>
+          <div class="h-px w-full bg-neutral-200/80 dark:bg-white/10 mt-auto"></div>
+          <div class="h-4 w-2/3 ag-skeleton"></div>
+        </div>
+        <div class="ag-skel-stub">
+          <div class="h-7 w-full ag-skeleton"></div>
+          <div class="h-9 w-full rounded-xl ag-skeleton mt-auto"></div>
+          <div class="h-8 w-full rounded-xl ag-skeleton"></div>
+        </div>
+      </div>
+      <div class="ag-pass-skeleton">
+        <div class="ag-skel-poster ag-skeleton" style="border-radius:0;"></div>
+        <div class="ag-skel-body">
+          <div class="h-4 w-28 ag-skeleton"></div>
+          <div class="h-8 w-2/3 ag-skeleton"></div>
+          <div class="h-3 w-2/5 ag-skeleton"></div>
+          <div class="h-px w-full bg-neutral-200/80 dark:bg-white/10 mt-auto"></div>
+          <div class="h-4 w-1/2 ag-skeleton"></div>
+        </div>
+        <div class="ag-skel-stub">
+          <div class="h-7 w-full ag-skeleton"></div>
+          <div class="h-9 w-full rounded-xl ag-skeleton mt-auto"></div>
+          <div class="h-8 w-full rounded-xl ag-skeleton"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Unauthenticated State -->
-    <div id="tickets-auth-state" class="hidden text-center py-24 rounded-3xl bg-white dark:bg-dark-plum/40 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-      <div class="w-20 h-20 rounded-full bg-neutral-50 dark:bg-void-black border border-neutral-200 dark:border-white/10 flex items-center justify-center mx-auto mb-4 text-electric-magenta">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+    <div id="tickets-auth-state" class="relative z-10 hidden ag-state-card text-center py-20 px-6">
+      <div class="ag-state-icon mx-auto mb-5 text-electric-magenta">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h2 data-i18n="ticketsWallet.authTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">MASUK UNTUK MELIHAT E-TIKET</h2>
-      <p data-i18n="ticketsWallet.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <h2 data-i18n="ticketsWallet.authTitle" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white mb-2">
+        MASUK UNTUK MELIHAT E-TIKET
+      </h2>
+      <p data-i18n="ticketsWallet.authDesc" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6 leading-relaxed">
         E-tiket dan QR secret gate bersifat pribadi dan hanya tersedia saat kamu masuk menggunakan akun pembeli.
       </p>
-      <button id="tickets-login-btn" type="button" data-i18n="ticketsWallet.loginBtn" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
+      <button id="tickets-login-btn" type="button" data-i18n="ticketsWallet.loginBtn" class="ag-btn-primary px-7 py-3 rounded-full font-bold text-xs uppercase tracking-wider cursor-pointer">
         Masuk Ke Akun Saya
       </button>
     </div>
 
     <!-- Error State -->
-    <div id="tickets-error-state" class="hidden text-center py-20 rounded-3xl bg-red-50 dark:bg-red-500/5 border border-red-200 dark:border-red-500/20">
+    <div id="tickets-error-state" class="relative z-10 hidden text-center py-16 px-6 rounded-[20px] bg-red-50/90 dark:bg-red-500/5 border border-red-200 dark:border-red-500/20">
       <h2 data-i18n="ticketsWallet.errTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">GAGAL MEMUAT E-TIKET</h2>
       <p id="tickets-error-msg" class="text-xs font-mono text-red-700 dark:text-red-300 max-w-md mx-auto mb-6"></p>
-      <button id="tickets-retry-btn" type="button" data-i18n="ticketsWallet.retryBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all">
+      <button id="tickets-retry-btn" type="button" data-i18n="ticketsWallet.retryBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer">
         Coba Muat Ulang
       </button>
     </div>
 
     <!-- Empty State -->
-    <div id="tickets-empty-state" class="hidden text-center py-24 rounded-3xl bg-white dark:bg-dark-plum/40 border border-neutral-200 dark:border-white/10 shadow-sm dark:shadow-none">
-      <div class="w-20 h-20 rounded-full bg-neutral-50 dark:bg-void-black border border-neutral-200 dark:border-white/10 flex items-center justify-center mx-auto mb-4 text-neutral-500 dark:text-muted-gray">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+    <div id="tickets-empty-state" class="relative z-10 hidden ag-state-card text-center py-20 px-6">
+      <div id="empty-state-icon" class="ag-state-icon mx-auto mb-5 text-electric-magenta" aria-hidden="true">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+          <path d="M13 5v2M13 17v2M13 11v2" />
         </svg>
       </div>
-      <h2 id="empty-state-title" data-i18n="ticketsWallet.emptyTitleDefault" class="font-display text-3xl text-neutral-950 dark:text-soft-white mb-2">BELUM ADA TIKET KONSER</h2>
-      <p id="empty-state-desc" data-i18n="ticketsWallet.emptyDescDefault" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6">
+      <h2 id="empty-state-title" data-i18n="ticketsWallet.emptyTitleDefault" class="font-display text-3xl sm:text-4xl text-neutral-950 dark:text-soft-white mb-2">
+        BELUM ADA TIKET KONSER
+      </h2>
+      <p id="empty-state-desc" data-i18n="ticketsWallet.emptyDescDefault" class="text-sm text-neutral-600 dark:text-muted-gray max-w-md mx-auto mb-6 leading-relaxed">
         Kamu belum memiliki tiket pada kategori ini. Jelajahi jadwal konser dan amankan tiket resmimu!
       </p>
-      <a href="/events" data-i18n="ticketsWallet.exploreCta" class="px-6 py-3 rounded-full bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-        JELAJAHI JADWAL KONSER
-      </a>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="empty-reset-search-btn"
+          type="button"
+          data-i18n="ticketsWallet.searchResetBtn"
+          class="hidden ag-btn-ghost px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider cursor-pointer"
+        >
+          Reset Pencarian
+        </button>
+        <a
+          id="empty-explore-link"
+          href="/events"
+          data-i18n="ticketsWallet.exploreCta"
+          class="ag-btn-primary inline-flex px-7 py-3 rounded-full font-bold text-xs uppercase tracking-wider"
+        >
+          JELAJAHI JADWAL KONSER
+        </a>
+      </div>
     </div>
 
     <!-- Incoming / Pending Transfers Inbox -->
-    <div id="transfers-inbox-panel" class="hidden space-y-3"></div>
+    <div id="transfers-inbox-panel" class="relative z-10 hidden space-y-3 mb-6"></div>
 
-    <!-- Tickets List Container -->
-    <div id="tickets-grid" class="space-y-6 hidden"></div>
+    <!-- Tickets List Container (Horizontal Boarding Passes) -->
+    <div id="tickets-grid" class="relative z-10 space-y-6 hidden"></div>
+
+    <!-- Security Footnote -->
+    <div class="relative z-10 mt-10 pt-5 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-muted-gray">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0 text-electric-magenta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span data-i18n="ticketsWallet.securityFootnote">
+          Semua E-Tiket dilindungi QR Secret dinamis 30 detik &amp; handover resmi anti-calo.
+        </span>
+      </div>
+      <span class="font-semibold text-neutral-700 dark:text-soft-white/80">afterglow.id · Digital Gate Wallet</span>
+    </div>
   </div>
 
-  <!-- BOARDING PASS QR MODAL (Printable!) -->
-  <div id="boarding-pass-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md print:static print:block print:bg-white print:p-0">
-    <div id="boarding-pass-card" class="relative w-full max-w-lg rounded-3xl bg-white dark:bg-dark-plum border border-electric-magenta/50 shadow-magenta-glow overflow-hidden text-neutral-950 dark:text-soft-white print:max-w-none print:bg-white print:text-black print:border print:border-black/20 print:shadow-none">
-      <!-- Top Controls -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-white/10 print:border-black/15">
-        <span data-i18n="ticketsWallet.modalTag" class="font-mono text-[11px] font-bold tracking-widest uppercase text-electric-magenta print:text-pink-700">
-          E-BOARDING PASS
-        </span>
-        <button id="close-pass-modal-btn" type="button" class="print:hidden w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-neutral-700 dark:text-soft-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- BOARDING PASS QR MODAL (Perforated & Printable) -->
+  <div id="boarding-pass-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md print:static print:block print:bg-white print:p-0">
+    <div id="boarding-pass-card" class="relative w-full max-w-md rounded-3xl bg-white text-neutral-950 shadow-2xl overflow-hidden print:max-w-none print:bg-white print:text-black print:border print:border-black/20 print:shadow-none">
+      <!-- Concert Mini Poster Banner -->
+      <div class="ag-modal-hero relative min-h-[120px] px-5 py-4 flex flex-col justify-between text-white overflow-hidden print:min-h-0 print:bg-white print:text-black print:border-b print:border-black/20">
+        <img
+          id="pass-modal-poster"
+          src=""
+          alt=""
+          class="hidden absolute inset-0 w-full h-full object-cover print:hidden"
+        />
+        <div class="ag-modal-scrim absolute inset-0 print:hidden"></div>
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span data-i18n="ticketsWallet.modalTag" class="font-mono text-[11px] font-bold tracking-widest uppercase text-pink-200 print:text-pink-700">
+              E-BOARDING PASS
+            </span>
+            <span id="pass-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase print:border print:border-emerald-600"></span>
+          </div>
+          <button
+            id="close-pass-modal-btn"
+            type="button"
+            aria-label="Tutup boarding pass"
+            class="print:hidden w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="relative z-10 mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-0.5">
+            <span id="pass-category-name" class="text-[11px] font-mono font-bold text-pink-200 print:text-pink-700 uppercase"></span>
+            <span id="pass-order-code" class="text-[10px] font-mono text-white/80 print:text-neutral-600"></span>
+          </div>
+          <h2 id="pass-event-title" class="font-display text-3xl text-white print:text-black leading-none tracking-wide"></h2>
+        </div>
       </div>
 
       <!-- Loading -->
-      <div id="pass-modal-loading" data-i18n="ticketsWallet.modalLoading" class="p-10 text-center text-xs font-mono text-neutral-500 dark:text-muted-gray">
-        Mengambil QR Secret terenkripsi dari server...
-      </div>
+      <div id="pass-modal-loading" set:html={buildTicketModalSkeleton()}></div>
 
       <!-- Pass Content -->
-      <div id="pass-modal-body" class="hidden p-6 sm:p-8 space-y-6 max-h-[82vh] overflow-y-auto print:max-h-none">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span id="pass-status-pill" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase"></span>
-            <span id="pass-order-code" class="text-[11px] font-mono text-neutral-500 dark:text-muted-gray print:text-neutral-600"></span>
+      <div id="pass-modal-body" class="hidden max-h-[75vh] overflow-y-auto print:max-h-none">
+        <!-- Upper QR Zone -->
+        <div class="px-6 pt-5 pb-4 text-center space-y-3">
+          <div class="text-xs font-mono text-neutral-600 print:text-neutral-700 space-y-0.5">
+            <p id="pass-event-date" class="font-semibold text-neutral-800 print:text-black"></p>
+            <p id="pass-event-addr" class="truncate"></p>
           </div>
-          <h2 id="pass-event-title" class="font-display text-3xl text-neutral-950 dark:text-soft-white print:text-black leading-tight"></h2>
-          <p id="pass-category-name" class="text-xs font-mono font-bold text-electric-magenta print:text-pink-700 mt-1"></p>
-          <p id="pass-event-date" class="text-xs text-neutral-600 dark:text-muted-gray print:text-neutral-600 mt-2"></p>
-          <p id="pass-event-addr" class="text-xs text-neutral-600 dark:text-muted-gray print:text-neutral-600 mt-0.5"></p>
-        </div>
 
-        <!-- Scannable Real QR Box -->
-        <div class="p-5 rounded-3xl bg-white text-black flex flex-col items-center justify-center shadow-inner border border-neutral-200">
-          <div id="pass-totp-live-header" class="hidden w-full flex items-center justify-between gap-2 mb-3 text-[10px] font-mono">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 font-bold border border-emerald-500/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div id="pass-totp-live-header" class="hidden w-full flex items-center justify-between gap-2 text-[10px] font-mono">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               <span data-i18n="ticketsWallet.totpBadge">ANTI-SCREENSHOT AKTIF</span>
             </span>
-            <span id="pass-totp-countdown" class="font-bold text-electric-magenta">30s</span>
+            <span id="pass-totp-countdown" class="font-bold text-pink-700">30d</span>
           </div>
-          <div id="pass-qr-svg" class="w-48 h-48 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full transition-opacity duration-200"></div>
-          <span id="pass-ticket-code" class="font-mono text-sm font-bold tracking-widest mt-3 text-black"></span>
-          <span id="pass-qr-secret-hint" class="font-mono text-[10px] text-neutral-500 mt-1 break-all text-center"></span>
-          <div id="pass-totp-bar-wrap" class="hidden w-full mt-3 space-y-1.5">
+
+          <div class="mx-auto w-52 h-52 p-3 rounded-2xl bg-white border-2 border-neutral-900 shadow-inner flex items-center justify-center">
+            <div id="pass-qr-svg" class="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full transition-opacity duration-200"></div>
+          </div>
+
+          <div id="pass-totp-bar-wrap" class="hidden w-full space-y-1.5">
             <div class="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden">
               <div id="pass-totp-bar" class="h-full bg-gradient-to-r from-electric-magenta to-purple-600 transition-all duration-300" style="width: 100%"></div>
             </div>
-            <p id="pass-totp-note" data-i18n="ticketsWallet.totpAntiScreenshot" class="font-mono text-[9px] text-neutral-500 text-center leading-tight">
+            <p id="pass-totp-note" data-i18n="ticketsWallet.totpAntiScreenshot" class="font-mono text-[10px] text-neutral-500 text-center leading-tight">
               Token QR berubah tiap 30 detik. Screenshot lama otomatis ditolak Gate Scanner.
             </p>
           </div>
-          <button id="copy-ticket-code-btn" type="button" data-i18n="ticketsWallet.copyPayload" class="print:hidden mt-3 px-3 py-1 rounded-full bg-neutral-900 text-white text-[10px] font-mono uppercase hover:bg-electric-magenta transition-colors">
+
+          <div class="pt-0.5">
+            <span id="pass-ticket-code" class="font-mono text-sm font-extrabold tracking-widest text-neutral-950 block"></span>
+            <span id="pass-qr-secret-hint" class="font-mono text-[10px] text-neutral-500 mt-0.5 break-all block"></span>
+          </div>
+
+          <button
+            id="copy-ticket-code-btn"
+            type="button"
+            data-i18n="ticketsWallet.copyPayload"
+            class="print:hidden px-3.5 py-1.5 rounded-full bg-neutral-900 text-white text-[10px] font-mono font-semibold uppercase tracking-wider hover:bg-electric-magenta transition-colors cursor-pointer"
+          >
             Salin Payload QR
           </button>
         </div>
 
-        <!-- Holder Meta -->
-        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-void-black/60 print:bg-neutral-100 border border-neutral-200 dark:border-white/10 print:border-black/15 flex items-center justify-between text-xs font-mono">
-          <div>
-            <span data-i18n="ticketsWallet.validHolder" class="text-neutral-500 dark:text-muted-gray print:text-neutral-600 block text-[10px] uppercase">Pemegang Tiket Sah</span>
-            <strong id="pass-owner-name" class="text-neutral-950 dark:text-soft-white print:text-black text-sm"></strong>
+        <!-- Horizontal Perforation Tear Line -->
+        <div class="ag-modal-perf print:border-t print:border-dashed print:border-black/25" aria-hidden="true"></div>
+
+        <!-- Lower Ticket Stub -->
+        <div class="px-6 pt-4 pb-6 bg-neutral-50/90 print:bg-white space-y-4">
+          <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+            <div class="min-w-0">
+              <span data-i18n="ticketsWallet.validHolder" class="text-neutral-500 block text-[10px] uppercase">Pemegang Tiket Sah</span>
+              <strong id="pass-owner-name" class="text-neutral-950 text-sm block truncate mt-0.5"></strong>
+            </div>
+            <div class="text-right">
+              <span class="text-neutral-500 block text-[10px] uppercase">Nominal</span>
+              <strong id="pass-price-val" class="text-pink-700 text-sm block mt-0.5"></strong>
+            </div>
           </div>
-          <span id="pass-price-val" class="font-bold text-electric-magenta print:text-pink-700"></span>
-        </div>
 
-        <!-- Scan History -->
-        <div id="pass-scans-section" class="space-y-2">
-          <span data-i18n="ticketsWallet.scanLogTitle" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-muted-gray print:text-neutral-600 block">
-            Log Pemindaian Pintu Gerbang (Gate Scan)
-          </span>
-          <div id="pass-scans-list" class="space-y-2 text-xs font-mono"></div>
-        </div>
+          <!-- Scan History -->
+          <div id="pass-scans-section" class="space-y-2 pt-3 border-t border-neutral-200">
+            <span data-i18n="ticketsWallet.scanLogTitle" class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 block">
+              Log Pemindaian Pintu Gerbang (Gate Scan)
+            </span>
+            <div id="pass-scans-list" class="space-y-2 text-xs font-mono"></div>
+          </div>
 
-        <!-- Actions -->
-        <div class="grid grid-cols-2 gap-3 pt-2 print:hidden">
-          <button id="print-pass-btn" type="button" data-i18n="ticketsWallet.printPass" class="py-3 px-4 rounded-xl bg-electric-magenta text-white font-bold text-xs uppercase tracking-wider hover:shadow-magenta-glow transition-all">
-            Cetak / Save PDF
-          </button>
-          <a id="pass-receipt-link" href="/account?tab=orders" data-i18n="ticketsPage.viewReceipt" class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 dark:bg-white/10 dark:hover:bg-white/20 dark:border-transparent dark:text-soft-white font-bold text-xs uppercase tracking-wider text-center transition-all">
-            Lihat Kuitansi
-          </a>
+          <!-- Actions -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1 print:hidden">
+            <button id="print-pass-btn" type="button" data-i18n="ticketsWallet.printPass" class="ag-btn-primary py-2.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer">
+              Cetak / Save PDF
+            </button>
+            <a id="pass-receipt-link" href="/account?tab=orders" data-i18n="ticketsPage.viewReceipt" class="py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-900 font-bold text-xs uppercase tracking-wider text-center transition-colors">
+              Lihat Kuitansi
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- OWNER NAME RENAME MODAL -->
-  <div id="rename-owner-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md print:hidden">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 sm:p-7 space-y-5 shadow-2xl">
+  <div id="rename-owner-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/65 backdrop-blur-md print:hidden">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1319] border border-neutral-200 dark:border-white/15 p-6 sm:p-7 space-y-5 shadow-2xl">
       <div>
         <span data-i18n="ticketsWallet.renameTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta font-bold block">Identitas Gelang Konser</span>
-        <h3 data-i18n="ticketsWallet.renameTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white mt-1">UBAH NAMA PEMEGANG TIKET</h3>
-        <p data-i18n="ticketsWallet.renameDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
+        <h3 data-i18n="ticketsWallet.renameTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-1 leading-none">UBAH NAMA PEMEGANG TIKET</h3>
+        <p data-i18n="ticketsWallet.renameDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1.5 leading-relaxed">Nama harus sesuai dengan kartu identitas (KTP/SIM) saat verifikasi di gerbang.</p>
       </div>
       <form id="rename-owner-form" class="space-y-4">
         <input type="hidden" id="rename-ticket-code" />
@@ -204,10 +397,10 @@ import Footer from '../../components/landing/Footer.astro';
         </div>
         <p id="rename-owner-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
         <div class="flex gap-3">
-          <button type="button" id="cancel-rename-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-bold uppercase text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
+          <button type="button" id="cancel-rename-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-xs font-bold uppercase text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
             Batal
           </button>
-          <button type="submit" id="save-rename-btn" data-i18n="ticketsWallet.renameSave" class="flex-1 py-2.5 rounded-xl bg-electric-magenta text-xs font-bold uppercase text-white hover:shadow-magenta-glow">
+          <button type="submit" id="save-rename-btn" data-i18n="ticketsWallet.renameSave" class="ag-btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold uppercase cursor-pointer">
             Simpan Nama
           </button>
         </div>
@@ -216,12 +409,12 @@ import Footer from '../../components/landing/Footer.astro';
   </div>
 
   <!-- OFFICIAL TICKET TRANSFER MODAL -->
-  <div id="transfer-ticket-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 p-6 shadow-2xl space-y-5">
+  <div id="transfer-ticket-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md print:hidden">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#1a1319] border border-neutral-200 dark:border-white/15 p-6 sm:p-7 shadow-2xl space-y-5">
       <div>
-        <span data-i18n="ticketsWallet.transferTag" class="text-[10px] font-mono uppercase tracking-wider text-electric-magenta">HANDOVER RESMI ANTI-CALO</span>
-        <h3 data-i18n="ticketsWallet.transferTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white">TRANSFER E-TIKET KE AKUN LAIN</h3>
-        <p id="transfer-ticket-code-label" class="text-[11px] font-mono font-bold text-electric-magenta mt-1"></p>
+        <span data-i18n="ticketsWallet.transferTag" class="text-[10px] font-mono font-bold uppercase tracking-wider text-electric-magenta">HANDOVER RESMI ANTI-CALO</span>
+        <h3 data-i18n="ticketsWallet.transferTitle" class="font-display text-3xl text-neutral-950 dark:text-soft-white mt-1 leading-none">TRANSFER E-TIKET KE AKUN LAIN</h3>
+        <p id="transfer-ticket-code-label" class="text-[11px] font-mono font-bold text-electric-magenta mt-2"></p>
         <p data-i18n="ticketsWallet.transferDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1 leading-relaxed">
           Saat penerima menyetujui transfer, kepemilikan tiket pindah permanen dan QR Secret lama langsung dinonaktifkan (anti-screenshot).
         </p>
@@ -242,10 +435,10 @@ import Footer from '../../components/landing/Footer.astro';
         <p id="transfer-ticket-err" class="hidden text-xs font-mono text-red-600 dark:text-red-400"></p>
         <p id="transfer-ticket-ok" class="hidden text-xs font-mono text-emerald-600 dark:text-emerald-400"></p>
         <div class="flex gap-3">
-          <button type="button" id="cancel-transfer-modal-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono text-neutral-700 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white">
+          <button type="button" id="cancel-transfer-modal-btn" data-i18n="ticketsWallet.renameCancel" class="flex-1 py-2.5 rounded-xl border border-neutral-300 dark:border-white/15 text-xs font-mono font-semibold text-neutral-700 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white cursor-pointer">
             Batal
           </button>
-          <button type="submit" id="send-transfer-btn" data-i18n="ticketsWallet.transferSendBtn" class="flex-1 py-2.5 rounded-xl bg-electric-magenta text-xs font-bold uppercase text-white hover:shadow-magenta-glow">
+          <button type="submit" id="send-transfer-btn" data-i18n="ticketsWallet.transferSendBtn" class="ag-btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold uppercase cursor-pointer">
             Kirim Undangan Transfer
           </button>
         </div>
@@ -256,12 +449,678 @@ import Footer from '../../components/landing/Footer.astro';
   <Footer />
 </RootLayout>
 
+<style is:global>
+  /* Theme-aware tokens strictly scoped to /tickets */
+  #tickets-page-main {
+    --ag-page-bg: #faf7f9;
+    --ag-surface: #ffffff;
+    --ag-surface-alt: #f3edf1;
+    --ag-stub: #fbf4f8;
+    --ag-ink: #120c11;
+    --ag-ink-soft: #4c3d48;
+    --ag-muted: #6f5f6b;
+    --ag-rule: #e6dde3;
+    --ag-rule-strong: #d4c4cf;
+    --ag-dash: rgba(181, 46, 117, 0.28);
+    --ag-accent: #bd2874;
+    --ag-accent-solid: #d14d91;
+    --ag-accent-hover: #b63678;
+    --ag-accent-wash: rgba(209, 77, 145, 0.1);
+    --ag-ok: #047857;
+    --ag-ok-bg: rgba(16, 185, 129, 0.12);
+    --ag-ok-bd: rgba(16, 185, 129, 0.3);
+    --ag-warn: #a16207;
+    --ag-warn-bg: rgba(245, 158, 11, 0.14);
+    --ag-warn-bd: rgba(245, 158, 11, 0.34);
+    --ag-danger: #be123c;
+    --ag-danger-bg: rgba(244, 63, 94, 0.11);
+    --ag-danger-bd: rgba(244, 63, 94, 0.28);
+    --ag-barcode: #2b1d27;
+    --ag-shadow: 0 12px 30px -16px rgba(32, 21, 29, 0.13), 0 2px 6px -2px rgba(32, 21, 29, 0.05);
+    --ag-shadow-hover: 0 20px 42px -18px rgba(181, 46, 117, 0.22), 0 4px 12px -4px rgba(32, 21, 29, 0.08);
+  }
+
+  html.dark #tickets-page-main {
+    --ag-page-bg: #0b090b;
+    --ag-surface: #181117;
+    --ag-surface-alt: #211820;
+    --ag-stub: #21161f;
+    --ag-ink: #f8f0f5;
+    --ag-ink-soft: #d6c4cf;
+    --ag-muted: #a58d9c;
+    --ag-rule: rgba(255, 255, 255, 0.1);
+    --ag-rule-strong: rgba(255, 255, 255, 0.2);
+    --ag-dash: rgba(209, 77, 145, 0.38);
+    --ag-accent: #f076b4;
+    --ag-accent-solid: #d14d91;
+    --ag-accent-hover: #df5ca0;
+    --ag-accent-wash: rgba(209, 77, 145, 0.16);
+    --ag-ok: #6ee7b7;
+    --ag-ok-bg: rgba(16, 185, 129, 0.16);
+    --ag-ok-bd: rgba(16, 185, 129, 0.36);
+    --ag-warn: #fcd34d;
+    --ag-warn-bg: rgba(245, 158, 11, 0.16);
+    --ag-warn-bd: rgba(245, 158, 11, 0.36);
+    --ag-danger: #fda4af;
+    --ag-danger-bg: rgba(244, 63, 94, 0.16);
+    --ag-danger-bd: rgba(244, 63, 94, 0.34);
+    --ag-barcode: rgba(248, 240, 245, 0.72);
+    --ag-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    --ag-shadow-hover: 0 22px 46px -20px rgba(209, 77, 145, 0.28), 0 0 0 1px rgba(209, 77, 145, 0.32);
+  }
+
+  /* Subtle Editorial Watermark & Stage Dot Grid */
+  #tickets-page-main .ag-tickets-watermark {
+    position: absolute;
+    top: 5.5rem;
+    right: 2.5rem;
+    font-size: clamp(96px, 14vw, 168px);
+    line-height: 0.82;
+    letter-spacing: 0.04em;
+    color: var(--ag-ink);
+    opacity: 0.032;
+    z-index: 0;
+  }
+
+  #tickets-page-main .ag-stage-dots {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, 100%);
+    height: 230px;
+    background-image: radial-gradient(rgba(209, 77, 145, 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at top, #000 0%, transparent 72%);
+    mask-image: radial-gradient(ellipse at top, #000 0%, transparent 72%);
+    opacity: 0.6;
+    z-index: 0;
+  }
+
+  /* ===== Flush Editorial Filter Rail ===== */
+  @media (min-width: 768px) {
+    #tickets-page-main .ag-filter-rail {
+      box-shadow: inset 0 -1px 0 var(--ag-rule);
+    }
+  }
+
+  #tickets-page-main .ag-tab-rail {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    max-width: 100%;
+    overflow-x: auto;
+    box-shadow: inset 0 -1px 0 var(--ag-rule);
+  }
+
+  @media (min-width: 640px) {
+    #tickets-page-main .ag-tab-rail {
+      gap: 28px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    #tickets-page-main .ag-tab-rail {
+      display: inline-flex;
+      box-shadow: none;
+    }
+  }
+
+  #tickets-page-main .ag-tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--ag-accent-solid);
+    z-index: 2;
+    pointer-events: none;
+    transform: translateX(0);
+    width: 0;
+    opacity: 0;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.16s ease;
+  }
+
+  #tickets-page-main .ticket-tab-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ag-muted);
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.16s ease;
+  }
+
+  #tickets-page-main .ticket-tab-btn:hover {
+    color: var(--ag-ink);
+  }
+
+  #tickets-page-main .ticket-tab-btn:focus-visible {
+    outline: 2px solid var(--ag-accent-solid);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  #tickets-page-main .ticket-tab-btn.is-active {
+    color: var(--ag-ink);
+    font-weight: 700;
+  }
+
+  #tickets-page-main .ag-tab-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: currentColor;
+    opacity: 0.68;
+    transition: color 0.16s ease, opacity 0.16s ease;
+  }
+
+  #tickets-page-main .ticket-tab-btn:hover .ag-tab-icon {
+    opacity: 0.92;
+  }
+
+  #tickets-page-main .ticket-tab-btn.is-active .ag-tab-icon {
+    color: var(--ag-accent);
+    opacity: 1;
+  }
+
+  #tickets-page-main .ag-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--ag-surface-alt);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ag-muted);
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  #tickets-page-main .ticket-tab-btn:hover .ag-tab-count {
+    color: var(--ag-ink-soft);
+  }
+
+  #tickets-page-main .ticket-tab-btn.is-active .ag-tab-count {
+    background: var(--ag-accent-wash);
+    color: var(--ag-accent);
+    font-weight: 700;
+  }
+
+  /* Compact Search Input */
+  #tickets-page-main .ag-search-input {
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-rule);
+    color: var(--ag-ink);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  #tickets-page-main .ag-search-input::placeholder {
+    color: var(--ag-muted);
+    opacity: 0.85;
+  }
+
+  #tickets-page-main .ag-search-input:focus {
+    outline: none;
+    border-color: var(--ag-accent-solid);
+    box-shadow: 0 0 0 3px var(--ag-accent-wash);
+  }
+
+  /* Hide native WebKit search clear button so our custom button is clean */
+  #tickets-page-main .ag-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  /* ===== Buttons ===== */
+  #tickets-page-main .ag-btn-primary,
+  #boarding-pass-modal .ag-btn-primary,
+  #rename-owner-modal .ag-btn-primary,
+  #transfer-ticket-modal .ag-btn-primary {
+    background: #d14d91;
+    color: #fff;
+    transition: background-color 0.16s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  #tickets-page-main .ag-btn-primary:hover,
+  #boarding-pass-modal .ag-btn-primary:hover,
+  #rename-owner-modal .ag-btn-primary:hover,
+  #transfer-ticket-modal .ag-btn-primary:hover {
+    background: #b63678;
+    box-shadow: 0 8px 20px -8px rgba(209, 77, 145, 0.58);
+  }
+
+  #tickets-page-main .ag-btn-primary:active,
+  #boarding-pass-modal .ag-btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  #tickets-page-main .ag-btn-ghost {
+    border: 1px solid var(--ag-rule-strong);
+    color: var(--ag-ink-soft);
+    background: transparent;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  #tickets-page-main .ag-btn-ghost:hover {
+    border-color: var(--ag-accent-solid);
+    color: var(--ag-accent);
+    background: var(--ag-accent-wash);
+  }
+
+  /* ===== Horizontal Boarding Pass Card (Option A) ===== */
+  #tickets-page-main .ag-pass-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr) 224px;
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-rule);
+    border-radius: 20px;
+    box-shadow: var(--ag-shadow);
+    overflow: visible;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease,
+      border-color 0.24s ease;
+  }
+
+  #tickets-page-main .ag-pass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ag-shadow-hover);
+    border-color: color-mix(in srgb, var(--ag-accent-solid) 48%, var(--ag-rule));
+  }
+
+  #tickets-page-main .ag-pass-card.is-archived {
+    opacity: 0.84;
+  }
+
+  #tickets-page-main .ag-pass-poster {
+    position: relative;
+    min-height: 214px;
+    border-radius: 19px 0 0 19px;
+    overflow: hidden;
+    background: linear-gradient(140deg, #1d102b 0%, #5b1f54 55%, #b53678 100%);
+  }
+
+  #tickets-page-main .ag-pass-poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tickets-page-main .ag-pass-card:hover .ag-pass-poster img {
+    transform: scale(1.04);
+  }
+
+  #tickets-page-main .ag-pass-poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.2) 50%, transparent 72%);
+    transform: translateX(-125%);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #tickets-page-main .ag-pass-card:hover .ag-pass-poster::after {
+    transform: translateX(125%);
+  }
+
+  #tickets-page-main .ag-pass-poster-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 9, 11, 0.36) 0%, rgba(11, 9, 11, 0.16) 42%, rgba(11, 9, 11, 0.84) 100%);
+    z-index: 1;
+  }
+
+  /* Center Manifest */
+  #tickets-page-main .ag-pass-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 24px;
+    min-width: 0;
+  }
+
+  /* Right Perforated Stub */
+  #tickets-page-main .ag-pass-stub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    background: var(--ag-stub);
+    border-left: 1.5px dashed var(--ag-dash);
+    border-radius: 0 19px 19px 0;
+  }
+
+  /* Carved Semicircular Perforation Notches */
+  #tickets-page-main .ag-pass-stub::before,
+  #tickets-page-main .ag-pass-stub::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    background: var(--ag-page-bg);
+    border: 1px solid var(--ag-rule);
+    z-index: 5;
+    pointer-events: none;
+    transition: border-color 0.24s ease;
+  }
+
+  #tickets-page-main .ag-pass-stub::before { top: -10px; }
+  #tickets-page-main .ag-pass-stub::after { bottom: -10px; }
+
+  #tickets-page-main .ag-pass-card:hover .ag-pass-stub::before,
+  #tickets-page-main .ag-pass-card:hover .ag-pass-stub::after {
+    border-color: color-mix(in srgb, var(--ag-accent-solid) 48%, var(--ag-rule));
+  }
+
+  #tickets-page-main .ag-notch-mask-top,
+  #tickets-page-main .ag-notch-mask-bottom {
+    position: absolute;
+    left: -11px;
+    width: 21px;
+    height: 11px;
+    background: var(--ag-page-bg);
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  #tickets-page-main .ag-notch-mask-top { top: -1px; }
+  #tickets-page-main .ag-notch-mask-bottom { bottom: -1px; }
+
+  /* Decorative Pure-CSS Ticket Barcode */
+  #tickets-page-main .ag-mini-barcode {
+    height: 28px;
+    width: 100%;
+    border-radius: 2px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ag-barcode) 0px, var(--ag-barcode) 2px,
+      transparent 2px, transparent 4px,
+      var(--ag-barcode) 4px, var(--ag-barcode) 5px,
+      transparent 5px, transparent 8px,
+      var(--ag-barcode) 8px, var(--ag-barcode) 11px,
+      transparent 11px, transparent 13px,
+      var(--ag-barcode) 13px, var(--ag-barcode) 14px,
+      transparent 14px, transparent 17px,
+      var(--ag-barcode) 17px, var(--ag-barcode) 19px,
+      transparent 19px, transparent 22px,
+      var(--ag-barcode) 22px, var(--ag-barcode) 23px,
+      transparent 23px, transparent 25px
+    );
+    opacity: 0.85;
+  }
+
+  /* Pass Status Chips */
+  #tickets-page-main .ag-status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  #tickets-page-main .ag-status-chip--active {
+    background: var(--ag-ok-bg);
+    color: var(--ag-ok);
+    border: 1px solid var(--ag-ok-bd);
+  }
+
+  #tickets-page-main .ag-status-chip--used {
+    background: var(--ag-surface-alt);
+    color: var(--ag-muted);
+    border: 1px solid var(--ag-rule-strong);
+  }
+
+  #tickets-page-main .ag-status-chip--refunded {
+    background: var(--ag-warn-bg);
+    color: var(--ag-warn);
+    border: 1px solid var(--ag-warn-bd);
+  }
+
+  #tickets-page-main .ag-status-chip--cancelled {
+    background: var(--ag-danger-bg);
+    color: var(--ag-danger);
+    border: 1px solid var(--ag-danger-bd);
+  }
+
+  /* Empty / Auth State Card */
+  #tickets-page-main .ag-state-card {
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-rule);
+    border-radius: 20px;
+    box-shadow: var(--ag-shadow);
+  }
+
+  #tickets-page-main .ag-state-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ag-accent-wash);
+    border: 1px dashed var(--ag-dash);
+  }
+  #tickets-page-main .ag-state-icon.is-neutral {
+    background: var(--ag-surface-alt);
+    border-color: var(--ag-rule);
+    color: var(--ag-subtle);
+  }
+  #tickets-page-main .ag-state-icon.is-ok {
+    background: var(--ag-ok-bg, rgba(16, 185, 129, 0.12));
+    border-color: rgba(16, 185, 129, 0.42);
+    color: var(--ag-ok, #10b981);
+  }
+
+  /* Skeleton Matching Option A */
+  #tickets-page-main .ag-pass-skeleton {
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr) 224px;
+    min-height: 214px;
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-rule);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  #tickets-page-main .ag-skel-poster {
+    background: var(--ag-surface-alt);
+  }
+
+  #tickets-page-main .ag-skel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+  }
+
+  #tickets-page-main .ag-skel-stub {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: var(--ag-stub);
+    border-left: 1.5px dashed var(--ag-dash);
+  }
+
+  /* Modal Poster & Horizontal Perforation */
+  #boarding-pass-modal .ag-modal-hero {
+    background: linear-gradient(135deg, #1d102b 0%, #581c4f 56%, #b53678 100%);
+  }
+
+  #boarding-pass-modal .ag-modal-scrim {
+    background: linear-gradient(180deg, rgba(11, 9, 11, 0.42) 0%, rgba(11, 9, 11, 0.84) 100%);
+  }
+
+  #boarding-pass-modal .ag-modal-perf {
+    position: relative;
+    border-top: 2px dashed #d4d4d8;
+    height: 1px;
+    margin: 4px 0;
+  }
+
+  #boarding-pass-modal .ag-modal-perf::before,
+  #boarding-pass-modal .ag-modal-perf::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(12, 10, 14, 0.78);
+  }
+
+  #boarding-pass-modal .ag-modal-perf::before { left: -12px; }
+  #boarding-pass-modal .ag-modal-perf::after { right: -12px; }
+
+  @media print {
+    #boarding-pass-modal .ag-modal-perf::before,
+    #boarding-pass-modal .ag-modal-perf::after {
+      display: none;
+    }
+  }
+
+  /* Responsive: Flip vertical tear-line into horizontal on < lg */
+  @media (max-width: 1023px) {
+    #tickets-page-main .ag-pass-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #tickets-page-main .ag-pass-poster {
+      min-height: 176px;
+      border-radius: 19px 19px 0 0;
+    }
+
+    #tickets-page-main .ag-pass-body {
+      padding: 18px 20px;
+    }
+
+    #tickets-page-main .ag-pass-stub {
+      border-left: 0;
+      border-top: 1.5px dashed var(--ag-dash);
+      border-radius: 0 0 19px 19px;
+      padding: 18px 20px;
+    }
+
+    #tickets-page-main .ag-pass-stub::before {
+      top: -10px;
+      left: -10px;
+      bottom: auto;
+    }
+
+    #tickets-page-main .ag-pass-stub::after {
+      top: -10px;
+      right: -10px;
+      left: auto;
+      bottom: auto;
+    }
+
+    #tickets-page-main .ag-notch-mask-top {
+      top: -11px;
+      left: -1px;
+      width: 11px;
+      height: 21px;
+    }
+
+    #tickets-page-main .ag-notch-mask-bottom {
+      top: -11px;
+      right: -1px;
+      left: auto;
+      bottom: auto;
+      width: 11px;
+      height: 21px;
+    }
+
+    #tickets-page-main .ag-pass-skeleton {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #tickets-page-main .ag-skel-poster {
+      min-height: 150px;
+    }
+
+    #tickets-page-main .ag-skel-stub {
+      border-left: 0;
+      border-top: 1.5px dashed var(--ag-dash);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tickets-page-main .ag-pass-card,
+    #tickets-page-main .ag-pass-poster img,
+    #tickets-page-main .ag-pass-poster::after,
+    #tickets-page-main .ag-tab-bar,
+    #tickets-page-main .ag-tab-icon,
+    #tickets-page-main .ag-tab-count {
+      transition: none !important;
+    }
+  }
+</style>
+
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
   import { isAuthenticated, redirectToLogin } from '../../lib/auth';
   import { generateQrSvg } from '../../lib/qr';
+  import { buildTicketModalSkeleton } from '../../lib/publicSkeletons';
+  import { EMPTY_STATE_ICONS } from '../../components/ui/icons';
   import { escapeHtml, formatDateIndo, formatRupiah, getGoogleCalendarUrl, getGoogleMapsUrl } from '../../lib/formatters';
-  import { localizeApiError, translate } from '../../scripts/i18n';
+  import { getStoredLanguage, localizeApiError, translate } from '../../scripts/i18n';
+
+  function getJakartaDateParts(dateStr: string | Date | null | undefined) {
+    if (!dateStr) {
+      return { day: '--', month: 'TBA', weekday: '---', year: '', time: '', daysDiff: null as number | null };
+    }
+    const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+    if (isNaN(date.getTime())) {
+      return { day: '--', month: 'TBA', weekday: '---', year: '', time: '', daysDiff: null as number | null };
+    }
+
+    const locale = getStoredLanguage() === 'en' ? 'en-US' : 'id-ID';
+    const day = new Intl.DateTimeFormat(locale, { day: '2-digit', timeZone: 'Asia/Jakarta' }).format(date);
+    const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'Asia/Jakarta' }).format(date).replace('.', '').toUpperCase();
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'Asia/Jakarta' }).format(date).replace('.', '').toUpperCase();
+    const year = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'Asia/Jakarta' }).format(date);
+    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(date);
+
+    // Compute calendar-day delta in Asia/Jakarta
+    const fmtYmd = (d: Date) =>
+      new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Jakarta' }).format(d);
+    const todayKey = fmtYmd(new Date());
+    const eventKey = fmtYmd(date);
+    const todayMs = Date.parse(`${todayKey}T00:00:00Z`);
+    const eventMs = Date.parse(`${eventKey}T00:00:00Z`);
+    const daysDiff = Math.round((eventMs - todayMs) / 86400000);
+
+    return { day, month, weekday, year, time, daysDiff };
+  }
 
   function initTicketsWallet() {
     const loading = document.getElementById('tickets-loading');
@@ -269,10 +1128,21 @@ import Footer from '../../components/landing/Footer.astro';
     const errorState = document.getElementById('tickets-error-state');
     const errorMsg = document.getElementById('tickets-error-msg');
     const emptyState = document.getElementById('tickets-empty-state');
+    const emptyIconWrap = document.getElementById('empty-state-icon');
     const emptyTitle = document.getElementById('empty-state-title');
     const emptyDesc = document.getElementById('empty-state-desc');
+    const emptyResetSearchBtn = document.getElementById('empty-reset-search-btn');
+    const emptyExploreLink = document.getElementById('empty-explore-link');
     const ticketsGrid = document.getElementById('tickets-grid');
-    const tabBtns = document.querySelectorAll<HTMLButtonElement>('.ticket-tab-btn');
+    const eyebrowSep = document.getElementById('tickets-eyebrow-sep');
+    const eyebrowMeta = document.getElementById('tickets-eyebrow-meta');
+
+    // Filter Rail Elements
+    const tabRail = document.getElementById('ticket-status-tabs');
+    const tabBar = document.getElementById('ticket-tab-bar') as HTMLElement | null;
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.ticket-tab-btn'));
+    const searchInput = document.getElementById('tickets-search-input') as HTMLInputElement | null;
+    const searchClearBtn = document.getElementById('tickets-search-clear');
 
     const loginBtn = document.getElementById('tickets-login-btn');
     const retryBtn = document.getElementById('tickets-retry-btn');
@@ -280,6 +1150,7 @@ import Footer from '../../components/landing/Footer.astro';
     // Pass Modal Elements
     const passModal = document.getElementById('boarding-pass-modal');
     const closePassBtn = document.getElementById('close-pass-modal-btn');
+    const passModalPoster = document.getElementById('pass-modal-poster') as HTMLImageElement | null;
     const passLoading = document.getElementById('pass-modal-loading');
     const passBody = document.getElementById('pass-modal-body');
     const passStatusPill = document.getElementById('pass-status-pill');
@@ -326,6 +1197,7 @@ import Footer from '../../components/landing/Footer.astro';
     let allTickets: any[] = [];
     let transfersData: { incoming: any[]; outgoing: any[] } = { incoming: [], outgoing: [] };
     let currentFilter = 'active';
+    let searchQuery = '';
     let currentPayloadToCopy = '';
     let currentPassDetail: any = null;
     let totpTicker: number | null = null;
@@ -334,24 +1206,133 @@ import Footer from '../../components/landing/Footer.astro';
     let isRefreshingTotp = false;
     let isDisposed = false;
 
-    loginBtn?.addEventListener('click', () => {
-      redirectToLogin();
-    });
+    const svgIcons = {
+      pin: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      user: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
+      cal: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      receipt: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5l-3-2-2 2-2-2-2 2-3-2V4a1 1 0 011-1h10a1 1 0 011 1v17z"/></svg>`,
+      qr: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path stroke-linecap="round" d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>`,
+      swap: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>`,
+      edit: `<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 013.536 3.536L12.536 14.536 8 16l1-5z"/></svg>`,
+    };
 
-    retryBtn?.addEventListener('click', () => loadTickets());
+    function syncTabIndicator(instant = false) {
+      if (!tabRail || !tabBar) return;
+      const activeBtn = tabBtns.find((b) => b.dataset.tab === currentFilter) || tabBtns[0];
+      if (!activeBtn) return;
 
-    tabBtns.forEach((btn) => {
+      const x = activeBtn.offsetLeft;
+      const w = activeBtn.offsetWidth;
+
+      if (instant) {
+        tabBar.style.transition = 'none';
+      }
+
+      tabBar.style.width = `${w}px`;
+      tabBar.style.transform = `translateX(${x}px)`;
+      tabBar.style.opacity = '1';
+
+      if (instant) {
+        void tabBar.offsetWidth;
+        tabBar.style.transition = '';
+      }
+    }
+
+    function updateCountsAndEyebrow() {
+      const counts = {
+        active: allTickets.filter((t) => t.status === 'active').length,
+        used: allTickets.filter((t) => t.status === 'used').length,
+        cancelled: allTickets.filter((t) => t.status === 'cancelled' || t.status === 'refunded').length,
+      };
+
+      (Object.keys(counts) as Array<keyof typeof counts>).forEach((key) => {
+        const el = document.querySelector(`[data-tab-count="${key}"]`);
+        if (el) el.textContent = String(counts[key]);
+      });
+
+      if (eyebrowMeta && eyebrowSep) {
+        if (allTickets.length > 0 && isAuthenticated()) {
+          eyebrowMeta.textContent = translate('ticketsWallet.eyebrowCount', {
+            active: counts.active,
+            archive: counts.used + counts.cancelled,
+          });
+          eyebrowMeta.classList.remove('hidden');
+          eyebrowSep.classList.remove('hidden');
+        } else {
+          eyebrowMeta.classList.add('hidden');
+          eyebrowSep.classList.add('hidden');
+        }
+      }
+
+      requestAnimationFrame(() => syncTabIndicator(false));
+    }
+
+    function selectTab(nextTab: string) {
+      currentFilter = nextTab;
+      tabBtns.forEach((b) => {
+        const isOn = b.dataset.tab === nextTab;
+        b.classList.toggle('is-active', isOn);
+        b.setAttribute('aria-selected', isOn ? 'true' : 'false');
+      });
+      syncTabIndicator(false);
+      renderFilteredTickets();
+    }
+
+    tabBtns.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
-        tabBtns.forEach((b) => {
-          b.classList.remove('bg-electric-magenta', 'text-white', 'shadow-magenta-glow');
-          b.classList.add('text-neutral-600', 'dark:text-muted-gray', 'hover:text-neutral-950', 'dark:hover:text-soft-white');
-        });
-        btn.classList.remove('text-neutral-600', 'dark:text-muted-gray', 'hover:text-neutral-950', 'dark:hover:text-soft-white');
-        btn.classList.add('bg-electric-magenta', 'text-white', 'shadow-magenta-glow');
-        currentFilter = btn.dataset.tab || 'active';
-        renderFilteredTickets();
+        selectTab(btn.dataset.tab || 'active');
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const target = tabBtns[nextIdx];
+          target.focus();
+          selectTab(target.dataset.tab || 'active');
+        }
       });
     });
+
+    function syncSearchClearBtn() {
+      if (!searchClearBtn) return;
+      const hasVal = searchQuery.length > 0;
+      searchClearBtn.classList.toggle('hidden', !hasVal);
+      searchClearBtn.classList.toggle('inline-flex', hasVal);
+    }
+
+    searchInput?.addEventListener('input', () => {
+      searchQuery = searchInput.value.trim();
+      syncSearchClearBtn();
+      if (isAuthenticated() && loading?.classList.contains('hidden') && errorState?.classList.contains('hidden')) {
+        renderFilteredTickets();
+      }
+    });
+
+    searchClearBtn?.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      syncSearchClearBtn();
+      renderFilteredTickets();
+    });
+
+    emptyResetSearchBtn?.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      syncSearchClearBtn();
+      renderFilteredTickets();
+    });
+
+    loginBtn?.addEventListener('click', () => redirectToLogin());
+    retryBtn?.addEventListener('click', () => loadTickets());
 
     function stopTotpTimer() {
       if (totpTicker !== null) {
@@ -434,11 +1415,35 @@ import Footer from '../../components/landing/Footer.astro';
       passModal?.classList.remove('flex');
     }
 
+    function closeRenameModal() {
+      renameModal?.classList.add('hidden');
+      renameModal?.classList.remove('flex');
+    }
+
+    function closeTransferModal() {
+      transferModal?.classList.add('hidden');
+      transferModal?.classList.remove('flex');
+    }
+
     closePassBtn?.addEventListener('click', closePassModal);
     passModal?.addEventListener('click', (e) => {
       if (e.target === passModal) closePassModal();
     });
+    renameModal?.addEventListener('click', (e) => {
+      if (e.target === renameModal) closeRenameModal();
+    });
+    transferModal?.addEventListener('click', (e) => {
+      if (e.target === transferModal) closeTransferModal();
+    });
     printPassBtn?.addEventListener('click', () => window.print());
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (passModal && !passModal.classList.contains('hidden')) closePassModal();
+      if (renameModal && !renameModal.classList.contains('hidden')) closeRenameModal();
+      if (transferModal && !transferModal.classList.contains('hidden')) closeTransferModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
 
     copyQrBtn?.addEventListener('click', async () => {
       if (!currentPayloadToCopy || !copyQrBtn) return;
@@ -451,10 +1456,7 @@ import Footer from '../../components/landing/Footer.astro';
       } catch {}
     });
 
-    cancelRenameBtn?.addEventListener('click', () => {
-      renameModal?.classList.add('hidden');
-      renameModal?.classList.remove('flex');
-    });
+    cancelRenameBtn?.addEventListener('click', closeRenameModal);
 
     renameForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -470,8 +1472,7 @@ import Footer from '../../components/landing/Footer.astro';
 
       try {
         await api.patch(`/tickets/${code}/owner`, { owner_name: newName });
-        renameModal?.classList.add('hidden');
-        renameModal?.classList.remove('flex');
+        closeRenameModal();
         await loadTickets();
       } catch (err: any) {
         if (renameErr) {
@@ -490,15 +1491,29 @@ import Footer from '../../components/landing/Footer.astro';
       const payload = detail.qr_payload || `${detail.ticket_code}${detail.qr_secret ? `|${detail.qr_secret}` : ''}`;
       currentPayloadToCopy = payload;
 
+      if (passModalPoster) {
+        const fallbackTicket = allTickets.find((t) => t.ticket_code === detail.ticket_code);
+        const posterRaw = detail.poster_url || fallbackTicket?.poster_url || '';
+        const posterResolved = posterRaw ? resolveAssetUrl(posterRaw) : '';
+        if (posterResolved) {
+          passModalPoster.src = posterResolved;
+          passModalPoster.alt = detail.nama_event || 'AFTERGLOW Concert';
+          passModalPoster.classList.remove('hidden');
+          passModalPoster.onerror = () => passModalPoster.classList.add('hidden');
+        } else {
+          passModalPoster.classList.add('hidden');
+        }
+      }
+
       if (passStatusPill) {
         if (detail.status === 'active') {
-          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40 print:text-emerald-700 print:border-emerald-600';
+          passStatusPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/25 text-emerald-100 border border-emerald-300/40 print:bg-emerald-50 print:text-emerald-700 print:border-emerald-600';
           passStatusPill.textContent = translate('ticketsWallet.passActive');
         } else if (detail.status === 'used') {
-          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15 print:text-neutral-700 print:border-neutral-400';
+          passStatusPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-white/15 text-white/90 border border-white/25 print:bg-neutral-100 print:text-neutral-700 print:border-neutral-400';
           passStatusPill.textContent = translate('ticketsWallet.passUsed');
         } else {
-          passStatusPill.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30';
+          passStatusPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-red-500/25 text-red-100 border border-red-300/40';
           passStatusPill.textContent = translate('ticketsWallet.passCancelled');
         }
       }
@@ -523,7 +1538,7 @@ import Footer from '../../components/landing/Footer.astro';
       startTotpTimer(detail);
 
       if (passOwnerName) passOwnerName.textContent = detail.owner_name || '-';
-      if (passPriceVal) passPriceVal.textContent = detail.harga ? formatRupiah(detail.harga) : '';
+      if (passPriceVal) passPriceVal.textContent = detail.harga ? formatRupiah(detail.harga) : '-';
       if (passReceiptLink && detail.order_code) {
         passReceiptLink.href = `/orders/${detail.order_code}/receipt`;
       }
@@ -531,17 +1546,25 @@ import Footer from '../../components/landing/Footer.astro';
       if (passScansList) {
         const scans = Array.isArray(detail.scans) ? detail.scans : [];
         if (scans.length === 0) {
-          passScansList.innerHTML = `<p class="text-neutral-500 dark:text-muted-gray/80 print:text-neutral-500">${escapeHtml(translate('ticketsWallet.noScans'))}</p>`;
+          passScansList.innerHTML = `<div class="flex items-center gap-2.5 p-3 rounded-xl bg-neutral-50 border border-dashed border-neutral-300 text-neutral-600 text-[11px]">
+            <span class="shrink-0 w-8 h-8 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-neutral-500" aria-hidden="true">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${EMPTY_STATE_ICONS.scanFrame}</svg>
+            </span>
+            <div class="min-w-0">
+              <strong class="block text-xs font-bold text-neutral-900 leading-tight">${escapeHtml(translate('ticketsWallet.noScansTitle'))}</strong>
+              <span class="block text-[11px] text-neutral-500 leading-snug">${escapeHtml(translate('ticketsWallet.noScans'))}</span>
+            </div>
+          </div>`;
         } else {
           passScansList.innerHTML = scans
             .map(
               (s: any) => `
-              <div class="p-3 rounded-xl bg-neutral-50 dark:bg-void-black/60 print:bg-neutral-100 border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
+              <div class="p-3 rounded-xl bg-white border border-neutral-200 flex items-center justify-between gap-2">
                 <div>
-                  <strong class="text-neutral-950 dark:text-soft-white print:text-black block">Gate: ${escapeHtml(s.gate || 'Main Gate')}</strong>
-                  <span class="text-[11px] text-neutral-600 dark:text-muted-gray print:text-neutral-600">${escapeHtml(translate('ticketsWallet.scanOfficer', { name: s.scanned_by_name || 'Gate Crew' }))}</span>
+                  <strong class="text-neutral-950 block">Gate: ${escapeHtml(s.gate || 'Main Gate')}</strong>
+                  <span class="text-[11px] text-neutral-600">${escapeHtml(translate('ticketsWallet.scanOfficer', { name: s.scanned_by_name || 'Gate Crew' }))}</span>
                 </div>
-                <span class="text-[11px] text-electric-magenta print:text-pink-700">${escapeHtml(formatDateIndo(s.scanned_at))}</span>
+                <span class="text-[11px] font-semibold text-pink-700">${escapeHtml(formatDateIndo(s.scanned_at))}</span>
               </div>
             `
             )
@@ -551,10 +1574,22 @@ import Footer from '../../components/landing/Footer.astro';
     }
 
     async function openPassModal(ticketCode: string) {
+      const localTicket = allTickets.find((t) => t.ticket_code === ticketCode);
+      if (localTicket && passEventTitle) {
+        passEventTitle.textContent = localTicket.nama_event || 'AFTERGLOW Concert';
+        if (passCatName) passCatName.textContent = localTicket.nama_kategori || '';
+        if (passOrderCode) passOrderCode.textContent = localTicket.order_code ? `ORDER ${localTicket.order_code}` : '';
+        if (passModalPoster && localTicket.poster_url) {
+          passModalPoster.src = resolveAssetUrl(localTicket.poster_url);
+          passModalPoster.alt = localTicket.nama_event || '';
+          passModalPoster.classList.remove('hidden');
+        }
+      }
+
       passModal?.classList.remove('hidden');
       passModal?.classList.add('flex');
       passLoading?.classList.remove('hidden');
-      if (passLoading) passLoading.textContent = translate('ticketsWallet.modalLoading');
+      if (passLoading) passLoading.innerHTML = buildTicketModalSkeleton();
       passBody?.classList.add('hidden');
 
       try {
@@ -566,7 +1601,7 @@ import Footer from '../../components/landing/Footer.astro';
         passBody?.classList.remove('hidden');
       } catch (err: any) {
         if (passLoading) {
-          passLoading.textContent = localizeApiError(err?.message, 'ticketsWallet.passLoadErr');
+          passLoading.innerHTML = `<div class="p-10 text-center text-xs font-mono text-red-600">${escapeHtml(localizeApiError(err?.message, 'ticketsWallet.passLoadErr'))}</div>`;
         }
       }
     }
@@ -574,10 +1609,12 @@ import Footer from '../../components/landing/Footer.astro';
     async function loadTickets() {
       if (!isAuthenticated()) {
         allTickets = [];
+        updateCountsAndEyebrow();
         loading?.classList.add('hidden');
         errorState?.classList.add('hidden');
         emptyState?.classList.add('hidden');
         ticketsGrid?.classList.add('hidden');
+        transfersInboxPanel?.classList.add('hidden');
         authState?.classList.remove('hidden');
         return;
       }
@@ -603,6 +1640,7 @@ import Footer from '../../components/landing/Footer.astro';
           outgoing: Array.isArray(transfersRes?.outgoing) ? transfersRes.outgoing : [],
         };
         loading?.classList.add('hidden');
+        updateCountsAndEyebrow();
         renderTransfersInbox();
         renderFilteredTickets();
       } catch (err: any) {
@@ -614,26 +1652,71 @@ import Footer from '../../components/landing/Footer.astro';
       }
     }
 
+    function getCountdownStamp(ticket: any, daysDiff: number | null) {
+      if (ticket.status === 'used') return translate('ticketsWallet.checkedInBadge');
+      if (ticket.status === 'refunded') return translate('ticketsWallet.refundedBadge');
+      if (ticket.status === 'cancelled') return translate('ticketsWallet.cancelledBadge');
+      if (daysDiff === null) return '';
+      if (daysDiff === 0) return translate('ticketsWallet.todayBadge');
+      if (daysDiff === 1) return translate('ticketsWallet.tomorrowBadge');
+      if (daysDiff > 1) return translate('ticketsWallet.daysLeftBadge', { days: daysDiff });
+      return translate('ticketsWallet.pastShowBadge');
+    }
+
     function renderFilteredTickets() {
       if (!ticketsGrid) return;
 
-      const filtered = allTickets.filter((t) => {
+      const byStatus = allTickets.filter((t) => {
         if (currentFilter === 'active') return t.status === 'active';
         if (currentFilter === 'used') return t.status === 'used';
         return t.status === 'cancelled' || t.status === 'refunded';
       });
 
+      const q = searchQuery.toLowerCase();
+      const filtered = q
+        ? byStatus.filter((t) => {
+            const haystack = [
+              t.nama_event,
+              t.alamat,
+              t.nama_kategori,
+              t.ticket_code,
+              t.order_code,
+              t.owner_name,
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return haystack.includes(q);
+          })
+        : byStatus;
+
       if (filtered.length === 0) {
         ticketsGrid.classList.add('hidden');
         emptyState?.classList.remove('hidden');
+        const isSearchMiss = q.length > 0 && byStatus.length > 0;
+        emptyResetSearchBtn?.classList.toggle('hidden', !isSearchMiss);
+        emptyExploreLink?.classList.toggle('hidden', isSearchMiss);
         if (emptyTitle && emptyDesc) {
-          if (currentFilter === 'used') {
+          const emptySvg = emptyIconWrap?.querySelector('svg');
+          emptyIconWrap?.classList.remove('is-neutral', 'is-ok', 'text-electric-magenta');
+          if (isSearchMiss) {
+            emptyIconWrap?.classList.add('is-neutral');
+            if (emptySvg) emptySvg.innerHTML = EMPTY_STATE_ICONS.searchTicket;
+            emptyTitle.textContent = translate('ticketsWallet.searchEmptyTitle');
+            emptyDesc.textContent = translate('ticketsWallet.searchEmptyDesc', { query: searchQuery });
+          } else if (currentFilter === 'used') {
+            emptyIconWrap?.classList.add('is-neutral');
+            if (emptySvg) emptySvg.innerHTML = EMPTY_STATE_ICONS.scanGate;
             emptyTitle.textContent = translate('ticketsWallet.emptyUsedTitle');
             emptyDesc.textContent = translate('ticketsWallet.emptyUsedDesc');
           } else if (currentFilter === 'cancelled') {
+            emptyIconWrap?.classList.add('is-ok');
+            if (emptySvg) emptySvg.innerHTML = EMPTY_STATE_ICONS.shieldCheck;
             emptyTitle.textContent = translate('ticketsWallet.emptyCancelledTitle');
             emptyDesc.textContent = translate('ticketsWallet.emptyCancelledDesc');
           } else {
+            emptyIconWrap?.classList.add('text-electric-magenta');
+            if (emptySvg) emptySvg.innerHTML = EMPTY_STATE_ICONS.ticketStub;
             emptyTitle.textContent = translate('ticketsWallet.emptyActiveTitle');
             emptyDesc.textContent = translate('ticketsWallet.emptyActiveDesc');
           }
@@ -649,14 +1732,16 @@ import Footer from '../../components/landing/Footer.astro';
           const isActive = ticket.status === 'active';
           const isUsed = ticket.status === 'used';
           const isRefunded = ticket.status === 'refunded';
+          const parts = getJakartaDateParts(ticket.tanggal_mulai);
+          const stamp = getCountdownStamp(ticket, parts.daysDiff);
 
           const statusBadge = isActive
-            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40">${escapeHtml(translate('ticketsWallet.cardActive'))}</span>`
+            ? `<span class="ag-status-chip ag-status-chip--active">${escapeHtml(translate('ticketsWallet.cardActive'))}</span>`
             : isUsed
-            ? `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-muted-gray border border-neutral-200 dark:border-white/15">${escapeHtml(translate('ticketsWallet.cardUsed'))}</span>`
+            ? `<span class="ag-status-chip ag-status-chip--used">${escapeHtml(translate('ticketsWallet.cardUsed'))}</span>`
             : isRefunded
-            ? `<a href="/account?tab=refunds" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 hover:underline">REFUNDED →</a>`
-            : `<span class="px-3 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30">${escapeHtml(translate('ticketsWallet.cardCancelled'))}</span>`;
+            ? `<a href="/account?tab=refunds" class="ag-status-chip ag-status-chip--refunded hover:underline">REFUNDED →</a>`
+            : `<span class="ag-status-chip ag-status-chip--cancelled">${escapeHtml(translate('ticketsWallet.cardCancelled'))}</span>`;
 
           const mapsUrl = getGoogleMapsUrl(ticket.alamat || '', ticket.lat, ticket.lng);
           const calUrl = ticket.tanggal_mulai
@@ -671,102 +1756,169 @@ import Footer from '../../components/landing/Footer.astro';
               )
             : '#';
 
-          return `
-            <div class="rounded-3xl bg-white dark:bg-dark-plum/90 border ${isActive ? 'border-electric-magenta/40 shadow-magenta-glow' : 'border-neutral-200 dark:border-white/10 opacity-85'} shadow-sm dark:shadow-none overflow-hidden relative backdrop-blur-xl">
-              <div class="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-electric-magenta/10 blur-3xl pointer-events-none"></div>
+          const posterSrc = ticket.poster_url ? resolveAssetUrl(ticket.poster_url) : '';
+          const stubFootnote = isActive
+            ? ''
+            : `<div class="text-center font-mono text-[11px] py-1" style="color: var(--ag-muted);">${escapeHtml(
+                isUsed ? translate('ticketsWallet.usedNote') : translate('ticketsWallet.cancelledNote')
+              )}</div>`;
 
-              <div class="p-6 sm:p-8 flex flex-col lg:flex-row justify-between gap-6 items-stretch lg:items-center border-b border-neutral-200 dark:border-white/10 border-dashed">
-                <div class="flex flex-col sm:flex-row gap-5 flex-1">
-                  <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-neutral-100 dark:bg-void-black border border-neutral-200 dark:border-white/10 shrink-0">
-                    <img
-                      src="${escapeHtml(resolveAssetUrl(ticket.poster_url))}"
-                      alt="${escapeHtml(ticket.nama_event)}"
-                      class="w-full h-full object-cover"
-                    />
+          return `
+            <article class="ag-pass-card ${isActive ? '' : 'is-archived'}">
+              <!-- Left Bleed Concert Poster + Date Stamp -->
+              <div class="ag-pass-poster">
+                ${posterSrc
+                  ? `<img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(ticket.nama_event || 'AFTERGLOW Concert')}" loading="lazy" onerror="this.style.opacity='0';" />`
+                  : ''}
+                <div class="ag-pass-poster-scrim"></div>
+
+                ${stamp ? `
+                  <div class="absolute top-3 left-3 z-10">
+                    <span class="font-mono text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-black/60 text-white backdrop-blur-sm border border-white/20">
+                      ${escapeHtml(stamp)}
+                    </span>
+                  </div>
+                ` : ''}
+
+                <div class="absolute bottom-3 left-3.5 right-3.5 z-10 text-white flex items-end justify-between gap-2">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-pink-200">
+                      ${escapeHtml(parts.weekday)}${parts.year ? ` · ${escapeHtml(parts.year)}` : ''}
+                    </div>
+                    <div class="font-display text-4xl leading-none tracking-wide mt-0.5">
+                      ${escapeHtml(parts.day)} ${escapeHtml(parts.month)}
+                    </div>
+                  </div>
+                  ${parts.time ? `<span class="font-mono text-[11px] font-semibold text-white/90 pb-0.5">${escapeHtml(parts.time)}</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Center Pass Manifest -->
+              <div class="ag-pass-body">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${statusBadge}
+                    ${ticket.order_code ? `
+                      <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border" style="border-color: var(--ag-rule); color: var(--ag-muted);">
+                        ${escapeHtml(ticket.order_code)}
+                      </span>
+                    ` : ''}
                   </div>
 
-                  <div class="space-y-2.5 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      ${statusBadge}
-                      ${ticket.order_code ? `<span class="px-2.5 py-0.5 rounded bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 font-mono text-[10px] text-neutral-600 dark:text-muted-gray">${escapeHtml(ticket.order_code)}</span>` : ''}
-                    </div>
-
-                    <h2 class="font-display text-3xl text-neutral-950 dark:text-soft-white leading-tight">
+                  <div>
+                    <h2 class="font-display text-3xl sm:text-[34px] leading-[0.98]" style="color: var(--ag-ink);">
                       ${escapeHtml(ticket.nama_event || 'AFTERGLOW Concert')}
                     </h2>
-
-                    <p class="text-xs text-electric-magenta font-semibold font-mono">
-                      ${escapeHtml(ticket.nama_kategori || 'Official Ticket')} • ${escapeHtml(formatRupiah(ticket.harga || 0))}
+                    <p class="font-mono text-xs font-bold mt-1.5 flex flex-wrap items-center gap-1.5" style="color: var(--ag-accent);">
+                      <span>${escapeHtml(ticket.nama_kategori || 'Official Ticket')}</span>
+                      <span style="color: var(--ag-rule-strong);">•</span>
+                      <span>${escapeHtml(formatRupiah(ticket.harga || 0))}</span>
                     </p>
+                  </div>
 
-                    <div class="text-xs text-neutral-600 dark:text-muted-gray space-y-1 font-mono">
-                      <p>${escapeHtml(translate('ticketsWallet.schedulePrefix', { date: formatDateIndo(ticket.tanggal_mulai) }))}</p>
-                      <p>${escapeHtml(translate('ticketsWallet.venuePrefix', { venue: ticket.alamat || '-' }))}</p>
+                  <!-- 2-Column Metadata Grid -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-2.5 border-t text-xs" style="border-color: var(--ag-rule);">
+                    <div class="flex items-start gap-2 min-w-0" style="color: var(--ag-ink-soft);">
+                      <span class="mt-0.5" style="color: var(--ag-muted);">${svgIcons.pin}</span>
+                      <div class="min-w-0">
+                        <span class="font-mono text-[10px] uppercase tracking-wider block" style="color: var(--ag-muted);">
+                          ${escapeHtml(translate('ticketsWallet.venueLabel'))}
+                        </span>
+                        <span class="font-medium block truncate" title="${escapeHtml(ticket.alamat || '-')}">
+                          ${escapeHtml(ticket.alamat || '-')}
+                        </span>
+                      </div>
                     </div>
 
-                    <div class="pt-1 flex flex-wrap items-center gap-3 text-xs font-mono text-neutral-600 dark:text-muted-gray">
-                      <span>${escapeHtml(translate('ticketsWallet.holderLabel'))} <strong class="text-neutral-950 dark:text-soft-white">${escapeHtml(ticket.owner_name || '-')}</strong></span>
-                      ${isActive ? `
-                        <button
-                          type="button"
-                          data-edit-owner="${escapeHtml(ticket.ticket_code)}"
-                          data-current-owner="${escapeHtml(ticket.owner_name || '')}"
-                          class="text-electric-magenta hover:underline font-bold text-[11px]"
-                        >
-                          ${escapeHtml(translate('ticketsWallet.editOwner'))}
-                        </button>
-                      ` : ''}
+                    <div class="flex items-start gap-2 min-w-0" style="color: var(--ag-ink-soft);">
+                      <span class="mt-0.5" style="color: var(--ag-muted);">${svgIcons.user}</span>
+                      <div class="min-w-0">
+                        <span class="font-mono text-[10px] uppercase tracking-wider block" style="color: var(--ag-muted);">
+                          ${escapeHtml(translate('ticketsWallet.holderShort'))}
+                        </span>
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="font-semibold truncate">${escapeHtml(ticket.owner_name || '-')}</span>
+                          ${isActive ? `
+                            <button
+                              type="button"
+                              data-edit-owner="${escapeHtml(ticket.ticket_code)}"
+                              data-current-owner="${escapeHtml(ticket.owner_name || '')}"
+                              class="inline-flex items-center gap-1 text-[11px] font-semibold shrink-0 hover:underline cursor-pointer"
+                              style="color: var(--ag-accent);"
+                            >
+                              ${svgIcons.edit}
+                              <span>${escapeHtml(translate('ticketsWallet.editShort'))}</span>
+                            </button>
+                          ` : ''}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <!-- Pass Stub & Trigger -->
-                <div class="flex flex-col items-stretch sm:items-center justify-center p-5 rounded-2xl bg-neutral-50 dark:bg-void-black/80 border border-neutral-200 dark:border-white/15 shrink-0 min-w-[210px] gap-3">
-                  <div class="text-center">
-                    <span class="text-[10px] font-mono text-neutral-500 dark:text-muted-gray uppercase block">${escapeHtml(translate('ticketsWallet.codeLabel'))}</span>
-                    <strong class="font-mono text-sm tracking-widest text-neutral-950 dark:text-soft-white">${escapeHtml(ticket.ticket_code)}</strong>
+                <!-- Quiet Utility Action Bar -->
+                <div class="mt-5 pt-3.5 border-t flex flex-wrap items-center justify-between gap-3 text-xs" style="border-color: var(--ag-rule);">
+                  <div class="flex flex-wrap items-center gap-4 font-semibold" style="color: var(--ag-ink-soft);">
+                    <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity">
+                      ${svgIcons.pin}
+                      <span>${escapeHtml(translate('ticketsWallet.mapsShort'))}</span>
+                    </a>
+                    ${ticket.tanggal_mulai ? `
+                      <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity">
+                        ${svgIcons.cal}
+                        <span>${escapeHtml(translate('ticketsWallet.calShort'))}</span>
+                      </a>
+                    ` : ''}
+                    ${ticket.order_code ? `
+                      <a href="/orders/${escapeHtml(ticket.order_code)}/receipt" class="inline-flex items-center gap-1.5 hover:opacity-75 transition-opacity">
+                        ${svgIcons.receipt}
+                        <span>${escapeHtml(translate('ticketsWallet.receiptShort'))}</span>
+                      </a>
+                    ` : ''}
                   </div>
+                  <span class="font-mono text-[11px]" style="color: var(--ag-accent);">
+                    ${escapeHtml(isActive ? translate('ticketsWallet.qrRotateHint') : translate('ticketsWallet.archiveNote'))}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Right Perforated Ticket Stub -->
+              <div class="ag-pass-stub">
+                <span class="ag-notch-mask-top" aria-hidden="true"></span>
+                <span class="ag-notch-mask-bottom" aria-hidden="true"></span>
+
+                <div class="space-y-2.5 text-center">
+                  <span class="font-mono text-[10px] uppercase tracking-widest font-semibold block" style="color: var(--ag-muted);">
+                    ${escapeHtml(translate('ticketsWallet.codeLabel'))}
+                  </span>
+                  <div class="ag-mini-barcode" aria-hidden="true"></div>
+                  <strong class="font-mono text-sm font-extrabold tracking-widest block" style="color: var(--ag-ink);">
+                    ${escapeHtml(ticket.ticket_code)}
+                  </strong>
+                </div>
+
+                <div class="space-y-2 mt-5 lg:mt-4">
                   <button
                     type="button"
                     data-open-pass="${escapeHtml(ticket.ticket_code)}"
-                    class="w-full py-2.5 px-4 rounded-xl bg-electric-magenta hover:shadow-magenta-glow text-white text-xs font-bold uppercase tracking-wider transition-all"
+                    class="ag-btn-primary w-full py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    ${escapeHtml(translate('ticketsWallet.openQrPass'))}
+                    ${svgIcons.qr}
+                    <span>${escapeHtml(translate('ticketsWallet.openQrPass'))}</span>
                   </button>
                   ${isActive ? `
                     <button
                       type="button"
                       data-transfer-ticket="${escapeHtml(ticket.ticket_code)}"
-                      class="w-full py-2 px-3 rounded-xl border border-neutral-300 dark:border-white/20 text-neutral-700 dark:text-soft-white hover:border-electric-magenta hover:text-electric-magenta text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                      class="ag-btn-ghost w-full py-2 px-3 rounded-xl text-[11px] font-mono font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      ${escapeHtml(translate('ticketsWallet.transferBtn'))}
+                      ${svgIcons.swap}
+                      <span>${escapeHtml(translate('ticketsWallet.transferBtn'))}</span>
                     </button>
-                  ` : ''}
+                  ` : stubFootnote}
                 </div>
               </div>
-
-              <!-- Quick Action Footer -->
-              <div class="px-6 py-4 bg-neutral-50 dark:bg-void-black/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div class="flex flex-wrap items-center gap-4 font-mono text-neutral-600 dark:text-muted-gray">
-                  <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-electric-magenta transition-colors">
-                    ${escapeHtml(translate('ticketsWallet.venueRoute'))}
-                  </a>
-                  ${ticket.tanggal_mulai ? `
-                    <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-electric-magenta transition-colors">
-                      ${escapeHtml(translate('ticketsWallet.saveCal'))}
-                    </a>
-                  ` : ''}
-                  ${ticket.order_code ? `
-                    <a href="/orders/${escapeHtml(ticket.order_code)}/receipt" class="hover:text-electric-magenta transition-colors">
-                      ${escapeHtml(translate('ticketsWallet.officialReceipt'))}
-                    </a>
-                  ` : ''}
-                </div>
-                <span class="text-[11px] font-mono text-electric-magenta">
-                  ${escapeHtml(isActive ? translate('ticketsWallet.qrWarning') : translate('ticketsWallet.archiveNote'))}
-                </span>
-              </div>
-            </div>
+            </article>
           `;
         })
         .join('');
@@ -790,6 +1942,7 @@ import Footer from '../../components/landing/Footer.astro';
         renameErr?.classList.add('hidden');
         renameModal?.classList.remove('hidden');
         renameModal?.classList.add('flex');
+        renameNameInput?.focus();
         return;
       }
 
@@ -803,6 +1956,7 @@ import Footer from '../../components/landing/Footer.astro';
         transferOk?.classList.add('hidden');
         transferModal?.classList.remove('hidden');
         transferModal?.classList.add('flex');
+        transferEmailInput?.focus();
       }
     });
 
@@ -823,13 +1977,13 @@ import Footer from '../../components/landing/Footer.astro';
           <div class="p-4 sm:p-5 rounded-2xl bg-electric-magenta/[0.08] border border-electric-magenta/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-electric-magenta block">${escapeHtml(translate('ticketsWallet.transferInboxTitle'))}</span>
-              <h3 class="font-bold text-base text-neutral-950 dark:text-soft-white">${escapeHtml(t.nama_event)} — ${escapeHtml(t.nama_kategori)}</h3>
+              <h3 class="font-display text-2xl leading-none text-neutral-950 dark:text-soft-white">${escapeHtml(t.nama_event)} — ${escapeHtml(t.nama_kategori)}</h3>
               <p class="text-xs font-mono text-neutral-600 dark:text-muted-gray">${escapeHtml(t.ticket_code)} • ${escapeHtml(translate('ticketsWallet.transferFrom', { name: t.sender_name || '-', email: t.sender_email || '' }))}</p>
             </div>
             <button
               type="button"
               data-accept-transfer-token="${escapeHtml(t.transfer_token)}"
-              class="px-4 py-2.5 rounded-xl bg-electric-magenta text-white text-xs font-bold uppercase tracking-wider hover:shadow-magenta-glow shrink-0 transition-all"
+              class="ag-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
             >${escapeHtml(translate('ticketsWallet.transferAcceptBtn'))}</button>
           </div>`
         )
@@ -846,7 +2000,7 @@ import Footer from '../../components/landing/Footer.astro';
             <button
               type="button"
               data-cancel-transfer-id="${Number(t.id)}"
-              class="px-3.5 py-2 rounded-xl border border-amber-500/40 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 shrink-0 transition-all"
+              class="px-3.5 py-2 rounded-xl border border-amber-500/40 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 hover:bg-red-500/15 hover:text-red-500 hover:border-red-500/40 shrink-0 transition-all cursor-pointer"
             >${escapeHtml(translate('ticketsWallet.transferCancelBtn'))}</button>
           </div>`
         )
@@ -869,7 +2023,6 @@ import Footer from '../../components/landing/Footer.astro';
         } catch (err: any) {
           acceptBtn.disabled = false;
           acceptBtn.textContent = translate('ticketsWallet.transferAcceptBtn');
-          if (errorMsg) errorMsg.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
           let inlineErr = transfersInboxPanel?.querySelector('.transfer-inline-err') as HTMLElement | null;
           if (!inlineErr && transfersInboxPanel) {
             inlineErr = document.createElement('p');
@@ -902,10 +2055,7 @@ import Footer from '../../components/landing/Footer.astro';
       }
     });
 
-    cancelTransferModalBtn?.addEventListener('click', () => {
-      transferModal?.classList.add('hidden');
-      transferModal?.classList.remove('flex');
-    });
+    cancelTransferModalBtn?.addEventListener('click', closeTransferModal);
 
     transferForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -927,10 +2077,7 @@ import Footer from '../../components/landing/Footer.astro';
           transferOk.classList.remove('hidden');
         }
         await loadTickets();
-        setTimeout(() => {
-          transferModal?.classList.add('hidden');
-          transferModal?.classList.remove('flex');
-        }, 700);
+        setTimeout(closeTransferModal, 700);
       } catch (err: any) {
         if (transferErr) {
           transferErr.textContent = localizeApiError(err?.message, 'ticketsWallet.transferErr');
@@ -944,8 +2091,10 @@ import Footer from '../../components/landing/Footer.astro';
       }
     });
 
+    const onResize = () => syncTabIndicator(true);
     const onAuthChanged = () => loadTickets();
     const onLangChanged = () => {
+      updateCountsAndEyebrow();
       renderTransfersInbox();
       if (allTickets.length > 0 || !emptyState?.classList.contains('hidden')) {
         renderFilteredTickets();
@@ -953,14 +2102,32 @@ import Footer from '../../components/landing/Footer.astro';
       if (currentPassDetail && !passModal?.classList.contains('hidden')) {
         populatePassModal(currentPassDetail);
       }
+      requestAnimationFrame(() => syncTabIndicator(false));
     };
+
+    window.addEventListener('resize', onResize);
     window.addEventListener('afterglow-auth-changed', onAuthChanged);
     window.addEventListener('afterglow:langchange', onLangChanged);
+
+    let railObserver: ResizeObserver | null = null;
+    if (tabRail && typeof ResizeObserver !== 'undefined') {
+      railObserver = new ResizeObserver(() => syncTabIndicator(true));
+      railObserver.observe(tabRail);
+    }
+
+    syncTabIndicator(true);
+    document.fonts?.ready?.then(() => {
+      if (!isDisposed) syncTabIndicator(true);
+    });
+
     loadTickets();
 
     return () => {
       isDisposed = true;
       stopTotpTimer();
+      railObserver?.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('afterglow-auth-changed', onAuthChanged);
       window.removeEventListener('afterglow:langchange', onLangChanged);
     };
