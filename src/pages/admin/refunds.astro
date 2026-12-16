@@ -4,12 +4,13 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import Select from '../../components/ui/Select.astro';
+import { buildRefundCardsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="refunds"
-  title="Refund Queue — AFTERGLOW Admin Console"
-  description="Antrean pengembalian dana pembeli akibat pembatalan konser atau late payment."
+  title="Antrean Refund — Panel Admin AFTERGLOW"
+  description="Antrean pengembalian dana pembeli akibat pembatalan konser atau pembayaran terlambat."
 >
   <section id="adm-panel-refunds" class="adm-panel studio-panel-stack">
     <div class="studio-card" style="padding: 0; overflow: visible;">
@@ -19,34 +20,35 @@ import Select from '../../components/ui/Select.astro';
           syncSelectId="adm-refund-filter"
           defaultDataAttr="data-tab-val"
           items={[
-            { value: 'pending', label: 'Pending Transfer', pressed: true },
-            { value: '', label: 'Semua Status', pressed: false },
-            { value: 'completed', label: 'Completed', pressed: false },
+            { value: 'pending', label: 'Belum Ditransfer', labelKey: 'adminPage.refunds.filterPending', pressed: true },
+            { value: '', label: 'Semua Status', labelKey: 'adminPage.refunds.filterAll', pressed: false },
+            { value: 'completed', label: 'Selesai', labelKey: 'adminPage.refunds.filterCompleted', pressed: false },
           ]}
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <span data-i18n="adminPage.refunds.eyebrow" class="studio-eyebrow block">Dispute &amp; Event Cancellation</span>
-          <h2 data-i18n="adminPage.refunds.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Antrean Pengembalian Dana (Refunds)</h2>
+          <span data-i18n="adminPage.refunds.eyebrow" class="studio-eyebrow block">Pembatalan &amp; Keluhan Pembeli</span>
+          <h2 data-i18n="adminPage.refunds.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Antrean Refund Pembeli</h2>
         </div>
         <div class="studio-toolbar-filters">
           <Select id="adm-refund-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status refund">
-            <option value="pending" data-i18n="adminPage.refunds.filterPending">Pending Transfer</option>
+            <option value="pending" data-i18n="adminPage.refunds.filterPending">Belum Ditransfer</option>
             <option value="" data-i18n="adminPage.refunds.filterAll">Semua Status</option>
-            <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Completed</option>
+            <option value="completed" data-i18n="adminPage.refunds.filterCompleted">Selesai</option>
           </Select>
-          <input id="adm-refund-search" type="search" data-i18n-placeholder="adminPage.refunds.searchPlaceholder" placeholder="Cari order / konser / email..." class="studio-input w-48 sm:w-56" />
+          <input id="adm-refund-search" type="search" data-i18n-placeholder="adminPage.refunds.searchPlaceholder" placeholder="Cari pesanan / konser / email..." class="studio-input w-48 sm:w-56" />
         </div>
       </div>
     </div>
-    <div id="adm-refunds-list" class="grid grid-cols-1 gap-3.5"></div>
+    <div id="adm-refunds-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5" set:html={buildRefundCardsSkeleton(4)}></div>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
   import { confirmStudioDialog } from '../../lib/studioDialogs';
+  import { buildRefundCardsSkeleton } from '../../lib/studioSkeletons';
   import {
     fmtAdminStatus,
     mountAdminShell,
@@ -59,6 +61,7 @@ import Select from '../../components/ui/Select.astro';
     syncUnderlineTabsForSelect,
   } from '../../lib/adminShell';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
+  import { renderEmptyState } from '../../lib/ui';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initRefundsPage() {
@@ -112,7 +115,18 @@ import Select from '../../components/ui/Select.astro';
             </div>
           </article>
         `,
-        `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.refunds.empty'))}</div>`
+        `<div class="studio-card">${(() => {
+          const isPendingClear = (refundFilter?.value || '') === 'pending' && !q;
+          return renderEmptyState({
+            icon: isPendingClear ? 'refundCheck' : 'refund',
+            title: isPendingClear
+              ? translate('adminPage.radar.allClearTitle')
+              : translate('adminPage.refunds.emptyTitle'),
+            description: translate('adminPage.refunds.empty'),
+            tone: isPendingClear ? 'ok' : 'default',
+            density: 'card',
+          });
+        })()}</div>`
       );
     }
 
@@ -120,7 +134,8 @@ import Select from '../../components/ui/Select.astro';
       if (!listEl) return;
       const st = refundFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.refunds.loading'))}</div>`;
+      listEl.className = 'grid grid-cols-1 xl:grid-cols-2 gap-3.5';
+      listEl.innerHTML = buildRefundCardsSkeleton(4);
       try {
         const rows = await api.get<any[]>(`/admin/refunds${q}`);
         if (isDisposed) return;

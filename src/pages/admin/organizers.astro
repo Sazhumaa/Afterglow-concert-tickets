@@ -4,12 +4,13 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import Select from '../../components/ui/Select.astro';
+import { buildOrganizerCardsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="organizers"
-  title="Promotor Queue — AFTERGLOW Admin Console"
-  description="Verifikasi pendaftaran promotor baru, tinjau dokumen KYB, dan rekening pencairan."
+  title="Verifikasi Promotor — Panel Admin AFTERGLOW"
+  description="Periksa pendaftaran promotor baru, data usaha, dan rekening tujuan pencairan dana."
 >
   <section id="adm-panel-organizers" class="adm-panel studio-panel-stack">
     <div class="studio-card" style="padding: 0; overflow: visible;">
@@ -19,36 +20,37 @@ import Select from '../../components/ui/Select.astro';
           syncSelectId="adm-org-filter"
           defaultDataAttr="data-tab-val"
           items={[
-            { value: 'pending', label: 'Pending Review', pressed: true },
-            { value: '', label: 'Semua Status', pressed: false },
-            { value: 'verified', label: 'Verified', pressed: false },
-            { value: 'rejected', label: 'Rejected', pressed: false },
+            { value: 'pending', label: 'Menunggu Dicek', labelKey: 'adminPage.orgs.filterPending', pressed: true },
+            { value: '', label: 'Semua Status', labelKey: 'adminPage.orgs.filterAll', pressed: false },
+            { value: 'verified', label: 'Terverifikasi', labelKey: 'adminPage.orgs.filterVerified', pressed: false },
+            { value: 'rejected', label: 'Ditolak', labelKey: 'adminPage.orgs.filterRejected', pressed: false },
           ]}
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <span data-i18n="adminPage.orgs.eyebrow" class="studio-eyebrow block">KYB &amp; Rekening Pencairan</span>
-          <h2 data-i18n="adminPage.orgs.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Verifikasi Pendaftaran Promotor</h2>
+          <span data-i18n="adminPage.orgs.eyebrow" class="studio-eyebrow block">Data Usaha &amp; Rekening</span>
+          <h2 data-i18n="adminPage.orgs.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Cek Pendaftaran Promotor</h2>
         </div>
         <div class="studio-toolbar-filters">
           <Select id="adm-org-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status promotor">
-            <option value="pending" data-i18n="adminPage.orgs.filterPending">Pending Review</option>
+            <option value="pending" data-i18n="adminPage.orgs.filterPending">Menunggu Dicek</option>
             <option value="" data-i18n="adminPage.orgs.filterAll">Semua Status</option>
-            <option value="verified" data-i18n="adminPage.orgs.filterVerified">Verified</option>
-            <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Rejected</option>
+            <option value="verified" data-i18n="adminPage.orgs.filterVerified">Terverifikasi</option>
+            <option value="rejected" data-i18n="adminPage.orgs.filterRejected">Ditolak</option>
           </Select>
-          <input id="adm-org-search" type="search" data-i18n-placeholder="adminPage.orgs.searchPlaceholder" placeholder="Cari organisasi / email..." class="studio-input w-48 sm:w-56" />
+          <input id="adm-org-search" type="search" data-i18n-placeholder="adminPage.orgs.searchPlaceholder" placeholder="Cari nama promotor / email..." class="studio-input w-48 sm:w-56" />
         </div>
       </div>
     </div>
-    <div id="adm-organizers-list" class="grid grid-cols-1 gap-3.5"></div>
+    <div id="adm-organizers-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5" set:html={buildOrganizerCardsSkeleton(4)}></div>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
   import { confirmStudioDialog } from '../../lib/studioDialogs';
+  import { buildOrgBankDetailSkeleton, buildOrganizerCardsSkeleton } from '../../lib/studioSkeletons';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -63,6 +65,7 @@ import Select from '../../components/ui/Select.astro';
     syncUnderlineTabsForSelect,
   } from '../../lib/adminShell';
   import { escapeHtml, formatDateIndo } from '../../lib/formatters';
+  import { renderEmptyState } from '../../lib/ui';
   import { localizeApiError, translate } from '../../scripts/i18n';
 
   function initOrganizersPage() {
@@ -135,7 +138,18 @@ import Select from '../../components/ui/Select.astro';
             <div id="org-detail-box-${o.id}" class="hidden studio-subcard text-xs" style="color:var(--subtle);"></div>
           </article>
         `,
-        `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.empty'))}</div>`
+        `<div class="studio-card">${(() => {
+          const isPendingClear = (orgFilter?.value || '') === 'pending' && !q;
+          return renderEmptyState({
+            icon: isPendingClear ? 'shieldCheck' : 'usersOff',
+            title: isPendingClear
+              ? translate('adminPage.radar.allClearTitle')
+              : translate('adminPage.orgs.emptyTitle'),
+            description: translate('adminPage.orgs.empty'),
+            tone: isPendingClear ? 'ok' : 'default',
+            density: 'card',
+          });
+        })()}</div>`
       );
       filtered.forEach((o) => {
         const cached = bankCache.get(Number(o.id));
@@ -147,7 +161,8 @@ import Select from '../../components/ui/Select.astro';
       if (!listEl) return;
       const st = orgFilter?.value || '';
       const q = st ? `?verification_status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orgs.loading'))}</div>`;
+      listEl.className = 'grid grid-cols-1 xl:grid-cols-2 gap-3.5';
+      listEl.innerHTML = buildOrganizerCardsSkeleton(4);
       try {
         const rows = await api.get<any[]>(`/get/organizer${q}`);
         if (isDisposed) return;
@@ -170,7 +185,7 @@ import Select from '../../components/ui/Select.astro';
         const box = document.getElementById(`org-detail-box-${id}`);
         if (!box) return;
         box.classList.remove('hidden');
-        box.textContent = translate('adminPage.orgs.loadingBank');
+        box.innerHTML = buildOrgBankDetailSkeleton();
         try {
           const d = await api.get<any>(`/get/organizer/${id}`);
           bankCache.set(id, d);

@@ -5,28 +5,33 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import RowNum from '../../components/ui/RowNum.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
 import Select from '../../components/ui/Select.astro';
+import {
+  buildAuditLogRowsSkeleton,
+  buildOutboxRowsSkeleton,
+  buildOutboxSummarySkeleton,
+} from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="audit"
-  title="Audit & Cron Jobs — AFTERGLOW Admin Console"
-  description="Trigger worker manual, monitor antrean Email Outbox, dan telusuri jejak audit finansial."
+  title="Aktivitas & Sistem — Panel Admin AFTERGLOW"
+  description="Jalankan tugas otomatis manual, pantau status pengiriman email, dan lihat riwayat aktivitas sistem."
 >
   <section id="adm-panel-audit" class="adm-panel studio-panel-stack">
     <!-- Manual Worker Triggers -->
     <div class="studio-card space-y-4">
       <div>
-        <span data-i18n="adminPage.audit.jobsEyebrow" class="studio-eyebrow block">Automation &amp; UKK Demo Workers</span>
-        <h2 data-i18n="adminPage.audit.jobsTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Trigger Background Cron Jobs Manual</h2>
+        <span data-i18n="adminPage.audit.jobsEyebrow" class="studio-eyebrow block">Pemeliharaan Sistem</span>
+        <h2 data-i18n="adminPage.audit.jobsTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Jalankan Tugas Otomatis Secara Manual</h2>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="adm-jobs-buttons">
         {[
-          { num: '01', name: 'expire-orders', label: 'Expire Orders (>15m)', key: 'adminPage.audit.jobExpireOrders' },
-          { num: '02', name: 'transition-events', label: 'Transition Event Lifecycle', key: 'adminPage.audit.jobTransitionEvents' },
-          { num: '03', name: 'settle-escrow', label: 'Auto-Settle Escrow H+1', key: 'adminPage.audit.jobSettleEscrow' },
-          { num: '04', name: 'dispatch-emails', label: 'Dispatch Email Outbox', key: 'adminPage.audit.jobDispatchEmails' },
-          { num: '05', name: 'cleanup-auth', label: 'Cleanup Expired OTP/Tokens', key: 'adminPage.audit.jobCleanupAuth' },
+          { num: '01', name: 'expire-orders', label: 'Batalkan Pesanan >15 Menit', key: 'adminPage.audit.jobExpireOrders' },
+          { num: '02', name: 'transition-events', label: 'Perbarui Status Konser', key: 'adminPage.audit.jobTransitionEvents' },
+          { num: '03', name: 'settle-escrow', label: 'Rilis Dana Konser H+1', key: 'adminPage.audit.jobSettleEscrow' },
+          { num: '04', name: 'dispatch-emails', label: 'Kirim Antrean Email', key: 'adminPage.audit.jobDispatchEmails' },
+          { num: '05', name: 'cleanup-auth', label: 'Bersihkan OTP & Sesi Lama', key: 'adminPage.audit.jobCleanupAuth' },
         ].map((j) => (
           <button
             type="button"
@@ -47,16 +52,16 @@ import Select from '../../components/ui/Select.astro';
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
       <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
         <div>
-          <span data-i18n="adminPage.outbox.eyebrow" class="studio-eyebrow block">Relay Notifikasi Transaksi &amp; OTP</span>
-          <h2 data-i18n="adminPage.outbox.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Monitor Antrean Email Outbox</h2>
-          <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono"></div>
+          <span data-i18n="adminPage.outbox.eyebrow" class="studio-eyebrow block">Pengiriman Email Otomatis</span>
+          <h2 data-i18n="adminPage.outbox.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Status Pengiriman Email</h2>
+          <div id="adm-outbox-summary" class="flex flex-wrap items-center gap-2 mt-2 text-[11px] font-mono" set:html={buildOutboxSummarySkeleton()}></div>
         </div>
         <div class="studio-toolbar-filters shrink-0">
-          <Select id="adm-outbox-filter" variant="studio" searchable="auto" class="w-auto min-w-[165px]" ariaLabel="Filter status email outbox">
+          <Select id="adm-outbox-filter" variant="studio" searchable="auto" class="w-auto min-w-[165px]" ariaLabel="Filter status email">
             <option value="" data-i18n="adminPage.outbox.filterAll">Semua Status</option>
-            <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal (Failed)</option>
-            <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda (Pending)</option>
-            <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim (Sent)</option>
+            <option value="failed" data-i18n="adminPage.outbox.filterFailed">Gagal</option>
+            <option value="pending" data-i18n="adminPage.outbox.filterPending">Tertunda</option>
+            <option value="sent" data-i18n="adminPage.outbox.filterSent">Terkirim</option>
           </Select>
           <input id="adm-outbox-search" type="search" data-i18n-placeholder="adminPage.outbox.searchPlaceholder" placeholder="Cari penerima / subjek..." class="studio-input w-48 sm:w-56" />
         </div>
@@ -65,21 +70,21 @@ import Select from '../../components/ui/Select.astro';
         <tr>
           <th data-i18n="adminPage.outbox.colRecipient">Penerima &amp; Subjek</th>
           <th data-i18n="adminPage.outbox.colStatus">Status</th>
-          <th data-i18n="adminPage.outbox.colRetry">Percobaan &amp; Error</th>
+          <th data-i18n="adminPage.outbox.colRetry">Percobaan &amp; Kendala</th>
           <th data-i18n="adminPage.outbox.colAction" class="studio-num">Aksi</th>
         </tr>
       </thead>
-      <tbody slot="body" id="adm-outbox-tbody"></tbody>
+      <tbody slot="body" id="adm-outbox-tbody" set:html={buildOutboxRowsSkeleton(5)}></tbody>
     </DataTableCard>
 
     <!-- Audit Logs Explorer -->
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
       <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
-        <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight shrink-0" style="color: var(--ink);">Jejak Audit Finansial &amp; Keamanan</h2>
+        <h2 data-i18n="adminPage.audit.logsTitle" class="text-base font-extrabold tracking-tight shrink-0" style="color: var(--ink);">Riwayat Aktivitas &amp; Keamanan</h2>
         <form id="adm-audit-filter-form" class="studio-toolbar-filters">
-          <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter Action (mis. ORDER_PAID)" class="studio-input w-48" />
-          <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Target (mis. orders)" class="studio-input w-40" />
-          <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary shrink-0">Filter Logs</button>
+          <input id="audit-action-input" type="text" data-i18n-placeholder="adminPage.audit.actionPlaceholder" placeholder="Filter aksi (mis. ORDER_PAID)" class="studio-input w-48" />
+          <input id="audit-target-input" type="text" data-i18n-placeholder="adminPage.audit.targetPlaceholder" placeholder="Data (mis. orders)" class="studio-input w-40" />
+          <button type="submit" data-i18n="adminPage.audit.filterBtn" class="studio-btn studio-btn-primary shrink-0">Terapkan</button>
         </form>
       </div>
       <thead slot="head">
@@ -87,12 +92,12 @@ import Select from '../../components/ui/Select.astro';
           <th class="studio-num-col">No</th>
           <th data-i18n="adminPage.audit.colTime">Waktu</th>
           <th data-i18n="adminPage.audit.colAction">Aksi</th>
-          <th data-i18n="adminPage.audit.colTarget">Target</th>
+          <th data-i18n="adminPage.audit.colTarget">Data</th>
           <th data-i18n="adminPage.audit.colActor">Pelaku</th>
           <th data-i18n="adminPage.audit.colDetail">IP &amp; Detail</th>
         </tr>
       </thead>
-      <tbody slot="body" id="adm-audit-tbody"></tbody>
+      <tbody slot="body" id="adm-audit-tbody" set:html={buildAuditLogRowsSkeleton(6)}></tbody>
       <div slot="foot" id="adm-audit-pagination" class="studio-table-foot">
         <span id="adm-audit-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
@@ -111,6 +116,11 @@ import Select from '../../components/ui/Select.astro';
 <script>
   import { api } from '../../lib/api';
   import { renderEmptyRow } from '../../lib/ui';
+  import {
+    buildAuditLogRowsSkeleton,
+    buildOutboxRowsSkeleton,
+    buildOutboxSummarySkeleton,
+  } from '../../lib/studioSkeletons';
   import {
     evStatusTone,
     mountAdminShell,
@@ -171,7 +181,18 @@ import Select from '../../components/ui/Select.astro';
           )
         : allItems;
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.outbox.empty'))}</td></tr>`;
+        const outboxSt = (document.getElementById('adm-outbox-filter') as HTMLSelectElement | null)?.value || '';
+        const isFailedClear = outboxSt === 'failed' && !q;
+        tbody.innerHTML = renderEmptyRow(4, {
+          icon: isFailedClear ? 'mailCheck' : 'mailInbox',
+          title: isFailedClear
+            ? translate('adminPage.outbox.clearTitle')
+            : translate('adminPage.outbox.emptyTitle'),
+          description: isFailedClear
+            ? translate('adminPage.outbox.clearDesc')
+            : translate('adminPage.outbox.empty'),
+          tone: isFailedClear ? 'ok' : 'default',
+        });
         return;
       }
       tbody.innerHTML = items.map((row) => {
@@ -202,7 +223,9 @@ import Select from '../../components/ui/Select.astro';
       const filterEl = document.getElementById('adm-outbox-filter') as HTMLSelectElement | null;
       const params = new URLSearchParams({ limit: '25' });
       if (filterEl?.value) params.set('status', filterEl.value);
-      tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.outbox.loading'))}</td></tr>`;
+      const summaryEl = document.getElementById('adm-outbox-summary');
+      if (summaryEl) summaryEl.innerHTML = buildOutboxSummarySkeleton();
+      tbody.innerHTML = buildOutboxRowsSkeleton(5);
       try {
         const res = await api.get<{ summary?: any; items?: any[] }>(`/admin/email-outbox?${params.toString()}`);
         if (isDisposed) return;
@@ -252,7 +275,11 @@ import Select from '../../components/ui/Select.astro';
       if (prevBtn) prevBtn.disabled = admAuditOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = renderEmptyRow(6, translate('adminPage.audit.empty'));
+        tbody.innerHTML = renderEmptyRow(6, {
+          icon: 'terminalLog',
+          title: translate('adminPage.audit.emptyTitle'),
+          description: translate('adminPage.audit.empty'),
+        });
         return;
       }
       tbody.innerHTML = list.map((l, idx) => `
@@ -275,7 +302,7 @@ import Select from '../../components/ui/Select.astro';
       if (action) params.set('action', action);
       if (target) params.set('target_type', target);
 
-      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.audit.loading'))}</td></tr>`;
+      tbody.innerHTML = buildAuditLogRowsSkeleton(6);
       try {
         const rows = await api.get<any[]>(`/admin/audit-logs?${params.toString()}`);
         if (isDisposed) return;

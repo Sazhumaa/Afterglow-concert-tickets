@@ -4,26 +4,27 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
 import Select from '../../components/ui/Select.astro';
+import { buildAdminUserRowsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="users"
-  title="Users Directory — AFTERGLOW Admin Console"
-  description="Direktori seluruh akun penonton, promotor, dan administrator platform."
+  title="Daftar Pengguna — Panel Admin AFTERGLOW"
+  description="Daftar semua akun penonton, promotor, dan admin platform."
 >
   <section id="adm-panel-users" class="adm-panel studio-panel-stack">
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
       <div slot="header" class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3" style="border-bottom: 1px solid var(--rule);">
         <div class="shrink-0">
-          <span data-i18n="adminPage.users.eyebrow" class="studio-eyebrow block">Direktori Pengguna Platform</span>
+          <span data-i18n="adminPage.users.eyebrow" class="studio-eyebrow block">Daftar Pengguna Platform</span>
           <h2 data-i18n="adminPage.users.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Akun Penonton, Promotor &amp; Admin</h2>
         </div>
         <form id="adm-users-filter-form" class="studio-toolbar-filters">
-          <Select id="adm-users-role" variant="studio" searchable="auto" class="w-auto min-w-[180px]" ariaLabel="Filter role pengguna">
-            <option value="" data-i18n="adminPage.users.filterAll">Semua Role</option>
-            <option value="1" data-i18n="adminPage.users.filterUser">Penonton (USER)</option>
-            <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor (ORGANIZER)</option>
-            <option value="3" data-i18n="adminPage.users.filterAdmin">Admin (ADMIN)</option>
+          <Select id="adm-users-role" variant="studio" searchable="auto" class="w-auto min-w-[180px]" ariaLabel="Filter peran pengguna">
+            <option value="" data-i18n="adminPage.users.filterAll">Semua Peran</option>
+            <option value="1" data-i18n="adminPage.users.filterUser">Penonton</option>
+            <option value="2" data-i18n="adminPage.users.filterOrganizer">Promotor</option>
+            <option value="3" data-i18n="adminPage.users.filterAdmin">Admin</option>
           </Select>
           <input id="adm-users-search" type="text" data-i18n-placeholder="adminPage.users.searchPlaceholder" placeholder="Cari nama / email..." class="studio-input w-48 sm:w-56" />
           <button type="submit" data-i18n="adminPage.users.searchBtn" class="studio-btn studio-btn-primary shrink-0">Cari</button>
@@ -32,15 +33,15 @@ import Select from '../../components/ui/Select.astro';
       <thead slot="head">
         <tr>
           <th class="studio-num-col">No</th>
-          <th data-i18n="adminPage.users.colUser">User</th>
-          <th data-i18n="adminPage.users.colRole">Role</th>
+          <th data-i18n="adminPage.users.colUser">Pengguna</th>
+          <th data-i18n="adminPage.users.colRole">Peran</th>
           <th data-i18n="adminPage.users.colVerification">Verifikasi</th>
-          <th data-i18n="adminPage.users.colOrg">Organisasi Promotor</th>
-          <th data-i18n="adminPage.users.colPaidOrders" class="studio-num">Order Paid</th>
+          <th data-i18n="adminPage.users.colOrg">Nama Promotor</th>
+          <th data-i18n="adminPage.users.colPaidOrders" class="studio-num">Pesanan Lunas</th>
           <th data-i18n="adminPage.users.colJoined" class="studio-num">Bergabung</th>
         </tr>
       </thead>
-      <tbody slot="body" id="adm-users-tbody"></tbody>
+      <tbody slot="body" id="adm-users-tbody" set:html={buildAdminUserRowsSkeleton(6)}></tbody>
       <div slot="foot" id="adm-users-pagination" class="studio-table-foot">
         <span id="adm-users-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
@@ -59,6 +60,7 @@ import Select from '../../components/ui/Select.astro';
 <script>
   import { api } from '../../lib/api';
   import { renderDotMeta, renderEmptyRow } from '../../lib/ui';
+  import { buildAdminUserRowsSkeleton } from '../../lib/studioSkeletons';
   import {
     fmtAdminStatus,
     mountAdminShell,
@@ -94,7 +96,11 @@ import Select from '../../components/ui/Select.astro';
       if (prevBtn) prevBtn.disabled = admUsersOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = renderEmptyRow(7, translate('adminPage.users.empty'));
+        tbody.innerHTML = renderEmptyRow(7, {
+          icon: 'usersOff',
+          title: translate('adminPage.users.emptyTitle'),
+          description: translate('adminPage.users.empty'),
+        });
         return;
       }
       const roleLabel = (id: number) => (id === 3 ? 'ADMIN' : id === 2 ? 'ORGANIZER' : 'USER');
@@ -136,7 +142,7 @@ import Select from '../../components/ui/Select.astro';
       if (roleId) params.set('role_id', roleId);
       if (q) params.set('q', q);
 
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.users.loading'))}</td></tr>`;
+      tbody.innerHTML = buildAdminUserRowsSkeleton(6);
       try {
         const rows = await api.get<any[]>(`/admin/users?${params.toString()}`);
         if (isDisposed) return;

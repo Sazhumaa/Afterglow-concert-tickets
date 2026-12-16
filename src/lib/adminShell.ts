@@ -296,12 +296,12 @@ export function mountAdminShell(options: MountAdminShellOptions): () => void {
       label.textContent = translate('adminPage.healthOffline');
     }
     if (dbBadge) {
-      dbBadge.textContent = `DB: ${dbOk ? 'OK' : 'ERR'}`;
+      dbBadge.textContent = `Database: ${dbOk ? 'OK' : 'Gangguan'}`;
       dbBadge.className = `studio-status-tag ${dbOk ? 'studio-status-tag--ok' : 'studio-status-tag--danger'}`;
       dbBadge.style.cssText = 'font-size: 10px; padding: 2px 6px;';
     }
     if (redisBadge) {
-      redisBadge.textContent = `REDIS: ${redisOk ? 'OK' : 'WARN'}`;
+      redisBadge.textContent = `Cache: ${redisOk ? 'OK' : 'Periksa'}`;
       redisBadge.className = `studio-status-tag ${redisOk ? 'studio-status-tag--ok' : 'studio-status-tag--warn'}`;
       redisBadge.style.cssText = 'font-size: 10px; padding: 2px 6px;';
     }

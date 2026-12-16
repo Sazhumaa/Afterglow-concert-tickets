@@ -7,24 +7,29 @@ import StatCard from '../../components/ui/StatCard.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
 import Select from '../../components/ui/Select.astro';
 import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
+import {
+  buildInlineTextSkeleton,
+  buildRadarScansRowsSkeleton,
+  buildRadarTwoColRowsSkeleton,
+} from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="radar"
-  title="Fraud & Anomaly Radar — AFTERGLOW Admin Console"
-  description="Deteksi percobaan scan QR invalid berulang, churn hold kuota, dan anomali late payment."
+  title="Pantauan Keamanan — Panel Admin AFTERGLOW"
+  description="Pantau percobaan scan tiket tidak sah, akun yang sering menahan kuota tanpa bayar, dan pembayaran terlambat."
 >
   <section id="adm-panel-radar" class="adm-panel studio-panel-stack">
     <SectionHeader
-      eyebrow="Deteksi Anti-Scalper & Keamanan Gate"
+      eyebrow="Anti-Calo & Keamanan Gerbang"
       eyebrowKey="adminPage.radar.eyebrow"
-      title="Fraud & Anomaly Radar"
+      title="Pantauan Keamanan & Aktivitas Janggal"
       titleKey="adminPage.radar.title"
-      description="Memantau percobaan scan QR palsu berulang, penimbunan kuota hold kedaluwarsa, serta anomali late payment dalam jendela waktu."
+      description="Pantau percobaan scan tiket tidak sah, akun yang sering menahan kuota tanpa bayar, dan pembayaran terlambat."
       descriptionKey="adminPage.radar.desc"
     >
       <form slot="actions" id="adm-radar-filter-form" class="studio-toolbar-filters shrink-0">
-        <Select id="adm-radar-window" variant="studio" mono={true} searchable="auto" class="w-auto min-w-[172px]" ariaLabel="Rentang waktu radar anomali">
+        <Select id="adm-radar-window" variant="studio" mono={true} searchable="auto" class="w-auto min-w-[172px]" ariaLabel="Rentang waktu pantauan keamanan">
           <option value="24" data-i18n="adminPage.radar.window24h">24 Jam Terakhir</option>
           <option value="72" data-i18n="adminPage.radar.window72h">72 Jam Terakhir</option>
           <option value="168" data-i18n="adminPage.radar.window7d">7 Hari Terakhir</option>
@@ -58,40 +63,40 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
         accent="#e11d48"
         tagInk="#fff"
         metaInk="var(--danger)"
-        label="Gate Scan Ditolak"
+        label="Scan Tiket Ditolak"
         labelI18n="adminPage.radar.kpiScans"
-        value="0"
+        valueSkeletonHtml={buildInlineTextSkeleton('52px', '26px')}
         valueId="adm-radar-kpi-scans"
-        sub="Percobaan QR invalid/duplikat"
-        meta="ALERT"
+        sub="QR tidak valid / dipakai ulang"
+        meta="PERINGATAN"
         iconSvgBody={STUDIO_WATERMARK_ICONS.warning}
       />
       <StatCard
-        tag="CHURN"
+        tag="KUOTA"
         variant="compact"
         accent="#f59e0b"
         tagInk="#1a1206"
         metaInk="var(--warn)"
-        label="Akun Penimbun Hold (≥3)"
+        label="Sering Tahan Kuota (≥3x)"
         labelI18n="adminPage.radar.kpiChurn"
-        value="0"
+        valueSkeletonHtml={buildInlineTextSkeleton('52px', '26px')}
         valueId="adm-radar-kpi-churn"
-        sub="Potensi bot hold kuota"
-        meta="WATCH"
+        sub="Sering batal / kedaluwarsa"
+        meta="PANTAU"
         iconSvgBody={STUDIO_WATERMARK_ICONS.clock}
       />
       <StatCard
-        tag="LATE"
+        tag="TELAT"
         variant="compact"
         accent="#b52e75"
         tagInk="#fff"
         metaInk="var(--accent)"
-        label="Late Payment Flagged"
+        label="Pembayaran Terlambat"
         labelI18n="adminPage.radar.kpiLate"
-        value="0"
+        valueSkeletonHtml={buildInlineTextSkeleton('52px', '26px')}
         valueId="adm-radar-kpi-late"
         sub="Masuk antrean refund"
-        meta="FLAG"
+        meta="REFUND"
         iconSvgBody={STUDIO_WATERMARK_ICONS.bolt}
       />
     </div>
@@ -99,43 +104,43 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
       <DataTableCard cardStyle="padding: 0; overflow: hidden;">
         <div slot="header" class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
-          <h3 data-i18n="adminPage.radar.scansTitle" class="text-sm font-extrabold" style="color: var(--ink);">Anomali Gate Scan (TICKET_SCAN_REJECTED)</h3>
+          <h3 data-i18n="adminPage.radar.scansTitle" class="text-sm font-extrabold" style="color: var(--ink);">Percobaan Scan Tiket Bermasalah</h3>
         </div>
         <thead slot="head">
           <tr>
-            <th data-i18n="adminPage.radar.colTicketGate">Kode Tiket &amp; Gate</th>
-            <th data-i18n="adminPage.radar.colReason">Kode Alasan</th>
-            <th data-i18n="adminPage.radar.colHits" class="studio-num">Frekuensi &amp; IP</th>
+            <th data-i18n="adminPage.radar.colTicketGate">Tiket &amp; Pintu</th>
+            <th data-i18n="adminPage.radar.colReason">Alasan</th>
+            <th data-i18n="adminPage.radar.colHits" class="studio-num">Jumlah &amp; IP</th>
           </tr>
         </thead>
-        <tbody slot="body" id="adm-radar-scans-tbody"></tbody>
+        <tbody slot="body" id="adm-radar-scans-tbody" set:html={buildRadarScansRowsSkeleton(4)}></tbody>
       </DataTableCard>
 
       <DataTableCard cardStyle="padding: 0; overflow: hidden;">
         <div slot="header" class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
-          <h3 data-i18n="adminPage.radar.churnTitle" class="text-sm font-extrabold" style="color: var(--ink);">Churn Hold Kuota / Potensi Bot War</h3>
+          <h3 data-i18n="adminPage.radar.churnTitle" class="text-sm font-extrabold" style="color: var(--ink);">Akun Sering Batal / Kedaluwarsa</h3>
         </div>
         <thead slot="head">
           <tr>
             <th data-i18n="adminPage.radar.colAccount">Akun Pembeli</th>
-            <th data-i18n="adminPage.radar.colHolds" class="studio-num">Hold Batal/Expired</th>
+            <th data-i18n="adminPage.radar.colHolds" class="studio-num">Batal / Kedaluwarsa</th>
           </tr>
         </thead>
-        <tbody slot="body" id="adm-radar-churn-tbody"></tbody>
+        <tbody slot="body" id="adm-radar-churn-tbody" set:html={buildRadarTwoColRowsSkeleton(4)}></tbody>
       </DataTableCard>
     </div>
 
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
       <div slot="header" class="px-5 py-3.5" style="border-bottom: 1px solid var(--rule);">
-        <h3 data-i18n="adminPage.radar.lateTitle" class="text-sm font-extrabold" style="color: var(--ink);">Webhook Late Payment (Antrean Refund)</h3>
+        <h3 data-i18n="adminPage.radar.lateTitle" class="text-sm font-extrabold" style="color: var(--ink);">Pembayaran Masuk Setelah Kedaluwarsa</h3>
       </div>
       <thead slot="head">
         <tr>
-          <th data-i18n="adminPage.radar.colOrder">Order &amp; Konser</th>
+          <th data-i18n="adminPage.radar.colOrder">Pesanan &amp; Konser</th>
           <th data-i18n="adminPage.radar.colAmount" class="studio-num">Nominal &amp; Metode</th>
         </tr>
       </thead>
-      <tbody slot="body" id="adm-radar-late-tbody"></tbody>
+      <tbody slot="body" id="adm-radar-late-tbody" set:html={buildRadarTwoColRowsSkeleton(4)}></tbody>
     </DataTableCard>
   </section>
 </AdminLayout>
@@ -143,6 +148,11 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
 <script>
   import { api } from '../../lib/api';
   import { mountAdminShell, registerAdminPage, renderStatusTag } from '../../lib/adminShell';
+  import {
+    buildInlineTextSkeleton,
+    buildRadarScansRowsSkeleton,
+    buildRadarTwoColRowsSkeleton,
+  } from '../../lib/studioSkeletons';
   import { renderEmptyRow } from '../../lib/ui';
   import { escapeHtml, formatDateIndo, formatRupiah } from '../../lib/formatters';
   import { localizeApiError, translate } from '../../scripts/i18n';
@@ -177,7 +187,12 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
                   <span class="block" style="color:var(--subtle);">${escapeHtml(r.ip_address || '-')}</span>
                 </td>
               </tr>`).join('')
-          : renderEmptyRow(3, translate('adminPage.radar.emptyScans'), 'py-6 text-center');
+          : renderEmptyRow(3, {
+              icon: 'shieldCheck',
+              title: translate('adminPage.radar.allClearTitle'),
+              description: translate('adminPage.radar.emptyScans'),
+              tone: 'ok',
+            });
       }
 
       const churnTbody = document.getElementById('adm-radar-churn-tbody');
@@ -192,7 +207,12 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
                 </td>
                 <td class="studio-num">${renderStatusTag(`${Number(r.hold_count || 0)}x (${Number(r.total_tickets_held || 0)} tix)`, 'warn')}</td>
               </tr>`).join('')
-          : renderEmptyRow(2, translate('adminPage.radar.emptyChurn'), 'py-6 text-center');
+          : renderEmptyRow(2, {
+              icon: 'userCheck',
+              title: translate('adminPage.radar.allClearTitle'),
+              description: translate('adminPage.radar.emptyChurn'),
+              tone: 'ok',
+            });
       }
 
       const lateTbody = document.getElementById('adm-radar-late-tbody');
@@ -210,7 +230,12 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
                   <span style="color:var(--subtle);">${escapeHtml(r.payment_method)} • ${escapeHtml(formatDateIndo(r.created_at))}</span>
                 </td>
               </tr>`).join('')
-          : renderEmptyRow(2, translate('adminPage.radar.emptyLate'), 'py-6 text-center');
+          : renderEmptyRow(2, {
+              icon: 'clockCheck',
+              title: translate('adminPage.radar.allClearTitle'),
+              description: translate('adminPage.radar.emptyLate'),
+              tone: 'ok',
+            });
       }
     }
 
@@ -241,17 +266,35 @@ import { STUDIO_WATERMARK_ICONS } from '../../components/ui/icons';
         winEl.value = PRESET_HOURS.includes(match) ? match : 'custom';
       }
 
-      if (scansTbody) {
-        scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.radar.loading'))}</td></tr>`;
-      }
+      const churnTbody = document.getElementById('adm-radar-churn-tbody');
+      const lateTbody = document.getElementById('adm-radar-late-tbody');
+      const kpiScans = document.getElementById('adm-radar-kpi-scans');
+      const kpiChurn = document.getElementById('adm-radar-kpi-churn');
+      const kpiLate = document.getElementById('adm-radar-kpi-late');
+      if (kpiScans) kpiScans.innerHTML = buildInlineTextSkeleton('52px', '26px');
+      if (kpiChurn) kpiChurn.innerHTML = buildInlineTextSkeleton('52px', '26px');
+      if (kpiLate) kpiLate.innerHTML = buildInlineTextSkeleton('52px', '26px');
+      if (scansTbody) scansTbody.innerHTML = buildRadarScansRowsSkeleton(4);
+      if (churnTbody) churnTbody.innerHTML = buildRadarTwoColRowsSkeleton(4);
+      if (lateTbody) lateTbody.innerHTML = buildRadarTwoColRowsSkeleton(4);
       try {
         const res = await api.get<any>(`/admin/fraud-radar?hours=${hours}`);
         if (isDisposed) return;
         cachedRadar = res;
         paintFraudRadar(res);
       } catch (err: any) {
+        if (kpiScans) kpiScans.textContent = '—';
+        if (kpiChurn) kpiChurn.textContent = '—';
+        if (kpiLate) kpiLate.textContent = '—';
+        const errMsg = escapeHtml(localizeApiError(err?.message, 'adminPage.radar.loadError'));
         if (scansTbody) {
-          scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--danger);">${escapeHtml(localizeApiError(err?.message, 'adminPage.radar.loadError'))}</td></tr>`;
+          scansTbody.innerHTML = `<tr><td colspan="3" class="py-5 text-center" style="color:var(--danger);">${errMsg}</td></tr>`;
+        }
+        if (churnTbody) {
+          churnTbody.innerHTML = `<tr><td colspan="2" class="py-5 text-center" style="color:var(--danger);">${errMsg}</td></tr>`;
+        }
+        if (lateTbody) {
+          lateTbody.innerHTML = `<tr><td colspan="2" class="py-5 text-center" style="color:var(--danger);">${errMsg}</td></tr>`;
         }
       }
     }

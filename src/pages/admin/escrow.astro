@@ -4,70 +4,73 @@ export const prerender = false;
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import Select from '../../components/ui/Select.astro';
+import { buildAdminPayoutCardsSkeleton, buildSettleCandidatesSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="escrow"
-  title="Escrow & Payouts — AFTERGLOW Admin Console"
-  description="Release dana escrow H+1 pasca konser dan persetujuan transfer pencairan dana promotor."
+  title="Pencairan & Saldo — Panel Admin AFTERGLOW"
+  description="Rilis dana konser H+1 setelah acara selesai dan setujui permintaan pencairan dana promotor."
 >
   <section id="adm-panel-escrow" class="adm-panel studio-panel-stack">
     <!-- Settlement-Ready Events Queue -->
     <div class="studio-card space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span data-i18n="adminPage.escrow.releaseEyebrow" class="studio-eyebrow block">Antrean Release H+1 (Unsettled Orders)</span>
-          <h2 data-i18n="adminPage.escrow.releaseTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Konser Siap Settle Escrow</h2>
-          <p data-i18n="adminPage.escrow.releaseDesc" class="text-xs mt-0.5" style="color: var(--subtle);">Konser berstatus selesai yang masih memiliki dana net tertahan pada pending balance promotor.</p>
+          <span data-i18n="adminPage.escrow.releaseEyebrow" class="studio-eyebrow block">Siap Dirilis H+1 Pasca Konser</span>
+          <h2 data-i18n="adminPage.escrow.releaseTitle" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Konser yang Dananya Siap Dirilis</h2>
+          <p data-i18n="adminPage.escrow.releaseDesc" class="text-xs mt-0.5" style="color: var(--subtle);">Konser selesai yang dananya masih ditahan dan siap dipindahkan ke saldo siap tarik promotor.</p>
         </div>
         <form id="adm-manual-settle-form" class="flex items-center gap-2 shrink-0">
-          <input id="adm-settle-ev-id" type="number" min="1" required data-i18n-placeholder="adminPage.escrow.manualIdPlaceholder" placeholder="Manual ID" class="studio-input studio-mono w-28" />
+          <input id="adm-settle-ev-id" type="number" min="1" required data-i18n-placeholder="adminPage.escrow.manualIdPlaceholder" placeholder="ID Konser" class="studio-input studio-mono w-28" />
           <button type="submit" data-i18n="adminPage.escrow.settleIdBtn" class="studio-btn studio-btn-secondary">
-            Settle ID
+            Rilis Manual
           </button>
         </form>
       </div>
-      <div id="adm-settle-candidates-list" class="grid grid-cols-1 gap-2.5"></div>
+      <div id="adm-settle-candidates-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5" set:html={buildSettleCandidatesSkeleton(2)}></div>
     </div>
 
     <div class="studio-card" style="padding: 0; overflow: visible;">
       <div class="px-4 pt-3 pb-0">
         <UnderlineTabs
-          ariaLabel="Filter status payout"
+          ariaLabel="Filter status pencairan"
           syncSelectId="adm-payout-filter"
           defaultDataAttr="data-tab-val"
           items={[
-            { value: 'pending', label: 'Pending Approval', pressed: true },
-            { value: '', label: 'Semua Status', pressed: false },
-            { value: 'completed', label: 'Completed', pressed: false },
-            { value: 'failed', label: 'Failed / Rejected', pressed: false },
+            { value: 'pending', label: 'Menunggu Persetujuan', labelKey: 'adminPage.payouts.filterPending', pressed: true },
+            { value: '', label: 'Semua Status', labelKey: 'adminPage.payouts.filterAll', pressed: false },
+            { value: 'completed', label: 'Selesai', labelKey: 'adminPage.payouts.filterCompleted', pressed: false },
+            { value: 'failed', label: 'Gagal / Ditolak', labelKey: 'adminPage.payouts.filterFailed', pressed: false },
           ]}
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <span data-i18n="adminPage.payouts.eyebrow" class="studio-eyebrow block">Disbursement Approval</span>
-          <h2 data-i18n="adminPage.payouts.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Antrean Pencairan Dana (Payouts)</h2>
+          <span data-i18n="adminPage.payouts.eyebrow" class="studio-eyebrow block">Persetujuan Transfer Promotor</span>
+          <h2 data-i18n="adminPage.payouts.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Permintaan Pencairan Dana</h2>
         </div>
         <div class="studio-toolbar-filters">
-          <Select id="adm-payout-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status payout">
-            <option value="pending" data-i18n="adminPage.payouts.filterPending">Pending Approval</option>
+          <Select id="adm-payout-filter" variant="studio" searchable="auto" class="w-auto min-w-[185px]" ariaLabel="Filter status pencairan">
+            <option value="pending" data-i18n="adminPage.payouts.filterPending">Menunggu Persetujuan</option>
             <option value="" data-i18n="adminPage.payouts.filterAll">Semua Status</option>
-            <option value="completed" data-i18n="adminPage.payouts.filterCompleted">Completed</option>
-            <option value="failed" data-i18n="adminPage.payouts.filterFailed">Failed / Rejected</option>
+            <option value="completed" data-i18n="adminPage.payouts.filterCompleted">Selesai</option>
+            <option value="failed" data-i18n="adminPage.payouts.filterFailed">Gagal / Ditolak</option>
           </Select>
           <input id="adm-payout-search" type="search" data-i18n-placeholder="adminPage.payouts.searchPlaceholder" placeholder="Cari promotor / konser / bank..." class="studio-input w-48 sm:w-56" />
         </div>
       </div>
     </div>
 
-    <div id="adm-payouts-list" class="grid grid-cols-1 gap-3.5"></div>
+    <div id="adm-payouts-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3.5" set:html={buildAdminPayoutCardsSkeleton(4)}></div>
   </section>
 </AdminLayout>
 
 <script>
   import { api } from '../../lib/api';
   import { confirmStudioDialog } from '../../lib/studioDialogs';
+  import { buildAdminPayoutCardsSkeleton, buildSettleCandidatesSkeleton } from '../../lib/studioSkeletons';
+  import { renderEmptyState } from '../../lib/ui';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -133,13 +136,20 @@ import Select from '../../components/ui/Select.astro';
             </div>
           </div>
         `,
-        `<div class="studio-subcard text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.escrow.noCandidates'))}</div>`
+        `<div class="studio-subcard">${renderEmptyState({
+          icon: 'shieldCheck',
+          title: translate('adminPage.radar.allClearTitle'),
+          description: translate('adminPage.escrow.noCandidates'),
+          tone: 'ok',
+          density: 'compact',
+        })}</div>`
       );
     }
 
     async function loadSettleCandidates() {
       if (!candidatesBox) return;
-      candidatesBox.innerHTML = `<p class="text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.escrow.loadingCandidates'))}</p>`;
+      candidatesBox.className = 'grid grid-cols-1 xl:grid-cols-2 gap-3.5';
+      candidatesBox.innerHTML = buildSettleCandidatesSkeleton(2);
       try {
         const rows = await api.get<any[]>('/admin/escrow/settle-candidates');
         if (isDisposed) return;
@@ -188,7 +198,18 @@ import Select from '../../components/ui/Select.astro';
             </div>
           </article>
         `,
-        `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.empty'))}</div>`
+        `<div class="studio-card">${(() => {
+          const isPendingClear = (payoutFilter?.value || '') === 'pending' && !q;
+          return renderEmptyState({
+            icon: isPendingClear ? 'walletCheck' : 'walletEmpty',
+            title: isPendingClear
+              ? translate('adminPage.radar.allClearTitle')
+              : translate('adminPage.payouts.emptyTitle'),
+            description: translate('adminPage.payouts.empty'),
+            tone: isPendingClear ? 'ok' : 'default',
+            density: 'card',
+          });
+        })()}</div>`
       );
     }
 
@@ -196,7 +217,8 @@ import Select from '../../components/ui/Select.astro';
       if (!payoutsBox) return;
       const st = payoutFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      payoutsBox.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.payouts.loading'))}</div>`;
+      payoutsBox.className = 'grid grid-cols-1 xl:grid-cols-2 gap-3.5';
+      payoutsBox.innerHTML = buildAdminPayoutCardsSkeleton(4);
       try {
         const rows = await api.get<any[]>(`/admin/payouts${q}`);
         if (isDisposed) return;

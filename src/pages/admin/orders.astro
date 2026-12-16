@@ -5,64 +5,64 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import DataTableCard from '../../components/ui/DataTableCard.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import Select from '../../components/ui/Select.astro';
-import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
+import { buildAdminOrderRowsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="orders"
-  title="Orders & Payments — AFTERGLOW Admin Console"
-  description="Monitor seluruh transaksi, invoice gateway Xendit, status pembayaran, dan escrow platform."
+  title="Semua Transaksi — Panel Admin AFTERGLOW"
+  description="Pantau semua transaksi tiket, tagihan, status pembayaran, dan status dana yang ditahan."
 >
   <section id="adm-panel-orders" class="adm-panel studio-panel-stack">
     <DataTableCard cardStyle="padding: 0; overflow: hidden;">
       <div slot="toolbar" class="px-4 pt-4 pb-0 space-y-3" style="border-bottom: 1px solid var(--rule);">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="shrink-0">
-            <span data-i18n="adminPage.orders.eyebrow" class="studio-eyebrow block">Monitor Global Gateway &amp; Escrow</span>
-            <h2 data-i18n="adminPage.orders.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Seluruh Transaksi &amp; Invoice Xendit</h2>
+            <span data-i18n="adminPage.orders.eyebrow" class="studio-eyebrow block">Pantauan Pembayaran &amp; Dana</span>
+            <h2 data-i18n="adminPage.orders.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Semua Transaksi &amp; Tagihan</h2>
           </div>
           <form id="adm-orders-filter-form" class="studio-toolbar-filters">
-            <Select id="adm-orders-status" variant="studio" searchable="always" class="w-auto min-w-[160px]" ariaLabel="Filter status order">
+            <Select id="adm-orders-status" variant="studio" searchable="always" class="w-auto min-w-[160px]" ariaLabel="Filter status transaksi">
               <option value="" data-i18n="adminPage.orders.filterAll">Semua Status</option>
-              <option value="paid" data-i18n="adminPage.orders.filterPaid">Paid</option>
-              <option value="pending" data-i18n="adminPage.orders.filterPending">Pending</option>
-              <option value="expired" data-i18n="adminPage.orders.filterExpired">Expired</option>
-              <option value="cancelled" data-i18n="adminPage.orders.filterCancelled">Cancelled</option>
-              <option value="refunded" data-i18n="adminPage.orders.filterRefunded">Refunded</option>
+              <option value="paid" data-i18n="adminPage.orders.filterPaid">Lunas</option>
+              <option value="pending" data-i18n="adminPage.orders.filterPending">Menunggu</option>
+              <option value="expired" data-i18n="adminPage.orders.filterExpired">Kedaluwarsa</option>
+              <option value="cancelled" data-i18n="adminPage.orders.filterCancelled">Dibatalkan</option>
+              <option value="refunded" data-i18n="adminPage.orders.filterRefunded">Refund</option>
             </Select>
             <label class="inline-flex items-center gap-2 px-3 min-h-[38px] rounded-lg text-xs font-medium cursor-pointer shrink-0 whitespace-nowrap" style="background: var(--warn-bg); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);">
               <input id="adm-orders-late-only" type="checkbox" class="accent-electric-magenta" />
-              <span data-i18n="adminPage.orders.lateOnly">Late Payment Saja</span>
+              <span data-i18n="adminPage.orders.lateOnly">Bayar Terlambat Saja</span>
             </label>
-            <input id="adm-orders-search" type="text" data-i18n-placeholder="adminPage.orders.searchPlaceholder" placeholder="Cari order / email / invoice..." class="studio-input w-48 sm:w-56" />
-            <button type="submit" data-i18n="adminPage.orders.filterBtn" class="studio-btn studio-btn-primary shrink-0">Filter</button>
+            <input id="adm-orders-search" type="text" data-i18n-placeholder="adminPage.orders.searchPlaceholder" placeholder="Cari pesanan / email / invoice..." class="studio-input w-48 sm:w-56" />
+            <button type="submit" data-i18n="adminPage.orders.filterBtn" class="studio-btn studio-btn-primary shrink-0">Terapkan</button>
           </form>
         </div>
         <UnderlineTabs
-          ariaLabel="Filter status order"
+          ariaLabel="Filter status transaksi"
           syncSelectId="adm-orders-status"
           defaultDataAttr="data-tab-val"
           items={[
-            { value: '', label: 'Semua', pressed: true },
-            { value: 'paid', label: 'Paid', pressed: false },
-            { value: 'pending', label: 'Pending', pressed: false },
-            { value: 'expired', label: 'Expired', pressed: false },
-            { value: 'cancelled', label: 'Cancelled', pressed: false },
-            { value: 'refunded', label: 'Refunded', pressed: false },
+            { value: '', label: 'Semua Status', labelKey: 'adminPage.orders.filterAll', pressed: true },
+            { value: 'paid', label: 'Lunas', labelKey: 'adminPage.orders.filterPaid', pressed: false },
+            { value: 'pending', label: 'Menunggu', labelKey: 'adminPage.orders.filterPending', pressed: false },
+            { value: 'expired', label: 'Kedaluwarsa', labelKey: 'adminPage.orders.filterExpired', pressed: false },
+            { value: 'cancelled', label: 'Dibatalkan', labelKey: 'adminPage.orders.filterCancelled', pressed: false },
+            { value: 'refunded', label: 'Refund', labelKey: 'adminPage.orders.filterRefunded', pressed: false },
           ]}
         />
       </div>
       <thead slot="head">
         <tr>
           <th class="studio-num-col">No</th>
-          <th data-i18n="adminPage.orders.colOrder">Order &amp; Invoice Xendit</th>
+          <th data-i18n="adminPage.orders.colOrder">Pesanan &amp; Invoice</th>
           <th data-i18n="adminPage.orders.colBuyer">Pembeli</th>
           <th data-i18n="adminPage.orders.colConcert">Konser</th>
           <th data-i18n="adminPage.orders.colAmount" class="studio-num">Nominal</th>
-          <th data-i18n="adminPage.orders.colStatus" class="studio-num">Status &amp; Escrow</th>
+          <th data-i18n="adminPage.orders.colStatus" class="studio-num">Status &amp; Dana</th>
         </tr>
       </thead>
-      <tbody slot="body" id="adm-orders-tbody" set:html={buildOrderRowsSkeleton(6)}></tbody>
+      <tbody slot="body" id="adm-orders-tbody" set:html={buildAdminOrderRowsSkeleton(6)}></tbody>
       <div slot="foot" id="adm-orders-pagination" class="studio-table-foot">
         <span id="adm-orders-page-info" class="font-mono" style="color: var(--subtle);">Halaman 1</span>
         <div class="flex items-center gap-2">
@@ -81,6 +81,7 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
 <script>
   import { api } from '../../lib/api';
   import { renderDotMeta, renderEmptyRow } from '../../lib/ui';
+  import { buildAdminOrderRowsSkeleton } from '../../lib/studioSkeletons';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -116,7 +117,19 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
       if (prevBtn) prevBtn.disabled = admOrdersOffset <= 0;
       if (nextBtn) nextBtn.disabled = list.length < ADM_PAGE_LIMIT;
       if (list.length === 0) {
-        tbody.innerHTML = renderEmptyRow(6, translate('adminPage.orders.empty'));
+        const hasFilter = Boolean(
+          (document.getElementById('adm-orders-status-filter') as HTMLSelectElement | null)?.value ||
+          (document.getElementById('adm-orders-search') as HTMLInputElement | null)?.value.trim()
+        );
+        tbody.innerHTML = renderEmptyRow(6, {
+          icon: hasFilter ? 'filterEmpty' : 'receipt',
+          title: hasFilter
+            ? translate('adminPage.orders.emptyTitle')
+            : translate('adminPage.orders.emptyNoDataTitle'),
+          description: hasFilter
+            ? translate('adminPage.orders.empty')
+            : translate('adminPage.orders.emptyNoData'),
+        });
         return;
       }
       tbody.innerHTML = list
@@ -169,7 +182,7 @@ import { buildOrderRowsSkeleton } from '../../lib/studioSkeletons';
       if (lateOnly) params.set('late_only', 'true');
       if (q) params.set('q', q);
 
-      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center" style="color:var(--subtle);">${escapeHtml(translate('adminPage.orders.loading'))}</td></tr>`;
+      tbody.innerHTML = buildAdminOrderRowsSkeleton(6);
       try {
         const rows = await api.get<any[]>(`/admin/orders?${params.toString()}`);
         if (isDisposed) return;

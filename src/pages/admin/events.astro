@@ -5,13 +5,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import UnderlineTabs from '../../components/ui/UnderlineTabs.astro';
 import SegmentedControl from '../../components/ui/SegmentedControl.astro';
 import Select from '../../components/ui/Select.astro';
-import { buildEventsSkeleton } from '../../lib/studioSkeletons';
+import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/studioSkeletons';
 ---
 
 <AdminLayout
   activeTab="events"
-  title="Event Curation — AFTERGLOW Admin Console"
-  description="Kurasi, inspeksi kategori & lineup, publikasikan, tolak, atau batalkan konser lintas promotor."
+  title="Kurasi Konser — Panel Admin AFTERGLOW"
+  description="Periksa harga tiket dan jadwal konser sebelum tayang, kelola penolakan, atau batalkan konser dengan refund."
 >
   <section id="adm-panel-events" class="adm-panel studio-panel-stack">
     <div class="studio-card" style="padding: 0; overflow: visible;">
@@ -21,32 +21,32 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
           syncSelectId="adm-ev-filter"
           defaultDataAttr="data-tab-val"
           items={[
-            { value: 'pending', label: 'Pending', pressed: true },
-            { value: '', label: 'Semua', pressed: false },
-            { value: 'published', label: 'Published', pressed: false },
-            { value: 'ongoing', label: 'Ongoing', pressed: false },
-            { value: 'selesai', label: 'Selesai', pressed: false },
-            { value: 'rejected', label: 'Rejected', pressed: false },
-            { value: 'dibatalkan', label: 'Dibatalkan', pressed: false },
-            { value: 'draft', label: 'Draft', pressed: false },
+            { value: 'pending', label: 'Menunggu Dicek', labelKey: 'adminPage.events.filterPending', pressed: true },
+            { value: '', label: 'Semua Status', labelKey: 'adminPage.events.filterAll', pressed: false },
+            { value: 'published', label: 'Tayang', labelKey: 'adminPage.events.filterPublished', pressed: false },
+            { value: 'ongoing', label: 'Berjalan', labelKey: 'adminPage.events.filterOngoing', pressed: false },
+            { value: 'selesai', label: 'Selesai', labelKey: 'adminPage.events.filterCompleted', pressed: false },
+            { value: 'rejected', label: 'Ditolak', labelKey: 'adminPage.events.filterRejected', pressed: false },
+            { value: 'dibatalkan', label: 'Dibatalkan', labelKey: 'adminPage.events.filterCancelled', pressed: false },
+            { value: 'draft', label: 'Draf', labelKey: 'adminPage.events.filterDraft', pressed: false },
           ]}
         />
       </div>
       <div class="flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <span data-i18n="adminPage.events.eyebrow" class="studio-eyebrow block">Immutable Pricing &amp; Line-Up Guard</span>
-          <h2 data-i18n="adminPage.events.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Kurasi &amp; Moderasi Event Konser</h2>
+          <span data-i18n="adminPage.events.eyebrow" class="studio-eyebrow block">Pengecekan Harga &amp; Jadwal</span>
+          <h2 data-i18n="adminPage.events.title" class="text-base font-extrabold tracking-tight mt-0.5" style="color: var(--ink);">Kurasi Konser Sebelum Tayang</h2>
         </div>
         <div class="studio-toolbar-filters">
           <Select id="adm-ev-filter" variant="studio" searchable="always" class="w-auto min-w-[210px]" ariaLabel="Filter status konser">
-            <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Persetujuan (Pending)</option>
+            <option value="pending" data-i18n="adminPage.events.filterPending">Menunggu Dicek</option>
             <option value="" data-i18n="adminPage.events.filterAll">Semua Status</option>
-            <option value="published" data-i18n="adminPage.events.filterPublished">Published</option>
-            <option value="ongoing" data-i18n="adminPage.events.filterOngoing">Ongoing</option>
+            <option value="published" data-i18n="adminPage.events.filterPublished">Tayang</option>
+            <option value="ongoing" data-i18n="adminPage.events.filterOngoing">Berjalan</option>
             <option value="selesai" data-i18n="adminPage.events.filterCompleted">Selesai</option>
-            <option value="rejected" data-i18n="adminPage.events.filterRejected">Rejected</option>
+            <option value="rejected" data-i18n="adminPage.events.filterRejected">Ditolak</option>
             <option value="dibatalkan" data-i18n="adminPage.events.filterCancelled">Dibatalkan</option>
-            <option value="draft" data-i18n="adminPage.events.filterDraft">Draft</option>
+            <option value="draft" data-i18n="adminPage.events.filterDraft">Draf</option>
           </Select>
           <input id="adm-ev-search" type="search" data-i18n-placeholder="adminPage.events.searchPlaceholder" placeholder="Cari konser / promotor / kota..." class="studio-input w-48 sm:w-56" />
           <SegmentedControl
@@ -68,12 +68,12 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
     <div class="studio-card w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl" style="padding: 0; overflow: hidden;">
       <div class="flex items-center justify-between gap-4 px-6 py-4 shrink-0" style="border-bottom: 1px solid var(--rule);">
         <div class="min-w-0">
-          <span class="studio-eyebrow block">Inspeksi Moderasi Event</span>
-          <h3 id="adm-inspect-title" class="text-base font-extrabold truncate mt-0.5" style="color: var(--ink);">Memuat detail event...</h3>
+          <span class="studio-eyebrow block">Tinjau Detail Konser</span>
+          <h3 id="adm-inspect-title" class="text-base font-extrabold truncate mt-0.5" style="color: var(--ink);">Detail Konser</h3>
         </div>
         <button type="button" id="adm-inspect-close" aria-label="Tutup" class="studio-btn studio-btn-secondary studio-btn-sm shrink-0">×</button>
       </div>
-      <div id="adm-inspect-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs"></div>
+      <div id="adm-inspect-body" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs" set:html={buildEventInspectModalSkeleton()}></div>
       <div id="adm-inspect-footer" class="px-6 py-4 flex flex-wrap items-center justify-end gap-2 shrink-0" style="border-top: 1px solid var(--rule); background: var(--surface-alt);"></div>
     </div>
   </div>
@@ -82,7 +82,9 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 <script>
   import { api, resolveAssetUrl } from '../../lib/api';
   import { confirmStudioDialog } from '../../lib/studioDialogs';
+  import { buildEventInspectModalSkeleton, buildEventsSkeleton } from '../../lib/studioSkeletons';
   import { renderEventCard } from '../../lib/uiEventCard';
+  import { renderEmptyState } from '../../lib/ui';
   import {
     evStatusTone,
     fmtAdminStatus,
@@ -139,7 +141,16 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         : list;
       if (filtered.length === 0) {
         listEl.classList.remove('is-grid');
-        listEl.innerHTML = `<div class="studio-card p-10 text-center text-sm" style="color:var(--subtle);">${escapeHtml(translate('adminPage.events.empty'))}</div>`;
+        const isPendingClear = (evFilter?.value || '') === 'pending' && !q;
+        listEl.innerHTML = `<div class="studio-card">${renderEmptyState({
+          icon: isPendingClear ? 'calendarCheck' : 'calendarOff',
+          title: isPendingClear
+            ? translate('adminPage.radar.allClearTitle')
+            : translate('adminPage.events.emptyTitle'),
+          description: translate('adminPage.events.empty'),
+          tone: isPendingClear ? 'ok' : 'default',
+          density: 'card',
+        })}</div>`;
         return;
       }
 
@@ -216,7 +227,8 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
       if (!listEl) return;
       const st = evFilter?.value || '';
       const q = st ? `?status=${encodeURIComponent(st)}` : '';
-      listEl.innerHTML = `<div class="studio-card p-6 text-xs font-mono" style="color:var(--subtle);">${escapeHtml(translate('adminPage.events.loading'))}</div>`;
+      syncViewButtons();
+      listEl.innerHTML = buildEventsSkeleton(viewMode, viewMode === 'grid' ? 6 : 4);
       try {
         const rows = await api.get<any[]>(`/events${q}`);
         if (isDisposed) return;
@@ -257,7 +269,7 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
       inspectModal.classList.remove('hidden');
       inspectModal.classList.add('flex');
       inspectTitle.textContent = `Event #${eventId}`;
-      inspectBody.innerHTML = `<p class="font-mono text-xs" style="color:var(--subtle);">Memuat data lengkap event dari server...</p>`;
+      inspectBody.innerHTML = buildEventInspectModalSkeleton();
       inspectFooter.innerHTML = '';
 
       try {
@@ -293,11 +305,17 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
 
           <div class="space-y-2">
             <h4 class="studio-eyebrow">Kategori Tiket (${cats.length})</h4>
-            ${cats.length === 0 ? `<p class="font-mono" style="color:var(--danger);">Belum ada kategori tiket — event tidak bisa dipublikasikan sebelum memiliki minimal 1 kategori.</p>` : `
+            ${cats.length === 0 ? renderEmptyState({
+              icon: 'warning',
+              title: translate('adminPage.events.noCatsWarnTitle'),
+              description: translate('adminPage.events.noCatsWarnDesc'),
+              tone: 'warn',
+              density: 'inline',
+            }) : `
               <div class="studio-table-wrap rounded-xl" style="border:1px solid var(--rule);">
                 <table class="studio-table">
                   <thead>
-                    <tr><th>Kategori</th><th class="studio-num">Harga</th><th class="studio-num">Terjual / Hold / Total</th><th>Zona</th><th>Status Window</th></tr>
+                    <tr><th>Kategori</th><th class="studio-num">Harga</th><th class="studio-num">Terjual / Dipesan / Total</th><th>Zona</th><th>Status Penjualan</th></tr>
                   </thead>
                   <tbody>
                     ${cats.map((c: any) => `
@@ -339,8 +357,8 @@ import { buildEventsSkeleton } from '../../lib/studioSkeletons';
         inspectFooter.innerHTML = `
           <button type="button" id="adm-inspect-close-footer" class="studio-btn studio-btn-secondary">Tutup</button>
           ${canApprove ? `
-            <button type="button" id="adm-inspect-reject" class="studio-btn studio-btn-danger">Tolak Event</button>
-            <button type="button" id="adm-inspect-publish" class="studio-btn studio-btn-primary" ${cats.length === 0 ? 'disabled title="Event belum memiliki kategori tiket"' : ''}>Setujui &amp; Tayangkan</button>
+            <button type="button" id="adm-inspect-reject" class="studio-btn studio-btn-danger">Tolak Konser</button>
+            <button type="button" id="adm-inspect-publish" class="studio-btn studio-btn-primary" ${cats.length === 0 ? 'disabled title="Konser belum memiliki kategori tiket"' : ''}>Setujui &amp; Tayangkan</button>
           ` : ''}
         `;
         document.getElementById('adm-inspect-close-footer')?.addEventListener('click', closeInspect);

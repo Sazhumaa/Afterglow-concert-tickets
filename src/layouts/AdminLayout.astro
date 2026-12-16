@@ -1,6 +1,7 @@
 ---
 import ConsoleShell from '../components/ui/ConsoleShell.astro';
 import OverlayHosts from '../components/ui/OverlayHosts.astro';
+import StudioAccount from '../components/organizer/StudioAccount.astro';
 import { STUDIO_NAV_ICONS } from '../components/ui/icons';
 import type { ConsoleNavGroup } from '../components/ui/types';
 import type { AdminTab } from '../lib/adminShell';
@@ -13,36 +14,36 @@ interface Props {
 
 const {
   activeTab,
-  title = 'Admin Command Center — AFTERGLOW',
-  description = 'Pusat kendali platform AFTERGLOW: verifikasi promotor, kurasi konser, persetujuan payout escrow, refund, dan audit trail.',
+  title = 'Panel Admin — AFTERGLOW',
+  description = 'Pusat kelola platform AFTERGLOW: verifikasi promotor, kurasi konser, persetujuan pencairan dana, refund, dan riwayat aktivitas.',
 } = Astro.props;
 
 const adminNavGroups: ConsoleNavGroup[] = [
   {
-    group: 'MONITORING',
+    group: 'RINGKASAN',
     groupKey: 'adminPage.navGroup.monitoring',
     items: [
-      { id: 'pulse', href: '/admin', label: 'Command Pulse', labelKey: 'adminPage.tab.pulse', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.pulse },
+      { id: 'pulse', href: '/admin', label: 'Ringkasan', labelKey: 'adminPage.tab.pulse', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.pulse },
     ],
   },
   {
-    group: 'KURASI & ANTREAN',
+    group: 'PERLU DICEK',
     groupKey: 'adminPage.navGroup.curation',
     items: [
-      { id: 'organizers', href: '/admin/organizers', label: 'Promotor Queue', labelKey: 'adminPage.tab.organizers', badgeId: 'adm-badge-organizers', iconSvgBody: STUDIO_NAV_ICONS.shield },
-      { id: 'events', href: '/admin/events', label: 'Event Curation', labelKey: 'adminPage.tab.events', badgeId: 'adm-badge-events', iconSvgBody: STUDIO_NAV_ICONS.tickets },
-      { id: 'refunds', href: '/admin/refunds', label: 'Refund Queue', labelKey: 'adminPage.tab.refunds', badgeId: 'adm-badge-refunds', iconSvgBody: STUDIO_NAV_ICONS.refund },
+      { id: 'organizers', href: '/admin/organizers', label: 'Verifikasi Promotor', labelKey: 'adminPage.tab.organizers', badgeId: 'adm-badge-organizers', iconSvgBody: STUDIO_NAV_ICONS.shield },
+      { id: 'events', href: '/admin/events', label: 'Kurasi Konser', labelKey: 'adminPage.tab.events', badgeId: 'adm-badge-events', iconSvgBody: STUDIO_NAV_ICONS.tickets },
+      { id: 'refunds', href: '/admin/refunds', label: 'Antrean Refund', labelKey: 'adminPage.tab.refunds', badgeId: 'adm-badge-refunds', iconSvgBody: STUDIO_NAV_ICONS.refund },
     ],
   },
   {
-    group: 'TREASURY & SISTEM',
+    group: 'KEUANGAN & SISTEM',
     groupKey: 'adminPage.navGroup.treasury',
     items: [
-      { id: 'escrow', href: '/admin/escrow', label: 'Escrow & Payouts', labelKey: 'adminPage.tab.escrow', badgeId: 'adm-badge-escrow', iconSvgBody: STUDIO_NAV_ICONS.coin },
-      { id: 'orders', href: '/admin/orders', label: 'Orders & Payments', labelKey: 'adminPage.tab.orders', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.card },
-      { id: 'users', href: '/admin/users', label: 'Users Directory', labelKey: 'adminPage.tab.users', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.users },
-      { id: 'radar', href: '/admin/radar', label: 'Fraud & Anomaly Radar', labelKey: 'adminPage.tab.radar', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.alert },
-      { id: 'audit', href: '/admin/audit', label: 'Audit & Cron Jobs', labelKey: 'adminPage.tab.audit', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.terminal },
+      { id: 'escrow', href: '/admin/escrow', label: 'Pencairan & Saldo', labelKey: 'adminPage.tab.escrow', badgeId: 'adm-badge-escrow', iconSvgBody: STUDIO_NAV_ICONS.coin },
+      { id: 'orders', href: '/admin/orders', label: 'Semua Transaksi', labelKey: 'adminPage.tab.orders', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.card },
+      { id: 'users', href: '/admin/users', label: 'Daftar Pengguna', labelKey: 'adminPage.tab.users', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.users },
+      { id: 'radar', href: '/admin/radar', label: 'Pantauan Keamanan', labelKey: 'adminPage.tab.radar', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.alert },
+      { id: 'audit', href: '/admin/audit', label: 'Aktivitas & Sistem', labelKey: 'adminPage.tab.audit', badgeId: '', iconSvgBody: STUDIO_NAV_ICONS.terminal },
     ],
   },
 ];
@@ -54,15 +55,15 @@ const adminNavGroups: ConsoleNavGroup[] = [
   activeTab={activeTab}
   title={title}
   description={description}
-  brandSubtitle="Admin Studio"
+  brandSubtitle="Admin Platform"
   brandSubtitleKey="adminPage.brandSubtitle"
-  consoleEyebrow="Platform Command Center"
+  consoleEyebrow="Pusat Kelola Platform"
   consoleEyebrowKey="adminPage.consoleEyebrow"
-  headerTitle="Afterglow Admin Console"
+  headerTitle="Panel Admin Afterglow"
   headerTitleKey="adminPage.title"
   breadcrumbId="adm-active-breadcrumb"
   navId="admin-tabs"
-  navAriaLabel="Admin Console Navigation"
+  navAriaLabel="Navigasi Panel Admin"
   tabLinkClass="adm-tab-btn"
   navGroups={adminNavGroups}
   contentTag="main"
@@ -75,10 +76,10 @@ const adminNavGroups: ConsoleNavGroup[] = [
         KHUSUS ADMIN PLATFORM
       </span>
       <h1 id="admin-guard-title" data-i18n="adminPage.guard.loginTitle" class="font-display text-4xl sm:text-5xl text-neutral-950 dark:text-soft-white mt-1 mb-2 leading-[0.96]">
-        AKSES KHUSUS ADMINISTRATOR
+        AKSES KHUSUS ADMIN
       </h1>
       <p id="admin-guard-desc" data-i18n="adminPage.guard.loginDesc" class="text-sm max-w-md mx-auto mb-7 leading-relaxed" style="color: var(--subtle);">
-        Masuk menggunakan akun Administrator resmi platform untuk membuka pusat kontrol operasional AFTERGLOW.
+        Masuk menggunakan akun Admin resmi untuk membuka panel pengelolaan AFTERGLOW.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
         <button id="admin-login-btn" type="button" data-i18n="adminPage.guard.loginBtn" class="studio-btn studio-btn-primary">
@@ -91,53 +92,36 @@ const adminNavGroups: ConsoleNavGroup[] = [
     </div>
   </div>
 
-  <!-- Bottom Operator & Infra Health Footer (Matched to StudioAccount) -->
-  <div slot="sidebar-footer" class="hidden md:flex flex-col gap-2.5 pt-3.5 mt-auto" style="border-top: 1px solid var(--rule);">
-    <div class="studio-subcard space-y-2" style="padding: 10px 12px;">
+  <!-- Bottom Infra Health & Operator Account Footer (Matched to StudioAccount) -->
+  <div slot="sidebar-footer" class="flex flex-col gap-2.5 pt-2.5 md:pt-3" style="border-top: 1px solid var(--rule);">
+    <div class="hidden md:block studio-subcard space-y-1.5" style="padding: 9px 11px;">
       <div class="flex items-center justify-between gap-2 text-[10.5px]">
         <button
           id="adm-health-refresh-btn"
           type="button"
           data-i18n-title="adminPage.healthCheckTitle"
-          title="Periksa ulang konektivitas Postgres & Redis"
+          title="Cek ulang status server & database"
           class="flex items-center gap-1.5 font-bold hover:text-electric-magenta transition-colors cursor-pointer"
           style="color: var(--subtle);"
         >
           <span id="adm-health-dot" class="w-1.5 h-1.5 rounded-full" style="background: var(--warn);"></span>
-          <span id="adm-health-label" data-i18n="adminPage.healthChecking">CEK INFRA...</span>
+          <span id="adm-health-label" data-i18n="adminPage.healthChecking">Cek sistem...</span>
         </button>
         <span class="font-mono" style="color: var(--subtle);">v2.0</span>
       </div>
       <div id="adm-health-checks" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
-        <span id="adm-health-db" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">DB: --</span>
-        <span id="adm-health-redis" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">REDIS: --</span>
+        <span id="adm-health-db" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">Database: --</span>
+        <span id="adm-health-redis" class="studio-status-tag" style="font-size: 10px; padding: 2px 6px;">Cache: --</span>
       </div>
     </div>
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span class="shrink-0 w-9 h-9 rounded-[10px] grid place-items-center text-xs font-extrabold" style="background: var(--wash); color: var(--accent); border: 1px solid var(--rule);">AD</span>
-      <div class="min-w-0 flex-1">
-        <strong class="block text-xs font-bold truncate" style="color: var(--ink);">Administrator</strong>
-        <span id="adm-sidebar-operator" class="block text-[11px] font-mono truncate" style="color: var(--subtle);">admin@soundtix.id</span>
-      </div>
-    </div>
-    <a
-      href="/"
-      data-i18n="adminPage.openPublicSite"
-      class="studio-btn studio-btn-secondary studio-btn-sm w-full justify-center"
-    >
-      ↗ Buka Situs Publik
-    </a>
+    <StudioAccount variant="admin" />
   </div>
 
   <span slot="header-actions-prefix" id="admin-operator-badge" class="hidden xl:inline-flex px-2.5 py-1.5 rounded-lg text-[11px] font-mono" style="background: var(--surface); border: 1px solid var(--rule); color: var(--subtle);"></span>
 
   <Fragment slot="header-actions">
     <button id="admin-refresh-current-btn" type="button" data-i18n="adminPage.refreshBtn" class="studio-btn studio-btn-secondary">
-      Refresh Data
-    </button>
-
-    <button id="admin-logout-btn" type="button" data-i18n="adminPage.logoutBtn" data-i18n-title="adminPage.logoutTitle" title="Keluar Sesi Admin" class="studio-btn studio-btn-danger">
-      Logout
+      Muat Ulang
     </button>
   </Fragment>
 
@@ -175,6 +159,9 @@ const adminNavGroups: ConsoleNavGroup[] = [
     box-shadow: inset 3px 0 var(--color-electric-magenta);
   }
   #admin-tabs { scrollbar-width: none; }
+  @media (min-width: 768px) {
+    #admin-tabs { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+  }
   #admin-tabs .adm-tab-btn { font-size: 13px; }
   #adm-revenue-chart-wrap { overflow: visible; width: 100%; min-width: 0; }
   #adm-revenue-chart-wrap svg { display: block; width: 100%; height: auto; min-width: 0; max-height: 296px; }
