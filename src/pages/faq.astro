@@ -55,21 +55,21 @@ const faqItems = [
       <h1 data-i18n="faq.title" class="font-display text-5xl sm:text-6xl text-neutral-950 dark:text-soft-white tracking-wide">
         PANDUAN & TANYA JAWAB KONSER
       </h1>
-      <p data-i18n="faq.subtitle" class="text-neutral-600 dark:text-muted-gray text-sm sm:text-base max-w-2xl">
+      <p data-i18n="faq.subtitle" class="text-neutral-600 dark:text-dark-muted text-sm sm:text-base max-w-2xl">
         Semua informasi penting dari tahap war tiket, batas waktu pembayaran 15 menit, hingga tata cara gate scanning di pintu masuk arena.
       </p>
     </div>
 
     <div class="space-y-4">
       {faqItems.map((item) => (
-        <article class="rounded-2xl bg-white dark:bg-[#140E16] border border-neutral-200 dark:border-white/10 p-6 shadow-sm">
+        <article class="rounded-2xl bg-white dark:bg-[#140E16] border border-neutral-200 dark:border-white/[0.16] p-6 shadow-sm">
           <span data-i18n={item.tagKey} class="font-mono text-[10px] font-bold uppercase tracking-widest text-electric-magenta">
             [ {item.tag} ]
           </span>
           <h2 data-i18n={item.qKey} class="text-lg font-bold text-neutral-950 dark:text-soft-white mt-2">
             {item.q}
           </h2>
-          <p data-i18n={item.aKey} class="text-sm text-neutral-600 dark:text-muted-gray leading-relaxed mt-2">
+          <p data-i18n={item.aKey} class="text-sm text-neutral-600 dark:text-dark-muted leading-relaxed mt-2">
             {item.a}
           </p>
         </article>
@@ -81,7 +81,7 @@ const faqItems = [
         <h3 data-i18n="faq.ctaTitle" class="font-display text-2xl text-neutral-950 dark:text-soft-white tracking-wide">
           MASIH PUNYA TIKET AKTIF ATAU ORDER TERTUNDA?
         </h3>
-        <p data-i18n="faq.ctaDesc" class="text-xs text-neutral-600 dark:text-muted-gray mt-1">
+        <p data-i18n="faq.ctaDesc" class="text-xs text-neutral-600 dark:text-dark-muted mt-1">
           Periksa dompet e-tiket atau lanjutkan pembayaranmu langsung lewat akun terdaftar.
         </p>
       </div>

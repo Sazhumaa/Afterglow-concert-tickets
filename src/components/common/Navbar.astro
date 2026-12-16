@@ -6,7 +6,7 @@ const pathname = Astro.url.pathname;
 const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer/');
 ---
 
-<header class="print:hidden fixed top-0 left-0 right-0 z-40 bg-white/85 dark:bg-void-black/85 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.06]">
+<header class="print:hidden fixed top-0 left-0 right-0 z-40 bg-white/85 dark:bg-dark-canvas/85 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.14]">
   <div class="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
     <!-- Brand Logo -->
     <a href="/" class="flex items-center gap-2.5 group tracking-wider">
@@ -24,14 +24,14 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
       <a 
         href="/events" 
         data-i18n="nav.discoverEvents"
-        class={`min-w-[118px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/events') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[118px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/events') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Jelajahi Konser
       </a>
       <a 
         href="/tickets" 
         data-i18n="nav.myTickets"
-        class={`min-w-[80px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/tickets') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[80px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${pathname.startsWith('/tickets') ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Tiket Saya
       </a>
@@ -39,7 +39,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         href="/organizer" 
         data-i18n="nav.createEvent"
         aria-current={onOrganizer ? 'page' : undefined}
-        class={`min-w-[84px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${onOrganizer ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white'}`}
+        class={`min-w-[84px] text-center whitespace-nowrap text-sm tracking-wide transition-colors duration-200 ${onOrganizer ? 'text-electric-magenta font-semibold' : 'text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white'}`}
       >
         Buat Event
       </a>
@@ -49,7 +49,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
     <div class="hidden lg:flex items-center gap-3">
       <!-- Bilingual Language Switcher (ID / EN) -->
       <div 
-        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-100/90 dark:bg-white/5 text-xs font-mono font-bold" 
+        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/[0.16] bg-neutral-100/90 dark:bg-white/5 text-xs font-mono font-bold" 
         role="group" 
         aria-label="Pilih Bahasa / Select Language"
       >
@@ -65,7 +65,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         <button 
           type="button" 
           data-lang-btn="en" 
-          class="px-2.5 py-1 rounded-full transition-all duration-200 text-[11px] uppercase font-bold text-neutral-500 dark:text-muted-gray hover:text-neutral-900 dark:hover:text-soft-white"
+          class="px-2.5 py-1 rounded-full transition-all duration-200 text-[11px] uppercase font-bold text-neutral-500 dark:text-dark-muted hover:text-neutral-900 dark:hover:text-soft-white"
           aria-pressed="false"
           title="English"
         >
@@ -79,7 +79,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         data-theme-toggle
         aria-label="Toggle Dark / Light Mode"
         title="Toggle Dark / Light Mode"
-        class="w-10 h-10 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/10 bg-neutral-100/90 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all duration-300 hover:scale-105 active:scale-95"
+        class="w-10 h-10 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/[0.16] bg-neutral-100/90 dark:bg-white/5 text-neutral-700 dark:text-soft-white hover:border-electric-magenta/60 hover:text-electric-magenta transition-all duration-300 hover:scale-105 active:scale-95"
       >
         <!-- Sun Icon (Active in Dark Mode to switch to Light) -->
         <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
           id="nav-signin-btn" 
           href="/masuk"
           data-i18n="nav.signIn"
-          class="inline-block min-w-[72px] text-center whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-muted-gray hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
+          class="inline-block min-w-[72px] text-center whitespace-nowrap text-sm font-medium text-neutral-600 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white transition-colors duration-200 px-3 py-2 cursor-pointer"
         >
           Masuk
         </a>
@@ -109,7 +109,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
           <button 
             id="nav-user-toggle-btn" 
             type="button" 
-            class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-100/80 dark:bg-dark-plum/80 hover:border-electric-magenta/60 transition-all text-xs"
+            class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-neutral-200 dark:border-white/[0.16] bg-neutral-100/80 dark:bg-dark-surface/80 hover:border-electric-magenta/60 transition-all text-xs"
             aria-expanded="false"
           >
             <div id="nav-avatar-disc" class="w-7 h-7 rounded-full bg-electric-magenta text-soft-white font-bold flex items-center justify-center text-xs shadow-magenta-glow">
@@ -118,7 +118,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
             <span id="nav-user-name" class="font-medium text-neutral-800 dark:text-soft-white max-w-[100px] truncate">
               User
             </span>
-            <svg class="w-3.5 h-3.5 text-neutral-500 dark:text-muted-gray transition-transform duration-200 arrow-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 text-neutral-500 dark:text-dark-muted transition-transform duration-200 arrow-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
@@ -126,11 +126,11 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
           <!-- Dropdown Popover Card -->
           <div 
             id="nav-user-popover" 
-            class="hidden absolute right-0 mt-3 w-60 rounded-2xl bg-white dark:bg-dark-plum border border-neutral-200 dark:border-white/15 shadow-2xl p-3 z-50 backdrop-blur-xl transition-all duration-150 origin-top-right"
+            class="hidden absolute right-0 mt-3 w-60 rounded-2xl bg-white dark:bg-dark-surface border border-neutral-200 dark:border-white/15 shadow-2xl p-3 z-50 backdrop-blur-xl transition-all duration-150 origin-top-right"
           >
-            <div class="px-3 py-2 border-b border-neutral-100 dark:border-white/10 mb-2">
+            <div class="px-3 py-2 border-b border-neutral-100 dark:border-white/[0.16] mb-2">
               <p id="nav-popover-fullname" class="font-bold text-sm text-neutral-900 dark:text-soft-white truncate"></p>
-              <p id="nav-popover-email" class="text-xs text-neutral-600 dark:text-muted-gray truncate font-mono"></p>
+              <p id="nav-popover-email" class="text-xs text-neutral-600 dark:text-dark-muted truncate font-mono"></p>
               <span id="nav-popover-role" class="mt-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-electric-magenta/15 text-electric-magenta border border-electric-magenta/30">
                 PENONTON
               </span>
@@ -173,7 +173,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
               </a>
             </div>
 
-            <div class="border-t border-neutral-100 dark:border-white/10 mt-2 pt-2">
+            <div class="border-t border-neutral-100 dark:border-white/[0.16] mt-2 pt-2">
               <button 
                 id="nav-logout-btn" 
                 type="button" 
@@ -202,7 +202,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
     <div class="lg:hidden flex items-center gap-2">
       <!-- Mobile Language Switcher Pill -->
       <div 
-        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-xs font-mono font-bold" 
+        class="flex items-center p-0.5 rounded-full border border-neutral-200 dark:border-white/[0.16] bg-neutral-100 dark:bg-white/5 text-xs font-mono font-bold" 
         role="group"
       >
         <button 
@@ -215,7 +215,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         <button 
           type="button" 
           data-lang-btn="en" 
-          class="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold text-neutral-500 dark:text-muted-gray"
+          class="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold text-neutral-500 dark:text-dark-muted"
         >
           EN
         </button>
@@ -225,7 +225,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         type="button"
         data-theme-toggle
         aria-label="Toggle Dark / Light Mode"
-        class="w-9 h-9 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-soft-white"
+        class="w-9 h-9 rounded-full flex items-center justify-center border border-neutral-200 dark:border-white/[0.16] bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-soft-white"
       >
         <svg data-icon="sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="4"></circle>
@@ -255,7 +255,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
   <!-- Keep the fixed drawer outside the filtered header so it fills the viewport. -->
   <div 
     id="mobile-menu-drawer" 
-    class="lg:hidden hidden print:hidden fixed inset-0 top-20 bg-white/95 dark:bg-void-black/95 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.08] flex-col p-8 gap-6 z-40 transition-all duration-300 overflow-y-auto"
+    class="lg:hidden hidden print:hidden fixed inset-0 top-20 bg-white/95 dark:bg-dark-canvas/95 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.15] flex-col p-8 gap-6 z-40 transition-all duration-300 overflow-y-auto"
   >
     <a href="/events" data-i18n="nav.discoverEvents" class="font-display text-3xl text-neutral-900 dark:text-soft-white hover:text-electric-magenta transition-colors">
       Jelajahi Konser
@@ -276,7 +276,7 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         <span>Bahasa / Language</span>
         <div class="flex items-center p-0.5 rounded-full border border-neutral-300 dark:border-white/15 bg-neutral-100 dark:bg-white/5 text-xs font-mono font-bold">
           <button type="button" data-lang-btn="id" class="px-3 py-1 rounded-full text-xs uppercase font-bold bg-electric-magenta text-white">ID</button>
-          <button type="button" data-lang-btn="en" class="px-3 py-1 rounded-full text-xs uppercase font-bold text-neutral-500 dark:text-muted-gray">EN</button>
+          <button type="button" data-lang-btn="en" class="px-3 py-1 rounded-full text-xs uppercase font-bold text-neutral-500 dark:text-dark-muted">EN</button>
         </div>
       </div>
 
@@ -306,20 +306,20 @@ const onOrganizer = pathname === '/organizer' || pathname.startsWith('/organizer
         Masuk
       </a>
 
-      <div id="mobile-user-card" class="hidden p-4 rounded-xl bg-neutral-100 dark:bg-dark-plum border border-neutral-300 dark:border-white/10 flex flex-col gap-3">
+      <div id="mobile-user-card" class="hidden p-4 rounded-xl bg-neutral-100 dark:bg-dark-surface border border-neutral-300 dark:border-white/[0.16] flex flex-col gap-3">
         <div class="flex items-center gap-3">
           <div id="mobile-avatar-disc" class="w-10 h-10 rounded-full bg-electric-magenta text-soft-white font-bold flex items-center justify-center text-sm shadow-magenta-glow">
             U
           </div>
           <div class="truncate">
             <p id="mobile-user-fullname" class="font-bold text-sm text-neutral-900 dark:text-soft-white truncate"></p>
-            <p id="mobile-user-email" class="text-xs text-neutral-600 dark:text-muted-gray truncate font-mono"></p>
+            <p id="mobile-user-email" class="text-xs text-neutral-600 dark:text-dark-muted truncate font-mono"></p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-          <a href="/account" data-i18n="nav.mobAccountOrders" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Akun &amp; Order</a>
-          <a href="/tickets" data-i18n="nav.mobQrPasses" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Tiket QR</a>
-          <a href="/organizer" data-i18n="nav.mobPromoter" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-900 dark:text-soft-white text-center">Promotor</a>
+          <a href="/account" data-i18n="nav.mobAccountOrders" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/[0.16] text-neutral-900 dark:text-soft-white text-center">Akun &amp; Order</a>
+          <a href="/tickets" data-i18n="nav.mobQrPasses" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/[0.16] text-neutral-900 dark:text-soft-white text-center">Tiket QR</a>
+          <a href="/organizer" data-i18n="nav.mobPromoter" class="px-3 py-2 rounded-lg bg-white/80 dark:bg-white/5 border border-neutral-200 dark:border-white/[0.16] text-neutral-900 dark:text-soft-white text-center">Promotor</a>
           <a href="/scanner" id="mobile-scanner-link" data-i18n="nav.gateCrew" class="hidden px-3 py-2 rounded-lg bg-electric-magenta/15 border border-electric-magenta/40 text-electric-magenta text-center">Gate Scanner</a>
           <a href="/admin" id="mobile-admin-link" data-i18n="nav.adminConsole" class="hidden col-span-2 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-500 dark:text-amber-300 text-center">Admin Command Center</a>
         </div>
