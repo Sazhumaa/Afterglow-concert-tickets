@@ -115,7 +115,7 @@ import BrandMark from '../components/common/BrandMark.astro';
         </div>
 
         <!-- ============================================== -->
-        <!-- STEP 1: EMAIL & OPTIONAL NAME                  -->
+        <!-- STEP 1: EMAIL                                  -->
         <!-- ============================================== -->
         <section id="page-step1-section">
           <div>
@@ -154,32 +154,6 @@ import BrandMark from '../components/common/BrandMark.astro';
                 data-i18n-placeholder="auth.emailPlaceholder"
                 placeholder="nama@email.com"
                 autocomplete="email"
-                class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#140E13] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-dark-muted/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-colors"
-              />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <label
-                  for="page-username-input"
-                  data-i18n="auth.nameLabel"
-                  class="text-xs font-semibold text-neutral-900 dark:text-soft-white"
-                >
-                  Nama Lengkap
-                </label>
-                <span
-                  data-i18n="auth.nameOptPage"
-                  class="text-[11px] text-neutral-500 dark:text-dark-muted"
-                >
-                  Opsional untuk akun baru
-                </span>
-              </div>
-              <input
-                type="text"
-                id="page-username-input"
-                data-i18n-placeholder="auth.namePlaceholder"
-                placeholder="Contoh: Budi Santoso"
-                autocomplete="name"
                 class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#140E13] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-dark-muted/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-colors"
               />
             </div>
@@ -345,13 +319,97 @@ import BrandMark from '../components/common/BrandMark.astro';
             </div>
           </form>
         </section>
+
+        <!-- ============================================== -->
+        <!-- STEP 3: FIRST-TIME NAME (ONLY IF needs_name)   -->
+        <!-- ============================================== -->
+        <section id="page-step3-section" class="hidden">
+          <div>
+            <span
+              data-i18n="auth.eyebrowStep3"
+              class="inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-electric-magenta mb-1.5"
+            >
+              LENGKAPI PROFIL
+            </span>
+            <h1
+              data-i18n="auth.nameTitle"
+              class="font-display text-4xl sm:text-[44px] leading-none tracking-wide text-neutral-950 dark:text-soft-white"
+            >
+              SIAPA NAMA KAMU?
+            </h1>
+            <p
+              data-i18n="auth.step3Subtitle"
+              class="text-sm text-neutral-600 dark:text-dark-muted mt-2.5 leading-relaxed"
+            >
+              Cukup sekali ini saja. Nama ini dipakai pada e-tiket dan saat scan di gate.
+            </p>
+          </div>
+
+          <form id="page-step3-form" class="mt-7 space-y-4">
+            <div>
+              <label
+                for="page-username-input"
+                class="block text-xs font-semibold text-neutral-900 dark:text-soft-white mb-1.5"
+              >
+                <span data-i18n="auth.nameLabel">Nama Lengkap</span> <span class="text-electric-magenta">*</span>
+              </label>
+              <input
+                type="text"
+                id="page-username-input"
+                required
+                minlength="3"
+                maxlength="50"
+                data-i18n-placeholder="auth.namePlaceholder"
+                placeholder="Contoh: Budi Santoso"
+                autocomplete="name"
+                class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-[#140E13] border border-neutral-300 dark:border-white/15 text-sm text-neutral-950 dark:text-soft-white placeholder-neutral-400 dark:placeholder-dark-muted/60 focus:outline-none focus:border-electric-magenta focus:ring-1 focus:ring-electric-magenta transition-colors"
+              />
+              <p
+                data-i18n="auth.nameHint"
+                class="text-[11px] text-neutral-500 dark:text-dark-muted mt-1.5 leading-relaxed"
+              >
+                Minimal 3 karakter, sesuai identitas yang kamu bawa saat konser.
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              id="page-submit-step3-btn"
+              class="w-full py-3.5 px-5 rounded-xl bg-electric-magenta hover:bg-[#b83f7e] text-white font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-colors active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <span class="btn-text" data-i18n="auth.nameSaveBtn">Simpan &amp; Lanjutkan</span>
+              <svg class="w-4 h-4 btn-spinner hidden animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+            </button>
+
+            <div class="text-center pt-1">
+              <button
+                type="button"
+                id="page-skip-name-btn"
+                data-i18n="auth.nameSkipBtn"
+                class="text-xs font-medium text-neutral-500 dark:text-dark-muted hover:text-neutral-950 dark:hover:text-soft-white transition-colors"
+              >
+                Nanti saja, masuk dulu
+              </button>
+            </div>
+          </form>
+        </section>
       </div>
     </div>
   </div>
 </RootLayout>
 
 <script>
-  import { getSafeNextUrl, getStoredUser, isAuthenticated, requestOtp, verifyOtp } from '../lib/auth';
+  import {
+    getSafeNextUrl,
+    getStoredUser,
+    isAuthenticated,
+    requestOtp,
+    updateMyProfile,
+    verifyOtp,
+  } from '../lib/auth';
   import { translate } from '../scripts/i18n';
 
   let masukAbortController: AbortController | null = null;
@@ -371,8 +429,10 @@ import BrandMark from '../components/common/BrandMark.astro';
 
     const step1Section = document.getElementById('page-step1-section');
     const step2Section = document.getElementById('page-step2-section');
+    const step3Section = document.getElementById('page-step3-section');
     const step1Form = document.getElementById('page-step1-form') as HTMLFormElement | null;
     const step2Form = document.getElementById('page-step2-form') as HTMLFormElement | null;
+    const step3Form = document.getElementById('page-step3-form') as HTMLFormElement | null;
     const emailInput = document.getElementById('page-email-input') as HTMLInputElement | null;
     const usernameInput = document.getElementById('page-username-input') as HTMLInputElement | null;
     const alertBox = document.getElementById('page-auth-alert');
@@ -382,6 +442,8 @@ import BrandMark from '../components/common/BrandMark.astro';
     const devAutofillBtn = document.getElementById('page-dev-autofill-btn');
     const step1Btn = document.getElementById('page-submit-step1-btn') as HTMLButtonElement | null;
     const step2Btn = document.getElementById('page-submit-step2-btn') as HTMLButtonElement | null;
+    const step3Btn = document.getElementById('page-submit-step3-btn') as HTMLButtonElement | null;
+    const skipNameBtn = document.getElementById('page-skip-name-btn') as HTMLButtonElement | null;
     const sentEmailSpan = document.getElementById('page-sent-email');
     const changeEmailBtn = document.getElementById('page-change-email-btn');
     const resendBtn = document.getElementById('page-resend-btn');
@@ -415,7 +477,6 @@ import BrandMark from '../components/common/BrandMark.astro';
     }
 
     let email = '';
-    let username = '';
     let currentDevOtp = '';
     let secondsLeft = 60;
 
@@ -510,7 +571,6 @@ import BrandMark from '../components/common/BrandMark.astro';
         e.preventDefault();
         showAlert('');
         email = emailInput.value.trim().toLowerCase();
-        username = usernameInput?.value.trim() || '';
 
         if (!email) {
           showAlert(translate('auth.errEmailRequired'), true);
@@ -519,7 +579,7 @@ import BrandMark from '../components/common/BrandMark.astro';
 
         setBtnLoading(step1Btn, true);
         try {
-          const res = await requestOtp(email, username);
+          const res = await requestOtp(email);
           step1Section?.classList.add('hidden');
           step2Section?.classList.remove('hidden');
           if (sentEmailSpan) sentEmailSpan.textContent = email;
@@ -561,8 +621,29 @@ import BrandMark from '../components/common/BrandMark.astro';
         }
 
         setBtnLoading(step2Btn, true);
+        let redirecting = false;
         try {
-          const verifyRes = await verifyOtp(email, otp, username);
+          const verifyRes = await verifyOtp(email, otp);
+          const needsName = Boolean(
+            verifyRes.needs_name || !verifyRes.user.username?.trim()
+          );
+
+          if (resendTimerInterval) {
+            clearInterval(resendTimerInterval);
+            resendTimerInterval = null;
+          }
+
+          if (needsName && step3Section && usernameInput) {
+            step2Section?.classList.add('hidden');
+            devPill?.classList.add('hidden');
+            activeSessionBox?.classList.add('hidden');
+            step3Section.classList.remove('hidden');
+            usernameInput.value = '';
+            usernameInput.focus();
+            return;
+          }
+
+          redirecting = true;
           showAlert(
             translate('auth.loginSuccessPage', {
               name: verifyRes.user.username || translate('auth.fallbackName'),
@@ -578,8 +659,54 @@ import BrandMark from '../components/common/BrandMark.astro';
           otpBoxes.forEach((b) => (b.value = ''));
           otpBoxes[0]?.focus();
         } finally {
-          setBtnLoading(step2Btn, false);
+          if (!redirecting) setBtnLoading(step2Btn, false);
         }
+      },
+      { signal }
+    );
+
+    // Step 3: Save First-Time Display Name
+    step3Form?.addEventListener(
+      'submit',
+      async (e) => {
+        e.preventDefault();
+        showAlert('');
+        const nextName = usernameInput?.value.trim() || '';
+
+        if (nextName.length < 3 || nextName.length > 50) {
+          showAlert(translate('auth.errNameMinLength'), true);
+          usernameInput?.focus();
+          return;
+        }
+
+        if (!step3Btn) return;
+        setBtnLoading(step3Btn, true);
+        let redirecting = false;
+        try {
+          const updated = await updateMyProfile({ username: nextName });
+          redirecting = true;
+          showAlert(
+            translate('auth.nameSavedSuccess', {
+              name: updated.username || nextName,
+            }),
+            false
+          );
+          setTimeout(() => {
+            window.location.href = destinationUrl;
+          }, 600);
+        } catch (err: any) {
+          showAlert(err.message || translate('auth.errNameSave'), true);
+        } finally {
+          if (!redirecting) setBtnLoading(step3Btn, false);
+        }
+      },
+      { signal }
+    );
+
+    skipNameBtn?.addEventListener(
+      'click',
+      () => {
+        window.location.href = destinationUrl;
       },
       { signal }
     );
@@ -607,7 +734,7 @@ import BrandMark from '../components/common/BrandMark.astro';
       async () => {
         try {
           showAlert(translate('auth.resending'), false);
-          const res = await requestOtp(email, username);
+          const res = await requestOtp(email);
           showAlert(translate('auth.otpResent'), false);
           if (res.otp && devOtpCode) {
             currentDevOtp = res.otp;

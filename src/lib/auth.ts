@@ -8,7 +8,7 @@ import { api, type ApiResponse } from './api';
 export interface UserProfile {
   id: number;
   email: string;
-  username: string;
+  username: string | null;
   role_id: number;
   is_verified?: boolean;
   no_hp?: string;
@@ -29,6 +29,7 @@ export interface RequestOtpResponse {
 }
 
 export interface VerifyOtpResponse {
+  needs_name?: boolean;
   user: UserProfile;
   tokens: AuthTokens;
 }
@@ -189,6 +190,33 @@ export async function fetchCurrentUser(): Promise<UserProfile | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Update current user profile (e.g., first-time display name after OTP)
+ */
+export async function updateMyProfile(payload: {
+  username?: string;
+  no_hp?: string;
+}): Promise<UserProfile> {
+  const prev = getStoredUser();
+  const updated = await api.patch<UserProfile>('/users/me', {
+    ...(payload.username !== undefined ? { username: payload.username.trim() } : {}),
+    ...(payload.no_hp !== undefined ? { no_hp: payload.no_hp.trim() } : {}),
+  });
+
+  const merged: UserProfile = prev ? { ...prev, ...updated } : updated;
+
+  if (typeof window !== 'undefined' && merged) {
+    localStorage.setItem('afterglow_user', JSON.stringify(merged));
+    window.dispatchEvent(
+      new CustomEvent('afterglow-auth-changed', {
+        detail: { user: merged, isAuthenticated: true },
+      })
+    );
+  }
+
+  return merged;
 }
 
 /**
