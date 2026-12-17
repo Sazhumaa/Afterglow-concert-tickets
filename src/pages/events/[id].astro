@@ -2129,6 +2129,7 @@ const shortDesc = isLongDesc ? `${fullDesc.slice(0, 220).replace(/\s+\S*$/, '')}
               items,
               ...(appliedVoucherCode ? { voucher_code: appliedVoucherCode } : {}),
               idempotency_key: idempotencyKey,
+              payment_flow: 'direct',
             },
             { idempotencyKey }
           );
