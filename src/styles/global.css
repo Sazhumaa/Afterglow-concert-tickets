@@ -361,3 +361,67 @@ html.dark .ag-empty-icon.is-ok {
 .ag-osm-dark .maplibregl-canvas {
   filter: invert(0.92) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.85);
 }
+
+/* Sharp Event Card System (Opsi B: Razor Bevel + Brutal Edge) */
+.ag-reg-mark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgba(255, 255, 255, 0.52);
+  pointer-events: none;
+  z-index: 10;
+  transition: border-color 250ms ease, width 250ms ease, height 250ms ease;
+}
+
+.group:hover .ag-reg-mark {
+  border-color: #F279B8;
+  width: 11px;
+  height: 11px;
+}
+
+.ag-perf-rule {
+  height: 1px;
+  background-image: repeating-linear-gradient(to right, rgba(18, 12, 17, 0.2) 0 5px, transparent 5px 10px);
+}
+
+html.dark .ag-perf-rule {
+  background-image: repeating-linear-gradient(to right, rgba(248, 240, 245, 0.22) 0 5px, transparent 5px 10px);
+}
+
+.ag-razor-card {
+  padding: 1px;
+  border-radius: 2px;
+  background-color: rgba(18, 12, 17, 0.14);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  transition: background-color 250ms ease, transform 300ms ease, opacity 250ms ease;
+}
+
+html.dark .ag-razor-card {
+  background-color: rgba(248, 240, 245, 0.18);
+}
+
+.ag-razor-card:hover {
+  background-color: #D14D91;
+}
+
+.ag-razor-card.is-sold-out:hover {
+  background-color: rgba(18, 12, 17, 0.26);
+}
+
+html.dark .ag-razor-card.is-sold-out:hover {
+  background-color: rgba(248, 240, 245, 0.28);
+}
+
+.ag-razor-card-inner {
+  border-radius: 1px;
+  background-color: #FFFFFF;
+  clip-path: polygon(0 0, calc(100% - 13.5px) 0, 100% 13.5px, 100% 100%, 0 100%);
+}
+
+html.dark .ag-razor-card-inner {
+  background-color: var(--ag-dark-surface);
+}
+
+.ag-chamfer-cta {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}

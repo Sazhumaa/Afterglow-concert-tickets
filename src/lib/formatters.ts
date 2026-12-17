@@ -67,6 +67,34 @@ export function formatDateIndo(
 }
 
 /**
+ * Compact 2-part calendar stamp for sharp concert poster badges
+ * e.g. "2026-10-24T19:00:00Z" -> { day: "25", month: "OKT" }
+ */
+export function formatDateStamp(
+  dateStr: string | Date,
+  lang?: Language
+): { day: string; month: string } {
+  if (!dateStr) return { day: '--', month: '---' };
+  const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+  if (isNaN(date.getTime())) return { day: '--', month: '---' };
+
+  const locale = (lang ?? getStoredLanguage()) === 'en' ? 'en-US' : 'id-ID';
+  const day = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    timeZone: 'Asia/Jakarta',
+  }).format(date);
+  const month = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    timeZone: 'Asia/Jakarta',
+  })
+    .format(date)
+    .replace('.', '')
+    .toUpperCase();
+
+  return { day, month };
+}
+
+/**
  * Calculate countdown time remaining in minutes and seconds
  * e.g. 845 seconds -> { minutes: 14, seconds: 5, formatted: "14:05" }
  */
